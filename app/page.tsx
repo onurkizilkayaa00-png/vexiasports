@@ -515,10 +515,12 @@ const CSS = String.raw`
 }
 
 @media(max-width:768px){
-  .sp .sp-navw{position:relative;gap:0}
-  .sp .sp-narr{position:absolute;top:calc(50% - 5px);transform:translateY(-50%);z-index:3;background:#fff;box-shadow:0 2px 8px #0002}
-  .sp .sp-navw .sp-narr:first-child{left:0}
-  .sp .sp-navw .sp-narr:last-child{right:0}
+  .sp .sp-tmh{position:relative!important}
+  .sp .sp-tmh>.sp-pills{grid-column:1/-1!important}
+  .sp .sp-tmh>button.sp-parr{position:absolute!important;bottom:3px!important;z-index:3!important;background:#fff!important;box-shadow:0 2px 8px #0002!important}
+  .sp .sp-tmh>button.sp-parr:first-of-type{left:12px!important}
+  .sp .sp-tmh>button.sp-parr:last-of-type{right:12px!important}
+  .sp .sp-tmh>button.sp-parr[style*="hidden"]{display:none!important}
 }
 
 `;
