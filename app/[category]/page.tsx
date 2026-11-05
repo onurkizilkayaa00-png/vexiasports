@@ -1,4 +1,3 @@
-
 "use client";
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
 import { useEffect, useId, useRef, useState } from "react";
@@ -559,22 +558,6 @@ const CSS = String.raw`
 .nb-day{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:21px;font-weight:700;text-transform:uppercase;margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
 .nb-day:first-child{margin-top:0}
 .nb-day small{font-size:13px;color:#8d9099;font-weight:600}
-.nb-gm{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:8px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
-.nb-gm:hover{background:#fafafb}
-.nb-gm .s{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;min-width:0}
-.nb-gm .s:last-child{justify-content:flex-end;text-align:right}
-.nb-gm .s span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nb-gm .c{text-align:center;font-weight:800;font-size:15px;line-height:1.2}
-.nb-gm .c small{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;color:#8d9099;margin-top:2px}
-.nb-gm .c small svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.nb-gm .c .f{font-size:10px;color:#8d9099;font-weight:700;letter-spacing:.06em}
-.nb-gm .lose{color:#8d9099;font-weight:600}
-.nb-vg{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
-.nb-vc .im{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;margin-bottom:8px;background:#222}
-.nb-vc .play{position:absolute;z-index:2;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:#000a;display:grid;place-items:center;border:1px solid #fff5}
-.nb-vc .play svg{width:12px;height:12px;fill:#fff}
-.nb-vc .dur{position:absolute;z-index:2;right:8px;bottom:10px;font-size:10px;font-weight:700;background:#000b;color:#fff;padding:2px 6px;border-radius:4px}
-.nb-vc h4{font-size:14px;line-height:1.25;font-weight:600}
 .nb-tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
 .nb-tg a{display:flex;align-items:center;gap:10px;padding:10px 6px;border-radius:10px;font-weight:600;font-size:14px;min-width:0}
 .nb-tg a:hover{background:#f3f4f6}
@@ -610,6 +593,207 @@ const CSS = String.raw`
   .nb-tg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nb-nc h4{font-size:14.5px}
   .nb-fsp{gap:18px 12px;justify-content:center}
+}
+
+/* ===== NBA page v2: mavi bant, boşluk çözümü, scores, videolar, footer ===== */
+.nb-main{display:grid;grid-template-columns:minmax(0,790px) minmax(420px,1fr);grid-template-areas:"bar bar" "slider panel" "news panel";grid-template-rows:auto auto 1fr;gap:18px 28px;margin:30px 0 6px;align-items:start}
+.nb-bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#17408b;color:#fff;border-radius:18px;padding:16px 30px 16px 22px}
+.nb-head{display:flex;align-items:center;gap:20px}
+.nb-lg{flex:none;width:92px;height:92px;border-radius:18px;background:#fff;display:grid;place-items:center}
+.nb-head h1{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:72px;line-height:1;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.nb-tabs{display:flex;gap:30px;border:0;align-self:center;overflow-x:auto;scrollbar-width:none;padding-top:4px}
+.nb-tabs button{font-size:22px;color:#ffffffa6;padding:0 0 9px;border-bottom:3px solid transparent;flex:none}
+.nb-tabs button:hover{color:#fff}
+.nb-tabs button.on{color:#fff;border-color:#fff}
+.nb-panel{scroll-margin-top:70px}
+.nb-news{align-items:stretch;gap:14px}
+.nb-nc{display:flex;flex-direction:column;min-height:0}
+.nb-nc .im{flex:1;min-height:70px;aspect-ratio:auto}
+.nb-nc .tx{flex:none}
+.nb-si .nm{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;line-height:1.2;color:#222}
+.nb-si .nm:hover{text-decoration:underline}
+.nb-ring{overflow:hidden}
+.nb-face{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.nb-vs{position:relative}
+.nb-vs .sp-shorts{gap:14px;padding-top:2px}
+.nb-vs .sp-sh{flex:0 0 calc((100% - 14px)/2);aspect-ratio:9/15}
+.nb-vs .sp-sh h4{font-size:17px;margin:6px 0 0}
+.nb-vs .sp-sh .cap{left:14px;right:14px;bottom:14px}
+.nb-vs .sp-sh p{display:none}
+.nb-vs .sp-sarr.l{left:6px}.nb-vs .sp-sarr.r{right:6px}
+/* footer (Fox Sports düzenine yakın) */
+.nbf .nbf-top{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-bottom:34px;border-bottom:1px solid #ffffff1f;margin-bottom:34px}
+.nbf .nbf-top p{max-width:420px;margin-top:10px}
+.nbf .nbf-cols{display:grid;grid-template-columns:1.1fr 1.2fr .9fr 1.3fr;gap:40px;padding-bottom:36px}
+.nbf h5{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:17px;font-weight:700;letter-spacing:.03em;margin-bottom:16px}
+.nbf h5::before{display:none}
+.nbf ul{gap:14px}
+.nbf li a{display:flex;align-items:center;gap:10px;color:#cbd0da;font-size:13.5px}
+.nbf li a:hover{color:#fff}
+.nbf .lgc{flex:none;width:24px;height:24px;border-radius:6px;background:#fff;display:grid;place-items:center}
+.nbf .ico{flex:none;width:24px;height:24px;border-radius:6px;background:#ffffff1a;display:grid;place-items:center}
+.nbf .ico svg{width:13px;height:13px;fill:#fff}
+.nbf .nbf-bot{display:flex;justify-content:space-between;gap:40px;padding:6px 0 34px;border-top:1px solid #ffffff1f;padding-top:28px}
+.nbf .nbf-legal{max-width:560px;font-size:12px;line-height:1.6;color:#8b93a3}
+.nbf .nbf-legal a{color:#cbd0da}
+.nbf .nbf-soc{display:flex;gap:26px;margin-top:22px}
+.nbf .nbf-soc a{width:28px;height:28px;display:grid;place-items:center;color:#fff}
+.nbf .nbf-soc svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nbf .nbf-lk{display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-size:12px;color:#cbd0da}
+.nbf .nbf-lk div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 18px}
+.nbf .nbf-lk a:hover{color:#fff}
+@media(max-width:1100px){
+  .nb-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "slider" "panel" "news";grid-template-rows:auto;gap:16px}
+  .nb-news{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nb-nc .im{flex:none;aspect-ratio:16/10}
+  .nbf .nbf-cols{grid-template-columns:1fr 1fr}
+  .nbf .nbf-bot,.nbf .nbf-top{flex-direction:column;align-items:flex-start}
+  .nbf .nbf-lk{align-items:flex-start}.nbf .nbf-lk div{justify-content:flex-start}
+}
+@media(max-width:768px){
+  .nb-bar{flex-wrap:wrap;gap:12px;padding:14px 16px 0}
+  .nb-lg{width:64px;height:64px;border-radius:14px}
+  .nb-head{gap:14px}
+  .nb-head h1{font-size:48px}
+  .nb-tabs{width:100%;gap:22px}
+  .nb-tabs button{font-size:19px}
+  .nb-sc{grid-template-columns:1fr}
+  .nb-vs .sp-sh{flex-basis:calc((100% - 14px)/2)}
+  .nbf .nbf-cols{grid-template-columns:1fr;gap:28px}
+  .nbf .nbf-soc{gap:20px}
+}
+
+
+/* ===== NBA page v3 ===== */
+/* mavi bant: tam genişlik */
+.nb-band{margin-top:22px;background:#1d428a;color:#fff}
+.nb-band .nb-bi{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding-top:18px;padding-bottom:0}
+.nb-band .nb-head{display:flex;align-items:center;gap:22px;padding-bottom:18px}
+.nb-band .nb-lg{flex:none;width:116px;height:116px;border-radius:24px;background:#fff;display:grid;place-items:center}
+.nb-band .nb-head h1{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:92px;line-height:.9;font-weight:700;letter-spacing:.01em;text-transform:uppercase;color:#fff}
+.nb-band .nb-tabs{display:flex;gap:30px;border:0;padding:0;align-self:flex-end;overflow-x:auto;scrollbar-width:none}
+.nb-band .nb-tabs::-webkit-scrollbar{display:none}
+.nb-band .nb-tabs button{font-size:22px;color:#ffffffb3;padding:0 0 16px;border-bottom:4px solid transparent;flex:none}
+.nb-band .nb-tabs button:hover{color:#fff}
+.nb-band .nb-tabs button.on{color:#fff;border-color:#fff}
+
+/* ana grid: panel biraz daha dar, manşetten daha uzak */
+.nb-main{grid-template-columns:minmax(0,790px) minmax(380px,460px);grid-template-areas:"slider panel" "news panel";grid-template-rows:auto 1fr;justify-content:space-between;gap:18px 28px;margin:26px 0 6px}
+.nb-fill{grid-area:news;display:flex;flex-direction:column;gap:14px;min-width:0}
+.nb-fill .nb-news{grid-area:auto}
+.nb-port{display:grid;gap:14px;min-height:0}
+.nb-pc{position:relative;display:block;min-height:0;border-radius:14px;overflow:hidden;color:#fff;background:#12151c}
+.nb-pc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0007 38%,#0000 70%)}
+.nb-pc .sp-photo img.sp-img{transition:transform .5s}
+.nb-pc:hover .sp-photo img.sp-img{transform:scale(1.05)}
+.nb-pc .cap{position:absolute;z-index:2;left:14px;right:14px;bottom:14px}
+.nb-pc small{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--red);color:#fff;padding:3px 7px;border-radius:4px;margin-bottom:7px}
+.nb-pc h4{font-size:15px;line-height:1.22;font-weight:700}
+
+/* sağ panel: bir tık küçük */
+.nb-ph{font-size:26px;margin:0 0 12px}
+.nb-sub{font-size:14px;padding-bottom:7px}
+.nb-seg{margin-bottom:10px}
+.nb-seg button{font-size:14px;padding:5px 16px}
+.nb-tbl{min-width:420px}
+.nb-tr{grid-template-columns:18px minmax(0,1fr) 42px 40px 34px 38px 38px 36px 34px;gap:4px;height:40px;font-size:12px}
+.nb-tr.h{height:30px;font-size:12px}
+.nb-tr .tm{font-size:13.5px;gap:8px}
+.nb-sg{gap:0 22px}
+.nb-si{padding:12px 0 14px}
+.nb-si .lb{font-size:13px;margin-bottom:8px}
+.nb-si .bd{gap:10px}
+.nb-ring{width:46px;height:46px}
+.nb-si .nm{font-size:12px;gap:6px}
+.nb-si .nm a:hover{text-decoration:underline}
+.nb-si .nm .tl{display:inline-flex;flex:none}
+.nb-si .v{font-size:38px}
+.nb-si .v small{font-size:10px}
+.nb-tg{gap:2px 8px}
+.nb-tg a{padding:8px 6px;font-size:13px;gap:8px}
+
+/* videolar: dikey */
+.nb-vs .sp-sh{aspect-ratio:9/16}
+
+/* SCORES (Fox Sports düzeni) */
+.nb-ds{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.nb-ds::-webkit-scrollbar{display:none}
+.nb-ds button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #d9dce2;color:#111;font-size:12px;font-weight:600;white-space:nowrap;transition:.15s}
+.nb-ds button:hover{background:#f3f4f6}
+.nb-ds button.on{background:#e3e5e9;border-color:#d1d4da}
+.nb-ds button.cal{padding:7px 10px;gap:3px}
+.nb-ds button svg{width:14px;height:14px;stroke:#444;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nb-ds button.cal svg+svg{width:10px;height:10px}
+.nb-dh{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;padding:2px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.nb-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nb-gc{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 10px 8px;background:#fff;transition:box-shadow .15s}
+.nb-gc:hover{box-shadow:0 4px 14px #0000001a}
+.nb-gc .mn{display:grid;grid-template-columns:minmax(0,1fr) 54px;align-items:stretch}
+.nb-gc .tl{display:flex;flex-direction:column;gap:8px;min-width:0;padding-right:8px}
+.nb-gc .tr{display:flex;align-items:center;gap:6px;min-width:0}
+.nb-gc .tm{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.nb-gc .n{min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-gc .n sup{font-size:8.5px;font-weight:600;color:#8d9099;margin-left:3px;vertical-align:top;position:relative;top:-1px}
+.nb-gc .tm:hover .n{text-decoration:underline}
+.nb-gc .tr b{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:21px;line-height:1;font-weight:700;min-width:24px;text-align:right}
+.nb-gc .tr.lose .n,.nb-gc .tr.lose b{color:#8d9099;font-weight:600}
+.nb-gc .st{border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.03em;color:#6b7280;line-height:1.25}
+.nb-gc .st.live{color:var(--red)}
+.nb-gc .st small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8.5px;font-weight:600;color:#9aa0ab;margin-top:2px;letter-spacing:0}
+.nb-gc .od{display:flex;gap:10px;font-size:9.5px;font-weight:600;color:#8d9099;letter-spacing:.02em}
+
+/* SCHEDULE (Fox Sports düzeni) */
+.nb-sd{margin-bottom:4px}
+.nb-day{font-size:19px;margin:14px 0 8px}
+.nb-str{display:grid;grid-template-columns:136px 62px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line);font-size:12px}
+.nb-str.h{background:#f1f2f4;padding:6px 8px;border-bottom:0;color:#6b7280;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nb-str .mu{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;min-width:0}
+.nb-str .mu i{font-style:normal;font-weight:600;color:#8d9099;margin:0 2px}
+.nb-str .mu:hover b{text-decoration:underline}
+.nb-str .stt{font-size:12px;font-weight:700;line-height:1.25}
+.nb-str .stt small,.nb-str .loc small{display:block;font-size:10px;font-weight:600;color:#8d9099}
+.nb-str .loc{font-size:11.5px;font-weight:600;line-height:1.3;min-width:0}
+
+/* FOOTER (Fox Sports düzeni: açık renk) */
+.sp .sp-foot.nbf{background:#fff;color:#111;margin-top:56px;padding-top:0;border-top:1px solid var(--line)}
+.sp .sp-foot.nbf .nbf-cols{grid-template-columns:1fr 1.2fr .9fr 1.2fr;gap:36px;padding:30px 0 26px}
+.sp .sp-foot.nbf h5{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:15px;font-weight:700;letter-spacing:.01em;color:#111;text-transform:uppercase;margin-bottom:14px}
+.sp .sp-foot.nbf ul{gap:12px}
+.sp .sp-foot.nbf li a{display:flex;align-items:center;gap:10px;color:#111;font-size:13px;font-weight:500}
+.sp .sp-foot.nbf li a:hover{color:var(--red);padding-left:0}
+.sp .sp-foot.nbf .lgc{width:22px;height:22px;background:none;border-radius:0}
+.sp .sp-foot.nbf .ico{width:22px;height:22px;border-radius:5px;background:#111}
+.sp .sp-foot.nbf .ico svg{width:12px;height:12px;fill:#fff}
+.sp .sp-foot.nbf .nbf-bot{border-top:0;padding:0 0 28px;gap:40px}
+.sp .sp-foot.nbf .nbf-legal{max-width:600px;font-size:11.5px;line-height:1.5;color:#6b7280}
+.sp .sp-foot.nbf .nbf-legal a{color:#111}
+.sp .sp-foot.nbf .nbf-legal a:hover{text-decoration:underline}
+.sp .sp-foot.nbf .nbf-soc{gap:30px;margin-top:20px}
+.sp .sp-foot.nbf .nbf-soc a{width:26px;height:26px;border-radius:6px;background:#6b7280;color:#fff}
+.sp .sp-foot.nbf .nbf-soc a:hover{background:#111}
+.sp .sp-foot.nbf .nbf-soc svg{width:15px;height:15px}
+.sp .sp-foot.nbf .nbf-lk{gap:12px;font-size:11.5px;color:#111}
+.sp .sp-foot.nbf .nbf-lk a:hover{color:var(--red)}
+
+@media(max-width:1100px){
+  .nb-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"slider" "panel" "news";grid-template-rows:auto;justify-content:normal;gap:16px}
+  .nb-fill{display:block}
+  .nb-band .nb-head h1{font-size:72px}
+  .nb-band .nb-lg{width:96px;height:96px}
+}
+@media(max-width:768px){
+  .nb-band .nb-bi{flex-wrap:wrap;gap:6px;padding-top:14px}
+  .nb-band .nb-head{gap:14px;padding-bottom:10px}
+  .nb-band .nb-lg{width:68px;height:68px;border-radius:16px}
+  .nb-band .nb-head h1{font-size:52px}
+  .nb-band .nb-tabs{width:100%;gap:22px}
+  .nb-band .nb-tabs button{font-size:19px;padding-bottom:12px}
+  .nb-sc{grid-template-columns:1fr}
+  .sp .sp-foot.nbf .nbf-cols{grid-template-columns:1fr 1fr;gap:26px}
+}
+@media(max-width:520px){
+  .sp .sp-foot.nbf .nbf-cols{grid-template-columns:1fr}
+  .nb-str{grid-template-columns:118px 56px minmax(0,1fr)}
 }
 
 `;
@@ -1152,9 +1336,29 @@ const SCHED: G[][] = [
   [["01:30", "pacers", "magic", "Prime Video"], ["03:00", "nets", "bulls", "NBA TV"], ["04:30", "blazers", "grizzlies", "NBA TV"]],
 ];
 /* dün oynanan maçlar: [deplasman, skor, ev sahibi, skor] */
-const RESULTS: [string, number, string, number][] = [
+const RESULTS: [string, number, string, number, boolean?][] = [
   ["knicks", 104, "celtics", 112], ["nuggets", 118, "lakers", 109], ["bucks", 99, "heat", 101], ["spurs", 121, "thunder", 117],
+  ["jazz", 113, "pelicans", 120, true], ["pacers", 107, "grizzlies", 103], ["hornets", 104, "nets", 114],
 ];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın salonu */
+const ARENA: Record<string, [string, string]> = {
+  hawks: ["State Farm Arena", "Atlanta, GA"], celtics: ["TD Garden", "Boston, MA"], nets: ["Barclays Center", "Brooklyn, NY"],
+  hornets: ["Spectrum Center", "Charlotte, NC"], bulls: ["United Center", "Chicago, IL"], cavs: ["Rocket Arena", "Cleveland, OH"],
+  pistons: ["Little Caesars Arena", "Detroit, MI"], pacers: ["Gainbridge Fieldhouse", "Indianapolis, IN"], heat: ["Kaseya Center", "Miami, FL"],
+  bucks: ["Fiserv Forum", "Milwaukee, WI"], knicks: ["Madison Square Garden", "New York, NY"], magic: ["Kia Center", "Orlando, FL"],
+  sixers: ["Xfinity Mobile Arena", "Philadelphia, PA"], raptors: ["Scotiabank Arena", "Toronto, ON"], wizards: ["Capital One Arena", "Washington, DC"],
+  mavs: ["American Airlines Center", "Dallas, TX"], nuggets: ["Ball Arena", "Denver, CO"], warriors: ["Chase Center", "San Francisco, CA"],
+  rockets: ["Toyota Center", "Houston, TX"], clippers: ["Intuit Dome", "Inglewood, CA"], lakers: ["Crypto.com Arena", "Los Angeles, CA"],
+  grizzlies: ["FedExForum", "Memphis, TN"], wolves: ["Target Center", "Minneapolis, MN"], pelicans: ["Smoothie King Center", "New Orleans, LA"],
+  thunder: ["Paycom Center", "Oklahoma City, OK"], suns: ["Mortgage Matchup Center", "Phoenix, AZ"], blazers: ["Moda Center", "Portland, OR"],
+  kings: ["Golden 1 Center", "Sacramento, CA"], spurs: ["Frost Bank Center", "San Antonio, TX"], jazz: ["Delta Center", "Salt Lake City, UT"],
+};
+/* "01:00" -> "1:00AM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
 /* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. */
 const LIVE: { h: string; a: string; s: string; m: string }[] = [
   { h: "knicks", a: "celtics", s: "58 - 61", m: "Q2 03:12" },
@@ -1178,14 +1382,27 @@ const SLIDES_NBA = [
 ];
 const NW_SP: Sport = {
   k: "news", name: "", kind: "basketball", chips: [], items: [],
-  imgs: ["cm:Anthony Davis", "cm:Paolo Banchero", "cm:Tyrese Haliburton", "cm:Jalen Brunson"],
-  alt: ["cm:Kyrie Irving", "cm:Paul George", "cm:Bam Adebayo", "cm:Cade Cunningham"],
+  imgs: ["cm:Anthony Davis", "cm:Paolo Banchero", "cm:Tyrese Haliburton", "cm:Jalen Brunson", "cm:Kyrie Irving", "cm:Paul George", "cm:Bam Adebayo", "cm:Cade Cunningham", "cm:Scottie Barnes", "cm:Chet Holmgren", "cm:Franz Wagner", "cm:Jalen Williams", "cm:Evan Mobley", "cm:De'Aaron Fox", "cm:Tyrese Maxey", "cm:Domantas Sabonis"],
+  alt: ["cm:Karl-Anthony Towns", "cm:Jrue Holiday", "cm:Mikal Bridges", "cm:Derrick White"],
 };
-const NEWS_NBA = [
+/* slider altındaki haber havuzu: sağ panel uzadıkça daha fazlası otomatik gösterilir (4'erli satırlar, en fazla 16) */
+const NEWS_NBA: [string, string][] = [
   ["Lakers", "Anthony Davis Anchors the Defense in a Gritty Road Win"],
   ["Magic", "Banchero Leads a Late Rally to Keep Orlando in the Playoff Hunt"],
   ["Pacers", "Haliburton Dishes Out a Season-High Night of Assists"],
   ["Knicks", "Brunson Hits the Game Winner in a Packed Madison Square Garden"],
+  ["Nets", "Irving Finds His Rhythm in a High-Scoring Home Win"],
+  ["Clippers", "George Fills the Stat Sheet as L.A. Stretches Its Streak"],
+  ["Heat", "Adebayo Controls the Paint in a Defensive Showcase"],
+  ["Pistons", "Cunningham Runs the Offense to Perfection in a Statement Win"],
+  ["Raptors", "Barnes Posts a Triple-Double to Lift Toronto"],
+  ["Thunder", "Holmgren Protects the Rim as Oklahoma City Stays Hot"],
+  ["Magic", "Wagner Scores a Career Night in a Close Finish"],
+  ["Thunder", "Williams Makes the Difference Off the Bench in a Tight Game"],
+  ["Cavaliers", "Mobley Anchors a Stifling Defense in a Home Win"],
+  ["Spurs", "Fox Speeds Up the Tempo as San Antonio Pulls Away"],
+  ["76ers", "Maxey Lights It Up From Deep in a Comeback Victory"],
+  ["Kings", "Sabonis Keeps Piling Up Rebounds in Another Double-Double"],
 ];
 const SH_SP: Sport = {
   k: "shorts", name: "", kind: "basketball", chips: [], items: [],
@@ -1202,15 +1419,70 @@ const SHORTS_NBA: [string, string, string, string][] = [
   ["TRANSITION", "Fast-Break Fireworks: Full-Court Plays That Lit Up the Arena", "End-to-end action.", "0:38"],
   ["ROOKIES", "Rookie Class Rising: The Plays Everyone Is Talking About", "The new generation.", "0:44"],
 ];
+/* manşet altındaki boşluğu dolduran DİKEY görsel kartları (sağ panel kısa/uzun oldukça otomatik girer) */
+const PT_SP: Sport = {
+  k: "portrait", name: "", kind: "basketball", chips: [], items: [],
+  imgs: ["cm:Anthony Edwards", "cm:Victor Wembanyama", "cm:Jaylen Brown", "cm:Devin Booker"],
+  alt: ["cm:Donovan Mitchell", "cm:Tyrese Haliburton", "cm:Kawhi Leonard"],
+};
+const PORT_NBA: [string, string][] = [
+  ["SPOTLIGHT", "Edwards Is Playing the Best Basketball of His Career"],
+  ["RISING", "Wembanyama Keeps Rewriting the Defensive Record Book"],
+  ["FEATURE", "Brown Leads Boston Through a Tough Road Stretch"],
+  ["PROFILE", "Booker Is Back in an All-Star Groove in Phoenix"],
+];
 const VD_SP: Sport = {
   k: "videos", name: "", kind: "basketball", chips: [], items: [],
-  imgs: ["cm:LeBron James", "cm:Stephen Curry", "cm:Jayson Tatum", "cm:Nikola Jokić"],
-  alt: ["cm:Joel Embiid", "cm:Kevin Durant"],
+  imgs: ["cm:LeBron James", "cm:Stephen Curry", "cm:Jayson Tatum", "cm:Nikola Jokić", "cm:Joel Embiid", "cm:Kevin Durant", "cm:Giannis Antetokounmpo", "cm:Luka Dončić"],
+  alt: ["cm:Jimmy Butler", "cm:Kawhi Leonard", "cm:Devin Booker"],
 };
-const VIDEOS_NBA: [string, string][] = [
-  ["Game Recap: Lakers vs Nuggets in 5 Minutes", "5:12"], ["Top 10 Plays of the Night", "3:47"],
-  ["Inside the Locker Room After the Big Win", "6:05"], ["Press Conference: Coach Breaks Down the Rotation", "4:20"],
+const VIDEOS_NBA: [string, string, string][] = [
+  ["RECAP", "Lakers vs Nuggets in 5 Minutes", "5:12"], ["TOP 10", "Top 10 Plays of the Night", "3:47"],
+  ["INSIDE", "Inside the Locker Room After the Big Win", "6:05"], ["PRESSER", "Coach Breaks Down the Rotation", "4:20"],
+  ["HIGHLIGHTS", "Curry From Deep: Every Three From the Night", "2:58"], ["MIXTAPE", "Jokić Passing Clinic: The Best Dimes", "3:21"],
+  ["DEFENSE", "Rim Protectors: Blocks of the Week", "2:35"], ["DUNKS", "Posters and Slams From Around the League", "2:49"],
 ];
+/* oyuncu fotoğrafı için Wikipedia sayfa adı (yoksa isimden üretilir) ve oyuncu sayfası adresi */
+const PLAYER_WIKI: Record<string, string> = { "Luka Doncic": "Luka_Dončić", "Darius Acuff Jr.": "Darius_Acuff_Jr." };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/nba/players/${slugOf(name)}`;
+
+/* --- Scores (Fox Sports düzeni): gün şeridi + maç kartları --- */
+type GameCard = { st: "final" | "live" | "sched"; a: string; h: string; as?: number; hs?: number; note: string; tv?: string; ot?: boolean };
+const recOf = (k: string) => {
+  const r = [...EAST, ...WEST].find((x) => x[0] === k);
+  return r ? `${r[1]}-${r[2]}` : "";
+};
+const winPct = (k: string) => {
+  const r = [...EAST, ...WEST].find((x) => x[0] === k);
+  return r ? r[1] / (r[1] + r[2]) : 0.5;
+};
+/* Bahis satırı (ör. "ATL -1.5 / UNDER 229.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.a + g.h;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = winPct(g.a) > winPct(g.h) ? g.a : g.h;
+  const spread = (((x % 23) + 2) / 2).toFixed(1);
+  const total = (214 + (x % 31) + 0.5).toFixed(1);
+  return [`${NT[fav].s} -${spread}`, `${x % 2 ? "OVER" : "UNDER"} ${total}`];
+};
+const SHORT_N: Record<string, string> = { "Trail Blazers": "Blazers", Timberwolves: "Wolves" };
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, a: r[0], as: r[1], h: r[2], hs: r[3], ot: Boolean(r[4]), note: "FINAL" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[2] && m.a === g[1]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, a: g[1], h: g[2], as, hs, note: lv.m };
+    }
+    return { st: "sched" as const, a: g[1], h: g[2], note: g[0], tv: g[3] };
+  });
+};
 
 /* --- 5'li haber blokları (ana sayfadaki SportBlock ile aynı) --- */
 const NBA_BLOCKS: Sport[] = [
@@ -1255,6 +1527,24 @@ const NBA_BLOCKS: Sport[] = [
 /* =========================================================
    PAGE – NBA kategori sayfası
    ========================================================= */
+function Face({ title, team }: { title: string; team: NbaTeam }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [bad, setBad] = useState(false);
+  useEffect(() => {
+    let off = false;
+    wikiPhoto(title).then((u) => {
+      if (off) return;
+      if (u.length) setSrc(u[u.length - 1]);
+      else setBad(true);
+    });
+    return () => {
+      off = true;
+    };
+  }, [title]);
+  if (!src || bad) return <Logo item={team} size={36} />;
+  return <img className="nb-face" src={src} alt="" onError={() => setBad(true)} loading="lazy" />;
+}
+
 const TV_ICON = (
   <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>
 );
@@ -1268,6 +1558,20 @@ export default function NbaPage() {
   /* tarih etiketleri (istemcide hesaplanır) */
   const [days, setDays] = useState<string[]>(["Today", "Tomorrow", "", ""]);
   useEffect(() => setDays([0, 1, 2, 3].map(dayLabel)), []);
+  /* scores: gün şeridi (-3 ... +3) */
+  const [scDay, setScDay] = useState(3);
+  const [scDays, setScDays] = useState<{ p: string; h: string }[]>(() => [-3, -2, -1, 0, 1, 2, 3].map(() => ({ p: "", h: "" })));
+  useEffect(() => {
+    setScDays(
+      [-3, -2, -1, 0, 1, 2, 3].map((off) => {
+        const d = new Date();
+        d.setDate(d.getDate() + off);
+        const t = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        return { p: off === -1 ? "Yesterday" : off === 0 ? "Today" : off === 1 ? "Tomorrow" : t, h: t };
+      })
+    );
+  }, []);
+  const scGames = gamesFor(scDay);
 
   /* sekmeler / panel */
   const [tab, setTab] = useState<Tab>("STANDINGS");
@@ -1327,6 +1631,7 @@ export default function NbaPage() {
   /* görseller */
   const slImgs = useBlockImages(SL_SP, true);
   const nwImgs = useBlockImages(NW_SP, true);
+  const ptImgs = useBlockImages(PT_SP, true);
   const vdImgs = useBlockImages(VD_SP, tab === "VIDEOS");
   const shSecRef = useRef<HTMLDivElement>(null);
   const shSeen = useInView(shSecRef);
@@ -1359,34 +1664,98 @@ export default function NbaPage() {
 
   const teamLink = (k: string) => `/sports/nba/${k}`;
 
+  /* videolar (dikey kartlar, oklarla kayar) */
+  const vidRef = useRef<HTMLDivElement>(null);
+  const [vEdge, setVEdge] = useState({ l: false, r: true });
+  const syncVid = () => {
+    const el = vidRef.current;
+    if (!el) return;
+    setVEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  };
+  const slideVid = (dir: number) => {
+    const el = vidRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
+  };
+  useEffect(() => {
+    if (tab === "VIDEOS") setTimeout(syncVid, 60);
+  }, [tab]);
+
+  /* slider altı haber alanı: sağ panelin yüksekliğine göre satır sayısı */
+  const panelRef = useRef<HTMLDivElement>(null);
+  const newsRef = useRef<HTMLDivElement>(null);
+  const [newsFit, setNewsFit] = useState<{ rows: number; cols: number; h: number | null; pH: number; pCols: number }>({ rows: 1, cols: 4, h: null, pH: 0, pCols: 4 });
+  /* Boşluk çözümü: sağ panelin yüksekliği ölçülür. Kalan alan, "normal haber satırları + dikey görsel şeridi"
+     kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
+  const fitNews = () => {
+    const p = panelRef.current, n = newsRef.current;
+    if (!p || !n) return;
+    if (window.innerWidth <= 1100) {
+      setNewsFit((o) => (o.h === null && o.cols === 2 ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4 }));
+      return;
+    }
+    const ROW = 200, GAP = 14, PMIN = 230, PMAX = 380;
+    const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
+    const A = Math.round(Math.max(avail, ROW));
+    const full = Math.max(0, Math.min(4, Math.floor((A + GAP) / (ROW + GAP))));
+    let rows = Math.max(1, full), pH = 0;
+    for (let r = full; r >= 0; r--) {
+      const used = r ? r * ROW + (r - 1) * GAP + GAP : 0;
+      const ph = A - used;
+      if (ph >= PMIN && ph <= PMAX) { rows = r; pH = ph; break; }
+    }
+    const pCols = pH / 187 > 1.55 ? 3 : 4;
+    setNewsFit((o) => (o.rows === rows && o.h === A && o.pH === pH && o.cols === 4 && o.pCols === pCols ? o : { rows, cols: 4, h: A, pH, pCols }));
+  };
+  useEffect(() => {
+    fitNews();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitNews) : null;
+    if (ro && panelRef.current) ro.observe(panelRef.current);
+    window.addEventListener("resize", fitNews);
+    const t = setTimeout(fitNews, 500);
+    return () => {
+      ro && ro.disconnect();
+      clearTimeout(t);
+      window.removeEventListener("resize", fitNews);
+    };
+  }, []);
+  const pickTab = (t: Tab) => {
+    setTab(t);
+    if (typeof window !== "undefined" && window.innerWidth <= 1100) setTimeout(() => panelRef.current && panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+
   /* standings */
   const rows = conf === "E" ? EAST : WEST;
   const lead = rows[0];
 
   /* paneller */
-  const gameRow = (g: G, i: number) => (
-    <a key={i} className="nb-gm" href="#">
-      <div className="s"><Logo item={NT[g[1]]} size={30} /><span>{NT[g[1]].n}</span></div>
-      <div className="c">{g[0]}<small>{TV_ICON}{g[3]}</small></div>
-      <div className="s"><span>{NT[g[2]].n}</span><Logo item={NT[g[2]]} size={30} /></div>
-    </a>
-  );
   const statBlock = (title: string, items: StatItem[], isTeam: boolean) => (
     <>
-      <div className="nb-sub" style={{ marginTop: isTeam ? 26 : 0 }}>{title}</div>
+      <div className="nb-sub" style={{ marginTop: isTeam ? 22 : 0 }}>{title}</div>
       <div className="nb-sg">
-        {items.map((s, i) => (
-          <div key={i} className="nb-si">
-            <div className="lb">{s[0]} ›</div>
-            <div className="bd">
-              <span className="nb-ring"><Logo item={NT[s[2]]} size={36} /></span>
-              <div>
-                <div className="nm">{isTeam ? NT[s[2]].n : `${s[1]} · ${NT[s[2]].s}`}</div>
-                <div className="v">{s[3]}<small>{s[4]}</small></div>
+        {items.map((s, i) => {
+          const href = isTeam ? teamLink(s[2]) : playerLink(s[1]);
+          return (
+            <div key={i} className="nb-si">
+              <div className="lb">{s[0]} ›</div>
+              <div className="bd">
+                <a className="nb-ring" href={href} aria-label={isTeam ? NT[s[2]].n : s[1]}>
+                  {isTeam ? <Logo item={NT[s[2]]} size={32} /> : <Face title={wikiOf(s[1])} team={NT[s[2]]} />}
+                </a>
+                <div className="nbx">
+                  {isTeam ? (
+                    <a className="nm" href={href}>{NT[s[2]].n}</a>
+                  ) : (
+                    <div className="nm">
+                      <a href={href}>{s[1]}</a>
+                      <a className="tl" href={teamLink(s[2])} aria-label={NT[s[2]].n} title={NT[s[2]].n}><Logo item={NT[s[2]]} size={20} /></a>
+                    </div>
+                  )}
+                  <div className="v">{s[3]}<small>{s[4]}</small></div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
@@ -1473,23 +1842,25 @@ export default function NbaPage() {
         </div>
       </section>
 
-      <main className="sp-wrap">
-        <div className="nb-main">
-          {/* NBA logosu + başlık */}
+      {/* NBA MAVİ BANT – tam genişlik: sol tarafta büyük logo + beyaz NBA yazısı, sağda sekmeler */}
+      <section className="nb-band">
+        <div className="sp-wrap nb-bi">
           <div className="nb-head">
-            <Logo item={L.nba} size={56} />
+            <span className="nb-lg"><Logo item={L.nba} size={88} /></span>
             <h1>NBA</h1>
           </div>
-
-          {/* butonlar */}
           <div className="nb-tabs" role="tablist">
             {TABS.map((t) => (
-              <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => setTab(t)}>
+              <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => pickTab(t)}>
                 {t}
               </button>
             ))}
           </div>
+        </div>
+      </section>
 
+      <main className="sp-wrap">
+        <div className="nb-main">
           {/* manşet slider (790 x 430) */}
           <div
             className="nb-slider"
@@ -1525,19 +1896,47 @@ export default function NbaPage() {
             </div>
           </div>
 
-          {/* slider altı küçük haberler */}
-          <div className="nb-news">
-            {NEWS_NBA.map((n, i) => (
-              <a key={i} className="nb-nc" href="#">
-                <div className="im">{pic(nwImgs, i, NW_SP, i + 2)}</div>
-                <small>{n[0]}</small>
-                <h4>{n[1]}</h4>
-              </a>
-            ))}
+          {/* slider altı alan: normal haber satırları + gerekirse DİKEY görsel şeridi (boşluk kalmaz) */}
+          <div className="nb-fill" ref={newsRef} style={newsFit.h ? { height: newsFit.h } : undefined}>
+            {newsFit.rows > 0 && (
+              <div
+                className="nb-news"
+                style={
+                  newsFit.h
+                    ? newsFit.pH > 0
+                      ? { height: newsFit.rows * 200 + (newsFit.rows - 1) * 14, gridTemplateRows: `repeat(${newsFit.rows}, minmax(0, 1fr))` }
+                      : { flex: 1, minHeight: 0, gridTemplateRows: `repeat(${newsFit.rows}, minmax(0, 1fr))` }
+                    : undefined
+                }
+              >
+                {NEWS_NBA.slice(0, newsFit.rows * newsFit.cols).map((n, i) => (
+                  <a key={i} className="nb-nc" href="#">
+                    <div className="im">{pic(nwImgs, i, NW_SP, i + 2)}</div>
+                    <div className="tx">
+                      <small>{n[0]}</small>
+                      <h4>{n[1]}</h4>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+            {newsFit.pH > 0 && (
+              <div className="nb-port" style={{ height: newsFit.pH, gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
+                {PORT_NBA.slice(0, newsFit.pCols).map((n, i) => (
+                  <a key={i} className="nb-pc" href="#">
+                    {pic(ptImgs, i, PT_SP, i + 7)}
+                    <div className="cap">
+                      <small>{n[0]}</small>
+                      <h4>{n[1]}</h4>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* sağ panel: seçilen butona göre açılır / kapanır */}
-          <div className="nb-panel">
+          <div className="nb-panel" ref={panelRef}>
             {tab === "STANDINGS" && (
               <>
                 <h2 className="nb-ph">2026-27 NBA Standings</h2>
@@ -1551,7 +1950,7 @@ export default function NbaPage() {
                     {rows.map((r, i) => (
                       <div key={r[0]} className={"nb-tr" + (i === 9 ? " cut" : "")}>
                         <span>{i + 1}</span>
-                        <div className="tm"><Logo item={NT[r[0]]} size={30} /><a href={teamLink(r[0])}>{NT[r[0]].n}</a></div>
+                        <div className="tm"><Logo item={NT[r[0]]} size={26} /><a href={teamLink(r[0])}>{NT[r[0]].n}</a></div>
                         <b>{r[1]}-{r[2]}</b>
                         <span>{pct(r[1], r[2])}</span>
                         <span>{gbOf(lead, r)}</span>
@@ -1577,9 +1976,24 @@ export default function NbaPage() {
               <>
                 <h2 className="nb-ph">NBA Schedule</h2>
                 {SCHED.map((day, di) => (
-                  <div key={di}>
-                    <div className="nb-day">{di === 0 ? "Today" : di === 1 ? "Tomorrow" : days[di] || "Upcoming"}<small>{days[di]}</small></div>
-                    {day.length === 0 ? <div className="nb-empty">No games scheduled.</div> : day.map((g, i) => gameRow(g, i))}
+                  <div key={di} className="nb-sd">
+                    <div className="nb-day">{days[di] || (di === 0 ? "Today" : di === 1 ? "Tomorrow" : "Upcoming")}{di < 2 && <small>{di === 0 ? "Today" : "Tomorrow"}</small>}</div>
+                    {day.length === 0 ? (
+                      <div className="nb-empty">No games scheduled.</div>
+                    ) : (
+                      <div className="nb-stb">
+                        <div className="nb-str h"><span>Matchup</span><span>Status</span><span>Location</span></div>
+                        {day.map((g, i) => (
+                          <div key={i} className="nb-str">
+                            <a className="mu" href="#">
+                              <Logo item={NT[g[1]]} size={24} /><b>{NT[g[1]].s}</b><i>@</i><Logo item={NT[g[2]]} size={24} /><b>{NT[g[2]].s}</b>
+                            </a>
+                            <div className="stt">{t12(g[0])}<small>{g[3]}</small></div>
+                            <div className="loc">{ARENA[g[2]][0]}<small>{ARENA[g[2]][1]}</small></div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </>
@@ -1588,43 +2002,82 @@ export default function NbaPage() {
             {tab === "SCORES" && (
               <>
                 <h2 className="nb-ph">NBA Scores</h2>
-                {LIVE.length > 0 && (
-                  <>
-                    <div className="nb-day">Live Now<small>{days[0]}</small></div>
-                    {LIVE.map((m, i) => (
-                      <a key={i} className="nb-gm" href="#">
-                        <div className="s"><Logo item={NT[m.a]} size={30} /><span>{NT[m.a].n}</span></div>
-                        <div className="c" style={{ color: "var(--red)" }}>{m.s}<small style={{ color: "var(--red)" }}>{m.m}</small></div>
-                        <div className="s"><span>{NT[m.h].n}</span><Logo item={NT[m.h]} size={30} /></div>
-                      </a>
-                    ))}
-                  </>
+                <div className="nb-ds">
+                  <button type="button" className="cal" aria-label="Choose date">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+                  </button>
+                  {scDays.map((d, i) => (
+                    <button key={i} type="button" className={i === scDay ? "on" : ""} onClick={() => setScDay(i)}>{d.p}</button>
+                  ))}
+                </div>
+                <div className="nb-dh">{scDays[scDay].h}</div>
+                {scGames.length === 0 ? (
+                  <div className="nb-empty">No NBA games on this day.</div>
+                ) : (
+                  <div className="nb-sc">
+                    {scGames.map((g, i) => {
+                      const fin = g.st === "final";
+                      const od = oddsOf(g);
+                      return (
+                        <div key={scDay + "-" + i} className="nb-gc">
+                          <div className="mn">
+                            <div className="tl">
+                              {[g.a, g.h].map((k, j) => {
+                                const sc = j === 0 ? g.as : g.hs;
+                                const ot = j === 0 ? g.hs : g.as;
+                                const lose = fin && sc !== undefined && ot !== undefined && sc < ot;
+                                return (
+                                  <div key={k} className={"tr" + (lose ? " lose" : "")}>
+                                    <a className="tm" href={teamLink(k)}>
+                                      <Logo item={NT[k]} size={26} />
+                                      <span className="n">{SHORT_N[NT[k].n] || NT[k].n}<sup>{recOf(k)}</sup></span>
+                                    </a>
+                                    <b>{sc !== undefined ? sc : ""}</b>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <a className={"st" + (g.st === "live" ? " live" : "")} href="#">
+                              {fin ? (g.ot ? "FINAL / OT" : "FINAL") : g.st === "live" ? g.note : <>{t12(g.note)}{g.tv && <small>{g.tv}</small>}</>}
+                            </a>
+                          </div>
+                          <div className="od"><span>{od[0]}</span><span>{od[1]}</span></div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
-                <div className="nb-day">Yesterday<small>Final</small></div>
-                {RESULTS.map((r, i) => (
-                  <a key={i} className="nb-gm" href="#">
-                    <div className={"s" + (r[1] < r[3] ? " lose" : "")}><Logo item={NT[r[0]]} size={30} /><span>{NT[r[0]].n}</span></div>
-                    <div className="c">{r[1]} - {r[3]}<span className="f"><br />FINAL</span></div>
-                    <div className={"s" + (r[3] < r[1] ? " lose" : "")}><span>{NT[r[2]].n}</span><Logo item={NT[r[2]]} size={30} /></div>
-                  </a>
-                ))}
               </>
             )}
 
             {tab === "VIDEOS" && (
               <>
                 <h2 className="nb-ph">NBA Videos</h2>
-                <div className="nb-vg">
-                  {VIDEOS_NBA.map((v, i) => (
-                    <a key={i} className="nb-vc" href="#">
-                      <div className="im">
-                        {pic(vdImgs, i, VD_SP, i)}
-                        <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
-                        <span className="dur">{v[1]}</span>
-                      </div>
-                      <h4>{v[0]}</h4>
-                    </a>
-                  ))}
+                <div className="nb-vs">
+                  {vEdge.l && (
+                    <button className="sp-sarr l" onClick={() => slideVid(-1)} aria-label="Previous videos">
+                      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                    </button>
+                  )}
+                  <div className="sp-shorts" ref={vidRef} onScroll={syncVid}>
+                    {VIDEOS_NBA.map((v, i) => {
+                      const l = vdImgs[i] || [];
+                      return (
+                        <a key={i} className="sp-sh" href="#">
+                          <Photo src={l[0]} alts={l.slice(1)} top={isRemote(VD_SP.imgs[i])} kind="basketball" seed={i} />
+                          <span className="dur">{v[2]}</span>
+                          <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
+                          <div className="cap"><small>{v[0]}</small><h4>{v[1]}</h4></div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                  {vEdge.r && (
+                    <button className="sp-sarr r" onClick={() => slideVid(1)} aria-label="Next videos">
+                      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -1682,51 +2135,61 @@ export default function NbaPage() {
         </div>
       </main>
 
-      {/* FOOTER */}
-      <footer className="sp-foot">
+      {/* FOOTER (Fox Sports düzeni: açık renk, 4 sütun, sağda linkler) */}
+      <footer className="sp-foot nbf">
         <div className="sp-wrap">
-          <div className="nb-fh">More Sports &amp; Leagues</div>
-          <div className="nb-fsp">
-            {FOOT_LOGOS.filter((k) => L[k]).map((k) => (
-              <a key={k} href="#">
-                <span className="c"><Logo item={L[k]} size={32} /></span>
-                {L[k].n}
-              </a>
-            ))}
+          <div className="nbf-cols">
+            <div>
+              <h5>TOP LEAGUES</h5>
+              <ul>
+                {["nba", "wnba", "nfl", "mlb", "nhl", "pl", "f1"].filter((k) => L[k]).map((k) => (
+                  <li key={k}><a href="#"><span className="lgc"><Logo item={L[k]} size={20} /></span>{L[k].n}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h5>TOP VIDEOS</h5>
+              <ul>
+                {["Top 10 Plays of the Night", "Game Recaps in 5 Minutes", "Buzzer Beaters", "Dunk of the Week", "Press Conferences"].map((x) => (
+                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg></span>{x}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h5>AFFILIATED APPS</h5>
+              <ul>
+                {["Vexia Sports", "Vexia Live"].map((x) => (
+                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M3 5h5l4 10 4-10h5l-7 15h-4z" /></svg></span>{x}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h5>QUICK LINKS</h5>
+              <ul>
+                {SCHED[0].slice(0, 5).map((g, i) => (
+                  <li key={i}><a href="#"><span className="lgc"><Logo item={NT[g[2]]} size={20} /></span>Watch {NT[g[1]].n} vs {NT[g[2]].n}</a></li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="sp-ft">
-            <div className="sp-fabout">
-              <img className="sp-flogo" src={FOOT_LOGO} alt="The Vexia" />
-              <p>Live scores, standings, breaking stories and shorts from the world of sport, all in one place and updated around the clock.</p>
-              <div className="sp-soc">
-                <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" /></svg></a>
-                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
-                <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5l5 2.5-5 2.5z" /></svg></a>
+          <div className="nbf-bot">
+            <div>
+              <div className="nbf-legal">
+                VEXIA SPORTS and THE VEXIA are trademarks of their owners. © 2026 SPORTS. All rights reserved. Use of this website (including any and all parts and components) constitutes your acceptance of these <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a> | <a href="#">Advertising Choices</a> | <a href="#">Closed Captioning</a>
+              </div>
+              <div className="nbf-soc">
                 <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" /></svg></a>
+                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
+                <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" /></svg></a>
+                <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5l5 2.5-5 2.5z" /></svg></a>
+                <a href="#" aria-label="RSS"><svg viewBox="0 0 24 24"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" /><circle cx="6" cy="18" r="1.2" /></svg></a>
               </div>
             </div>
-            <div>
-              <h5>Sports</h5>
-              <ul>{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
-            </div>
-            <div>
-              <h5>NBA Teams</h5>
-              <ul>{["lakers", "celtics", "warriors", "knicks", "heat", "thunder", "nuggets"].map((k) => <li key={k}><a href={teamLink(k)}>{NT[k].n}</a></li>)}</ul>
-            </div>
-            <div>
-              <h5>Company</h5>
-              <ul>{FOOT_CO.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
-            </div>
-            <div className="sp-fnl">
-              <h5>Newsletter</h5>
-              <p>The biggest stories and results, straight to your inbox every morning.</p>
-              <form onSubmit={(e) => e.preventDefault()}>
-                <input type="email" placeholder="Your email address" aria-label="Email address" />
-                <button type="submit">Subscribe</button>
-              </form>
+            <div className="nbf-lk">
+              <div>{["Help", "Press", "Advertise with Us", "Jobs", "RSS", "Sitemap"].map((x) => <a key={x} href="#">{x}</a>)}</div>
+              <div>{FOOT_SPORTS.slice(0, 5).map((x) => <a key={x} href="#">{x}</a>)}</div>
             </div>
           </div>
-          <div className="sp-fbar"><span>© 2026 SPORTS. All rights reserved.</span><span>Privacy · Terms · Cookies</span></div>
         </div>
       </footer>
 
