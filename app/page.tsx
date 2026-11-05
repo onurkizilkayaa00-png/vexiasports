@@ -507,6 +507,13 @@ const CSS = String.raw`
   .sp .sp-tabs button img,.sp .sp-tabs button .sp-badge{flex:0 0 auto;width:18px;height:18px;min-width:18px;max-width:none}
 }
 
+@media(max-width:768px){
+  .sp .sp-navw{position:relative;gap:0}
+  .sp .sp-narr{position:absolute;top:calc(50% - 5px);transform:translateY(-50%);z-index:3;background:#fff;box-shadow:0 2px 8px #0002}
+  .sp .sp-navw .sp-narr:first-child{left:0}
+  .sp .sp-navw .sp-narr:last-child{right:0}
+}
+
 `;
 
 /* =========================================================
