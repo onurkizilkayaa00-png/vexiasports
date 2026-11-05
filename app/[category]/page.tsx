@@ -903,10 +903,10 @@ const CSS = String.raw`
 /* ===== NBA page v6 ===== */
 /* daha alçak mavi bant */
 .nb-band .nb-bi{align-items:flex-end}
-.nb-band .nb-head{padding:12px 0 12px}
+.nb-band .nb-head{padding:8px 0 8px}
 .nb-band .nb-lgi{height:78px}
 .nb-band .nb-vl{height:78px;margin:0 18px}
-.nb-band .nb-head h1{font-size:38px;font-weight:600;line-height:.74;transform:translateY(-2px)}
+.nb-band .nb-head h1{font-size:27px;font-weight:600;line-height:.74;transform:translateY(-2px)}
 .nb-band .nb-tabs button{padding-bottom:12px}
 
 /* kare büyük kutular: başlıklar beyaz (".sp a{color:inherit}" kuralını ezer) */
@@ -917,7 +917,7 @@ const CSS = String.raw`
 @media(min-width:1101px){
   .nb-main{grid-template-columns:minmax(0,790px) 410px}
   .nb-band .nb-tabs{width:410px;flex:none;justify-content:space-between;gap:10px;overflow:visible}
-  .nb-band .nb-tabs button{font-size:18px}
+  .nb-band .nb-tabs button{font-size:20px}
 }
 
 /* videolar: alt alta 2 satır x 2 sütun = 4 video, daha geniş kartlar */
@@ -937,6 +937,14 @@ const CSS = String.raw`
   .nb-band .nb-head h1{font-size:28px}
 }
 
+/* v7: sekmeler bir tık büyük, band daha alçak, standings tablosu bir tık büyük */
+.nb-band .nb-tabs button{padding-bottom:9px}
+.nb-tr{grid-template-columns:18px minmax(0,1fr) 42px 40px 34px 38px 38px 36px 34px;gap:4px;height:42px;font-size:12.5px}
+.nb-tr.h{height:32px;font-size:12px}
+.nb-tr .tm{font-size:14px}
+.nb-tbl{min-width:390px}
+.nb-ph{font-size:28px}
+@media(max-width:768px){.nb-band .nb-head h1{font-size:20px}.nb-band .nb-head{padding:8px 0 6px}}
 `;
 
 /* =========================================================
@@ -1427,7 +1435,7 @@ const TEAM_KEYS = Object.keys(NT);
 const EAST_KEYS = TEAM_KEYS.filter((k) => NT[k].conf === "E");
 const WEST_KEYS = TEAM_KEYS.filter((k) => NT[k].conf === "W");
 
-const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "VIDEOS", "TEAMS"] as const;
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
 type Tab = (typeof TABS)[number];
 
 /* --- Standings: [takım, W, L, HOME, AWAY, L10, STRK] (Doğu 13 satır ekran görüntüsünden, kalanlar örnek) --- */
@@ -1777,7 +1785,7 @@ export default function NbaPage() {
   const slImgs = useBlockImages(SL_SP, true);
   const nwImgs = useBlockImages(NW_SP, true);
   const ptImgs = useBlockImages(PT_SP, true);
-  const vdImgs = useBlockImages(VD_SP, tab === "VIDEOS");
+  const vdImgs = useBlockImages(VD_SP, false);
   const shSecRef = useRef<HTMLDivElement>(null);
   const shSeen = useInView(shSecRef);
   const shImgs = useBlockImages(SH_SP, shSeen);
@@ -1821,9 +1829,6 @@ export default function NbaPage() {
     const el = vidRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
   };
-  useEffect(() => {
-    if (tab === "VIDEOS") setTimeout(syncVid, 60);
-  }, [tab]);
 
   /* slider altı haber alanı: sağ panelin yüksekliğine göre satır sayısı */
   const panelRef = useRef<HTMLDivElement>(null);
@@ -2209,36 +2214,6 @@ export default function NbaPage() {
                     })}
                   </div>
                 )}
-              </>
-            )}
-
-            {tab === "VIDEOS" && (
-              <>
-                <div className="nb-vs">
-                  {vEdge.l && (
-                    <button className="sp-sarr l" onClick={() => slideVid(-1)} aria-label="Previous videos">
-                      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
-                    </button>
-                  )}
-                  <div className="sp-shorts" ref={vidRef} onScroll={syncVid}>
-                    {VIDEOS_NBA.map((v, i) => {
-                      const l = vdImgs[i] || [];
-                      return (
-                        <a key={i} className="sp-sh" href="#">
-                          <Photo src={l[0]} alts={l.slice(1)} top={isRemote(VD_SP.imgs[i])} kind="basketball" seed={i} />
-                          <span className="dur">{v[2]}</span>
-                          <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
-                          <div className="cap"><small>{v[0]}</small><h4>{v[1]}</h4></div>
-                        </a>
-                      );
-                    })}
-                  </div>
-                  {vEdge.r && (
-                    <button className="sp-sarr r" onClick={() => slideVid(1)} aria-label="Next videos">
-                      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
-                    </button>
-                  )}
-                </div>
               </>
             )}
 
