@@ -899,6 +899,44 @@ const CSS = String.raw`
   .nb-vs .sp-shorts{grid-auto-columns:calc((100% - 14px)/2)}
 }
 
+
+/* ===== NBA page v6 ===== */
+/* daha alçak mavi bant */
+.nb-band .nb-bi{align-items:flex-end}
+.nb-band .nb-head{padding:12px 0 12px}
+.nb-band .nb-lgi{height:78px}
+.nb-band .nb-vl{height:78px;margin:0 18px}
+.nb-band .nb-head h1{font-size:38px;font-weight:600;line-height:.74;transform:translateY(-2px)}
+.nb-band .nb-tabs button{padding-bottom:12px}
+
+/* kare büyük kutular: başlıklar beyaz (".sp a{color:inherit}" kuralını ezer) */
+.sp .nb-bg,.sp .nb-pc{color:#fff}
+.nb-bg h3{color:#fff}
+
+/* sekmeler: panelle aynı genişlikte, sağa yaslı, daha küçük */
+@media(min-width:1101px){
+  .nb-main{grid-template-columns:minmax(0,790px) 410px}
+  .nb-band .nb-tabs{width:410px;flex:none;justify-content:space-between;gap:10px;overflow:visible}
+  .nb-band .nb-tabs button{font-size:18px}
+}
+
+/* videolar: alt alta 2 satır x 2 sütun = 4 video, daha geniş kartlar */
+.nb-vs .sp-shorts{grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 14px)/2)}
+.nb-vs .sp-sh{aspect-ratio:9/15}
+.nb-vs .sp-sh h4{font-size:15px}
+.nb-vs .sp-sh small{font-size:10.5px}
+.nb-vs .sp-sh .cap{left:14px;right:14px;bottom:14px}
+.nb-vs .sp-sh .play{width:32px;height:32px;top:12px;right:12px}
+.nb-vs .sp-sh .dur{top:14px;left:14px;font-size:10px}
+
+@media(max-width:1100px){
+  .nb-band .nb-lgi,.nb-band .nb-vl{height:68px}
+}
+@media(max-width:768px){
+  .nb-band .nb-lgi,.nb-band .nb-vl{height:56px}
+  .nb-band .nb-head h1{font-size:28px}
+}
+
 `;
 
 /* =========================================================
