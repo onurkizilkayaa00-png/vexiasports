@@ -501,6 +501,12 @@ const CSS = String.raw`
   .sp .sp-sarr svg{width:18px;height:18px}
 }
 
+@media(max-width:768px){
+  .sp .sp-tabs{gap:18px}
+  .sp .sp-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-width:max-content}
+  .sp .sp-tabs button img,.sp .sp-tabs button .sp-badge{flex:0 0 auto;width:18px;height:18px;min-width:18px;max-width:none}
+}
+
 `;
 
 /* =========================================================
