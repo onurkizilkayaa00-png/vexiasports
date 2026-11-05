@@ -514,6 +514,13 @@ const CSS = String.raw`
   .sp .sp-navw .sp-narr:last-child{right:0}
 }
 
+@media(max-width:768px){
+  .sp .sp-navw{position:relative;gap:0}
+  .sp .sp-narr{position:absolute;top:calc(50% - 5px);transform:translateY(-50%);z-index:3;background:#fff;box-shadow:0 2px 8px #0002}
+  .sp .sp-navw .sp-narr:first-child{left:0}
+  .sp .sp-navw .sp-narr:last-child{right:0}
+}
+
 `;
 
 /* =========================================================
