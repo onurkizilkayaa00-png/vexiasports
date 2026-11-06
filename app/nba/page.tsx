@@ -26,7 +26,7 @@ const CSS = String.raw`
 .sp-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .sp-bar{display:flex;align-items:center;justify-content:space-between;height:60px}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000}
-.sp-logo-img{height:36px;width:auto;max-width:none}
+.sp-logo-img{height:30px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
 .sp-navw{flex:0 1 760px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto}
 .sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
