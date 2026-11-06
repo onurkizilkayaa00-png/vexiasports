@@ -1008,7 +1008,7 @@ const CSS = String.raw`
   .sp .sp-header .sp-tools{grid-column:3;grid-row:1;justify-self:end;gap:14px}
   .sp .sp-header .sp-bnba{height:54px}
   .sp .sp-header .sp-bvl{height:42px;margin:0 11px}
-  .sp .sp-header .sp-bvex{height:36px}
+  .sp .sp-header .sp-bvex{height:30px}
   .sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:23px;height:23px}
   .sp .sp-header .sp-navw{grid-column:auto;grid-row:auto;max-width:none;justify-self:stretch;height:46px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-header .sp-nav a{color:#4b5563;padding:7px 10px}
