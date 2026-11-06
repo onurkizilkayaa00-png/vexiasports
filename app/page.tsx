@@ -565,12 +565,12 @@ const CSS = String.raw`
 
   /* Today's Matches: ikonlu başlık Champions League pill'i ile aynı boyutta, kartlar tek satır, küçük */
   .sp .sp-tmwrap{margin-top:10px}
-  .sp .sp-tmt{display:flex;align-items:center;flex:none;gap:5px;margin-right:10px;padding:5px 0;font-size:11px;line-height:normal}
-  .sp .sp-tmt svg{width:15px;height:15px}
+  .sp .sp-tmt{display:flex;align-items:center;flex:none;gap:4px;margin-right:8px;padding:4px 0;font-size:10px;line-height:normal}
+  .sp .sp-tmt svg{width:14px;height:14px}
   .sp .sp-tmh{display:flex;padding:9px 12px 6px;gap:0}
-  .sp .sp-pills{padding:0;gap:8px}
-  .sp .sp-pills button{padding:5px 11px;font-size:11px}
-  .sp .sp-tmh>button.sp-parr{width:26px!important;height:26px!important;bottom:9px!important}
+  .sp .sp-pills{padding:0;gap:6px}
+  .sp .sp-pills button{padding:4px 9px;font-size:10px}
+  .sp .sp-tmh>button.sp-parr{width:24px!important;height:24px!important;bottom:8px!important}
   .sp .sp-tmrow{padding:4px 26px 6px 0}
   .sp .sp-tmcard{flex-basis:50%;padding:4px 3px;gap:2px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
   .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
