@@ -1110,7 +1110,7 @@ const CSS = String.raw`
   .sp .sp-header::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
   .sp .sp-header::before{background:linear-gradient(90deg,transparent,#3de0ff 25%,#ffffff 50%,#d23cff 75%,transparent);box-shadow:0 0 14px rgba(120,120,255,.9),0 0 26px rgba(200,60,255,.45)}
   /* sağdaki ok (>) ile arama butonu arasında tam 85px: 22px grid boşluğu + 63px */
-  .sp .sp-header .sp-navw{justify-self:end;width:calc(100% - 63px);max-width:760px;margin-right:63px}
+  .sp .sp-header .sp-navw{justify-self:end;width:auto;max-width:calc(100% - 63px);margin-right:63px}
   .sp .sp-header .sp-bvex{height:36px}
 }
 @media(max-width:900px){
@@ -1625,7 +1625,9 @@ const NT: Record<string, ClTeam> = {
 /* üst menüdeki 8 takım */
 const FEATURED = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal"];
 /* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
-const NAV_TEAMS = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity"];
+const NAV_TEAMS = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal", "atletico", "dortmund", "napoli", "astonvilla"];
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
 const TEAM_KEYS = Object.keys(NT);
 const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
 const SHORT_N: Record<string, string> = {
@@ -1955,6 +1957,30 @@ export default function ChampionsLeaguePage() {
     const el = navRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: "smooth" });
   };
+  /* Masaüstünde menü genişliğini ilk NAV_VISIBLE takımı tam gösterecek şekilde ölçer; kalanlar ok ile gelir */
+  const [navW, setNavW] = useState<number | null>(null);
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const calc = () => {
+      const kids = Array.from(el.children) as HTMLElement[];
+      if (!window.matchMedia("(min-width:901px)").matches || kids.length <= NAV_VISIBLE) {
+        setNavW(null);
+      } else {
+        const a = kids[0], b = kids[NAV_VISIBLE - 1];
+        setNavW(b.offsetLeft + b.offsetWidth - a.offsetLeft);
+      }
+      syncNav();
+    };
+    calc();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(calc) : null;
+    Array.from(el.children).forEach((c) => ro && ro.observe(c));
+    window.addEventListener("resize", calc);
+    return () => {
+      ro && ro.disconnect();
+      window.removeEventListener("resize", calc);
+    };
+  }, []);
   useEffect(() => {
     syncNav();
     window.addEventListener("resize", syncNav);
@@ -2140,7 +2166,7 @@ export default function ChampionsLeaguePage() {
           <button className="sp-narr" style={{ visibility: nEdge.l ? "visible" : "hidden" }} onClick={() => slideNav(-1)} aria-label="Scroll teams left">
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
-          <div className="sp-nav" ref={navRef} onScroll={syncNav}>
+          <div className="sp-nav" ref={navRef} onScroll={syncNav} style={navW ? { flex: "0 1 auto", width: navW } : undefined}>
             {NAV_TEAMS.map((k) => (
               <a key={k} href={teamLink(k)}>
                 <Logo item={NT[k]} size={20} />
