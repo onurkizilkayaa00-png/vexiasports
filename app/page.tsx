@@ -23,13 +23,13 @@ const CSS = String.raw`
 
 /* ---------- header (white) ---------- */
 .sp-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
-.sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px}
+.sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px;column-gap:40px}
 .sp-hb{display:contents}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000;order:1}
 .sp-logo-img{height:46px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
-.sp-navw{flex:0 1 840px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
-.sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.sp-navw{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
+.sp-nav{flex:1 1 560px;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
 .sp-nav::-webkit-scrollbar{display:none}
 .sp .sp-nav a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:600;color:#4b5563;white-space:nowrap;transition:.2s}
 .sp .sp-nav a img.sp-logo,.sp .sp-nav a .sp-badge{width:22px!important;height:22px!important}
@@ -37,9 +37,9 @@ const CSS = String.raw`
 .sp .sp-narr{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;transition:.2s}
 .sp .sp-narr:hover{background:#e5e7eb}
 .sp-narr svg{width:15px;height:15px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.sp-tools{display:flex;gap:22px;align-items:center;order:3}
-.sp-mi{margin-left:22px;order:4}
-.sp-tools svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-tools{display:flex;gap:18px;align-items:center;order:3}
+.sp-mi{margin-left:18px;order:4}
+.sp-tools svg{width:19px;height:19px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- hero ---------- */
 .sp-hero{position:relative;height:400px;background:var(--dark);color:#fff;overflow:hidden}
@@ -570,14 +570,19 @@ const CSS = String.raw`
   .sp .sp-pills{padding:0;gap:8px}
   .sp .sp-pills button{padding:5px 11px;font-size:11px}
   .sp .sp-tmh>button.sp-parr{width:26px!important;height:26px!important;bottom:9px!important}
-  .sp .sp-tmrow{padding:4px 0 6px}
-  .sp .sp-tmcard{flex-basis:58%;padding:4px 6px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
+  .sp .sp-tmrow{padding:4px 26px 6px}
+  .sp .sp-tmcard{flex-basis:50%;padding:4px 3px;gap:2px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
   .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
   .sp .sp-tmcard .time{gap:0}
-  .sp .sp-tmcard .time b{font-size:13px}
-  .sp .sp-tmcard .time .tv{font-size:9px;max-width:68px}
-  .sp .sp-tmcard .side{gap:2px;font-size:9.5px}
-  .sp .sp-tmcard .side img.sp-logo,.sp .sp-tmcard .side .sp-badge{width:24px!important;height:24px!important}
+  .sp .sp-tmcard .time b{font-size:12.5px}
+  .sp .sp-tmcard .time .tv{font-size:8.5px;max-width:52px;gap:2px}
+  .sp .sp-tmcard .time .tv svg{width:11px;height:11px}
+  .sp .sp-tmcard .side{gap:2px;font-size:9px}
+  .sp .sp-tmcard .side img.sp-logo,.sp .sp-tmcard .side .sp-badge{width:22px!important;height:22px!important}
+  .sp .sp-tmpad:first-child{left:2px}
+  .sp .sp-tmpad:last-child{right:2px}
+  .sp .sp-tmpad:first-child .sp-tmarr,.sp .sp-tmpad:last-child .sp-tmarr{width:22px;height:22px}
+  .sp .sp-tmarr svg{width:12px;height:12px}
   .sp .sp-tmcard .side span{-webkit-line-clamp:1}
 }
 
@@ -1067,7 +1072,11 @@ const MENU: [string, string][] = [
 ];
 /* Menünün devamı (kaydırınca görünen diğer branş ve ligler) */
 const MORE_MENU = ["esports", "mlb", "nhl", "cricket", "volleyball", "wnba", "ufc", "rugby", "pga", "boxing", "athletics", "badminton", "tabletennis", "nascar", "mls", "swimming", "motogp"];
-const NAV_ITEMS: [string, string][] = [...MENU, ...MORE_MENU.map((k): [string, string] => [k, L[k].n])];
+const NAV_ORDER = ["pl", "la", "sa", "bl", "nba", "l1", "ucl"];
+const NAV_ITEMS: [string, string][] = [
+  ...NAV_ORDER.map((k) => MENU.find(([mk]) => mk === k)!),
+  ...MORE_MENU.map((k): [string, string] => [k, L[k].n]),
+];
 
 /* Footer linkleri */
 const FOOT_SPORTS = ["Football", "Basketball", "Tennis", "Formula 1", "American Football", "Baseball", "Boxing & UFC", "E-Sports"];
@@ -1734,10 +1743,30 @@ export default function SportsPage() {
     const el = navRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: "smooth" });
   };
-  useEffect(() => {
+  /* masaüstünde menü ilk açılışta tam 5 öğe gösterir (Premier League, LaLiga, Serie A, Bundesliga, NBA); kalanlar ok ile kayar */
+  const fitNav = () => {
+    const el = navRef.current;
+    if (!el) return;
+    if (window.innerWidth <= 1100 || el.children.length < 6) {
+      el.style.flex = "";
+      el.style.width = "";
+    } else {
+      const first = el.children[0] as HTMLElement;
+      const fifth = el.children[4] as HTMLElement;
+      el.style.flex = "none";
+      el.style.width = fifth.offsetLeft + fifth.offsetWidth - first.offsetLeft + 2 + "px";
+    }
     syncNav();
-    window.addEventListener("resize", syncNav);
-    return () => window.removeEventListener("resize", syncNav);
+  };
+  useEffect(() => {
+    fitNav();
+    const t = window.setTimeout(fitNav, 400);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
+    window.addEventListener("resize", fitNav);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", fitNav);
+    };
   }, []);
 
   /* today's matches */
