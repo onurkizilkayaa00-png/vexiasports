@@ -26,7 +26,7 @@ const CSS = String.raw`
 .sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px}
 .sp-hb{display:contents}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000;order:1}
-.sp-logo-img{height:56px;width:auto;max-width:none}
+.sp-logo-img{height:46px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
 .sp-navw{flex:0 1 840px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
 .sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -424,7 +424,7 @@ const CSS = String.raw`
 @media(max-width:1100px){
   .sp .sp-bar{flex-wrap:wrap}
   .sp .sp-logo-t,.sp .sp-tools{height:76px}
-  .sp .sp-logo-img{height:48px}
+  .sp .sp-logo-img{height:40px}
   .sp .sp-navw{order:5;flex:0 0 100%;margin:0;padding:0 0 10px}
   .sp .sp-tmcard{flex-basis:50%}
 }
@@ -529,12 +529,12 @@ const CSS = String.raw`
 /* ===== v10: masaüstü menü 88px (sportscategory ile aynı), sadece mobilde üst logo çubuğu sticky, Today's Matches küçültüldü ===== */
 @media(min-width:769px){
   .sp .sp-tmwrap{margin-top:14px}
-  .sp .sp-tmh{padding:8px 18px 0;gap:14px}
+  .sp .sp-tmh{padding:10px 18px 8px;gap:14px}
   .sp .sp-tmt{font-size:13px;gap:8px}
   .sp .sp-tmt svg{width:20px;height:20px}
   .sp .sp-pills{padding:0}
-  .sp .sp-pills button{padding:6px 14px;font-size:12px}
-  .sp .sp-tmrow{padding:0 0 6px}
+  .sp .sp-pills button{padding:5px 12px;font-size:11.5px}
+  .sp .sp-tmrow{padding:2px 0 8px}
   .sp .sp-tmpad{width:44px}
   .sp .sp-tmarr{width:30px;height:30px}
   .sp .sp-tmcard{padding:3px 16px;gap:8px}
@@ -549,10 +549,10 @@ const CSS = String.raw`
   .sp .sp-bar{display:contents}
   .sp .sp-hb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:sticky;top:0;z-index:60;height:68px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-hb .sp-logo-t{grid-column:2;grid-row:1;order:0;justify-self:center;height:auto}
-  .sp .sp-hb .sp-logo-img{height:44px}
-  .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:16px}
+  .sp .sp-hb .sp-logo-img{height:38px}
+  .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:14px}
   .sp .sp-hb .sp-mi{grid-column:1;grid-row:1;order:0;justify-self:start;height:auto;margin:0}
-  .sp .sp-hb .sp-tools svg{width:23px;height:23px}
+  .sp .sp-hb .sp-tools svg{width:18px;height:18px}
   /* takım menüsü: sticky değil, logolar küçük */
   .sp .sp-navw{order:0;position:relative;display:flex;flex:none;width:100%;margin:0;padding:7px 16px 8px;gap:0;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-nav{gap:2px}
@@ -566,10 +566,11 @@ const CSS = String.raw`
   /* Today's Matches: başlık yok, sadece kategori pilleri; kartlar tek satır, küçük */
   .sp .sp-tmwrap{margin-top:10px}
   .sp .sp-tmt{display:none}
-  .sp .sp-tmh{display:flex;padding:8px 12px 0;gap:0}
+  .sp .sp-tmh{display:flex;padding:9px 12px 6px;gap:0}
   .sp .sp-pills{padding:0;gap:8px}
-  .sp .sp-pills button{padding:6px 12px;font-size:11.5px}
-  .sp .sp-tmrow{padding:2px 0 4px}
+  .sp .sp-pills button{padding:5px 11px;font-size:11px}
+  .sp .sp-tmh>button.sp-parr{width:26px!important;height:26px!important;bottom:9px!important}
+  .sp .sp-tmrow{padding:4px 0 6px}
   .sp .sp-tmcard{flex-basis:58%;padding:4px 6px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
   .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
   .sp .sp-tmcard .time{gap:0}
