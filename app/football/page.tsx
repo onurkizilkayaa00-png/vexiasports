@@ -1111,19 +1111,24 @@ const CSS = String.raw`
   .sp .sp-header::before{background:linear-gradient(90deg,transparent,#3de0ff 25%,#ffffff 50%,#d23cff 75%,transparent);box-shadow:0 0 14px rgba(120,120,255,.9),0 0 26px rgba(200,60,255,.45)}
   /* sağdaki ok (>) ile arama butonu arasında tam 85px: 22px grid boşluğu + 63px */
   .sp .sp-header .sp-navw{justify-self:end;width:calc(100% - 63px);max-width:760px;margin-right:63px}
+  .sp .sp-header .sp-bvex{height:36px}
 }
 @media(max-width:900px){
   .sp .sp-hb{border-bottom-color:rgba(90,200,255,.45);box-shadow:0 4px 18px rgba(40,90,255,.4)}
   .sp .sp-hb::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
   .sp .sp-header .sp-clchip img{width:44px!important;height:44px!important}
-  .sp .sp-header .sp-navw{background:linear-gradient(90deg,#020726 0%,#071258 50%,#030a34 100%);border-bottom:1px solid rgba(90,200,255,.35)}
-  .sp .sp-header .sp-nav a{color:#fff}
-  .sp .sp-header .sp-nav a:hover{color:#fff;background:rgba(120,200,255,.16)}
-  .sp .sp-header .sp-narr{background:rgba(120,200,255,.16)}
-  .sp .sp-header .sp-narr:hover{background:rgba(120,200,255,.32)}
-  .sp .sp-header .sp-narr svg{stroke:#fff}
+  /* alttaki takım şeridi: beyaz zemin, koyu yazı (eski haline) */
+  .sp .sp-header .sp-navw{background:#fff;border-bottom:1px solid var(--line)}
+  .sp .sp-header .sp-nav a{color:#4b5563}
+  .sp .sp-header .sp-nav a:hover{color:#000;background:#f3f4f6;box-shadow:none}
+  .sp .sp-header .sp-nav a img.sp-logo{filter:none}
+  .sp .sp-header .sp-narr{background:#f3f4f6}
+  .sp .sp-header .sp-narr:hover{background:#e5e7eb}
+  .sp .sp-header .sp-narr svg{stroke:#111}
+  /* arama / güneş / menü ikonları daha küçük, logolar biraz sola */
+  .sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:19px;height:19px}
+  .sp .sp-header .sp-brand{transform:translateX(-8px)}
 }
-
 /* manşet altı haber kutuları: büyük yatay kutuların yazısı biraz büyük */
 .sp .nb-fill .nb-nc h4{font-size:16px;line-height:1.28}
 `;
