@@ -26,7 +26,7 @@ const CSS = String.raw`
 .sp-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .sp-bar{display:flex;align-items:center;justify-content:space-between;height:60px}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000}
-.sp-logo-img{height:20px;width:auto;max-width:none}
+.sp-logo-img{height:36px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
 .sp-navw{flex:0 1 760px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto}
 .sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -1008,7 +1008,7 @@ const CSS = String.raw`
   .sp .sp-header .sp-tools{grid-column:3;grid-row:1;justify-self:end;gap:14px}
   .sp .sp-header .sp-bnba{height:54px}
   .sp .sp-header .sp-bvl{height:42px;margin:0 11px}
-  .sp .sp-header .sp-bvex{height:30px}
+  .sp .sp-header .sp-bvex{height:20px}
   .sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:23px;height:23px}
   .sp .sp-header .sp-navw{grid-column:auto;grid-row:auto;max-width:none;justify-self:stretch;height:46px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-header .sp-nav a{color:#4b5563;padding:7px 10px}
