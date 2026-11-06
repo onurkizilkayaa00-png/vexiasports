@@ -961,7 +961,7 @@ const CSS = String.raw`
 .sp .sp-header .sp-brand{grid-column:1;grid-row:1;order:0;display:flex;align-items:center;flex:none}
 .sp .sp-header .sp-bnba{height:66px;width:auto;max-width:none;display:block;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
 .sp .sp-header .sp-bvl{flex:none;width:1px;height:54px;background:#ffffff59;margin:0 24px}
-.sp .sp-header .sp-bvex{height:46px;width:auto;max-width:none;display:block;filter:brightness(0) invert(1)}
+.sp .sp-header .sp-bvex{height:36px;width:auto;max-width:none;display:block;filter:brightness(0) invert(1)}
 .sp .sp-header .sp-navw{grid-column:2;grid-row:1;order:0;flex:none;width:100%;max-width:640px;justify-self:center;min-width:0;margin:0;padding:0;display:flex;align-items:center;gap:8px}
 .sp .sp-header .sp-nav a{color:#fff;font-size:12px;padding:6px 10px 6px 7px}
 .sp .sp-header .sp-nav a:hover{color:#fff;background:#ffffff24}
@@ -1008,7 +1008,7 @@ const CSS = String.raw`
   .sp .sp-header .sp-tools{grid-column:3;grid-row:1;justify-self:end;gap:14px}
   .sp .sp-header .sp-bnba{height:54px}
   .sp .sp-header .sp-bvl{height:42px;margin:0 11px}
-  .sp .sp-header .sp-bvex{height:20px}
+  .sp .sp-header .sp-bvex{height:36px}
   .sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:23px;height:23px}
   .sp .sp-header .sp-navw{grid-column:auto;grid-row:auto;max-width:none;justify-self:stretch;height:46px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-header .sp-nav a{color:#4b5563;padding:7px 10px}
