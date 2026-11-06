@@ -1081,6 +1081,51 @@ const CSS = String.raw`
 .nb-tr b{font-size:14px}
 .nb-lgd{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:11.5px;font-weight:600;color:#6b7280}
 .nb-lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* ===== CL v2: Champions League görselindeki renkler (lacivert + camgöbeği + mor/pembe ışıltı) ===== */
+.sp .sp-header,.sp .sp-hb{background:
+    radial-gradient(44% 170% at 14% -50%,rgba(60,225,255,.42) 0%,rgba(60,225,255,0) 66%),
+    radial-gradient(46% 190% at 90% 165%,rgba(205,60,255,.42) 0%,rgba(205,60,255,0) 66%),
+    radial-gradient(40% 150% at 55% 160%,rgba(50,90,255,.30) 0%,rgba(50,90,255,0) 66%),
+    radial-gradient(1.2px 1.2px at 22px 16px,rgba(255,255,255,.9),transparent 100%),
+    radial-gradient(1px 1px at 71px 49px,rgba(255,255,255,.6),transparent 100%),
+    radial-gradient(1.5px 1.5px at 118px 28px,rgba(255,255,255,.8),transparent 100%),
+    linear-gradient(90deg,#020726 0%,#071258 50%,#030a34 100%);
+  background-size:auto,auto,auto,140px 70px,140px 70px,140px 70px,auto}
+.sp .sp-header{border-bottom:1px solid rgba(90,200,255,.45);box-shadow:0 4px 26px rgba(40,90,255,.38),0 6px 34px rgba(190,60,255,.22),0 1px 0 rgba(255,255,255,.1) inset}
+/* Champions League logosu: beyaz, arkasında zemin yok */
+.sp .sp-header .sp-clchip,.sp .sp-hb .sp-clchip{width:auto;height:auto;border-radius:0;background:transparent;box-shadow:none}
+.sp .sp-header .sp-clchip img{width:58px!important;height:58px!important;filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(110,190,255,.8))}
+.sp .sp-header .sp-bvl{background:linear-gradient(180deg,transparent,rgba(120,220,255,.75),transparent)}
+/* takım logoları: beyaz zemin yok, biraz daha küçük */
+.sp .sp-header .sp-nav{gap:2px}
+.sp .sp-header .sp-nav a{font-size:11px;gap:5px;padding:5px 8px 5px 5px}
+.sp .sp-header .sp-nav a:hover{color:#fff;background:rgba(120,200,255,.16);box-shadow:0 0 14px rgba(110,170,255,.35) inset}
+.sp .sp-header .sp-nav a img.sp-logo{background:transparent;padding:0;border-radius:0;filter:drop-shadow(0 0 4px rgba(150,210,255,.45))}
+.sp .sp-header .sp-nav a .sp-badge{box-shadow:none}
+.sp .sp-header .sp-narr{background:rgba(120,200,255,.16)}
+.sp .sp-header .sp-narr:hover{background:rgba(120,200,255,.32)}
+@media(min-width:901px){
+  /* ışıltı efekti aynı kalıyor, renkleri camgöbeği -> mor */
+  .sp .sp-header::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
+  .sp .sp-header::before{background:linear-gradient(90deg,transparent,#3de0ff 25%,#ffffff 50%,#d23cff 75%,transparent);box-shadow:0 0 14px rgba(120,120,255,.9),0 0 26px rgba(200,60,255,.45)}
+  /* sağdaki ok (>) ile arama butonu arasında tam 85px: 22px grid boşluğu + 63px */
+  .sp .sp-header .sp-navw{justify-self:end;width:calc(100% - 63px);max-width:760px;margin-right:63px}
+}
+@media(max-width:900px){
+  .sp .sp-hb{border-bottom-color:rgba(90,200,255,.45);box-shadow:0 4px 18px rgba(40,90,255,.4)}
+  .sp .sp-hb::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
+  .sp .sp-header .sp-clchip img{width:44px!important;height:44px!important}
+  .sp .sp-header .sp-navw{background:linear-gradient(90deg,#020726 0%,#071258 50%,#030a34 100%);border-bottom:1px solid rgba(90,200,255,.35)}
+  .sp .sp-header .sp-nav a{color:#fff}
+  .sp .sp-header .sp-nav a:hover{color:#fff;background:rgba(120,200,255,.16)}
+  .sp .sp-header .sp-narr{background:rgba(120,200,255,.16)}
+  .sp .sp-header .sp-narr:hover{background:rgba(120,200,255,.32)}
+  .sp .sp-header .sp-narr svg{stroke:#fff}
+}
+
+/* manşet altı haber kutuları: büyük yatay kutuların yazısı biraz büyük */
+.sp .nb-fill .nb-nc h4{font-size:16px;line-height:1.28}
 `;
 
 /* =========================================================
@@ -1574,6 +1619,8 @@ const NT: Record<string, ClTeam> = {
 };
 /* üst menüdeki 8 takım */
 const FEATURED = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+const NAV_TEAMS = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity"];
 const TEAM_KEYS = Object.keys(NT);
 const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
 const SHORT_N: Record<string, string> = {
@@ -1970,19 +2017,38 @@ export default function ChampionsLeaguePage() {
   /* slider altı haber alanı: sağ panelin yüksekliğine göre satır sayısı */
   const panelRef = useRef<HTMLDivElement>(null);
   const newsRef = useRef<HTMLDivElement>(null);
-  const [newsFit, setNewsFit] = useState<{ rows: number; cols: number; h: number | null; pH: number; pCols: number; big: boolean }>({ rows: 1, cols: 4, h: null, pH: 0, pCols: 4, big: false });
+  const [newsFit, setNewsFit] = useState<{ rows: number; cols: number; h: number | null; pH: number; pCols: number; big: boolean; rowH: number; bigH: number }>({ rows: 1, cols: 4, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 });
   /* Boşluk çözümü: sağ panelin yüksekliği ölçülür. Kalan alan, "normal haber satırları + dikey görsel şeridi"
      kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
   const fitNews = () => {
     const p = panelRef.current, n = newsRef.current;
     if (!p || !n) return;
     if (window.innerWidth <= 1100) {
-      setNewsFit((o) => (o.h === null && o.cols === 2 ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4, big: false }));
+      setNewsFit((o) => (o.h === null && o.cols === 2 ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
       return;
     }
     const ROW = 200, GAP = 14, PMIN = 230, PMAX = 380;
     const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
     const A = Math.round(Math.max(avail, ROW));
+    /* Panel uzunsa (örn. Standings 36 takım): 2 büyük kutu + TEK sıra 4 büyük yatay haber + dikey şerit.
+       Eskiden 2 sıra (8 küçük kutu) çıkıyordu; artık hep 4 tane ve daha büyük. */
+    if (A >= 698) {
+      const BIG0 = 414, ROW0 = 260, PMIN2 = 230;
+      let rowH = ROW0, bigH = BIG0, ph = 0;
+      if (A >= BIG0 + ROW0 + PMIN2 + GAP * 2) {
+        let extra = A - (BIG0 + ROW0 + PMIN2 + GAP * 2);
+        const eR = Math.min(Math.round(extra * 0.4), 80); rowH += eR; extra -= eR;
+        const eP = Math.min(extra, 150); ph = PMIN2 + eP; extra -= eP;
+        bigH += extra;
+      } else {
+        let extra = A - (BIG0 + ROW0 + GAP);
+        const eR = Math.min(extra, 70); rowH += eR; extra -= eR;
+        bigH += extra;
+      }
+      const pc = ph / 187 > 1.55 ? 3 : 4;
+      setNewsFit((o) => (o.h === A && o.pH === ph && o.rowH === rowH && o.bigH === bigH && o.pCols === pc && o.big ? o : { rows: 3, cols: 4, h: A, pH: ph, pCols: pc, big: true, rowH, bigH }));
+      return;
+    }
     const full = Math.max(0, Math.min(4, Math.floor((A + GAP) / (ROW + GAP))));
     let rows = Math.max(1, full), pH = 0;
     for (let r = full; r >= 0; r--) {
@@ -1993,7 +2059,7 @@ export default function ChampionsLeaguePage() {
     const pCols = pH / 187 > 1.55 ? 3 : 4;
     /* 3+ satır esneyecekse: ilk satırlar yerine yan yana 2 BÜYÜK kutu + altta 1 satır küçük haber */
     const big = pH > 0 ? rows >= 2 : rows >= 3;
-    setNewsFit((o) => (o.rows === rows && o.h === A && o.pH === pH && o.cols === 4 && o.pCols === pCols && o.big === big ? o : { rows, cols: 4, h: A, pH, pCols, big }));
+    setNewsFit((o) => (o.rows === rows && o.h === A && o.pH === pH && o.cols === 4 && o.pCols === pCols && o.big === big && o.rowH === 0 ? o : { rows, cols: 4, h: A, pH, pCols, big, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
     fitNews();
@@ -2049,14 +2115,14 @@ export default function ChampionsLeaguePage() {
     <div className="sp" style={live ? { paddingBottom: 56 } : undefined}>
       <style dangerouslySetInnerHTML={{ __html: FONT_IMPORT + CSS }} />
 
-      {/* HEADER – lacivert ışıklı menü: Champions League | VEXIA SPORTS, 8 takım, ikonlar */}
+      {/* HEADER – lacivert/camgöbeği/mor ışıklı menü: Champions League | VEXIA SPORTS, takımlar, ikonlar */}
       <header className="sp-header">
         <div className="sp-hb">
           <div className="sp-mi">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
           <a className="sp-brand" href="/" aria-label="Champions League – Vexia Sports">
-            <span className="sp-clchip"><Logo item={L.ucl} size={48} /></span>
+            <span className="sp-clchip"><Logo item={L.ucl} size={56} /></span>
             <span className="sp-bvl" />
             <img className="sp-bvex" src={SITE_LOGO} alt="Vexia Sports" />
           </a>
@@ -2070,9 +2136,9 @@ export default function ChampionsLeaguePage() {
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
           <div className="sp-nav" ref={navRef} onScroll={syncNav}>
-            {FEATURED.map((k) => (
+            {NAV_TEAMS.map((k) => (
               <a key={k} href={teamLink(k)}>
-                <Logo item={NT[k]} size={24} />
+                <Logo item={NT[k]} size={20} />
                 {NT[k].n}
               </a>
             ))}
@@ -2169,7 +2235,7 @@ export default function ChampionsLeaguePage() {
           {/* slider altı alan: normal haber satırları / 2 büyük kutu + DİKEY (shorts tarzı) kartlar – boşluk kalmaz */}
           <div className="nb-fill" ref={newsRef} style={newsFit.h ? { height: newsFit.h } : undefined}>
             {newsFit.big && (
-              <div className="nb-bigs" style={newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
+              <div className="nb-bigs" style={newsFit.bigH > 0 ? { flex: "none", height: newsFit.bigH } : newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
                 {NEWS_CL.slice(0, 2).map((n, i) => (
                   <a key={i} className="nb-bg" href="#">
                     {pic(nwImgs, i, NW_SP, i + 2)}
@@ -2183,9 +2249,11 @@ export default function ChampionsLeaguePage() {
             )}
             {(() => {
               const off = newsFit.big ? 2 : 0;
-              const sr = newsFit.big ? (newsFit.pH > 0 ? newsFit.rows - 2 : 1) : newsFit.rows;
+              const sr = newsFit.big ? (newsFit.rowH > 0 ? 1 : newsFit.pH > 0 ? newsFit.rows - 2 : 1) : newsFit.rows;
               if (sr <= 0) return null;
-              const st = newsFit.h
+              const st = newsFit.rowH > 0
+                ? { flex: "none", height: newsFit.rowH, gridTemplateRows: "minmax(0, 1fr)" }
+                : newsFit.h
                 ? newsFit.big || newsFit.pH > 0
                   ? { flex: "none", height: sr * 200 + (sr - 1) * 14, gridTemplateRows: `repeat(${sr}, minmax(0, 1fr))` }
                   : { flex: 1, minHeight: 0, gridTemplateRows: `repeat(${sr}, minmax(0, 1fr))` }
