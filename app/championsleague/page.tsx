@@ -1110,7 +1110,7 @@ const CSS = String.raw`
   .sp .sp-header::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
   .sp .sp-header::before{background:linear-gradient(90deg,transparent,#3de0ff 25%,#ffffff 50%,#d23cff 75%,transparent);box-shadow:0 0 14px rgba(120,120,255,.9),0 0 26px rgba(200,60,255,.45)}
   /* sağdaki ok (>) ile arama butonu arasında tam 85px: 22px grid boşluğu + 63px */
-  .sp .sp-header .sp-navw{justify-self:end;width:auto;max-width:calc(100% - 63px);margin-right:63px}
+  .sp .sp-header .sp-navw{justify-self:end;width:auto;max-width:calc(100% - 83px);margin-right:83px}
   .sp .sp-header .sp-bvex{height:36px}
 }
 @media(max-width:900px){
