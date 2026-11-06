@@ -1110,7 +1110,7 @@ const CSS = String.raw`
   .sp .sp-header::after{background:linear-gradient(100deg,transparent 32%,rgba(90,225,255,.22) 44%,rgba(210,90,255,.26) 56%,transparent 68%);background-size:250% 100%}
   .sp .sp-header::before{background:linear-gradient(90deg,transparent,#3de0ff 25%,#ffffff 50%,#d23cff 75%,transparent);box-shadow:0 0 14px rgba(120,120,255,.9),0 0 26px rgba(200,60,255,.45)}
   /* sağdaki ok (>) ile arama butonu arasında tam 85px: 22px grid boşluğu + 63px */
-  .sp .sp-header .sp-navw{justify-self:end;width:auto;max-width:calc(100% - 103px);margin-right:103px}
+  .sp .sp-header .sp-navw{justify-self:end;width:auto;max-width:calc(100% - 63px);margin-right:63px}
   .sp .sp-header .sp-bvex{height:36px}
 }
 @media(max-width:900px){
@@ -1625,7 +1625,8 @@ const NT: Record<string, ClTeam> = {
 /* üst menüdeki 8 takım */
 const FEATURED = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal"];
 /* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
-const NAV_TEAMS = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal", "atletico", "dortmund", "napoli", "astonvilla"];
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
 /* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
 const NAV_VISIBLE = 6;
 const TEAM_KEYS = Object.keys(NT);
