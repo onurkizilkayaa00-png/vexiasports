@@ -563,9 +563,10 @@ const CSS = String.raw`
   .sp .sp-navw .sp-narr:last-child{right:16px}
   .sp .sp-narr svg{width:13px;height:13px}
 
-  /* Today's Matches: başlık yok, sadece kategori pilleri; kartlar tek satır, küçük */
+  /* Today's Matches: ikonlu başlık Champions League pill'i ile aynı boyutta, kartlar tek satır, küçük */
   .sp .sp-tmwrap{margin-top:10px}
-  .sp .sp-tmt{display:none}
+  .sp .sp-tmt{display:flex;align-items:center;flex:none;gap:5px;margin-right:10px;padding:5px 0;font-size:11px;line-height:normal}
+  .sp .sp-tmt svg{width:15px;height:15px}
   .sp .sp-tmh{display:flex;padding:9px 12px 6px;gap:0}
   .sp .sp-pills{padding:0;gap:8px}
   .sp .sp-pills button{padding:5px 11px;font-size:11px}
