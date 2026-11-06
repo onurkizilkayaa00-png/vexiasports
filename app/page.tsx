@@ -31,12 +31,12 @@ const CSS = String.raw`
 .sp-navw{flex:0 1 840px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
 .sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
 .sp-nav::-webkit-scrollbar{display:none}
-.sp .sp-nav a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#4b5563;white-space:nowrap;transition:.2s}
-.sp .sp-nav a img.sp-logo,.sp .sp-nav a .sp-badge{width:26px!important;height:26px!important}
+.sp .sp-nav a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:600;color:#4b5563;white-space:nowrap;transition:.2s}
+.sp .sp-nav a img.sp-logo,.sp .sp-nav a .sp-badge{width:22px!important;height:22px!important}
 .sp .sp-nav a:hover{color:#000;background:#f3f4f6}
-.sp .sp-narr{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;transition:.2s}
+.sp .sp-narr{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;transition:.2s}
 .sp .sp-narr:hover{background:#e5e7eb}
-.sp-narr svg{width:17px;height:17px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-narr svg{width:15px;height:15px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sp-tools{display:flex;gap:22px;align-items:center;order:3}
 .sp-mi{margin-left:22px;order:4}
 .sp-tools svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -550,9 +550,9 @@ const CSS = String.raw`
   .sp .sp-hb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:sticky;top:0;z-index:60;height:68px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-hb .sp-logo-t{grid-column:2;grid-row:1;order:0;justify-self:center;height:auto}
   .sp .sp-hb .sp-logo-img{height:38px}
-  .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:14px}
+  .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:10px}
   .sp .sp-hb .sp-mi{grid-column:1;grid-row:1;order:0;justify-self:start;height:auto;margin:0}
-  .sp .sp-hb .sp-tools svg{width:18px;height:18px}
+  .sp .sp-hb .sp-tools svg{width:15px;height:15px}
   /* takım menüsü: sticky değil, logolar küçük */
   .sp .sp-navw{order:0;position:relative;display:flex;flex:none;width:100%;margin:0;padding:7px 16px 8px;gap:0;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-nav{gap:2px}
