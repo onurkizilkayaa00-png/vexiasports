@@ -946,27 +946,30 @@ const CSS = String.raw`
 .nb-ph{font-size:28px}
 @media(max-width:768px){.nb-band .nb-head h1{font-size:20px}.nb-band .nb-head{padding:8px 0 6px}}
 
-/* ===== v9: tam genişlik mavi menü (NBA | VEXIA SPORTS + takımlar + ikonlar), sekmeler tablonun üstünde ===== */
-.sp .sp-header{position:sticky;top:0;z-index:60;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:22px;height:62px;padding:0 24px;border:0;color:#fff;
-  background:
+/* ===== v9: mavi menü (NBA | VEXIA SPORTS + takımlar + ikonlar), sekmeler tablonun üstünde ===== */
+.sp .sp-header,.sp .sp-hb{background:
     radial-gradient(60% 160% at 72% -30%,rgba(130,180,255,.22) 0%,rgba(130,180,255,0) 62%),
     conic-gradient(rgba(255,255,255,.035) 25%,transparent 0 50%,rgba(255,255,255,.035) 0 75%,transparent 0) 0 0/8px 8px,
-    linear-gradient(90deg,#092e97 0%,#0f40b8 52%,#194cc6 100%);
-  box-shadow:0 4px 18px #0a2f9e33}
-.sp .sp-header .sp-brand{display:flex;align-items:center;flex:none}
-.sp .sp-header .sp-bnba{height:40px;width:auto;max-width:none;display:block}
-.sp .sp-header .sp-bvl{flex:none;width:1px;height:34px;background:#ffffff59;margin:0 18px}
-.sp .sp-header .sp-bvex{height:28px;width:auto;max-width:none;display:block;filter:brightness(0) invert(1)}
-.sp .sp-header .sp-navw{order:0;flex:none;width:100%;min-width:0;margin:0;padding:0;display:flex;align-items:center;gap:8px}
+    linear-gradient(90deg,#092e97 0%,#0f40b8 52%,#194cc6 100%)}
+/* masaüstü: bant tam genişlikte, içerik Today's Matches kutusuyla aynı hizada */
+.sp .sp-header{position:sticky;top:0;z-index:60;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:22px;height:88px;
+  padding:0 max(28px,calc((100% - var(--wrap))/2 + 28px));border:0;color:#fff;box-shadow:0 4px 18px #0a2f9e33}
+.sp .sp-header .sp-hb{display:contents}
+.sp .sp-header .sp-brand{grid-column:1;grid-row:1;order:0;display:flex;align-items:center;flex:none}
+.sp .sp-header .sp-bnba{height:66px;width:auto;max-width:none;display:block}
+.sp .sp-header .sp-bvl{flex:none;width:1px;height:54px;background:#ffffff59;margin:0 24px}
+.sp .sp-header .sp-bvex{height:46px;width:auto;max-width:none;display:block;filter:brightness(0) invert(1)}
+.sp .sp-header .sp-navw{grid-column:2;grid-row:1;order:0;flex:none;width:100%;max-width:640px;justify-self:center;min-width:0;margin:0;padding:0;display:flex;align-items:center;gap:8px}
 .sp .sp-header .sp-nav a{color:#fff;font-size:12px;padding:6px 10px 6px 7px}
 .sp .sp-header .sp-nav a:hover{color:#fff;background:#ffffff24}
-.sp .sp-header .sp-nav a img.sp-logo{box-sizing:content-box;padding:2.5px;background:#fff;border-radius:50%}
-.sp .sp-header .sp-nav a .sp-badge{box-shadow:0 0 0 2px #fff}
+.sp .sp-header .sp-nav a img.sp-logo{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.sp .sp-header .sp-nav a .sp-badge{box-shadow:0 0 0 1px #fff}
 .sp .sp-header .sp-narr{background:#ffffff26}
 .sp .sp-header .sp-narr:hover{background:#ffffff40}
 .sp .sp-header .sp-narr svg{stroke:#fff}
-.sp .sp-header .sp-tools{display:flex;align-items:center;gap:18px;margin:0}
-.sp .sp-header .sp-tools svg{width:19px;height:19px;stroke:#fff;cursor:pointer}
+.sp .sp-header .sp-tools{grid-column:3;grid-row:1;order:0;display:flex;align-items:center;gap:18px;margin:0;justify-self:auto}
+.sp .sp-header .sp-mi{grid-column:4;grid-row:1;order:0;display:flex;align-items:center;margin:0 0 0 -4px;justify-self:auto}
+.sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
 
 /* Fox Sports tarzı sekmeler: tablonun hemen üstünde */
 .nbp-tabs{display:flex;gap:20px;border-bottom:1px solid #d9dce2;margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
@@ -993,25 +996,27 @@ const CSS = String.raw`
   .sp .nb-tmempty{padding:14px 20px 16px}
 }
 
-/* Mobil / tablet: üstte mavi çubuk (logolar + ikonlar), altında beyaz zeminde takım logoları */
+/* Mobil / tablet: sabit mavi çubuk (menü | logolar ortada | arama, güneş), altında beyaz zeminde takım logoları */
 @media(max-width:900px){
-  .sp .sp-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "nav nav";column-gap:0;height:auto;padding:0;top:-46px}
-  .sp .sp-header .sp-brand{grid-area:brand;height:52px;padding-left:14px}
-  .sp .sp-header .sp-tools{grid-area:tools;height:52px;padding-right:14px;gap:16px}
+  .sp .sp-header{display:contents}
+  .sp .sp-header .sp-hb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:sticky;top:0;z-index:60;height:52px;padding:0 14px;box-shadow:0 4px 14px #0a2f9e33}
+  .sp .sp-header .sp-mi{grid-column:1;grid-row:1;justify-self:start;margin:0}
+  .sp .sp-header .sp-brand{grid-column:2;grid-row:1;justify-self:center}
+  .sp .sp-header .sp-tools{grid-column:3;grid-row:1;justify-self:end;gap:16px}
   .sp .sp-header .sp-bnba{height:32px}
   .sp .sp-header .sp-bvl{height:26px;margin:0 12px}
   .sp .sp-header .sp-bvex{height:22px}
-  .sp .sp-header .sp-navw{grid-area:nav;height:46px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line)}
+  .sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{width:19px;height:19px}
+  .sp .sp-header .sp-navw{grid-column:auto;grid-row:auto;max-width:none;justify-self:stretch;height:46px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-header .sp-nav a{color:#4b5563;padding:7px 10px}
   .sp .sp-header .sp-nav a:hover{color:#000;background:#f3f4f6}
-  .sp .sp-header .sp-nav a img.sp-logo{box-sizing:border-box;padding:0;background:none;border-radius:0}
+  .sp .sp-header .sp-nav a img.sp-logo{filter:none}
   .sp .sp-header .sp-nav a .sp-badge{box-shadow:none}
   .sp .sp-header .sp-narr{background:#f3f4f6}
   .sp .sp-header .sp-narr:hover{background:#e5e7eb}
   .sp .sp-header .sp-narr svg{stroke:#111}
 }
 @media(max-width:768px){
-  .sp .sp-header .sp-tools svg{width:18px;height:18px}
   .sp .nbp-tabs{gap:20px}
   .sp .nbp-tabs button{font-size:19px}
   /* Today's Matches: başlık yok, sadece Today / Tomorrow; kartlar tek satır */
@@ -2002,13 +2007,22 @@ export default function NbaPage() {
     <div className="sp" style={live ? { paddingBottom: 56 } : undefined}>
       <style dangerouslySetInnerHTML={{ __html: FONT_IMPORT + CSS }} />
 
-      {/* HEADER – tam genişlik mavi menü: NBA | VEXIA SPORTS, takımlar, ikonlar */}
+      {/* HEADER – mavi menü: NBA | VEXIA SPORTS, takımlar, ikonlar */}
       <header className="sp-header">
-        <a className="sp-brand" href="/" aria-label="NBA – Vexia Sports">
-          <img className="sp-bnba" src={NBA_LOGO_W} alt="NBA" />
-          <span className="sp-bvl" />
-          <img className="sp-bvex" src={SITE_LOGO} alt="Vexia Sports" />
-        </a>
+        <div className="sp-hb">
+          <div className="sp-mi">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          </div>
+          <a className="sp-brand" href="/" aria-label="NBA – Vexia Sports">
+            <img className="sp-bnba" src={NBA_LOGO_W} alt="NBA" />
+            <span className="sp-bvl" />
+            <img className="sp-bvex" src={SITE_LOGO} alt="Vexia Sports" />
+          </a>
+          <div className="sp-tools">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </div>
+        </div>
         <nav className="sp-navw">
           <button className="sp-narr" style={{ visibility: nEdge.l ? "visible" : "hidden" }} onClick={() => slideNav(-1)} aria-label="Scroll teams left">
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
@@ -2025,11 +2039,6 @@ export default function NbaPage() {
             <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         </nav>
-        <div className="sp-tools">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-        </div>
       </header>
 
       {/* TODAY'S MATCHES – sadece NBA, bugün / yarın */}
