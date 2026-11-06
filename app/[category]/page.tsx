@@ -945,6 +945,67 @@ const CSS = String.raw`
 .nb-tbl{min-width:390px}
 .nb-ph{font-size:28px}
 @media(max-width:768px){.nb-band .nb-head h1{font-size:20px}.nb-band .nb-head{padding:8px 0 6px}}
+
+/* ===== v8: alçak "Today's Matches" + referans görseldeki yuvarlak mavi NBA bandı ===== */
+.sp .nb-bandwrap{margin-top:14px}
+.sp .nb-band{margin:0;position:relative;overflow:hidden;border-radius:26px;color:#fff;
+  background:linear-gradient(100deg,#0a2f9e 0%,#0b3fc4 36%,#0a2c92 64%,#061c66 100%);box-shadow:0 8px 24px #0a2f9e30}
+.sp .nb-band::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 180% at 52% -20%,rgba(90,160,255,.5) 0%,rgba(90,160,255,0) 60%),
+  linear-gradient(112deg,transparent 36%,rgba(130,190,255,.24) 47%,transparent 58%)}
+.sp .nb-band .nb-bi{position:relative;z-index:1;max-width:none;margin:0;padding:0 20px 0 16px;height:82px;align-items:center;justify-content:space-between;gap:20px}
+.sp .nb-band .nb-head{padding:0;gap:0;align-items:center;flex-direction:row}
+.sp .nb-band .nb-lgi{height:62px;width:auto;filter:none;display:block}
+.sp .nb-band .nb-vl{align-self:center;width:1px;height:52px;margin:0 24px 0 20px;background:#ffffff40;border-radius:0}
+.sp .nb-band .nb-head h1{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:32px;line-height:1;font-weight:800;letter-spacing:.005em;transform:none;margin:0;align-self:center}
+.sp .nb-band .nb-tabs{width:auto;flex:none;align-self:center;align-items:center;gap:6px;overflow:visible;padding:0;justify-content:flex-end}
+.sp .nb-band .nb-tabs button{position:relative;font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:19px;font-weight:700;letter-spacing:.01em;text-transform:uppercase;color:#fffffff0;
+  padding:12px 20px 14px;border:0;border-radius:999px;background:transparent;transition:background .2s,box-shadow .2s}
+.sp .nb-band .nb-tabs button:hover{background:#ffffff14}
+.sp .nb-band .nb-tabs button.on{background:linear-gradient(180deg,#2a6df0 0%,#1648c0 100%);box-shadow:inset 0 0 0 1px #ffffff26,0 0 20px #3b82f68c}
+.sp .nb-band .nb-tabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff 0%,#22d3ee 100%)}
+.sp .nb-band .nb-chev{flex:none;width:40px;height:40px;margin-left:12px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff55;background:#ffffff14;color:#fff;transition:.2s}
+.sp .nb-band .nb-chev:hover{background:#ffffff2a}
+.sp .nb-band .nb-chev svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp .nb-band .nb-tw{display:flex;align-items:center}
+
+/* Today's Matches: daha alçak */
+@media(min-width:769px){
+  .sp .sp-tmwrap{margin-top:14px}
+  .sp .sp-tmh{padding:8px 18px 0;gap:14px}
+  .sp .sp-tmt{font-size:13px;gap:8px}
+  .sp .sp-tmt svg{width:20px;height:20px}
+  .sp .sp-pills{padding:0}
+  .sp .sp-pills button{padding:6px 14px;font-size:12px}
+  .sp .sp-tmrow{padding:0 0 6px}
+  .sp .sp-tmpad{width:44px}
+  .sp .sp-tmarr{width:30px;height:30px}
+  .sp .sp-tmcard{padding:3px 16px;gap:8px}
+  .sp .sp-tmcard .side{gap:2px;font-size:11.5px}
+  .sp .sp-tmcard .time{gap:1px}
+  .sp .sp-tmcard .time b{font-size:14px}
+  .sp .nb-tmempty{padding:14px 20px 16px}
+}
+
+@media(max-width:1100px){
+  .sp .nb-band .nb-lgi{height:54px}
+  .sp .nb-band .nb-tabs button{font-size:17px;padding:11px 14px 13px}
+  .sp .nb-band .nb-head h1{font-size:28px}
+}
+@media(max-width:768px){
+  .sp .nb-bandwrap{margin-top:12px}
+  .sp .nb-band{border-radius:20px}
+  .sp .nb-band .nb-bi{height:auto;flex-wrap:wrap;gap:4px;padding:10px 12px 12px}
+  .sp .nb-band .nb-lgi{height:44px}
+  .sp .nb-band .nb-vl{height:36px;margin:0 14px 0 12px}
+  .sp .nb-band .nb-head h1{font-size:24px}
+  .sp .nb-band .nb-tw{width:100%}
+  .sp .nb-band .nb-tabs{width:auto;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px}
+  .sp .nb-band .nb-tabs::-webkit-scrollbar{display:none}
+  .sp .nb-band .nb-tabs button{flex:none;font-size:16px;padding:9px 13px 12px}
+  .sp .nb-band .nb-tabs button.on::after{bottom:4px}
+  .sp .nb-band .nb-chev{width:34px;height:34px;margin-left:8px}
+}
 `;
 
 /* =========================================================
@@ -1960,7 +2021,7 @@ export default function NbaPage() {
               <div className="sp-pills">
                 {[0, 1].map((d) => (
                   <button key={d} className={d === tmDay ? "on" : ""} onClick={() => setTmDay(d)}>
-                    {d === 0 ? "Today" : "Tomorrow"}{days[d] && days[d] !== "Today" && days[d] !== "Tomorrow" ? ` · ${days[d]}` : ""}
+                    {d === 0 ? "Today" : "Tomorrow"}{days[d] && days[d] !== "Today" && days[d] !== "Tomorrow" ? ` - ${days[d]}` : ""}
                   </button>
                 ))}
               </div>
@@ -1977,9 +2038,9 @@ export default function NbaPage() {
                 <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
                   {tmRows.map((m, i) => (
                     <a key={tmDay + "-" + i} className="sp-tmcard" href="#">
-                      <div className="side"><Logo item={NT[m[1]]} size={34} /><span>{NT[m[1]].n}</span></div>
+                      <div className="side"><Logo item={NT[m[1]]} size={28} /><span>{NT[m[1]].n}</span></div>
                       <div className="time"><span className="tv" title={m[3]}>{TV_ICON}<span>{m[3]}</span></span><b>{m[0]}</b></div>
-                      <div className="side"><Logo item={NT[m[2]]} size={34} /><span>{NT[m[2]].n}</span></div>
+                      <div className="side"><Logo item={NT[m[2]]} size={28} /><span>{NT[m[2]].n}</span></div>
                     </a>
                   ))}
                 </div>
@@ -1995,19 +2056,28 @@ export default function NbaPage() {
       </section>
 
       {/* NBA MAVİ BANT – tam genişlik: sol tarafta büyük logo + beyaz NBA yazısı, sağda sekmeler */}
-      <section className="nb-band">
-        <div className="sp-wrap nb-bi">
-          <div className="nb-head">
-            <img className="nb-lgi" src={NBA_LOGO} alt="NBA" />
-            <span className="nb-vl" />
-            <h1>NBA</h1>
-          </div>
-          <div className="nb-tabs" role="tablist">
-            {TABS.map((t) => (
-              <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => pickTab(t)}>
-                {t}
-              </button>
-            ))}
+      <section className="nb-bandwrap">
+        <div className="sp-wrap">
+          <div className="nb-band">
+            <div className="nb-bi">
+              <div className="nb-head">
+                <img className="nb-lgi" src={NBA_LOGO} alt="NBA" />
+                <span className="nb-vl" />
+                <h1>NBA</h1>
+              </div>
+              <div className="nb-tw">
+                <div className="nb-tabs" role="tablist">
+                  {TABS.map((t) => (
+                    <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => pickTab(t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="nb-chev" aria-label="More">
+                  <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
