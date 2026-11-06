@@ -23,21 +23,23 @@ const CSS = String.raw`
 
 /* ---------- header (white) ---------- */
 .sp-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
-.sp-bar{display:flex;align-items:center;justify-content:space-between;height:60px}
-.sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000}
-.sp-logo-img{height:36px;width:auto;max-width:none}
+.sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px}
+.sp-hb{display:contents}
+.sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000;order:1}
+.sp-logo-img{height:56px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
-.sp-navw{flex:0 1 760px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto}
+.sp-navw{flex:0 1 840px;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
 .sp-nav{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
 .sp-nav::-webkit-scrollbar{display:none}
-.sp .sp-nav a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:#4b5563;white-space:nowrap;transition:.2s}
+.sp .sp-nav a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#4b5563;white-space:nowrap;transition:.2s}
+.sp .sp-nav a img.sp-logo,.sp .sp-nav a .sp-badge{width:26px!important;height:26px!important}
 .sp .sp-nav a:hover{color:#000;background:#f3f4f6}
-.sp .sp-narr{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;transition:.2s}
+.sp .sp-narr{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6;transition:.2s}
 .sp .sp-narr:hover{background:#e5e7eb}
-.sp-narr svg{width:14px;height:14px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.sp-tools{display:flex;gap:18px;align-items:center}
-.sp-mi{margin-left:18px}
-.sp-tools svg{width:17px;height:17px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-narr svg{width:17px;height:17px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-tools{display:flex;gap:22px;align-items:center;order:3}
+.sp-mi{margin-left:22px;order:4}
+.sp-tools svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- hero ---------- */
 .sp-hero{position:relative;height:400px;background:var(--dark);color:#fff;overflow:hidden}
@@ -421,8 +423,9 @@ const CSS = String.raw`
 
 @media(max-width:1100px){
   .sp .sp-bar{flex-wrap:wrap}
-  .sp .sp-logo-t,.sp .sp-tools{height:54px}
-  .sp .sp-navw{order:3;flex:0 0 100%;margin:0;padding:0 0 10px}
+  .sp .sp-logo-t,.sp .sp-tools{height:76px}
+  .sp .sp-logo-img{height:48px}
+  .sp .sp-navw{order:5;flex:0 0 100%;margin:0;padding:0 0 10px}
   .sp .sp-tmcard{flex-basis:50%}
 }
 
@@ -521,6 +524,60 @@ const CSS = String.raw`
   .sp .sp-tmh>button.sp-parr:first-of-type{left:12px!important}
   .sp .sp-tmh>button.sp-parr:last-of-type{right:12px!important}
   .sp .sp-tmh>button.sp-parr[style*="hidden"]{display:none!important}
+}
+
+/* ===== v10: masaüstü menü 88px (sportscategory ile aynı), sadece mobilde üst logo çubuğu sticky, Today's Matches küçültüldü ===== */
+@media(min-width:769px){
+  .sp .sp-tmwrap{margin-top:14px}
+  .sp .sp-tmh{padding:8px 18px 0;gap:14px}
+  .sp .sp-tmt{font-size:13px;gap:8px}
+  .sp .sp-tmt svg{width:20px;height:20px}
+  .sp .sp-pills{padding:0}
+  .sp .sp-pills button{padding:6px 14px;font-size:12px}
+  .sp .sp-tmrow{padding:0 0 6px}
+  .sp .sp-tmpad{width:44px}
+  .sp .sp-tmarr{width:30px;height:30px}
+  .sp .sp-tmcard{padding:3px 16px;gap:8px}
+  .sp .sp-tmcard .side{gap:2px;font-size:11.5px}
+  .sp .sp-tmcard .time{gap:1px}
+  .sp .sp-tmcard .time b{font-size:14px}
+}
+
+@media(max-width:768px){
+  /* header: sadece üstteki logo çubuğu sticky; takım menüsü normal akışta, sayfayla birlikte kayar */
+  .sp .sp-header{display:contents}
+  .sp .sp-bar{display:contents}
+  .sp .sp-hb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:sticky;top:0;z-index:60;height:68px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .sp .sp-hb .sp-logo-t{grid-column:2;grid-row:1;order:0;justify-self:center;height:auto}
+  .sp .sp-hb .sp-logo-img{height:44px}
+  .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:16px}
+  .sp .sp-hb .sp-mi{grid-column:1;grid-row:1;order:0;justify-self:start;height:auto;margin:0}
+  .sp .sp-hb .sp-tools svg{width:23px;height:23px}
+  /* takım menüsü: sticky değil, logolar küçük */
+  .sp .sp-navw{order:0;position:relative;display:flex;flex:none;width:100%;margin:0;padding:7px 16px 8px;gap:0;background:#fff;border-bottom:1px solid var(--line)}
+  .sp .sp-nav{gap:2px}
+  .sp .sp-nav a{padding:5px 9px;font-size:11px;gap:5px}
+  .sp .sp-nav a img.sp-logo,.sp .sp-nav a .sp-badge{width:14px!important;height:14px!important}
+  .sp .sp-navw .sp-narr{top:50%;width:24px;height:24px}
+  .sp .sp-navw .sp-narr:first-child{left:16px}
+  .sp .sp-navw .sp-narr:last-child{right:16px}
+  .sp .sp-narr svg{width:13px;height:13px}
+
+  /* Today's Matches: başlık yok, sadece kategori pilleri; kartlar tek satır, küçük */
+  .sp .sp-tmwrap{margin-top:10px}
+  .sp .sp-tmt{display:none}
+  .sp .sp-tmh{display:flex;padding:8px 12px 0;gap:0}
+  .sp .sp-pills{padding:0;gap:8px}
+  .sp .sp-pills button{padding:6px 12px;font-size:11.5px}
+  .sp .sp-tmrow{padding:2px 0 4px}
+  .sp .sp-tmcard{flex-basis:58%;padding:4px 6px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
+  .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
+  .sp .sp-tmcard .time{gap:0}
+  .sp .sp-tmcard .time b{font-size:13px}
+  .sp .sp-tmcard .time .tv{font-size:9px;max-width:68px}
+  .sp .sp-tmcard .side{gap:2px;font-size:9.5px}
+  .sp .sp-tmcard .side img.sp-logo,.sp .sp-tmcard .side .sp-badge{width:24px!important;height:24px!important}
+  .sp .sp-tmcard .side span{-webkit-line-clamp:1}
 }
 
 `;
@@ -1733,9 +1790,18 @@ export default function SportsPage() {
       {/* HEADER */}
       <header className="sp-header">
         <div className="sp-wrap sp-bar">
-          <a className="sp-logo-t" href="#">
-            <img className="sp-logo-img" src={SITE_LOGO} alt="Vexia Sports" />
-          </a>
+          <div className="sp-hb">
+            <a className="sp-logo-t" href="#">
+              <img className="sp-logo-img" src={SITE_LOGO} alt="Vexia Sports" />
+            </a>
+            <div className="sp-tools">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            </div>
+            <div className="sp-tools sp-mi">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            </div>
+          </div>
           <nav className="sp-navw">
             <button className="sp-narr" style={{ visibility: nEdge.l ? "visible" : "hidden" }} onClick={() => slideNav(-1)} aria-label="Scroll menu left">
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
@@ -1752,13 +1818,6 @@ export default function SportsPage() {
               <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
             </button>
           </nav>
-          <div className="sp-tools">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-          </div>
-          <div className="sp-tools sp-mi">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-          </div>
         </div>
       </header>
 
