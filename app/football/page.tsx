@@ -1029,7 +1029,7 @@ const CSS = String.raw`
   .sp .sp-pills{padding:0;gap:8px}
   .sp .sp-pills button{padding:6px 12px;font-size:11.5px}
   .sp .sp-tmrow{padding:2px 0 4px}
-  .sp .sp-tmcard{flex-basis:58%;padding:4px 6px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
+  .sp .sp-tmcard{flex-basis:50%;padding:4px 8px 4px 2px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
   .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
   .sp .sp-tmcard .time{gap:0}
   .sp .sp-tmcard .time b{font-size:13px}
