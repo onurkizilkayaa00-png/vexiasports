@@ -571,6 +571,8 @@ const CSS = String.raw`
   .sp .sp-pills{padding:0;gap:6px}
   .sp .sp-pills button{padding:4px 9px;font-size:10px}
   .sp .sp-tmh>button.sp-parr{width:24px!important;height:24px!important;bottom:8px!important}
+  /* sol ok: başlığın değil, kategori pill'lerinin (Champions League) başladığı yerde, pill'lerin üstünde dursun */
+  .sp .sp-tmh>button.sp-parr:first-of-type{position:relative!important;left:auto!important;bottom:auto!important;align-self:center;margin-right:-24px}
   .sp .sp-tmrow{padding:4px 26px 6px 0}
   .sp .sp-tmcard{flex-basis:50%;padding:4px 3px;gap:2px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
   .sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
