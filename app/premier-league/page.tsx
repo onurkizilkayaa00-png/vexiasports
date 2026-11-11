@@ -1625,33 +1625,35 @@ const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlo
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "sl", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
 
 /* =========================================================
-   TURKISH SUPER LEAGUE SAYFASI – VERİ (örnek veri, API'nize bağlayın)
+   PREMIER LEAGUE SAYFASI – VERİ (örnek veri, API'nize bağlayın)
    Başka bir branş için sadece bu bölümü ve header logosunu değiştirmeniz yeterli.
    ========================================================= */
 type ClTeam = Team & { feat?: boolean };
 const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
 const NT: Record<string, ClTeam> = {
-  galatasaray: ct("Galatasaray", "GAL", "#a90432", 610, "Galatasaray"),
-  amedspor: ct("Amedspor", "AMD", "#c8102e", null, "Amed_S.K."),
-  trabzonspor: ct("Trabzonspor", "TRA", "#7b1e3a", 998, "Trabzonspor"),
-  besiktas: ct("Beşiktaş", "BJK", "#111111", 549, "Beşiktaş"),
-  fenerbahce: ct("Fenerbahçe", "FEN", "#002d72", 611, "Fenerbahçe"),
-  basaksehir: ct("Başakşehir", "IBF", "#f58220", null, "İstanbul_Başakşehir_F.K."),
-  samsunspor: ct("Samsunspor", "SAM", "#d3122a", null, "Samsunspor"),
-  goztepe: ct("Göztepe", "GOZ", "#f2c800", null, "Göztepe_S.K."),
-  konyaspor: ct("Konyaspor", "KON", "#0a8f3c", null, "Konyaspor"),
-  rizespor: ct("Çaykur Rizespor", "RIZ", "#0a8f3c", null, "Çaykur_Rizespor"),
-  kocaelispor: ct("Kocaelispor", "KOC", "#0a8f3c", null, "Kocaelispor"),
-  alanyaspor: ct("Alanyaspor", "ALA", "#f58220", null, "Alanyaspor"),
-  eyupspor: ct("Eyüpspor", "EYU", "#6a1b9a", null, "Eyüpspor"),
-  kasimpasa: ct("Kasımpaşa", "KAS", "#0a3a8c", null, "Kasımpaşa_S.K."),
-  gaziantep: ct("Gaziantep FK", "GFK", "#d3122a", null, "Gaziantep_F.K."),
-  genclerbirligi: ct("Gençlerbirliği", "GEN", "#d3122a", null, "Gençlerbirliği_S.K."),
-  erzurumspor: ct("Erzurumspor", "ERZ", "#00a0c6", null, "Erzurumspor_FK"),
-  corum: ct("Çorum FK", "COR", "#111111", null, "Çorum_FK"),
+  arsenal: ct("Arsenal", "ARS", "#ef0107", 57, "Arsenal"),
+  mancity: ct("Manchester City", "MCI", "#6cabdd", 65, "Manchester_City"),
+  liverpool: ct("Liverpool", "LIV", "#c8102e", 64, "Liverpool"),
+  chelsea: ct("Chelsea", "CHE", "#034694", 61, "Chelsea"),
+  manutd: ct("Manchester United", "MUN", "#da291c", 66, "Manchester_United"),
+  astonvilla: ct("Aston Villa", "AVL", "#670e36", 58, "Aston_Villa"),
+  tottenham: ct("Tottenham Hotspur", "TOT", "#132257", 73, "Tottenham_Hotspur"),
+  newcastle: ct("Newcastle United", "NEW", "#241f20", 67, "Newcastle_United"),
+  brighton: ct("Brighton", "BHA", "#0057b8", 397, "Brighton"),
+  brentford: ct("Brentford", "BRE", "#e30613", 402, "Brentford"),
+  bournemouth: ct("Bournemouth", "BOU", "#da291c", 1044, "Bournemouth"),
+  leeds: ct("Leeds United", "LEE", "#1d428a", 341, "Leeds_United"),
+  everton: ct("Everton", "EVE", "#003399", 62, "Everton"),
+  fulham: ct("Fulham", "FUL", "#111111", 63, "Fulham"),
+  crystalpalace: ct("Crystal Palace", "CRY", "#1b458f", 354, "Crystal_Palace"),
+  coventry: ct("Coventry City", "COV", "#59b8e6", null, "Coventry_City_F.C."),
+  hull: ct("Hull City", "HUL", "#f5a12d", null, "Hull_City_A.F.C."),
+  ipswich: ct("Ipswich Town", "IPS", "#3a64a3", 349, "Ipswich_Town"),
+  forest: ct("Nottingham Forest", "NFO", "#dd0000", 351, "Nottingham_Forest"),
+  sunderland: ct("Sunderland", "SUN", "#eb172b", 71, "Sunderland"),
 };
 /* üst menüdeki 8 takım */
-const FEATURED = ["galatasaray", "amedspor", "trabzonspor", "besiktas", "fenerbahce", "basaksehir", "samsunspor", "goztepe"];
+const FEATURED = ["arsenal", "mancity", "liverpool", "chelsea", "manutd", "astonvilla", "tottenham", "newcastle"];
 /* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
 /* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
 const NAV_TEAMS = Object.keys(NT);
@@ -1660,7 +1662,7 @@ const NAV_VISIBLE = 6;
 const TEAM_KEYS = Object.keys(NT);
 const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
 const SHORT_N: Record<string, string> = {
-  "Çaykur Rizespor": "Rizespor", "Gençlerbirliği": "Gençler.",
+  "Manchester City": "Man City", "Manchester United": "Man United", "Tottenham Hotspur": "Tottenham", "Newcastle United": "Newcastle", "Nottingham Forest": "Forest", "Crystal Palace": "Palace",
 };
 
 const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
@@ -1669,11 +1671,11 @@ type Tab = (typeof TABS)[number];
 /* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
 type SRow = [string, number, number, number, number, number];
 const LEAGUE_RAW: SRow[] = [
-  ["galatasaray", 8, 1, 1, 22, 8], ["amedspor", 7, 1, 2, 22, 8], ["trabzonspor", 8, 1, 1, 21, 9], ["besiktas", 8, 2, 0, 22, 8],
-  ["fenerbahce", 5, 1, 4, 20, 10], ["basaksehir", 7, 2, 1, 19, 10], ["samsunspor", 6, 2, 2, 20, 10], ["goztepe", 6, 2, 2, 19, 11],
-  ["konyaspor", 6, 2, 2, 17, 13], ["rizespor", 3, 2, 5, 17, 13], ["kocaelispor", 3, 2, 5, 14, 15], ["alanyaspor", 5, 2, 3, 15, 15],
-  ["eyupspor", 2, 3, 5, 16, 14], ["kasimpasa", 4, 3, 3, 13, 16], ["gaziantep", 1, 3, 6, 12, 18], ["genclerbirligi", 3, 1, 6, 14, 15],
-  ["erzurumspor", 1, 1, 8, 12, 18], ["corum", 2, 1, 7, 10, 20],
+  ["arsenal", 8, 2, 0, 22, 8], ["mancity", 7, 1, 2, 23, 7], ["liverpool", 7, 2, 1, 19, 11], ["chelsea", 8, 2, 0, 19, 11],
+  ["manutd", 6, 3, 1, 21, 9], ["astonvilla", 7, 1, 2, 18, 12], ["tottenham", 6, 1, 3, 18, 12], ["newcastle", 5, 3, 2, 17, 13],
+  ["brighton", 4, 1, 5, 19, 11], ["brentford", 6, 2, 2, 17, 13], ["bournemouth", 3, 2, 5, 17, 13], ["leeds", 3, 1, 6, 15, 14],
+  ["everton", 3, 1, 6, 15, 15], ["fulham", 2, 2, 6, 15, 14], ["crystalpalace", 4, 3, 3, 15, 15], ["coventry", 2, 3, 5, 15, 14],
+  ["hull", 3, 1, 6, 15, 15], ["ipswich", 2, 3, 5, 11, 18], ["forest", 3, 2, 5, 14, 16], ["sunderland", 0, 3, 7, 13, 16],
 ];
 const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
   .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
@@ -1682,44 +1684,45 @@ const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r
 /* --- Stats: [kategori, isim, takım, değer, birim] --- */
 type StatItem = [string, string, string, string, string];
 const PLAYER_STATS: StatItem[] = [
-  ["Goals", "Victor Osimhen", "galatasaray", "9", "GOALS"], ["Assists", "Mauro Icardi", "galatasaray", "8", "AST"],
-  ["Goals + Assists", "Barış Alper Yılmaz", "galatasaray", "12", "G+A"], ["Shots on Target", "Gabriel Sara", "galatasaray", "17", "SOT"],
-  ["Chances Created", "Youssef En-Nesyri", "fenerbahce", "23", "KEY PASS"], ["Dribbles", "Marco Asensio", "fenerbahce", "18", "DRIB"],
-  ["Tackles", "Sofyan Amrabat", "fenerbahce", "27", "TKL"], ["Passes", "Kerem Aktürkoğlu", "fenerbahce", "503", "PASSES"],
-  ["Saves", "Uğurcan Çakır", "trabzonspor", "41", "SAVES"], ["Clean Sheets", "Mert Günok", "besiktas", "5", "CS"],
+  ["Goals", "Erling Haaland", "mancity", "8", "GOALS"], ["Assists", "Bukayo Saka", "arsenal", "7", "AST"],
+  ["Goals + Assists", "Mohamed Salah", "liverpool", "11", "G+A"], ["Shots on Target", "Cole Palmer", "chelsea", "18", "SOT"],
+  ["Chances Created", "Bruno Fernandes", "manutd", "14", "KEY PASS"], ["Dribbles", "Declan Rice", "arsenal", "31", "DRIB"],
+  ["Tackles", "Martin Ødegaard", "arsenal", "27", "TKL"], ["Passes", "Rodri", "mancity", "611", "PASSES"],
+  ["Saves", "David Raya", "arsenal", "32", "SAVES"], ["Clean Sheets", "Alisson Becker", "liverpool", "4", "CS"],
 ];
 const TEAM_STATS: StatItem[] = [
-  ["Goals Scored", "", "galatasaray", "21", "GOALS"], ["Fewest Conceded", "", "amedspor", "8", "GA"],
-  ["Possession", "", "trabzonspor", "57", "POSS%"], ["Shots", "", "besiktas", "115", "SHOTS"],
-  ["Pass Accuracy", "", "fenerbahce", "88", "PASS%"], ["Clean Sheets", "", "basaksehir", "7", "CS"],
-  ["Corners", "", "samsunspor", "54", "CORNERS"], ["Tackles", "", "goztepe", "207", "TKL"],
+  ["Goals Scored", "", "arsenal", "22", "GOALS"], ["Fewest Conceded", "", "mancity", "5", "GA"],
+  ["Possession", "", "liverpool", "66", "POSS%"], ["Shots", "", "chelsea", "120", "SHOTS"],
+  ["Pass Accuracy", "", "manutd", "88", "PASS%"], ["Clean Sheets", "", "astonvilla", "4", "CS"],
+  ["Corners", "", "tottenham", "50", "CORNERS"], ["Tackles", "", "newcastle", "207", "TKL"],
 ];
 
 /* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
 type G = [string, string, string, string];
 const SCHED: G[][] = [
-  [["16:00", "galatasaray", "rizespor", "beIN SPORTS"], ["19:00", "konyaspor", "kocaelispor", "TRT Spor"], ["20:00", "alanyaspor", "goztepe", "S Sport"],
-   ["21:45", "samsunspor", "eyupspor", "Tivibu"], ["16:00", "kasimpasa", "basaksehir", "beIN SPORTS"], ["19:00", "fenerbahce", "gaziantep", "TRT Spor"]],
-  [["19:00", "konyaspor", "galatasaray", "TRT Spor"], ["20:00", "rizespor", "goztepe", "S Sport"], ["21:45", "samsunspor", "kocaelispor", "Tivibu"]],
-  [["20:00", "galatasaray", "goztepe", "S Sport"], ["21:45", "samsunspor", "konyaspor", "Tivibu"], ["16:00", "rizespor", "basaksehir", "beIN SPORTS"]],
-  [["21:45", "samsunspor", "galatasaray", "Tivibu"], ["16:00", "goztepe", "basaksehir", "beIN SPORTS"], ["19:00", "fenerbahce", "konyaspor", "TRT Spor"]],
+  [["12:30", "arsenal", "coventry", "Sky Sports"], ["15:00", "crystalpalace", "hull", "TNT Sports"], ["17:30", "ipswich", "fulham", "Peacock"],
+   ["20:00", "everton", "forest", "USA Network"], ["12:30", "sunderland", "leeds", "Sky Sports"], ["15:00", "bournemouth", "mancity", "TNT Sports"]],
+  [["15:00", "crystalpalace", "arsenal", "TNT Sports"], ["17:30", "coventry", "fulham", "Peacock"], ["20:00", "everton", "hull", "USA Network"]],
+  [["17:30", "arsenal", "fulham", "Peacock"], ["20:00", "everton", "crystalpalace", "USA Network"], ["12:30", "coventry", "leeds", "Sky Sports"]],
+  [["20:00", "everton", "arsenal", "USA Network"], ["12:30", "fulham", "leeds", "Sky Sports"], ["15:00", "bournemouth", "crystalpalace", "TNT Sports"]],
 ];
 /* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
 const RESULTS: [string, number, string, number, boolean?][] = [
-  ["kocaelispor", 1, "galatasaray", 0], ["alanyaspor", 3, "rizespor", 0], ["konyaspor", 0, "eyupspor", 0], ["kasimpasa", 3, "goztepe", 2],
-  ["samsunspor", 1, "gaziantep", 0], ["genclerbirligi", 2, "basaksehir", 2], ["fenerbahce", 0, "erzurumspor", 1], ["corum", 0, "besiktas", 1],
+  ["hull", 3, "arsenal", 2], ["ipswich", 2, "coventry", 1], ["crystalpalace", 2, "forest", 1], ["sunderland", 2, "fulham", 0],
+  ["everton", 1, "mancity", 2], ["liverpool", 0, "leeds", 1], ["bournemouth", 0, "chelsea", 0], ["manutd", 2, "brentford", 1],
 ];
 /* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
 const ARENA: Record<string, [string, string]> = {
-  galatasaray: ["RAMS Park", "Istanbul, TR"], amedspor: ["Diyarbakır Stadium", "Diyarbakır, TR"],
-  trabzonspor: ["Papara Park", "Trabzon, TR"], besiktas: ["Beşiktaş Park", "Istanbul, TR"],
-  fenerbahce: ["Şükrü Saracoğlu", "Istanbul, TR"], basaksehir: ["Fatih Terim Stadium", "Istanbul, TR"],
-  samsunspor: ["Samsun Yeni 19 Mayıs", "Samsun, TR"], goztepe: ["Gürsel Aksel Stadium", "İzmir, TR"],
-  konyaspor: ["Konya Büyükşehir Stadium", "Konya, TR"], rizespor: ["Çaykur Didi Stadium", "Rize, TR"],
-  kocaelispor: ["Kocaeli Stadium", "Kocaeli, TR"], alanyaspor: ["Alanya Oba Stadium", "Alanya, TR"],
-  eyupspor: ["Eyüp Stadium", "Istanbul, TR"], kasimpasa: ["Recep Tayyip Erdoğan Stadium", "Istanbul, TR"],
-  gaziantep: ["Gaziantep Stadium", "Gaziantep, TR"], genclerbirligi: ["Eryaman Stadium", "Ankara, TR"],
-  erzurumspor: ["Kazım Karabekir Stadium", "Erzurum, TR"], corum: ["Çorum Şehir Stadium", "Çorum, TR"],
+  arsenal: ["Emirates Stadium", "London, UK"], mancity: ["Etihad Stadium", "Manchester, UK"],
+  liverpool: ["Anfield", "Liverpool, UK"], chelsea: ["Stamford Bridge", "London, UK"],
+  manutd: ["Old Trafford", "Manchester, UK"], astonvilla: ["Villa Park", "Birmingham, UK"],
+  tottenham: ["Tottenham Hotspur Stadium", "London, UK"], newcastle: ["St James' Park", "Newcastle, UK"],
+  brighton: ["Amex Stadium", "Brighton, UK"], brentford: ["Gtech Community Stadium", "London, UK"],
+  bournemouth: ["Vitality Stadium", "Bournemouth, UK"], leeds: ["Elland Road", "Leeds, UK"],
+  everton: ["Hill Dickinson Stadium", "Liverpool, UK"], fulham: ["Craven Cottage", "London, UK"],
+  crystalpalace: ["Selhurst Park", "London, UK"], coventry: ["Coventry Building Society Arena", "Coventry, UK"],
+  hull: ["MKM Stadium", "Hull, UK"], ipswich: ["Portman Road", "Ipswich, UK"],
+  forest: ["City Ground", "Nottingham, UK"], sunderland: ["Stadium of Light", "Sunderland, UK"],
 };
 /* "18:45" -> "6:45PM" */
 const t12 = (t: string) => {
@@ -1729,52 +1732,52 @@ const t12 = (t: string) => {
 };
 /* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
 const LIVE: { h: string; a: string; s: string; m: string }[] = [
-  { h: "galatasaray", a: "rizespor", s: "1 - 2", m: "34'" },
-  { h: "konyaspor", a: "kocaelispor", s: "0 - 0", m: "58'" },
-  { h: "alanyaspor", a: "goztepe", s: "2 - 1", m: "21'" },
+  { h: "arsenal", a: "coventry", s: "0 - 0", m: "34'" },
+  { h: "crystalpalace", a: "hull", s: "2 - 2", m: "58'" },
+  { h: "ipswich", a: "fulham", s: "2 - 1", m: "21'" },
 ];
 
 /* --- Görseller: "cm:Isim" = Wikimedia Commons'tan yatay oyuncu fotoğrafı (aynı blokta tekrar etmez) --- */
 const SL_SP: Sport = {
   k: "slider", name: "", kind: "football", chips: [], items: [],
-  imgs: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz", "cm:Gabriel Sara", "cm:Youssef En-Nesyri"],
-  alt: ["cm:Marco Asensio", "cm:Sofyan Amrabat", "cm:Kerem Aktürkoğlu"],
+  imgs: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah", "cm:Cole Palmer", "cm:Bruno Fernandes"],
+  alt: ["cm:Declan Rice", "cm:Martin Ødegaard", "cm:Rodri"],
 };
 const SLIDES_CL = [
-  { tag: "TURKISH SUPER LEAGUE", title: "Victor Osimhen Strikes Late as Galatasaray Keep the Pressure on at the Top", desc: "A decisive finish lifts the side up the Turkish Super League table." },
-  { tag: "TURKISH SUPER LEAGUE", title: "Mauro Icardi Keeps Scoring as Galatasaray Climb Up the Table", desc: "Another clinical night in front of a packed home crowd." },
-  { tag: "TURKISH SUPER LEAGUE", title: "Barış Alper Yılmaz Leads Galatasaray Past a Stubborn Defense in a Heavyweight Clash", desc: "The star finishes the night among the Turkish Super League's top performers." },
-  { tag: "TURKISH SUPER LEAGUE", title: "Gabriel Sara and Galatasaray Stay in the Hunt as the Pressure Builds at the Top", desc: "Quick combinations and a lethal front line keep the momentum going." },
-  { tag: "TURKISH SUPER LEAGUE", title: "Youssef En-Nesyri Lights Up the Stadium as Fenerbahçe Turn the Screw", desc: "A creative display produces chance after chance in a dominant win." },
+  { tag: "PREMIER LEAGUE", title: "Erling Haaland Strikes Late as Manchester City Keep the Pressure on at the Top", desc: "A decisive finish lifts the side up the Premier League table." },
+  { tag: "PREMIER LEAGUE", title: "Bukayo Saka Keeps Scoring as Arsenal Climb Up the Table", desc: "Another clinical night in front of a packed home crowd." },
+  { tag: "PREMIER LEAGUE", title: "Mohamed Salah Leads Liverpool Past a Stubborn Defense in a Heavyweight Clash", desc: "The star finishes the night among the Premier League's top performers." },
+  { tag: "PREMIER LEAGUE", title: "Cole Palmer and Chelsea Stay in the Hunt as the Pressure Builds at the Top", desc: "Quick combinations and a lethal front line keep the momentum going." },
+  { tag: "PREMIER LEAGUE", title: "Bruno Fernandes Lights Up the Stadium as Manchester United Turn the Screw", desc: "A creative display produces chance after chance in a dominant win." },
 ];
 const NW_SP: Sport = {
   k: "news", name: "", kind: "football", chips: [], items: [],
-  imgs: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz", "cm:Gabriel Sara", "cm:Youssef En-Nesyri", "cm:Marco Asensio", "cm:Sofyan Amrabat", "cm:Kerem Aktürkoğlu", "cm:Orkun Kökçü", "cm:Rafa Silva", "cm:Paul Onuachu", "cm:Gift Orban", "cm:Lucas Torreira", "cm:İsmail Yüksek", "cm:Milan Škriniar", "cm:Davinson Sánchez"],
-  alt: ["cm:Orkun Kökçü", "cm:Rafa Silva", "cm:Paul Onuachu", "cm:Gift Orban"],
+  imgs: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah", "cm:Cole Palmer", "cm:Bruno Fernandes", "cm:Declan Rice", "cm:Martin Ødegaard", "cm:Rodri", "cm:Phil Foden", "cm:Florian Wirtz", "cm:Virgil van Dijk", "cm:William Saliba", "cm:Alexander Isak", "cm:Dominik Szoboszlai", "cm:Bryan Mbeumo", "cm:Anthony Gordon"],
+  alt: ["cm:Phil Foden", "cm:Florian Wirtz", "cm:Virgil van Dijk", "cm:William Saliba"],
 };
 /* slider altındaki haber havuzu: sağ panel uzadıkça daha fazlası otomatik gösterilir (4'erli satırlar, en fazla 16) */
 const NEWS_CL: [string, string][] = [
-  ["Galatasaray", "Victor Osimhen Sparks a Second-Half Comeback With a Brilliant Individual Display"],
-  ["Galatasaray", "Mauro Icardi Scores Again as Galatasaray Hold Firm in a Tense Away Tie"],
-  ["Galatasaray", "Barış Alper Yılmaz Leads Galatasaray's Charge Up the Table"],
-  ["Galatasaray", "Gabriel Sara Dictates the Tempo in a Dominant Midfield Performance"],
-  ["Fenerbahçe", "Youssef En-Nesyri Pulls the Strings as Fenerbahçe Control Possession Again"],
-  ["Fenerbahçe", "Marco Asensio Rampages Down the Flank in Another Dominant Fenerbahçe Win"],
-  ["Fenerbahçe", "Sofyan Amrabat Weaves Through the Defense in a Sparkling Display"],
-  ["Fenerbahçe", "Kerem Aktürkoğlu Finds the Net as Fenerbahçe Move Smoothly Through the Gears"],
-  ["Beşiktaş", "Orkun Kökçü Captains Beşiktaş to Another Composed Performance"],
-  ["Beşiktaş", "Rafa Silva Marshals the Back Line in a Commanding Clean-Sheet Win"],
-  ["Trabzonspor", "Paul Onuachu Drives the Midfield in a Gritty Night's Work"],
-  ["Trabzonspor", "Gift Orban Keeps Scoring as Trabzonspor Pile on the Pressure"],
-  ["Galatasaray", "Lucas Torreira Runs the Show in a Composed Victory"],
-  ["Fenerbahçe", "İsmail Yüksek Terrorizes the Flank in Another Statement Win"],
-  ["Fenerbahçe", "Milan Škriniar Dazzles Again as Fenerbahçe Protect Their Position"],
-  ["Galatasaray", "Davinson Sánchez Keeps Banging Them In as Galatasaray Eye the Top Places"],
+  ["Manchester City", "Erling Haaland Sparks a Second-Half Comeback With a Brilliant Individual Display"],
+  ["Arsenal", "Bukayo Saka Scores Again as Arsenal Hold Firm in a Tense Away Tie"],
+  ["Liverpool", "Mohamed Salah Leads Liverpool's Charge Up the Table"],
+  ["Chelsea", "Cole Palmer Dictates the Tempo in a Dominant Midfield Performance"],
+  ["Manchester United", "Bruno Fernandes Pulls the Strings as Manchester United Control Possession Again"],
+  ["Arsenal", "Declan Rice Rampages Down the Flank in Another Dominant Arsenal Win"],
+  ["Arsenal", "Martin Ødegaard Weaves Through the Defense in a Sparkling Display"],
+  ["Manchester City", "Rodri Finds the Net as Manchester City Move Smoothly Through the Gears"],
+  ["Manchester City", "Phil Foden Captains Manchester City to Another Composed Performance"],
+  ["Liverpool", "Florian Wirtz Marshals the Back Line in a Commanding Clean-Sheet Win"],
+  ["Liverpool", "Virgil van Dijk Drives the Midfield in a Gritty Night's Work"],
+  ["Arsenal", "William Saliba Keeps Scoring as Arsenal Pile on the Pressure"],
+  ["Liverpool", "Alexander Isak Runs the Show in a Composed Victory"],
+  ["Liverpool", "Dominik Szoboszlai Terrorizes the Flank in Another Statement Win"],
+  ["Manchester United", "Bryan Mbeumo Dazzles Again as Manchester United Protect Their Position"],
+  ["Newcastle United", "Anthony Gordon Keeps Banging Them In as Newcastle United Eye the Top Places"],
 ];
 const SH_SP: Sport = {
   k: "shorts", name: "", kind: "football", chips: [], items: [],
-  imgs: ["cm:Orkun Kökçü", "cm:Rafa Silva", "cm:Paul Onuachu", "cm:Gift Orban", "cm:Lucas Torreira", "cm:İsmail Yüksek", "cm:Milan Škriniar", "cm:Davinson Sánchez"],
-  alt: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz", "cm:Gabriel Sara"],
+  imgs: ["cm:Phil Foden", "cm:Florian Wirtz", "cm:Virgil van Dijk", "cm:William Saliba", "cm:Alexander Isak", "cm:Dominik Szoboszlai", "cm:Bryan Mbeumo", "cm:Anthony Gordon"],
+  alt: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah", "cm:Cole Palmer"],
 };
 const SHORTS_CL: [string, string, string, string][] = [
   ["GOALS", "Thunderbolts From Distance: The Best Strikes of the Matchday", "Top goals of the week.", "0:34"],
@@ -1784,35 +1787,35 @@ const SHORTS_CL: [string, string, string, string][] = [
   ["ASSISTS", "The Passes That Split the Defense Wide Open", "Perfect final balls.", "0:36"],
   ["DEFENDING", "Last-Ditch Tackles and Goal-Line Clearances", "Defending at its best.", "0:32"],
   ["COUNTERS", "Lightning Counter-Attacks From Box to Box", "End-to-end action.", "0:40"],
-  ["RISING STARS", "Young Talents Making Their Mark in the Turkish Super League", "The next generation.", "0:44"],
+  ["RISING STARS", "Young Talents Making Their Mark in the Premier League", "The next generation.", "0:44"],
 ];
 /* manşet altındaki boşluğu dolduran DİKEY görsel kartları (sağ panel kısa/uzun oldukça otomatik girer) */
 const PT_SP: Sport = {
   k: "portrait", name: "", kind: "football", chips: [], items: [],
-  imgs: ["cm:Gabriel Sara", "cm:Youssef En-Nesyri", "cm:Marco Asensio", "cm:Sofyan Amrabat"],
-  alt: ["cm:Kerem Aktürkoğlu", "cm:Orkun Kökçü", "cm:Rafa Silva"],
+  imgs: ["cm:Cole Palmer", "cm:Bruno Fernandes", "cm:Declan Rice", "cm:Martin Ødegaard"],
+  alt: ["cm:Rodri", "cm:Phil Foden", "cm:Florian Wirtz"],
 };
 const PORT_CL: [string, string, string][] = [
-  ["SPOTLIGHT", "Gabriel Sara Is Leading the Line With Real Authority", "0:34"],
-  ["RISING", "Youssef En-Nesyri Is Finding His Rhythm This Season", "0:29"],
-  ["FEATURE", "Marco Asensio Covers Every Blade of Grass for Fenerbahçe", "0:41"],
-  ["PROFILE", "Sofyan Amrabat Is Becoming the Heartbeat of Fenerbahçe's Attack", "0:37"],
+  ["SPOTLIGHT", "Cole Palmer Is Leading the Line With Real Authority", "0:34"],
+  ["RISING", "Bruno Fernandes Is Finding His Rhythm This Season", "0:29"],
+  ["FEATURE", "Declan Rice Covers Every Blade of Grass for Arsenal", "0:41"],
+  ["PROFILE", "Martin Ødegaard Is Becoming the Heartbeat of Arsenal's Attack", "0:37"],
 ];
 const VD_SP: Sport = {
   k: "videos", name: "", kind: "football", chips: [], items: [],
-  imgs: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz", "cm:Gabriel Sara", "cm:Youssef En-Nesyri", "cm:Marco Asensio", "cm:Sofyan Amrabat", "cm:Kerem Aktürkoğlu", "cm:Orkun Kökçü", "cm:Rafa Silva", "cm:Paul Onuachu", "cm:Gift Orban"],
-  alt: ["cm:Lucas Torreira", "cm:İsmail Yüksek", "cm:Milan Škriniar"],
+  imgs: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah", "cm:Cole Palmer", "cm:Bruno Fernandes", "cm:Declan Rice", "cm:Martin Ødegaard", "cm:Rodri", "cm:Phil Foden", "cm:Florian Wirtz", "cm:Virgil van Dijk", "cm:William Saliba"],
+  alt: ["cm:Alexander Isak", "cm:Dominik Szoboszlai", "cm:Bryan Mbeumo"],
 };
 const VIDEOS_CL: [string, string, string][] = [
-  ["RECAP", "Kocaelispor vs Galatasaray in 5 Minutes", "5:12"],
+  ["RECAP", "Hull City vs Arsenal in 5 Minutes", "5:12"],
   ["TOP 10", "Top 10 Goals of the Matchday", "3:47"],
   ["INSIDE", "Inside the Dressing Room After the Big Win", "6:05"],
   ["PRESSER", "Manager Breaks Down the Tactics", "4:20"],
-  ["HIGHLIGHTS", "Victor Osimhen: Every Touch From the Night", "2:58"],
-  ["MIXTAPE", "Barış Alper Yılmaz Skills and Assists Compilation", "3:21"],
+  ["HIGHLIGHTS", "Erling Haaland: Every Touch From the Night", "2:58"],
+  ["MIXTAPE", "Mohamed Salah Skills and Assists Compilation", "3:21"],
   ["DEFENSE", "Last-Ditch Tackles of the Week", "2:35"],
-  ["GOALS", "Long-Range Screamers From the Turkish Super League", "2:49"],
-  ["RECAP", "Alanyaspor vs Çaykur Rizespor: Full Match Recap", "4:41"],
+  ["GOALS", "Long-Range Screamers From the Premier League", "2:49"],
+  ["RECAP", "Ipswich Town vs Coventry City: Full Match Recap", "4:41"],
   ["TOP 10", "Top 10 Saves of the Week", "3:12"],
   ["INSIDE", "Inside Training: How the Contenders Prepare", "5:30"],
   ["PRESSER", "Postgame Reactions From the Stars", "3:55"],
@@ -1821,7 +1824,7 @@ const VIDEOS_CL: [string, string, string][] = [
 const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
 const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
 const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const playerLink = (name: string) => `/sports/super-lig/players/${slugOf(name)}`;
+const playerLink = (name: string) => `/sports/premier-league/players/${slugOf(name)}`;
 
 /* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
 type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
@@ -1857,45 +1860,45 @@ const gamesFor = (idx: number): GameCard[] => {
 /* --- 5'li haber blokları (ana sayfadaki SportBlock ile aynı) --- */
 const CL_BLOCKS: Sport[] = [
   {
-    k: "clb1", name: "Latest Turkish Super League News", kind: "football", chips: ["Results", "Previews", "Injuries", "Transfers", "Awards"],
-    imgs: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz", "cm:Gabriel Sara", "cm:Youssef En-Nesyri"],
-    alt: ["cm:Marco Asensio", "cm:Sofyan Amrabat", "cm:Kerem Aktürkoğlu"],
+    k: "clb1", name: "Latest Premier League News", kind: "football", chips: ["Results", "Previews", "Injuries", "Transfers", "Awards"],
+    imgs: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah", "cm:Cole Palmer", "cm:Bruno Fernandes"],
+    alt: ["cm:Declan Rice", "cm:Martin Ødegaard", "cm:Rodri"],
     items: [
-      ["Galatasaray", "Victor Osimhen Sparks a Second-Half Comeback With a Brilliant Individual Display"],
-      ["Galatasaray", "Mauro Icardi Scores Again as Galatasaray Hold Firm in a Tense Away Tie"],
-      ["Galatasaray", "Barış Alper Yılmaz Leads Galatasaray's Charge Up the Table"],
-      ["Galatasaray", "Gabriel Sara Dictates the Tempo in a Dominant Midfield Performance"],
-      ["Fenerbahçe", "Youssef En-Nesyri Pulls the Strings as Fenerbahçe Control Possession Again"],
+      ["Manchester City", "Erling Haaland Sparks a Second-Half Comeback With a Brilliant Individual Display"],
+      ["Arsenal", "Bukayo Saka Scores Again as Arsenal Hold Firm in a Tense Away Tie"],
+      ["Liverpool", "Mohamed Salah Leads Liverpool's Charge Up the Table"],
+      ["Chelsea", "Cole Palmer Dictates the Tempo in a Dominant Midfield Performance"],
+      ["Manchester United", "Bruno Fernandes Pulls the Strings as Manchester United Control Possession Again"],
     ],
   },
   {
     k: "clb2", name: "Match Analysis", kind: "football", chips: ["Tactics", "Stats", "Previews", "Analysis", "Opinion"],
-    imgs: ["cm:Orkun Kökçü", "cm:Rafa Silva", "cm:Paul Onuachu", "cm:Gift Orban", "cm:Lucas Torreira"],
-    alt: ["cm:İsmail Yüksek", "cm:Milan Škriniar", "cm:Davinson Sánchez"],
+    imgs: ["cm:Phil Foden", "cm:Florian Wirtz", "cm:Virgil van Dijk", "cm:William Saliba", "cm:Alexander Isak"],
+    alt: ["cm:Dominik Szoboszlai", "cm:Bryan Mbeumo", "cm:Anthony Gordon"],
     items: [
-      ["Beşiktaş", "Orkun Kökçü Rampages Down the Flank in Another Dominant Beşiktaş Win"],
-      ["Beşiktaş", "Rafa Silva Weaves Through the Defense in a Sparkling Display"],
-      ["Trabzonspor", "Paul Onuachu Finds the Net as Trabzonspor Move Smoothly Through the Gears"],
-      ["Trabzonspor", "Gift Orban Captains Trabzonspor to Another Composed Performance"],
-      ["Galatasaray", "Lucas Torreira Marshals the Back Line in a Commanding Clean-Sheet Win"],
+      ["Manchester City", "Phil Foden Rampages Down the Flank in Another Dominant Manchester City Win"],
+      ["Liverpool", "Florian Wirtz Weaves Through the Defense in a Sparkling Display"],
+      ["Liverpool", "Virgil van Dijk Finds the Net as Liverpool Move Smoothly Through the Gears"],
+      ["Arsenal", "William Saliba Captains Arsenal to Another Composed Performance"],
+      ["Liverpool", "Alexander Isak Marshals the Back Line in a Commanding Clean-Sheet Win"],
     ],
   },
   {
     k: "clb3", name: "Around the League", kind: "football", chips: ["Top Scorers", "Table", "Fixtures", "Transfers", "Awards"],
-    imgs: ["cm:İsmail Yüksek", "cm:Milan Škriniar", "cm:Davinson Sánchez", "cm:Marco Asensio", "cm:Sofyan Amrabat"],
-    alt: ["cm:Victor Osimhen", "cm:Mauro Icardi", "cm:Barış Alper Yılmaz"],
+    imgs: ["cm:Dominik Szoboszlai", "cm:Bryan Mbeumo", "cm:Anthony Gordon", "cm:Declan Rice", "cm:Martin Ødegaard"],
+    alt: ["cm:Erling Haaland", "cm:Bukayo Saka", "cm:Mohamed Salah"],
     items: [
-      ["Fenerbahçe", "İsmail Yüksek Drives the Midfield in a Gritty Night's Work"],
-      ["Fenerbahçe", "Milan Škriniar Keeps Scoring as Fenerbahçe Pile on the Pressure"],
-      ["Galatasaray", "Davinson Sánchez Runs the Show in a Composed Victory"],
-      ["Fenerbahçe", "Marco Asensio Terrorizes the Flank in Another Statement Win"],
-      ["Fenerbahçe", "Sofyan Amrabat Dazzles Again as Fenerbahçe Protect Their Position"],
+      ["Liverpool", "Dominik Szoboszlai Drives the Midfield in a Gritty Night's Work"],
+      ["Manchester United", "Bryan Mbeumo Keeps Scoring as Manchester United Pile on the Pressure"],
+      ["Newcastle United", "Anthony Gordon Runs the Show in a Composed Victory"],
+      ["Arsenal", "Declan Rice Terrorizes the Flank in Another Statement Win"],
+      ["Arsenal", "Martin Ødegaard Dazzles Again as Arsenal Protect Their Position"],
     ],
   },
 ];
 
 /* =========================================================
-   PAGE – Turkish Super League kategori sayfası
+   PAGE – Premier League kategori sayfası
    ========================================================= */
 function Face({ title, team }: { title: string; team: ClTeam }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -1924,7 +1927,7 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function TurkishSuperLeaguePage() {
+export default function PremierLeaguePage() {
   /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -2070,7 +2073,7 @@ export default function TurkishSuperLeaguePage() {
   /* canlı bant: canlı maç yoksa görünmez */
   const live = LIVE.length > 0;
 
-  const teamLink = (k: string) => `/sports/super-lig/${k}`;
+  const teamLink = (k: string) => `/sports/premier-league/${k}`;
 
   /* videolar (dikey kartlar, oklarla kayar) */
   const vidRef = useRef<HTMLDivElement>(null);
@@ -2192,8 +2195,8 @@ export default function TurkishSuperLeaguePage() {
           <div className="sp-mi">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
-          <a className="sp-brand" href="/" aria-label="Turkish Super League – Vexia Sports">
-            <span className="sp-clchip"><Logo item={L.sl} size={56} /></span>
+          <a className="sp-brand" href="/" aria-label="Premier League – Vexia Sports">
+            <span className="sp-clchip"><Logo item={L.pl} size={56} /></span>
             <span className="sp-bvl" />
             <img className="sp-bvex" src={SITE_LOGO} alt="Vexia Sports" />
           </a>
@@ -2244,7 +2247,7 @@ export default function TurkishSuperLeaguePage() {
               </div>
             </div>
             {tmRows.length === 0 ? (
-              <div className="nb-tmempty">No Turkish Super League matches scheduled for this day.</div>
+              <div className="nb-tmempty">No Premier League matches scheduled for this day.</div>
             ) : (
               <div className="sp-tmrow">
                 <div className="sp-tmpad">
@@ -2383,9 +2386,9 @@ export default function TurkishSuperLeaguePage() {
                 </div>
                 <div className="nb-scroll">
                   <div className="nb-tbl">
-                    <div className="nb-tr h"><span /><span>{view === "all" ? "Turkish Super League · 18 Clubs" : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
+                    <div className="nb-tr h"><span /><span>{view === "all" ? "Premier League · 20 Clubs" : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
                     {srows.map((r) => (
-                      <div key={r.k} className={"nb-tr " + (r.pos <= 2 ? "z1" : r.pos <= 5 ? "z2" : r.pos > 15 ? "z3" : "z0") + (view === "all" && (r.pos === 2 || r.pos === 5 || r.pos === 15) ? " cut" : "")}>
+                      <div key={r.k} className={"nb-tr " + (r.pos <= 4 ? "z1" : r.pos <= 6 ? "z2" : r.pos > 17 ? "z3" : "z0") + (view === "all" && (r.pos === 4 || r.pos === 6 || r.pos === 17) ? " cut" : "")}>
                         <span>{r.pos}</span>
                         <div className="tm"><Logo item={NT[r.k]} size={26} /><a href={teamLink(r.k)}>{SHORT_N[NT[r.k].n] || NT[r.k].n}</a></div>
                         <span>{r.mp}</span>
@@ -2399,9 +2402,9 @@ export default function TurkishSuperLeaguePage() {
                   </div>
                 </div>
                 <div className="nb-lgd">
-                  <span><i style={{ background: "#0a8f3c" }} />1–2 · Champions League</span>
-                  <span><i style={{ background: "#1d6bff" }} />3–5 · Europa / Conference League</span>
-                  <span><i style={{ background: "#e5182a" }} />16–18 · Relegation</span>
+                  <span><i style={{ background: "#0a8f3c" }} />Top 4 · Champions League</span>
+                  <span><i style={{ background: "#1d6bff" }} />5–6 · Europa / Conference League</span>
+                  <span><i style={{ background: "#e5182a" }} />18–20 · Relegation</span>
                 </div>
               </>
             )}
@@ -2452,7 +2455,7 @@ export default function TurkishSuperLeaguePage() {
                 </div>
                 <div className="nb-dh">{scDays[scDay].h}</div>
                 {scGames.length === 0 ? (
-                  <div className="nb-empty">No Turkish Super League matches on this day.</div>
+                  <div className="nb-empty">No Premier League matches on this day.</div>
                 ) : (
                   <div className="nb-sc">
                     {scGames.map((g, i) => {
@@ -2584,7 +2587,7 @@ export default function TurkishSuperLeaguePage() {
       {/* CANLI SKOR BANDI – canlı Champions League maçı yoksa hiç görünmez */}
       {live && (
         <div className="sp-live">
-          <div className="lb">LIVE · TURKISH SUPER LEAGUE</div>
+          <div className="lb">LIVE · PREMIER LEAGUE</div>
           <div className="sp-mq">
             <div className="sp-track">
               {[...LIVE, ...LIVE].map((m, i) => (
