@@ -213,7 +213,7 @@ const CSS = String.raw`
 
 /* ---------- footer ---------- */
 .sp-foot{margin-top:64px;background:#08090c;color:#9ca3af;padding-top:56px;font-size:13px}
-.sp-ft{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.5fr;gap:40px;padding-bottom:44px}
+.sp-ft{display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr 1.5fr;gap:36px;padding-bottom:44px}
 .sp-flogo{height:76px;width:auto;max-width:none;display:block}
 .sp-fabout p{margin:16px 0 20px;line-height:1.7;max-width:300px}
 .sp-soc{display:flex;gap:10px}
@@ -223,6 +223,7 @@ const CSS = String.raw`
 .sp-foot h5{display:flex;align-items:center;gap:9px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
 .sp-foot h5::before{content:"";width:8px;height:12px;background:var(--red);transform:skewX(-20deg);display:block}
 .sp-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.sp-foot ul.sp-f2{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:11px 28px;align-content:start}
 .sp .sp-foot li a{transition:.2s}
 .sp .sp-foot li a:hover{color:#fff;padding-left:4px}
 .sp-fnl p{line-height:1.6;margin:0 0 14px}
@@ -587,6 +588,34 @@ const CSS = String.raw`
   .sp .sp-tmpad:first-child .sp-tmarr,.sp .sp-tmpad:last-child .sp-tmarr{width:22px;height:22px}
   .sp .sp-tmarr svg{width:12px;height:12px}
   .sp .sp-tmcard .side span{-webkit-line-clamp:1}
+}
+
+
+/* ---------- dark mode ---------- */
+.sp .sp-theme{display:grid;place-items:center;width:auto;height:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0;outline:none}
+.sp .sp-theme:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sp.dk{--bg:#14171d;--card:#161920;--ink:#f3f4f6;--muted:#9ca3af;--line:#272c37;background:#0b0d12;color:#f3f4f6}
+.sp.dk .sp-header,.sp.dk .sp-leagues{background:#0b0d12}
+.sp.dk .sp-st,.sp.dk .sp-menu,.sp.dk .sp-match,.sp.dk .sp-tmbox,.sp.dk .sp-tmmenu,.sp.dk .sp-blk,.sp.dk .sp-lg{background:#12151b}
+.sp.dk .sp-chips a{background:#12151b;color:#c4c9d4}
+.sp.dk .sp-chips a:hover{border-color:#fff;color:#fff}
+.sp.dk .sp-logo-t{color:#fff}
+.sp.dk .sp-nav a{color:#c4c9d4}
+.sp.dk .sp-nav a:hover{color:#fff;background:#1c2029}
+.sp.dk .sp-narr,.sp.dk .sp-tmarr,.sp.dk .sp-pills button,.sp.dk .sp-tmh>button{background:#1c2029;color:#f3f4f6}
+.sp.dk .sp-narr:hover,.sp.dk .sp-tmarr:hover,.sp.dk .sp-pills button:hover,.sp.dk .sp-tmh>button:hover{background:#262c38}
+.sp.dk .sp-pills button.on,.sp.dk .sp-tmh>button.on,.sp.dk .sp-cats button.on,.sp.dk .sp-tmmenu button.on{background:#fff;color:#0b0d12;border-color:#fff}
+.sp.dk .sp-narr svg,.sp.dk .sp-tools svg,.sp.dk .sp-tmarr svg,.sp.dk .sp-dd svg{stroke:#fff}
+.sp.dk .sp-tarr,.sp.dk .sp-tarr:disabled,.sp.dk .sp-full,.sp.dk .sp-sarr{color:#f3f4f6}
+.sp.dk .sp-cats button{color:#c4c9d4}
+.sp.dk .sp-menu button:hover,.sp.dk .sp-tmmenu button:hover{background:#1c2029}
+.sp.dk .sp-st tbody tr,.sp.dk .sp-mr{border-top-color:#262b36}
+.sp.dk .sp-tmcard:hover{background:#171b22}
+.sp.dk .sp-st,.sp.dk .sp-tmbox{box-shadow:none}
+.sp.dk .sp-hb,.sp.dk .sp-navw{background:#0b0d12}
+@media (max-width:768px){
+  .sp.dk .sp-hb,.sp.dk .sp-navw{background:#0b0d12}
+  .sp.dk .sp-narr,.sp.dk .sp-tmpad .sp-tmarr,.sp.dk .sp-tmh>button.sp-parr{background:#1c2029!important;color:#fff}
 }
 
 `;
@@ -1082,9 +1111,9 @@ const NAV_ITEMS: [string, string][] = [
 ];
 
 /* Footer linkleri */
-const FOOT_SPORTS = ["Football", "Basketball", "Tennis", "Formula 1", "American Football", "Baseball", "Boxing & UFC", "E-Sports"];
+const FOOT_SPORTS = ["Football / Soccer", "Cricket", "Basketball", "Field Hockey / Ice Hockey", "Tennis", "Volleyball", "Table Tennis", "Baseball", "Rugby", "American Football", "Golf", "Athletics", "Boxing", "Badminton", "Swimming", "Formula 1 / Motor Racing", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiards"];
 const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "NBA", "EuroLeague"];
-const FOOT_CO = ["About Us", "Contact", "Careers", "Advertise", "Privacy Policy", "Terms of Use"];
+const FOOT_CO = ["About Us", "Contact", "Privacy Policy", "Terms of Use"];
 
 const FEATURED = [
   { tag: "LaLiga", title: "Madrid's Momentum Continues With Another Vital Win at the Top", desc: "Real Madrid remain on top of LaLiga as they secure another vital win in the race for the title.", time: "12 min ago", c: "24 comments", kind: "football" as Kind, src: "https://res.cloudinary.com/se9fzrfa/image/upload/f_auto,q_auto/Screenshot_4", seed: 0 },
@@ -1190,41 +1219,15 @@ type Sport = { k: string; name: string; kind: Kind; chips: string[]; imgs: strin
 const SPORTS: Sport[] = [
   {
     k: "football", name: "Football", kind: "football",
-    chips: ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Süper Lig", "Champions League"],
+    chips: ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Süper Lig", "Champions League", "MLS"],
     imgs: [cl("Screenshot_4"), cl("636c05cf-guttjvwpc57ctkiezwc0n"), "cm:Lionel Messi", cl("osimhen.jpg"), cl("Screenshot_5.png")],
     alt: ["cm:Kylian Mbappé", "cm:Erling Haaland", "cm:Cristiano Ronaldo", "cm:Lamine Yamal"],
     items: [
       ["LaLiga", "Madrid's Momentum Continues as Another Vital Win Keeps Them Clear in the Race for the Title"],
       ["Premier League", "The Title Race Is Tightening With Only a Single Game Now Separating the Top Three Sides"],
-      ["Serie A", "Young Star Shines in the Big Derby and Leaves Fans Talking Long After the Final Whistle"],
+      ["MLS", "Messi Delivers a Masterclass as Inter Miami Seal a Late Win and Climb the Table"],
       ["Süper Lig", "Transfer Window: The Deals Everyone Is Talking About and the Clubs Still Chasing Targets"],
       ["Champions League", "Derby Day: Injuries, Suspensions, Probable Line-Ups and the Key Battles to Watch"],
-    ],
-  },
-  {
-    k: "nba", name: "Basketball", kind: "basketball",
-    chips: ["NBA", "WNBA", "EuroLeague", "FIBA", "BSL"],
-    imgs: ["https://res.cloudinary.com/se9fzrfa/image/upload/f_auto/q_auto/indir.jpg", cl("Screenshot_6.png"), cl("images"), cl("images_5"), "cm:Victor Wembanyama"],
-    alt: ["cm:Stephen Curry", "cm:Nikola Jokić", "cm:Giannis Antetokounmpo", "cm:Luka Dončić"],
-    items: [
-      ["NBA", "LeBron James Delivers a Historic Performance as the Lakers Survive a Wild Fourth Quarter"],
-      ["NBA", "Playoff Race Heats Up in the East With Several Must-Win Games Left on the Schedule"],
-      ["NBA", "Player of the Night Revealed After a Barrage of Threes Powers the Win and the Highlight Reel"],
-      ["NBA", "Buzzer Beaters You Might Have Missed From a Night Full of Last-Second Drama"],
-      ["NBA", "Rookie of the Year Race Gets Tighter as Two First-Year Stars Keep Trading Big Games"],
-    ],
-  },
-  {
-    k: "nfl", name: "NFL", kind: "arena",
-    chips: ["NFL", "College Football", "Super Bowl", "CFL", "UFL"],
-    imgs: ["cm:Patrick Mahomes", "cm:Travis Kelce", "cm:Lamar Jackson", "cm:Jalen Hurts", "cm:Joe Burrow"],
-    alt: ["cm:Tom Brady", "cm:Aaron Rodgers", "cm:Justin Jefferson", "cm:Saquon Barkley", "cm:Christian McCaffrey"],
-    items: [
-      ["NFL", "Sunday's Biggest Upsets and Surprises Shake Up the Playoff Picture Across Both Conferences"],
-      ["NFL", "Quarterback Duel Headlines the Week as Two Division Leaders Meet in Prime Time"],
-      ["NFL", "The Playoff Picture Takes Shape and Several Contenders Still Have Plenty to Prove"],
-      ["NFL", "Rookie Receiver Breaks a Franchise Record in a Breakout Afternoon at Home"],
-      ["NFL", "Defensive Player of the Year Race Heats Up After Another Dominant Sack-Filled Showing"],
     ],
   },
   {
@@ -1241,16 +1244,29 @@ const SPORTS: Sport[] = [
     ],
   },
   {
-    k: "esports", name: "E-Sports", kind: "arena",
-    chips: ["League of Legends", "CS2", "Valorant", "Dota 2", "Rocket League", "Fortnite"],
-    imgs: ["cm:League of Legends World Championship", "cm:Lee Sang-hyeok Faker", "cm:Intel Extreme Masters Katowice", "cm:s1mple Counter-Strike", "cm:The International Dota 2"],
-    alt: ["cm:Gamescom esports", "cm:ZywOo", "cm:Chovy League of Legends", "cm:BLAST Premier"],
+    k: "nba", name: "Basketball", kind: "basketball",
+    chips: ["NBA", "WNBA", "EuroLeague", "FIBA", "BSL"],
+    imgs: ["https://res.cloudinary.com/se9fzrfa/image/upload/f_auto/q_auto/indir.jpg", cl("Screenshot_6.png"), cl("images"), cl("images_5"), "cm:Caitlin Clark"],
+    alt: ["cm:Stephen Curry", "cm:Nikola Jokić", "cm:Giannis Antetokounmpo", "cm:Luka Dončić", "cm:Victor Wembanyama", "cm:A'ja Wilson"],
     items: [
-      ["League of Legends", "Worlds Final Goes the Distance as a Dramatic Game Five Crowns a New World Champion"],
-      ["League of Legends", "Veteran Mid Laner Turns Back the Clock With a Flawless Series and a Standing Ovation"],
-      ["CS2", "Major Playoffs Deliver Overtime Chaos as an Underdog Squad Stuns the Tournament Favorites"],
-      ["Valorant", "Champions Group Stage Recap: Who Moved On, Who Went Home and Which Teams Surprised"],
-      ["Dota 2", "The International Prize Pool Climbs Again as the Best Teams Lock In Their Rosters"],
+      ["NBA", "LeBron James Delivers a Historic Performance as the Lakers Survive a Wild Fourth Quarter"],
+      ["NBA", "Playoff Race Heats Up in the East With Several Must-Win Games Left on the Schedule"],
+      ["NBA", "Player of the Night Revealed After a Barrage of Threes Powers the Win and the Highlight Reel"],
+      ["NBA", "Buzzer Beaters You Might Have Missed From a Night Full of Last-Second Drama"],
+      ["WNBA", "Rookie Guard Drops a Career-High and Leads Her Team to a Statement Win on the Road"],
+    ],
+  },
+  {
+    k: "hockey", name: "Hockey", kind: "arena",
+    chips: ["NHL", "Stanley Cup", "KHL", "IIHF", "FIH Pro League", "Field Hockey"],
+    imgs: ["wiki:Madison_Square_Garden", "wiki:Connor_McDavid", "wiki:Alexander_Ovechkin", "cm:Field hockey", "wiki:Field_hockey"],
+    alt: ["Ice_hockey", "Wayne_Gretzky", "Sidney_Crosby", "Auston_Matthews", "cm:Field hockey at the Summer Olympics"],
+    items: [
+      ["NHL", "Overtime Winner Steals Game Seven and Sends the Home Crowd Into Absolute Chaos"],
+      ["NHL", "Goalie Stands on His Head in a Shutout and Single-Handedly Keeps His Team Alive"],
+      ["Stanley Cup", "Power Play Clicks Again as Several Contenders Surge Up the Standings This Week"],
+      ["FIH Pro League", "Penalty Corner Specialist Fires a Hat-Trick and Lifts the Hosts to a Big Win"],
+      ["Field Hockey", "Shoot-Out Drama Decides the Final as the Goalkeeper Saves Two in a Row"],
     ],
   },
   {
@@ -1267,19 +1283,6 @@ const SPORTS: Sport[] = [
     ],
   },
   {
-    k: "nhl", name: "NHL", kind: "arena",
-    chips: ["NHL", "KHL", "AHL", "Stanley Cup", "IIHF"],
-    imgs: ["wiki:Madison_Square_Garden", "wiki:Connor_McDavid", "wiki:Alexander_Ovechkin", "wiki:Scotiabank_Arena", "wiki:Sidney_Crosby"],
-    alt: ["Ice_hockey", "Wayne_Gretzky", "Wells_Fargo_Center", "Auston_Matthews"],
-    items: [
-      ["NHL", "Overtime Winner Steals Game Seven and Sends the Home Crowd Into Absolute Chaos"],
-      ["NHL", "Goalie Stands on His Head in a Shutout and Single-Handedly Keeps His Team Alive"],
-      ["NHL", "Power Play Clicks Again as Several Contenders Surge Up the Standings This Week"],
-      ["NHL", "Young Defenseman Is Making Real Noise Both at the Blue Line and on the Scoresheet"],
-      ["NHL", "Rivalry Night Delivers Playoff-Level Intensity With Big Hits, Fights and a Late Winner"],
-    ],
-  },
-  {
     k: "volleyball", name: "Volleyball", kind: "arena",
     chips: ["Nations League", "Sultanlar Ligi", "Efeler Ligi", "CEV Champions League", "World Championship"],
     imgs: ["cm:Ebrar Karakurt", "cm:Melissa Vargas", "cm:Paola Egonu", "cm:Wilfredo León", "cm:Earvin Ngapeth"],
@@ -1290,110 +1293,6 @@ const SPORTS: Sport[] = [
       ["Nations League", "Standings Update: Who Is Through to the Finals and Who Must Win Next Week"],
       ["CEV Champions League", "Libero Wins Player of the Week After a Series of Remarkable Defensive Saves"],
       ["World Championship", "Rising Spiker Signs a Landmark Deal and Becomes One of the Most Expensive Transfers"],
-    ],
-  },
-  {
-    k: "f1", name: "Formula 1", kind: "f1",
-    chips: ["Formula 1", "Formula 2", "Formula 3", "Formula E", "MotoGP"],
-    imgs: ["cm:Max Verstappen", "cm:Lewis Hamilton", "cm:Lando Norris", "cm:Charles Leclerc", "cm:Oscar Piastri"],
-    alt: ["cm:Fernando Alonso", "cm:George Russell", "cm:Carlos Sainz Jr.", "cm:Sergio Pérez"],
-    items: [
-      ["Formula 1", "The Excitement Peaks in F1 as the Championship Heads Into a Thrilling Final Stretch"],
-      ["Formula 1", "Hamilton Opens Up in an Emotional Interview About Life, Pressure and His Next Chapter"],
-      ["Formula 1", "Qualifying Springs a Surprise as Pole Position Changes Hands in the Very Final Seconds"],
-      ["Formula 1", "Daring Overtakes on Track Including a Stunning Last-Lap Move That Decided the Podium"],
-      ["Formula 1", "Championship Fight Goes Down to the Wire With Just a Handful of Points in It"],
-    ],
-  },
-  {
-    k: "wnba", name: "WNBA", kind: "basketball",
-    chips: ["WNBA", "NCAA Women", "EuroLeague Women", "Unrivaled", "FIBA Women"],
-    imgs: ["cm:Caitlin Clark", "cm:A'ja Wilson", "cm:Breanna Stewart", "cm:Sabrina Ionescu", "cm:Angel Reese"],
-    alt: ["cm:Diana Taurasi", "cm:Candace Parker", "cm:Brittney Griner", "cm:Napheesa Collier"],
-    items: [
-      ["WNBA", "Rookie Guard Drops a Career-High and Leads Her Team to a Statement Win on the Road"],
-      ["WNBA", "Finals Rematch Set for Sunday as Both Sides Look to Settle the Score Once and for All"],
-      ["WNBA", "MVP Race Comes Down to Three Superstars and Every Single Game Now Carries Huge Weight"],
-      ["WNBA", "Defensive Masterclass Seals the Win and Holds the League's Top Offense Under 70 Points"],
-      ["WNBA", "Expansion Team Builds for the Future With a Bold Draft Night and a Surprise Signing"],
-    ],
-  },
-  {
-    k: "ufc", name: "UFC", kind: "arena",
-    chips: ["UFC", "MMA", "Bellator", "PFL", "ONE Championship"],
-    imgs: ["cm:Conor McGregor", "cm:Jon Jones", "cm:Khabib Nurmagomedov", "cm:Israel Adesanya", "cm:Alex Pereira"],
-    alt: ["cm:Islam Makhachev", "cm:Francis Ngannou", "cm:Georges St-Pierre", "cm:Anderson Silva"],
-    items: [
-      ["UFC", "Title Fight Ends in a Stunning Finish Just Seconds Before the End of the Opening Round"],
-      ["UFC", "Main Event Weigh-In Drama Leaves the Fight Card in Doubt Less Than a Day Before the Bell"],
-      ["UFC", "Rising Contender Earns a Title Shot After Another Dominant Performance in the Octagon"],
-      ["UFC", "Knockout of the Night, Replayed: The Left Hook That Shocked the Entire Arena"],
-      ["UFC", "Fight Card Preview: What to Expect From a Stacked Night of Heavy-Hitting Matchups"],
-    ],
-  },
-  {
-    k: "rugby", name: "Rugby", kind: "football",
-    chips: ["Six Nations", "Rugby Championship", "Premiership", "Top 14", "Super Rugby", "Rugby World Cup"],
-    imgs: ["cm:Antoine Dupont", "cm:Siya Kolisi", "cm:Johnny Sexton", "cm:Maro Itoje", "cm:Ardie Savea"],
-    alt: ["cm:Richie Mo'unga", "cm:Owen Farrell", "cm:Jonny Wilkinson", "cm:Beauden Barrett"],
-    items: [
-      ["Six Nations", "Last-Minute Try Seals an Epic Comeback and Sends the Stadium Into Pure Celebration"],
-      ["Six Nations", "Six Nations Preview: The Key Battles, the Players to Watch and the Title Favorites"],
-      ["Rugby Championship", "Fly-Half Rewrites the Record Books With a Perfect Afternoon Off the Kicking Tee"],
-      ["Premiership Rugby", "Scrum Dominance Decides the Test as the Pack Wins Three Crucial Penalties Late On"],
-      ["Top 14", "Young Winger Bursts Onto the Scene With a Hat-Trick of Tries on His First Start"],
-    ],
-  },
-  {
-    k: "pga", name: "Golf", kind: "tennis",
-    chips: ["PGA Tour", "LPGA", "DP World Tour", "LIV Golf", "Majors"],
-    imgs: ["cm:Tiger Woods", "cm:Rory McIlroy", "cm:Scottie Scheffler", "cm:Jon Rahm", "cm:Brooks Koepka"],
-    alt: ["cm:Phil Mickelson", "cm:Bryson DeChambeau", "cm:Xander Schauffele", "cm:Jordan Spieth"],
-    items: [
-      ["PGA Tour", "Eagle at the Last Forces a Playoff and Sets Up a Dramatic Sunday Finish for the Title"],
-      ["Masters", "Leaderboard Shake-Up on Moving Day as the Overnight Leader Stumbles on the Back Nine"],
-      ["The Open", "Rookie Chases a First Major Title With a Fearless Round in Brutal Windy Conditions"],
-      ["Ryder Cup", "Course Preview: What Makes This Layout So Hard and Where the Tournament Will Be Won"],
-      ["PGA Tour", "Putting Masterclass Seals the Win and Takes the Champion Back to Number One"],
-    ],
-  },
-  {
-    k: "boxing", name: "Boxing", kind: "arena",
-    chips: ["Boxing", "UFC", "MMA", "Kickboxing", "Muay Thai"],
-    imgs: ["cm:Tyson Fury", "cm:Oleksandr Usyk", "cm:Canelo Álvarez", "cm:Anthony Joshua", "cm:Naoya Inoue"],
-    alt: ["cm:Mike Tyson", "cm:Floyd Mayweather Jr.", "cm:Manny Pacquiao", "cm:Terence Crawford"],
-    items: [
-      ["Heavyweight", "Heavyweight Showdown Confirmed for Winter as Both Camps Agree on Terms and a Date"],
-      ["WBC", "Undefeated Champion Retains the Belt With a Dominant Performance Over Twelve Rounds"],
-      ["WBA", "Fight Week: Press Conference Highlights, Face-Offs and the Words That Raised the Temperature"],
-      ["IBF", "Rising Prospect Scores a Spectacular Knockout and Announces Himself as a Future Star"],
-      ["WBO", "Rematch Talk Heats Up After a Controversial Split Decision Left Fans Divided"],
-    ],
-  },
-  {
-    k: "athletics", name: "Athletics", kind: "arena",
-    chips: ["Diamond League", "Marathon", "World Athletics", "Olympics", "Indoor"],
-    imgs: ["cm:Usain Bolt", "cm:Mondo Duplantis", "cm:Eliud Kipchoge", "cm:Faith Kipyegon", "cm:Noah Lyles"],
-    alt: ["cm:Sydney McLaughlin-Levrone", "cm:Jakob Ingebrigtsen", "cm:Shelly-Ann Fraser-Pryce"],
-    items: [
-      ["Diamond League", "Sprinter Smashes the Season's Best on a Perfect Night for Fast Times in the Stadium"],
-      ["Marathon Majors", "Marathon Course Record Falls as the Leaders Run an Astonishing Negative Split"],
-      ["Diamond League", "Diamond League Final: Everything You Need to Know Before the Biggest Night of the Year"],
-      ["World Athletics", "High Jumper Clears a New National Record and Eyes an Even Bigger Mark Next Month"],
-      ["European Athletics", "Relay Team Takes a Dramatic Gold After a Stunning Last-Leg Surge Down the Home Straight"],
-    ],
-  },
-  {
-    k: "badminton", name: "Badminton", kind: "tennis",
-    chips: ["BWF World Tour", "All England", "Thomas Cup", "Uber Cup", "Olympics"],
-    imgs: ["cm:Viktor Axelsen", "cm:Carolina Marín", "cm:Lin Dan", "cm:Tai Tzu-ying", "cm:Kento Momota"],
-    alt: ["cm:Lee Chong Wei", "cm:P. V. Sindhu", "cm:An Se-young", "cm:Anthony Sinisuka Ginting"],
-    items: [
-      ["BWF World Tour", "Top Seed Survives a Three-Game Battle and Moves Into the Final After Saving Match Points"],
-      ["All England Open", "Doubles Pair Dominates in Straight Games and Barely Gives Up a Single Point"],
-      ["BWF World Tour", "Rising Star Reaches Her First Final With a Fearless Display Against the World Number Two"],
-      ["Thomas Cup", "Smash of the Tournament Goes Viral as Fans Call It the Shot of the Year"],
-      ["BWF Finals", "Draw Revealed for the Season Finale: Group Matchups, Dark Horses and Early Favorites"],
     ],
   },
   {
@@ -1410,29 +1309,94 @@ const SPORTS: Sport[] = [
     ],
   },
   {
-    k: "nascar", name: "NASCAR", kind: "f1",
-    chips: ["Cup Series", "Xfinity Series", "Truck Series", "Daytona 500", "IndyCar"],
-    imgs: ["cm:Kyle Larson", "cm:Chase Elliott", "cm:Denny Hamlin", "cm:Dale Earnhardt Jr.", "cm:Jimmie Johnson"],
-    alt: ["cm:Joey Logano", "cm:Kyle Busch", "cm:Richard Petty", "cm:Ryan Blaney"],
+    k: "mlb", name: "Baseball", kind: "arena",
+    chips: ["MLB", "World Series", "NPB", "KBO", "Minor League"],
+    imgs: ["cm:Shohei Ohtani", "cm:Aaron Judge", "cm:Mookie Betts", "cm:Juan Soto", "cm:Bryce Harper"],
+    alt: ["cm:Mike Trout", "cm:Freddie Freeman", "cm:Clayton Kershaw", "cm:Ronald Acuña Jr."],
     items: [
-      ["NASCAR Cup Series", "Last-Lap Pass Wins the Playoff Race and Keeps the Championship Hopes Alive"],
-      ["NASCAR Cup Series", "Pit Stop Strategy Pays Off as a Two-Tire Gamble Vaults the Leader Into Victory Lane"],
-      ["Daytona 500", "Rookie Takes Pole at the Superspeedway in a Qualifying Session Full of Surprises"],
-      ["NASCAR Playoffs", "Championship Four Set for the Finale as the Final Spot Is Decided in a Photo Finish"],
-      ["NASCAR Cup Series", "A Big Wreck Reshapes the Title Fight and Sends Two Contenders to the Garage Early"],
+      ["MLB", "Walk-Off Homer Sends the Crowd Wild and Completes an Unforgettable Comeback in the Ninth"],
+      ["MLB", "Ace Throws a Gem in Game One and Gives His Team a Huge Early Series Advantage"],
+      ["MLB", "Rookie Sensation Chases History as the Home Run Race Becomes Must-Watch Baseball"],
+      ["MLB", "Trade Deadline Winners and Losers: Which Contenders Made the Smartest Moves This Year"],
+      ["MLB", "Bullpen Battles Define the Wild Card Race as Every Single Inning Starts to Matter"],
     ],
   },
   {
-    k: "mls", name: "MLS", kind: "football",
-    chips: ["MLS", "Leagues Cup", "US Open Cup", "NWSL", "USL"],
-    imgs: ["cm:Luis Suárez", "cm:Sergio Busquets", "cm:Son Heung-min", "cm:Thomas Müller", "cm:Lionel Messi"],
-    alt: ["cm:Zlatan Ibrahimović", "cm:David Beckham", "cm:Thierry Henry", "cm:Wayne Rooney"],
+    k: "rugby", name: "Rugby", kind: "football",
+    chips: ["Six Nations", "Rugby Championship", "Premiership", "Top 14", "Super Rugby", "Rugby World Cup"],
+    imgs: ["cm:Antoine Dupont", "cm:Siya Kolisi", "cm:Johnny Sexton", "cm:Maro Itoje", "cm:Ardie Savea"],
+    alt: ["cm:Richie Mo'unga", "cm:Owen Farrell", "cm:Jonny Wilkinson", "cm:Beauden Barrett"],
     items: [
-      ["MLS", "Late Winner Lifts the Home Side and Keeps Their Unbeaten Run Alive in Front of a Sold-Out Crowd"],
-      ["MLS Cup", "Playoff Race Heats Up in the West With Four Teams Separated by Just Two Points"],
-      ["MLS", "Designated Player Scores a Brace and Delivers a Masterclass in the Final Third"],
-      ["Leagues Cup", "Expansion Side Surprises the League and Climbs Into the Top Four Ahead of Schedule"],
-      ["MLS Cup", "Cup Final Tickets: What You Need to Know About Dates, Prices and the Big Matchup"],
+      ["Six Nations", "Last-Minute Try Seals an Epic Comeback and Sends the Stadium Into Pure Celebration"],
+      ["Six Nations", "Six Nations Preview: The Key Battles, the Players to Watch and the Title Favorites"],
+      ["Rugby Championship", "Fly-Half Rewrites the Record Books With a Perfect Afternoon Off the Kicking Tee"],
+      ["Premiership Rugby", "Scrum Dominance Decides the Test as the Pack Wins Three Crucial Penalties Late On"],
+      ["Top 14", "Young Winger Bursts Onto the Scene With a Hat-Trick of Tries on His First Start"],
+    ],
+  },
+  {
+    k: "nfl", name: "American Football", kind: "arena",
+    chips: ["NFL", "College Football", "Super Bowl", "CFL", "UFL"],
+    imgs: ["cm:Patrick Mahomes", "cm:Travis Kelce", "cm:Lamar Jackson", "cm:Jalen Hurts", "cm:Joe Burrow"],
+    alt: ["cm:Tom Brady", "cm:Aaron Rodgers", "cm:Justin Jefferson", "cm:Saquon Barkley", "cm:Christian McCaffrey"],
+    items: [
+      ["NFL", "Sunday's Biggest Upsets and Surprises Shake Up the Playoff Picture Across Both Conferences"],
+      ["NFL", "Quarterback Duel Headlines the Week as Two Division Leaders Meet in Prime Time"],
+      ["NFL", "The Playoff Picture Takes Shape and Several Contenders Still Have Plenty to Prove"],
+      ["NFL", "Rookie Receiver Breaks a Franchise Record in a Breakout Afternoon at Home"],
+      ["NFL", "Defensive Player of the Year Race Heats Up After Another Dominant Sack-Filled Showing"],
+    ],
+  },
+  {
+    k: "pga", name: "Golf", kind: "tennis",
+    chips: ["PGA Tour", "LPGA", "DP World Tour", "LIV Golf", "Majors"],
+    imgs: ["cm:Tiger Woods", "cm:Rory McIlroy", "cm:Scottie Scheffler", "cm:Jon Rahm", "cm:Brooks Koepka"],
+    alt: ["cm:Phil Mickelson", "cm:Bryson DeChambeau", "cm:Xander Schauffele", "cm:Jordan Spieth"],
+    items: [
+      ["PGA Tour", "Eagle at the Last Forces a Playoff and Sets Up a Dramatic Sunday Finish for the Title"],
+      ["Masters", "Leaderboard Shake-Up on Moving Day as the Overnight Leader Stumbles on the Back Nine"],
+      ["The Open", "Rookie Chases a First Major Title With a Fearless Round in Brutal Windy Conditions"],
+      ["Ryder Cup", "Course Preview: What Makes This Layout So Hard and Where the Tournament Will Be Won"],
+      ["PGA Tour", "Putting Masterclass Seals the Win and Takes the Champion Back to Number One"],
+    ],
+  },
+  {
+    k: "athletics", name: "Athletics", kind: "arena",
+    chips: ["Diamond League", "Marathon", "World Athletics", "Olympics", "Indoor"],
+    imgs: ["cm:Usain Bolt", "cm:Mondo Duplantis", "cm:Eliud Kipchoge", "cm:Faith Kipyegon", "cm:Noah Lyles"],
+    alt: ["cm:Sydney McLaughlin-Levrone", "cm:Jakob Ingebrigtsen", "cm:Shelly-Ann Fraser-Pryce"],
+    items: [
+      ["Diamond League", "Sprinter Smashes the Season's Best on a Perfect Night for Fast Times in the Stadium"],
+      ["Marathon Majors", "Marathon Course Record Falls as the Leaders Run an Astonishing Negative Split"],
+      ["Diamond League", "Diamond League Final: Everything You Need to Know Before the Biggest Night of the Year"],
+      ["World Athletics", "High Jumper Clears a New National Record and Eyes an Even Bigger Mark Next Month"],
+      ["European Athletics", "Relay Team Takes a Dramatic Gold After a Stunning Last-Leg Surge Down the Home Straight"],
+    ],
+  },
+  {
+    k: "boxing", name: "Boxing", kind: "arena",
+    chips: ["Boxing", "UFC", "MMA", "Kickboxing", "Muay Thai"],
+    imgs: ["cm:Tyson Fury", "cm:Oleksandr Usyk", "cm:Canelo Álvarez", "cm:Anthony Joshua", "cm:Naoya Inoue"],
+    alt: ["cm:Mike Tyson", "cm:Floyd Mayweather Jr.", "cm:Manny Pacquiao", "cm:Terence Crawford"],
+    items: [
+      ["Heavyweight", "Heavyweight Showdown Confirmed for Winter as Both Camps Agree on Terms and a Date"],
+      ["WBC", "Undefeated Champion Retains the Belt With a Dominant Performance Over Twelve Rounds"],
+      ["WBA", "Fight Week: Press Conference Highlights, Face-Offs and the Words That Raised the Temperature"],
+      ["IBF", "Rising Prospect Scores a Spectacular Knockout and Announces Himself as a Future Star"],
+      ["WBO", "Rematch Talk Heats Up After a Controversial Split Decision Left Fans Divided"],
+    ],
+  },
+  {
+    k: "badminton", name: "Badminton", kind: "tennis",
+    chips: ["BWF World Tour", "All England", "Thomas Cup", "Uber Cup", "Olympics"],
+    imgs: ["cm:Viktor Axelsen", "cm:Carolina Marín", "cm:Lin Dan", "cm:Tai Tzu-ying", "cm:Kento Momota"],
+    alt: ["cm:Lee Chong Wei", "cm:P. V. Sindhu", "cm:An Se-young", "cm:Anthony Sinisuka Ginting"],
+    items: [
+      ["BWF World Tour", "Top Seed Survives a Three-Game Battle and Moves Into the Final After Saving Match Points"],
+      ["All England Open", "Doubles Pair Dominates in Straight Games and Barely Gives Up a Single Point"],
+      ["BWF World Tour", "Rising Star Reaches Her First Final With a Fearless Display Against the World Number Two"],
+      ["Thomas Cup", "Smash of the Tournament Goes Viral as Fans Call It the Shot of the Year"],
+      ["BWF Finals", "Draw Revealed for the Season Finale: Group Matchups, Dark Horses and Early Favorites"],
     ],
   },
   {
@@ -1449,16 +1413,55 @@ const SPORTS: Sport[] = [
     ],
   },
   {
-    k: "mlb", name: "MLB", kind: "arena",
-    chips: ["MLB", "World Series", "NPB", "KBO", "Minor League"],
-    imgs: ["cm:Shohei Ohtani", "cm:Aaron Judge", "cm:Mookie Betts", "cm:Juan Soto", "cm:Bryce Harper"],
-    alt: ["cm:Mike Trout", "cm:Freddie Freeman", "cm:Clayton Kershaw", "cm:Ronald Acuña Jr."],
+    k: "f1", name: "Formula 1 & Motor Racing", kind: "f1",
+    chips: ["Formula 1", "Formula 2", "Formula E", "MotoGP", "NASCAR", "IndyCar"],
+    imgs: ["cm:Max Verstappen", "cm:Lewis Hamilton", "cm:Lando Norris", "cm:Kyle Larson", "cm:Marc Márquez"],
+    alt: ["cm:Charles Leclerc", "cm:Oscar Piastri", "cm:Fernando Alonso", "cm:George Russell", "cm:Chase Elliott", "cm:Francesco Bagnaia"],
     items: [
-      ["MLB", "Walk-Off Homer Sends the Crowd Wild and Completes an Unforgettable Comeback in the Ninth"],
-      ["MLB", "Ace Throws a Gem in Game One and Gives His Team a Huge Early Series Advantage"],
-      ["MLB", "Rookie Sensation Chases History as the Home Run Race Becomes Must-Watch Baseball"],
-      ["MLB", "Trade Deadline Winners and Losers: Which Contenders Made the Smartest Moves This Year"],
-      ["MLB", "Bullpen Battles Define the Wild Card Race as Every Single Inning Starts to Matter"],
+      ["Formula 1", "The Excitement Peaks in F1 as the Championship Heads Into a Thrilling Final Stretch"],
+      ["Formula 1", "Hamilton Opens Up in an Emotional Interview About Life, Pressure and His Next Chapter"],
+      ["Formula 1", "Qualifying Springs a Surprise as Pole Position Changes Hands in the Very Final Seconds"],
+      ["NASCAR", "Last-Lap Pass Wins the Playoff Race and Keeps the Championship Hopes Alive"],
+      ["MotoGP", "Sprint Race Thriller Ends in a Photo Finish as the Title Fight Tightens Up"],
+    ],
+  },
+  {
+    k: "combat", name: "Combat & Strength Sports", kind: "arena",
+    chips: ["UFC", "MMA", "Wrestling", "Judo", "Weightlifting", "PFL"],
+    imgs: ["cm:Alex Pereira", "cm:Jon Jones", "cm:Jordan Burroughs", "cm:Teddy Riner", "cm:Lasha Talakhadze"],
+    alt: ["cm:Islam Makhachev", "cm:Khabib Nurmagomedov", "cm:Rıza Kayaalp", "cm:Conor McGregor"],
+    items: [
+      ["UFC", "Title Fight Ends in a Stunning Finish Just Seconds Before the End of the Opening Round"],
+      ["MMA", "Rising Contender Earns a Title Shot After Another Dominant Performance in the Octagon"],
+      ["Wrestling", "Freestyle Final Goes to the Wire as the Champion Wins on a Last-Second Takedown"],
+      ["Judo", "Heavyweight Great Adds Another Grand Slam Gold With a Perfectly Timed Throw"],
+      ["Weightlifting", "New World Record in the Clean and Jerk Brings the Whole Arena to Its Feet"],
+    ],
+  },
+  {
+    k: "action", name: "Outdoor & Action Sports", kind: "arena",
+    chips: ["Skiing", "Surfing", "Skateboarding", "Cycling", "Equestrian", "Tour de France"],
+    imgs: ["cm:Mikaela Shiffrin", "cm:Kelly Slater", "cm:Tony Hawk", "cm:Tadej Pogačar", "cm:Charlotte Dujardin"],
+    alt: ["cm:Marcel Hirscher", "cm:Lindsey Vonn", "cm:Jonathan Vingegaard", "cm:Mark Cavendish"],
+    items: [
+      ["Skiing", "World Cup Slalom Thriller Ends in a Hundredth of a Second and a Record Win Total"],
+      ["Surfing", "Giant Swell Delivers the Heat of the Year as the Title Race Goes to the Final Event"],
+      ["Skateboarding", "Street Contest Final Produces a Perfect Score and a Run Fans Will Not Forget"],
+      ["Cycling", "Solo Attack on the Final Climb Seals the Stage and Shakes Up the Overall Standings"],
+      ["Equestrian", "Clear Round in the Jump-Off Wins the Grand Prix and Crowns a New Champion"],
+    ],
+  },
+  {
+    k: "indoor", name: "Indoor & Precision Sports", kind: "arena",
+    chips: ["Gymnastics", "Handball", "Archery", "Bowling", "Snooker", "Billiards"],
+    imgs: ["cm:Simone Biles", "cm:Mikkel Hansen", "cm:Mete Gazoz", "cm:Jason Belmonte", "cm:Ronnie O'Sullivan"],
+    alt: ["cm:Rebeca Andrade", "cm:Nikola Karabatić", "cm:Brady Ellison", "cm:Judd Trump"],
+    items: [
+      ["Gymnastics", "Flawless Floor Routine Earns a Near-Perfect Score and the All-Around Title"],
+      ["Handball", "Last-Second Goal Decides the Championship Final in Front of a Roaring Home Crowd"],
+      ["Archery", "Perfect Ten in the Shoot-Off Delivers Gold After a Nerve-Shredding Final Round"],
+      ["Bowling", "Back-to-Back Perfect Games Steal the Show on the Way to a Dramatic Title Win"],
+      ["Snooker", "Maximum Break Sends the Crowd Wild and Writes Another Page in the Record Books"],
     ],
   },
 ];
@@ -1606,6 +1609,20 @@ const FEAT_LG: Record<string, string> = {
 };
 
 export default function SportsPage() {
+  /* dark mode (tercih tarayicida saklanir) */
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("sp-theme") === "dark") setDark(true);
+    } catch (e) {}
+  }, []);
+  const toggleDark = () =>
+    setDark((d) => {
+      try {
+        window.localStorage.setItem("sp-theme", d ? "light" : "dark");
+      } catch (e) {}
+      return !d;
+    });
   /* mobil mi? (sadece 768px ve alti) */
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -1818,18 +1835,24 @@ export default function SportsPage() {
   const gt = `20px minmax(0,1fr) ${st.w.map((x) => x + "px").join(" ")}`;
 
   return (
-    <div className="sp">
+    <div className={"sp" + (dark ? " dk" : "")}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {/* HEADER */}
       <header className="sp-header">
         <div className="sp-wrap sp-bar">
           <div className="sp-hb">
             <a className="sp-logo-t" href="#">
-              <img className="sp-logo-img" src={SITE_LOGO} alt="Vexia Sports" />
+              <img className="sp-logo-img" src={dark ? FOOT_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+              <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
+                {dark ? (
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                )}
+              </button>
             </div>
             <div className="sp-tools sp-mi">
               <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
@@ -2070,7 +2093,7 @@ export default function SportsPage() {
             </div>
             <div>
               <h5>Sports</h5>
-              <ul>{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
             </div>
             <div>
               <h5>Leagues</h5>
