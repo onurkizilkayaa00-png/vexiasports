@@ -212,7 +212,7 @@ const CSS = String.raw`
 
 /* ---------- footer ---------- */
 .sp-foot{margin-top:64px;background:#08090c;color:#9ca3af;padding-top:56px;font-size:13px}
-.sp-ft{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.5fr;gap:40px;padding-bottom:44px}
+.sp-ft{display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr 1.5fr;gap:36px;padding-bottom:44px}
 .sp-flogo{height:76px;width:auto;max-width:none;display:block}
 .sp-fabout p{margin:16px 0 20px;line-height:1.7;max-width:300px}
 .sp-soc{display:flex;gap:10px}
@@ -222,6 +222,7 @@ const CSS = String.raw`
 .sp-foot h5{display:flex;align-items:center;gap:9px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
 .sp-foot h5::before{content:"";width:8px;height:12px;background:var(--red);transform:skewX(-20deg);display:block}
 .sp-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.sp-foot ul.sp-f2{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:11px 28px;align-content:start}
 .sp .sp-foot li a{transition:.2s}
 .sp .sp-foot li a:hover{color:#fff;padding-left:4px}
 .sp-fnl p{line-height:1.6;margin:0 0 14px}
@@ -462,7 +463,9 @@ const CSS = String.raw`
 
 @media(max-width:1100px){
   .sp .sp-ft{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-  .sp .sp-fabout,.sp .sp-fnl{grid-column:1/-1}
+  .sp .sp-fabout,.sp .sp-fnl,.sp .sp-fsp{grid-column:1/-1}
+  .sp .sp-foot ul.sp-f2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:start}
+  .sp .sp-foot ul.sp-f2 li a{display:block;line-height:1.35}
   .sp .sp-fabout p{max-width:480px}
 }
 @media(max-width:640px){
@@ -1039,6 +1042,48 @@ const CSS = String.raw`
   .sp .sp-tmcard .side span{-webkit-line-clamp:1}
   .sp .nb-tmempty{padding:12px 14px 14px}
 }
+
+/* ---------- dark mode ---------- */
+.sp .sp-theme{display:grid;place-items:center;width:auto;height:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0;outline:none;color:#fff}
+.sp .sp-theme:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sp.dk{--bg:#14171d;--card:#161920;--ink:#f3f4f6;--muted:#9ca3af;--line:#272c37;background:#0b0d12;color:#f3f4f6}
+.sp.dk .sp-leagues{background:#0b0d12}
+.sp.dk .sp-st,.sp.dk .sp-menu,.sp.dk .sp-match,.sp.dk .sp-tmbox,.sp.dk .sp-tmmenu,.sp.dk .sp-blk,.sp.dk .sp-lg,.sp.dk .nb-gc{background:#12151b}
+.sp.dk .sp-st,.sp.dk .sp-tmbox{box-shadow:none}
+.sp.dk .sp-chips a{background:#12151b;color:#c4c9d4}
+.sp.dk .sp-chips a:hover{border-color:#fff;color:#fff}
+.sp.dk .sp-narr svg,.sp.dk .sp-tmarr svg,.sp.dk .sp-dd svg{stroke:#fff}
+.sp.dk .sp-tmarr,.sp.dk .sp-pills button,.sp.dk .sp-tmh>button{background:#1c2029;color:#f3f4f6}
+.sp.dk .sp-tmarr:hover,.sp.dk .sp-pills button:hover,.sp.dk .sp-tmh>button:hover{background:#262c38}
+.sp.dk .sp-pills button.on,.sp.dk .sp-tmh>button.on,.sp.dk .sp-cats button.on,.sp.dk .sp-tmmenu button.on{background:#fff;color:#0b0d12;border-color:#fff}
+.sp.dk .sp-tarr,.sp.dk .sp-tarr:disabled,.sp.dk .sp-full,.sp.dk .sp-sarr{color:#f3f4f6}
+.sp.dk .sp-cats button{color:#c4c9d4}
+.sp.dk .sp-menu button:hover,.sp.dk .sp-tmmenu button:hover{background:#1c2029}
+.sp.dk .sp-st tbody tr,.sp.dk .sp-mr{border-top-color:#262b36}
+.sp.dk .sp-tmcard:hover{background:#171b22}
+.sp.dk .nb-seg{background:#1c2029}
+.sp.dk .nb-seg button.on{background:#fff;color:#0b0d12}
+.sp.dk .nb-ring{background:#12151b;border-color:#2c313d}
+.sp.dk .nb-si .nm,.sp.dk .nb-si .nm a{color:#e5e7eb}
+.sp.dk .nb-tg a:hover{background:#1c2029}
+.sp.dk .nb-ds button{background:#12151b;border-color:#2c313d;color:#f3f4f6}
+.sp.dk .nb-ds button:hover{background:#1c2029}
+.sp.dk .nb-ds button.on{background:#262c38;border-color:#3a4150}
+.sp.dk .nb-ds button svg{stroke:#c4c9d4}
+.sp.dk .nb-gc:hover{box-shadow:0 4px 14px #0008}
+.sp.dk .nb-str.h{background:#1c2029;color:#9ca3af}
+.sp.dk .nbp-tabs{border-bottom-color:#2c313d}
+.sp.dk .nbp-tabs button:hover{color:#fff}
+.sp.dk .nbp-tabs button.on{color:#fff;border-bottom-color:#fff}
+@media (max-width:768px){
+  .sp.dk .sp-header .sp-navw{background:#0b0d12;border-bottom-color:#272c37}
+  .sp.dk .sp-header .sp-nav a{color:#c4c9d4}
+  .sp.dk .sp-header .sp-nav a:hover{color:#fff;background:#1c2029}
+  .sp.dk .sp-header .sp-narr{background:#1c2029}
+  .sp.dk .sp-header .sp-narr svg{stroke:#fff}
+  .sp.dk .sp-tmpad .sp-tmarr,.sp.dk .sp-tmh>button.sp-parr{background:#1c2029!important;color:#fff}
+}
+
 `;
 
 /* =========================================================
@@ -1485,8 +1530,9 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
   );
 }
 
-const FOOT_SPORTS = ["Football", "Basketball", "Tennis", "Formula 1", "American Football", "Baseball", "Boxing & UFC", "E-Sports"];
-const FOOT_CO = ["About Us", "Contact", "Careers", "Advertise", "Privacy Policy", "Terms of Use"];
+const FOOT_SPORTS = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
+const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "NBA", "EuroLeague"];
+const FOOT_CO = ["About Us", "Contact", "Privacy Policy", "Terms of Use"];
 const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap');";
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "el", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
 
@@ -1805,6 +1851,20 @@ const dayLabel = (off: number) => {
 };
 
 export default function NbaPage() {
+  /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("sp-theme") === "dark") setDark(true);
+    } catch (e) {}
+  }, []);
+  const toggleDark = () =>
+    setDark((d) => {
+      try {
+        window.localStorage.setItem("sp-theme", d ? "light" : "dark");
+      } catch (e) {}
+      return !d;
+    });
   /* tarih etiketleri (istemcide hesaplanır) */
   const [days, setDays] = useState<string[]>(["Today", "Tomorrow", "", ""]);
   useEffect(() => setDays([0, 1, 2, 3].map(dayLabel)), []);
@@ -2007,7 +2067,7 @@ export default function NbaPage() {
   );
 
   return (
-    <div className="sp" style={live ? { paddingBottom: 56 } : undefined}>
+    <div className={"sp" + (dark ? " dk" : "")} style={live ? { paddingBottom: 56 } : undefined}>
       <style dangerouslySetInnerHTML={{ __html: FONT_IMPORT + CSS }} />
 
       {/* HEADER – mavi menü: NBA | VEXIA SPORTS, takımlar, ikonlar */}
@@ -2023,7 +2083,13 @@ export default function NbaPage() {
           </a>
           <div className="sp-tools">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
+              {dark ? (
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+              )}
+            </button>
           </div>
         </div>
         <nav className="sp-navw">
@@ -2355,60 +2421,41 @@ export default function NbaPage() {
       </main>
 
       {/* FOOTER (Fox Sports düzeni: açık renk, 4 sütun, sağda linkler) */}
-      <footer className="sp-foot nbf">
+      <footer className="sp-foot">
         <div className="sp-wrap">
-          <div className="nbf-cols">
-            <div>
-              <h5>TOP LEAGUES</h5>
-              <ul>
-                {["nba", "wnba", "nfl", "mlb", "nhl", "pl", "f1"].filter((k) => L[k]).map((k) => (
-                  <li key={k}><a href="#"><span className="lgc"><Logo item={L[k]} size={20} /></span>{L[k].n}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>TOP VIDEOS</h5>
-              <ul>
-                {["Top 10 Plays of the Night", "Game Recaps in 5 Minutes", "Buzzer Beaters", "Dunk of the Week", "Press Conferences"].map((x) => (
-                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg></span>{x}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>AFFILIATED APPS</h5>
-              <ul>
-                {["Vexia Sports", "Vexia Live"].map((x) => (
-                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M3 5h5l4 10 4-10h5l-7 15h-4z" /></svg></span>{x}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>QUICK LINKS</h5>
-              <ul>
-                {SCHED[0].slice(0, 5).map((g, i) => (
-                  <li key={i}><a href="#"><span className="lgc"><Logo item={NT[g[2]]} size={20} /></span>Watch {NT[g[1]].n} vs {NT[g[2]].n}</a></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="nbf-bot">
-            <div>
-              <div className="nbf-legal">
-                VEXIA SPORTS and THE VEXIA are trademarks of their owners. © 2026 SPORTS. All rights reserved. Use of this website (including any and all parts and components) constitutes your acceptance of these <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a> | <a href="#">Advertising Choices</a> | <a href="#">Closed Captioning</a>
-              </div>
-              <div className="nbf-soc">
-                <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" /></svg></a>
-                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
+          <div className="sp-ft">
+            <div className="sp-fabout">
+              <img className="sp-flogo" src={FOOT_LOGO} alt="The Vexia" />
+              <p>Live scores, standings, breaking stories and shorts from the world of sport, all in one place and updated around the clock.</p>
+              <div className="sp-soc">
                 <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" /></svg></a>
+                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
                 <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5l5 2.5-5 2.5z" /></svg></a>
-                <a href="#" aria-label="RSS"><svg viewBox="0 0 24 24"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" /><circle cx="6" cy="18" r="1.2" /></svg></a>
+                <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" /></svg></a>
               </div>
             </div>
-            <div className="nbf-lk">
-              <div>{["Help", "Press", "Advertise with Us", "Jobs", "RSS", "Sitemap"].map((x) => <a key={x} href="#">{x}</a>)}</div>
-              <div>{FOOT_SPORTS.slice(0, 5).map((x) => <a key={x} href="#">{x}</a>)}</div>
+            <div className="sp-fsp">
+              <h5>Sports</h5>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+            </div>
+            <div>
+              <h5>Leagues</h5>
+              <ul>{FOOT_LEAGUES.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+            </div>
+            <div>
+              <h5>Company</h5>
+              <ul>{FOOT_CO.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+            </div>
+            <div className="sp-fnl">
+              <h5>Newsletter</h5>
+              <p>The biggest stories and results, straight to your inbox every morning.</p>
+              <form onSubmit={(e) => e.preventDefault()}>
+                <input type="email" placeholder="Your email address" aria-label="Email address" />
+                <button type="submit">Subscribe</button>
+              </form>
             </div>
           </div>
+          <div className="sp-fbar"><span>© 2026 SPORTS. All rights reserved.</span><span>Privacy · Terms · Cookies</span></div>
         </div>
       </footer>
 
