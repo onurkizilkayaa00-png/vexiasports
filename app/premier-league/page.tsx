@@ -1176,22 +1176,29 @@ const CSS = String.raw`
   .sp.dk .sp-tmpad .sp-tmarr,.sp.dk .sp-tmh>button.sp-parr{background:#1c2029!important;color:#fff}
 }
 
-/* ===== SİYAH MENÜ: ana sayfadaki dark mode menüsü (varsayılan) ===== */
-.sp .sp-header,.sp .sp-hb{background:#0b0d12!important;background-size:auto!important}
-.sp .sp-header{border-bottom:1px solid #272c37;box-shadow:none}
+/* ===== MENÜ: açık modda beyaz + SITE_LOGO, dark modda siyah + DARK_LOGO (ana sayfadaki gibi) ===== */
+.sp .sp-header,.sp .sp-hb{background:#fff!important;background-size:auto!important}
+.sp .sp-header{border-bottom:1px solid var(--line);box-shadow:none}
 .sp .sp-header::before,.sp .sp-header::after,.sp .sp-hb::after{display:none!important;content:none!important}
-.sp .sp-header .sp-bvl{background:#ffffff40}
+.sp .sp-header .sp-bvl{background:#d9dce3}
 .sp .sp-header .sp-bvex{filter:none}
-.sp .sp-header .sp-clchip,.sp .sp-hb .sp-clchip{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:none;display:grid;place-items:center;flex:none}
-.sp .sp-header .sp-clchip img{width:40px!important;height:40px!important;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
-.sp .sp-header .sp-clchip .sp-badge{width:40px!important;height:40px!important;filter:none;box-shadow:none}
-.sp .sp-header .sp-nav a{color:#c4c9d4}
-.sp .sp-header .sp-nav a:hover{color:#fff;background:#1c2029;box-shadow:none}
+.sp .sp-header .sp-clchip,.sp .sp-hb .sp-clchip{width:auto;height:auto;border-radius:0;background:transparent!important;box-shadow:none!important;padding:0;display:flex;align-items:center;flex:none}
+.sp .sp-header .sp-clchip img,.sp .sp-header .sp-clchip .sp-badge{width:56px!important;height:56px!important;filter:none!important;box-shadow:none!important}
+.sp .sp-header .sp-nav a{color:#4b5563}
+.sp .sp-header .sp-nav a:hover{color:#000;background:#f3f4f6;box-shadow:none}
 .sp .sp-header .sp-nav a img.sp-logo{filter:none;background:transparent;padding:0;border-radius:0}
 .sp .sp-header .sp-nav a .sp-badge{box-shadow:none}
-.sp .sp-header .sp-narr{background:#1c2029;color:#f3f4f6}
-.sp .sp-header .sp-narr:hover{background:#262c38}
-.sp .sp-header .sp-narr svg,.sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{stroke:#fff}
+.sp .sp-header .sp-narr{background:#f3f4f6}
+.sp .sp-header .sp-narr:hover{background:#e5e7eb}
+.sp .sp-header .sp-narr svg,.sp .sp-header .sp-tools svg,.sp .sp-header .sp-mi svg{stroke:#111}
+.sp.dk .sp-header,.sp.dk .sp-hb{background:#0b0d12!important}
+.sp.dk .sp-header{border-bottom-color:#272c37}
+.sp.dk .sp-header .sp-bvl{background:#ffffff40}
+.sp.dk .sp-header .sp-nav a{color:#c4c9d4}
+.sp.dk .sp-header .sp-nav a:hover{color:#fff;background:#1c2029}
+.sp.dk .sp-header .sp-narr{background:#1c2029}
+.sp.dk .sp-header .sp-narr:hover{background:#262c38}
+.sp.dk .sp-header .sp-narr svg,.sp.dk .sp-header .sp-tools svg,.sp.dk .sp-header .sp-mi svg{stroke:#fff}
 @media(min-width:901px){
   .sp .sp-header .sp-navw{position:relative;justify-self:center;width:100%;max-width:640px;margin:0;gap:0}
   .sp .sp-header .sp-navw .sp-nav{width:100%}
@@ -1200,16 +1207,18 @@ const CSS = String.raw`
   .sp .sp-header .sp-bvex{height:36px}
 }
 @media(max-width:900px){
-  .sp .sp-hb{background:#0b0d12!important;border-bottom:1px solid #272c37;box-shadow:none}
-  .sp .sp-header .sp-navw{background:#0b0d12!important;border-bottom:1px solid #272c37}
-  .sp .sp-header .sp-nav a{color:#c4c9d4}
-  .sp .sp-header .sp-nav a:hover{color:#fff;background:#1c2029}
-  .sp .sp-header .sp-clchip{width:46px;height:46px}
-  .sp .sp-header .sp-clchip img,.sp .sp-header .sp-clchip .sp-badge{width:32px!important;height:32px!important}
-  .sp .sp-header .sp-narr{background:#1c2029!important}
-  .sp .sp-header .sp-narr svg{stroke:#fff}
+  .sp .sp-hb{box-shadow:none;border-bottom:1px solid var(--line)}
+  .sp.dk .sp-hb{border-bottom-color:#272c37}
+  .sp .sp-header .sp-navw{background:#fff!important;border-bottom:1px solid var(--line)}
+  .sp.dk .sp-header .sp-navw{background:#0b0d12!important;border-bottom-color:#272c37}
+  .sp .sp-header .sp-clchip img,.sp .sp-header .sp-clchip .sp-badge{width:44px!important;height:44px!important}
+  .sp .sp-header .sp-nav a{color:#4b5563}
+  .sp.dk .sp-header .sp-nav a{color:#c4c9d4}
+  .sp .sp-header .sp-narr{background:#f3f4f6!important}
+  .sp.dk .sp-header .sp-narr{background:#1c2029!important}
+  .sp .sp-header .sp-narr svg{stroke:#111}
+  .sp.dk .sp-header .sp-narr svg{stroke:#fff}
 }
-
 `;
 
 /* =========================================================
@@ -2233,7 +2242,7 @@ export default function PremierLeaguePage() {
           <a className="sp-brand" href="/" aria-label="Premier League – Vexia Sports">
             <span className="sp-clchip"><Logo item={L.pl} size={56} /></span>
             <span className="sp-bvl" />
-            <img className="sp-bvex" src={DARK_LOGO} alt="Vexia Sports" />
+            <img className="sp-bvex" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
           </a>
           <div className="sp-tools">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
