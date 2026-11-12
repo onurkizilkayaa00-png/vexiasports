@@ -2124,6 +2124,45 @@ const CL_BLOCKS: Sport[] = [
   },
 ];
 
+/* Alt bölümdeki 3 haber bloğu: Galatasaray'a özel blok burada (CL_BLOCKS), diğer takımlar için takım adıyla üretilir.
+   Başka bir takıma özel blok eklemek için TEAM_BLOCKS içine o takımın anahtarıyla Sport[] kaydı ekleyin
+   (imgs'te "ONUR" = görsel alanı boş, kendi görselinizi koyacağınız yer). */
+const TEAM_BLOCKS: Record<string, Sport[]> = {
+  galatasaray: CL_BLOCKS,
+};
+const blocksCache: Record<string, Sport[]> = {};
+function blocksFor(key: string): Sport[] {
+  if (TEAM_BLOCKS[key]) return TEAM_BLOCKS[key];
+  if (blocksCache[key]) return blocksCache[key];
+  const n = ALL_TEAMS[key].n;
+  const mk = (id: string, name: string, chips: string[], items: [string, string][]): Sport => ({
+    k: `${id}-${key}`, name, kind: "football", chips, items, imgs: Array(5).fill("ONUR"), alt: [],
+  });
+  return (blocksCache[key] = [
+    mk("clb1", `Latest ${n} News`, ["Results", "Previews", "Injuries", "Transfers", "Awards"], [
+      ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
+      ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
+      ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
+      ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
+      ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
+    ]),
+    mk("clb2", `${n} Match Analysis`, ["Tactics", "Stats", "Previews", "Analysis", "Opinion"], [
+      ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
+      ["Analysis", `${n}'s Standout Performers This Month`],
+      ["Stats", `By the Numbers: ${n}'s League Campaign`],
+      ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
+      ["Tactics", `Tactics Board: How ${n} Want to Control the Next Match`],
+    ]),
+    mk("clb3", `Around ${n}`, ["Squad", "Table", "Fixtures", "Derby", "Fans"], [
+      ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
+      ["Training", `Training Ground: ${n} Prepare for the Weekend`],
+      ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
+      ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+      ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+    ]),
+  ]);
+}
+
 /* =========================================================
    PAGE – Galatasaray takım sayfası
    ========================================================= */
@@ -2779,7 +2818,7 @@ export default function TeamPage() {
 
         {/* 5'Lİ WIDGETLAR (3 adet = 15 haber) */}
         <div className="sp-blks">
-          {CL_BLOCKS.map((sp, bi) => (
+          {blocksFor(TEAM).map((sp, bi) => (
             <SportBlock key={sp.k} sp={sp} bi={bi} />
           ))}
         </div>
