@@ -1793,6 +1793,25 @@ const OT: Record<string, ClTeam> = {
   seattle: { n: "Seattle Sounders", s: "SEA", c: "#5d9732", w: "Seattle_Sounders_FC" },
   galaxy: { n: "LA Galaxy", s: "LAG", c: "#00245d", w: "LA_Galaxy" },
   atlutd: { n: "Atlanta United", s: "ATL", c: "#80000a", w: "Atlanta_United_FC" },
+  // NBA (sportsnba sayfasındaki tüm takımlar; San Antonio Spurs "sanantonio" slug'ıyla)
+  hawks: { n: "Hawks", s: "ATL", c: "#e03a3e", u: nba(1610612737), w: "Atlanta_Hawks" },
+  nets: { n: "Nets", s: "BKN", c: "#111111", u: nba(1610612751), w: "Brooklyn_Nets" },
+  hornets: { n: "Hornets", s: "CHA", c: "#1d1160", u: nba(1610612766), w: "Charlotte_Hornets" },
+  bulls: { n: "Bulls", s: "CHI", c: "#ce1141", u: nba(1610612741), w: "Chicago_Bulls" },
+  pistons: { n: "Pistons", s: "DET", c: "#c8102e", u: nba(1610612765), w: "Detroit_Pistons" },
+  pacers: { n: "Pacers", s: "IND", c: "#002d62", u: nba(1610612754), w: "Indiana_Pacers" },
+  magic: { n: "Magic", s: "ORL", c: "#0077c0", u: nba(1610612753), w: "Orlando_Magic" },
+  raptors: { n: "Raptors", s: "TOR", c: "#ce1141", u: nba(1610612761), w: "Toronto_Raptors" },
+  wizards: { n: "Wizards", s: "WAS", c: "#002b5c", u: nba(1610612764), w: "Washington_Wizards" },
+  rockets: { n: "Rockets", s: "HOU", c: "#ce1141", u: nba(1610612745), w: "Houston_Rockets" },
+  clippers: { n: "Clippers", s: "LAC", c: "#c8102e", u: nba(1610612746), w: "Los_Angeles_Clippers" },
+  grizzlies: { n: "Grizzlies", s: "MEM", c: "#5d76a9", u: nba(1610612763), w: "Memphis_Grizzlies" },
+  wolves: { n: "Timberwolves", s: "MIN", c: "#0c2340", u: nba(1610612750), w: "Minnesota_Timberwolves" },
+  pelicans: { n: "Pelicans", s: "NOP", c: "#0c2340", u: nba(1610612740), w: "New_Orleans_Pelicans" },
+  blazers: { n: "Trail Blazers", s: "POR", c: "#e03a3e", u: nba(1610612757), w: "Portland_Trail_Blazers" },
+  kings: { n: "Kings", s: "SAC", c: "#5a2d81", u: nba(1610612758), w: "Sacramento_Kings" },
+  sanantonio: { n: "Spurs", s: "SAS", c: "#6b7280", u: nba(1610612759), w: "San_Antonio_Spurs" },
+  jazz: { n: "Jazz", s: "UTA", c: "#002b5c", u: nba(1610612762), w: "Utah_Jazz" },
 };
 const ALL_TEAMS: Record<string, ClTeam> = { ...OT, ...NT };
 /* BU SAYFANIN TAKIMI artık adresten (slug) gelir: vexiasports.com/team/<slug> → bkz. TeamPage() içindeki TEAM.
