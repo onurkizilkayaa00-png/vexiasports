@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { notFound, useParams } from "next/navigation";
 
 const CSS = String.raw`
 /* All selectors are prefixed with "sp-" so they never clash with your global styles */
@@ -1701,8 +1702,8 @@ const NT: Record<string, ClTeam> = {
   erzurumspor: ct("Erzurumspor", "ERZ", "#00a0c6", null, "Erzurumspor_FK"),
   corum: ct("Çorum FK", "COR", "#111111", null, "Çorum_FK"),
 };
-/* BU SAYFANIN TAKIMI: puan tablosunda işaretlenir, header'da sitenin logosunun solunda görünür */
-const TEAM = "galatasaray";
+/* BU SAYFANIN TAKIMI artık adresten (slug) gelir: vexiasports.com/team/<slug> → bkz. TeamPage() içindeki TEAM.
+   Puan tablosunda işaretlenir, header'da sitenin logosunun solunda görünür */
 /* üst menüdeki 8 takım */
 const FEATURED = ["galatasaray", "amedspor", "trabzonspor", "besiktas", "fenerbahce", "basaksehir", "samsunspor", "goztepe"];
 /* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
@@ -1876,6 +1877,89 @@ const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
 const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const playerLink = (name: string) => `/sports/super-lig/players/${slugOf(name)}`;
 
+/* =========================================================
+   TAKIMA ÖZEL İÇERİK (haber, shorts, video, görsel)
+   - Yukarıdaki SLIDES_CL / NEWS_CL / SHORTS_CL / PORT_CL / VIDEOS_CL ve *_SP görsel listeleri Galatasaray'a aittir.
+   - Başka bir takıma özel içerik eklemek için aşağıdaki TEAM_CONTENT içine o takımın anahtarıyla bir kayıt ekleyin
+     (örn. fenerbahce: { slides: ..., news: ..., ... }). Kaydı olmayan takımlar için genel (takım adıyla) içerik üretilir,
+     görsel alanları boş bırakılır ("ONUR" = kendi görselinizi koyacağınız yer).
+   ========================================================= */
+type TeamContent = {
+  slides: typeof SLIDES_CL; news: typeof NEWS_CL; shorts: typeof SHORTS_CL; port: typeof PORT_CL; videos: typeof VIDEOS_CL;
+  sl: Sport; nw: Sport; sh: Sport; pt: Sport; vd: Sport;
+};
+const TEAM_CONTENT: Record<string, TeamContent> = {
+  galatasaray: { slides: SLIDES_CL, news: NEWS_CL, shorts: SHORTS_CL, port: PORT_CL, videos: VIDEOS_CL, sl: SL_SP, nw: NW_SP, sh: SH_SP, pt: PT_SP, vd: VD_SP },
+};
+const blankSport = (k: string, n: number): Sport => ({ k, name: "", kind: "football", chips: [], items: [], imgs: Array(n).fill("ONUR"), alt: [] });
+const genCache: Record<string, TeamContent> = {};
+function contentFor(key: string): TeamContent {
+  if (TEAM_CONTENT[key]) return TEAM_CONTENT[key];
+  if (genCache[key]) return genCache[key];
+  const n = NT[key].n;
+  const N = n.toUpperCase();
+  const slides = [
+    { tag: N, title: `${n} Look to Build Momentum in the Race at the Top`, desc: `Everything you need to know about ${n} ahead of the next league fixture.` },
+    { tag: N, title: `${n} Prepare for the Next League Fixture`, desc: "Team news, expected line-ups and what to watch for." },
+    { tag: N, title: `Inside ${n}: Training Ground Update Ahead of the Weekend`, desc: "The squad gets ready for another important league date." },
+    { tag: N, title: `${n} Season So Far: Key Moments, Numbers and Standouts`, desc: "A look back at the highs and lows of the campaign." },
+    { tag: N, title: `Tactics Board: How ${n} Want to Control the Next Match`, desc: "The game plan, the key matchups and the areas to exploit." },
+  ];
+  const news: [string, string][] = [
+    ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
+    ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
+    ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
+    ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
+    ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
+    ["Training", `Training Ground: ${n} Prepare for the Weekend`],
+    ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
+    ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
+    ["Analysis", `${n}'s Standout Performers This Month`],
+    ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+    ["Stats", `By the Numbers: ${n}'s League Campaign`],
+    ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
+    ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
+    ["Preview", `${n} Look Sharp as They Prepare for the Next Round`],
+    ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+    ["Transfers", `Latest ${n} Transfer Talk and Squad Updates`],
+  ];
+  const shorts: [string, string, string, string][] = [
+    ["GOALS", `${n}'s Best Strikes of the Month`, "Top goals of the week.", "0:34"],
+    ["FREE KICKS", `Dead-Ball Moments From the ${n} Squad`, "Set-piece specialists.", "0:29"],
+    ["SAVES", `Point-Blank Stops That Kept ${n} Level`, "Goalkeeper at his best.", "0:31"],
+    ["SKILLS", `Skill of the Week at ${n}`, "Footwork and flair.", "0:27"],
+    ["ASSISTS", `Perfect Final Balls From ${n}`, "Creative play at its best.", "0:36"],
+    ["DEFENDING", `Last-Ditch Tackles From ${n}'s Back Line`, "Defending at its best.", "0:32"],
+    ["COUNTERS", `Lightning Counter-Attacks From ${n}`, "End-to-end action.", "0:40"],
+    ["RISING STARS", `Young Talents Breaking Through at ${n}`, "The next generation.", "0:44"],
+  ];
+  const port: [string, string, string][] = [
+    ["SPOTLIGHT", `${n} Are Playing With Real Authority`, "0:34"],
+    ["RISING", `The Young Players Making Their Mark at ${n}`, "0:29"],
+    ["FEATURE", `The Engine Room: How ${n} Win the Midfield Battle`, "0:41"],
+    ["PROFILE", `The Heartbeat of ${n}'s Season`, "0:37"],
+  ];
+  const videos: [string, string, string][] = [
+    ["RECAP", `${n}: Latest Match in 5 Minutes`, "5:12"],
+    ["TOP 10", `Top 10 ${n} Goals of the Season`, "3:47"],
+    ["INSIDE", `Inside the ${n} Dressing Room After the Big Win`, "6:05"],
+    ["PRESSER", `${n} Boss Breaks Down the Tactics`, "4:20"],
+    ["HIGHLIGHTS", `${n} Highlights: Every Key Moment`, "2:58"],
+    ["MIXTAPE", `${n} Skills and Assists Compilation`, "3:21"],
+    ["DEFENSE", `Last-Ditch Tackles by ${n}`, "2:35"],
+    ["GOALS", `Long-Range Screamers From ${n}`, "2:49"],
+    ["RECAP", `${n}: Full Match Recap`, "4:41"],
+    ["TOP 10", `Top 10 ${n} Saves of the Season`, "3:12"],
+    ["INSIDE", `Inside ${n} Training: How the Squad Prepares`, "5:30"],
+    ["PRESSER", `Postgame Reactions From the ${n} Stars`, "3:55"],
+  ];
+  return (genCache[key] = {
+    slides, news, shorts, port, videos,
+    sl: blankSport("slider", slides.length), nw: blankSport("news", news.length), sh: blankSport("shorts", shorts.length),
+    pt: blankSport("portrait", port.length), vd: blankSport("videos", videos.length),
+  });
+}
+
 /* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
 type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
 const ptsOf = (k: string) => {
@@ -1977,7 +2061,20 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function GalatasarayPage() {
+export default function TeamPage() {
+  /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
+  const params = useParams() as { slug?: string | string[] } | null;
+  const rawSlug = Array.isArray(params?.slug) ? params!.slug[0] : params?.slug ?? "";
+  let decoded = rawSlug;
+  try { decoded = decodeURIComponent(rawSlug); } catch (e) {}
+  const slug = slugOf(decoded);
+  if (!Object.prototype.hasOwnProperty.call(NT, slug)) notFound();
+  const TEAM = slug;
+  const C = contentFor(TEAM);
+  useEffect(() => {
+    document.title = `${NT[TEAM].n} | Vexia Sports`;
+  }, [TEAM]);
+
   /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -2082,7 +2179,7 @@ export default function GalatasarayPage() {
 
   /* manşet slider */
   const [slide, setSlide] = useState(0);
-  const nS = SLIDES_CL.length;
+  const nS = C.slides.length;
   useEffect(() => {
     const t = setTimeout(() => setSlide((s) => (s + 1) % nS), 6500);
     return () => clearTimeout(t);
@@ -2090,13 +2187,13 @@ export default function GalatasarayPage() {
   const touchStart = useRef<number | null>(null);
 
   /* görseller */
-  const slImgs = useBlockImages(SL_SP, true);
-  const nwImgs = useBlockImages(NW_SP, true);
-  const ptImgs = useBlockImages(PT_SP, true);
-  const vdImgs = useBlockImages(VD_SP, false);
+  const slImgs = useBlockImages(C.sl, true);
+  const nwImgs = useBlockImages(C.nw, true);
+  const ptImgs = useBlockImages(C.pt, true);
+  const vdImgs = useBlockImages(C.vd, false);
   const shSecRef = useRef<HTMLDivElement>(null);
   const shSeen = useInView(shSecRef);
-  const shImgs = useBlockImages(SH_SP, shSeen);
+  const shImgs = useBlockImages(C.sh, shSeen);
   const pic = (arr: string[][], i: number, sp: Sport, seed: number) => {
     const l = arr[i] || [];
     return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind="football" seed={seed} />;
@@ -2123,7 +2220,7 @@ export default function GalatasarayPage() {
   /* canlı bant: canlı maç yoksa görünmez */
   const live = LIVE.length > 0;
 
-  const teamLink = (k: string) => `/sports/super-lig/${k}`;
+  const teamLink = (k: string) => `/team/${k}`;
 
   /* videolar (dikey kartlar, oklarla kayar) */
   const vidRef = useRef<HTMLDivElement>(null);
@@ -2245,7 +2342,7 @@ export default function GalatasarayPage() {
           <div className="sp-mi">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
-          <a className="sp-brand" href="/" aria-label="Galatasaray – Vexia Sports">
+          <a className="sp-brand" href="/" aria-label={`${NT[TEAM].n} – Vexia Sports`}>
             <span className="sp-clchip"><Logo item={NT[TEAM]} size={56} /></span>
             <span className="sp-bvl" />
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
@@ -2339,9 +2436,9 @@ export default function GalatasarayPage() {
               if (Math.abs(dx) > 45) setSlide((slide + (dx < 0 ? 1 : nS - 1)) % nS);
             }}
           >
-            {SLIDES_CL.map((s, i) => (
+            {C.slides.map((s, i) => (
               <div key={i} className={"nb-sl" + (i === slide ? " on" : "")}>
-                {pic(slImgs, i, SL_SP, i)}
+                {pic(slImgs, i, C.sl, i)}
                 <div className="cap">
                   <div className="sp-tag">{s.tag}</div>
                   <h3>{s.title}</h3>
@@ -2356,7 +2453,7 @@ export default function GalatasarayPage() {
               <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
             </button>
             <div className="sp-fdots">
-              {SLIDES_CL.map((_, i) => (
+              {C.slides.map((_, i) => (
                 <button key={i} className={i === slide ? "on" : ""} onClick={() => setSlide(i)} aria-label={`Slide ${i + 1}`} />
               ))}
             </div>
@@ -2366,9 +2463,9 @@ export default function GalatasarayPage() {
           <div className="nb-fill" ref={newsRef} style={newsFit.h ? { height: newsFit.h } : undefined}>
             {newsFit.big && (
               <div className="nb-bigs" style={newsFit.bigH > 0 ? { flex: "none", height: newsFit.bigH } : newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
-                {NEWS_CL.slice(0, 2).map((n, i) => (
+                {C.news.slice(0, 2).map((n, i) => (
                   <a key={i} className="nb-bg" href="#">
-                    {pic(nwImgs, i, NW_SP, i + 2)}
+                    {pic(nwImgs, i, C.nw, i + 2)}
                     <div className="cap">
                       <small>{n[0]}</small>
                       <h3>{n[1]}</h3>
@@ -2390,11 +2487,11 @@ export default function GalatasarayPage() {
                 : undefined;
               return (
                 <div className="nb-news" style={st as CSSProperties | undefined}>
-                  {NEWS_CL.slice(off, off + sr * newsFit.cols).map((n, i) => {
+                  {C.news.slice(off, off + sr * newsFit.cols).map((n, i) => {
                     const k = i + off;
                     return (
                       <a key={k} className="nb-nc" href="#">
-                        <div className="im">{pic(nwImgs, k, NW_SP, k + 2)}</div>
+                        <div className="im">{pic(nwImgs, k, C.nw, k + 2)}</div>
                         <div className="tx">
                           <small>{n[0]}</small>
                           <h4>{n[1]}</h4>
@@ -2407,9 +2504,9 @@ export default function GalatasarayPage() {
             })()}
             {newsFit.pH > 0 && (
               <div className="nb-port" style={{ height: newsFit.pH, gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
-                {PORT_CL.slice(0, newsFit.pCols).map((n, i) => (
+                {C.port.slice(0, newsFit.pCols).map((n, i) => (
                   <a key={i} className="sp-sh" href="#">
-                    {pic(ptImgs, i, PT_SP, i + 7)}
+                    {pic(ptImgs, i, C.pt, i + 7)}
                     <span className="dur">{n[2]}</span>
                     <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
                     <div className="cap"><small>{n[0]}</small><h4>{n[1]}</h4></div>
@@ -2568,11 +2665,11 @@ export default function GalatasarayPage() {
             </button>
           )}
           <div className="sp-shorts" ref={shortsRef} onScroll={syncShorts}>
-            {SHORTS_CL.map((s, i) => {
+            {C.shorts.map((s, i) => {
               const l = shImgs[i] || [];
               return (
                 <a key={i} className="sp-sh" href="#">
-                  <Photo src={l[0]} alts={l.slice(1)} top={isRemote(SH_SP.imgs[i])} kind="football" seed={i} />
+                  <Photo src={l[0]} alts={l.slice(1)} top={isRemote(C.sh.imgs[i])} kind="football" seed={i} />
                   <span className="dur">{s[3]}</span>
                   <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
                   <div className="cap"><small>{s[0]}</small><h4>{s[1]}</h4><p>{s[2]}</p></div>
