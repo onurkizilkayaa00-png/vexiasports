@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 
 const CSS = String.raw`
 /* All selectors are prefixed with "sp-" so they never clash with your global styles */
@@ -282,6 +283,9 @@ const CSS = String.raw`
 .sp-tmcard .time .tv svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sp-tmcard .time .tv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-tmcard .time b{font-size:15px;font-weight:700}
+.sp .sp-tmcard a.side:hover span{text-decoration:underline}
+.sp .sp-st a.club:hover{text-decoration:underline}
+.sp .sp-lm a:hover{text-decoration:underline}
 
 /* ---------- sports blocks ---------- */
 .sp-blks{margin-top:14px}
@@ -783,6 +787,23 @@ const T: Record<string, Team> = {
   ruud: { n: "C. Ruud", s: "CR", c: "#ba0c2f", flag: "🇳🇴" },
   tsitsipas: { n: "S. Tsitsipas", s: "ST", c: "#0d5eaf", flag: "🇬🇷" },
 };
+
+/* ---------- TAKIM SAYFALARI ----------
+   Bir takıma tıklayınca vexiasports.com/team/<takim-anahtari> açılır (dosya: app/team/[slug]/page.tsx).
+   Sayfası hazır olan takımların anahtarları TEAM_PAGES listesindedir; yeni takım sayfası eklediğinizde anahtarını buraya da ekleyin.
+   Listede olmayan takım tıklanamaz (404'e düşmez). */
+const TEAM_PAGES = new Set<string>([
+  "galatasaray", "amedspor", "trabzonspor", "besiktas", "fenerbahce", "basaksehir", "samsunspor", "goztepe", "konyaspor", "rizespor", "kocaelispor", "alanyaspor", "eyupspor", "kasimpasa", "gaziantep", "genclerbirligi", "erzurumspor", "corum"
+]);
+const teamHref = (k: string) => `/team/${k}`;
+function TeamLink({ k, className, children }: { k: string; className?: string; children: ReactNode }) {
+  return TEAM_PAGES.has(k) ? (
+    <Link className={className} href={teamHref(k)}>{children}</Link>
+  ) : (
+    <span className={className}>{children}</span>
+  );
+}
+
 
 type League = { n: string; s: string; c: string; u?: string; w?: string; flag?: string };
 const L: Record<string, League> = {
@@ -1948,11 +1969,11 @@ export default function SportsPage() {
               </div>
               <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
                 {tmRows.map((m, i) => (
-                  <a key={mk + i} className="sp-tmcard" href="#">
-                    <div className="side"><Logo item={T[m[1]]} size={34} /><span>{T[m[1]].n}</span></div>
+                  <div key={mk + i} className="sp-tmcard">
+                    <TeamLink k={m[1]} className="side"><Logo item={T[m[1]]} size={34} /><span>{T[m[1]].n}</span></TeamLink>
                     <div className="time"><span className="tv" title={m[3]}><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg><span>{m[3]}</span></span><b>{m[0]}</b></div>
-                    <div className="side"><Logo item={T[m[2]]} size={34} /><span>{T[m[2]].n}</span></div>
-                  </a>
+                    <TeamLink k={m[2]} className="side"><Logo item={T[m[2]]} size={34} /><span>{T[m[2]].n}</span></TeamLink>
+                  </div>
                 ))}
               </div>
               <div className="sp-tmpad">
@@ -2034,7 +2055,7 @@ export default function SportsPage() {
                   return (
                     <tr key={String(r[0])} style={{ gridTemplateColumns: gt }}>
                       <td>{i + 1}</td>
-                      <td><div className="club"><Logo item={tm} size={20} />{tm.n}</div></td>
+                      <td><TeamLink k={String(r[0])} className="club"><Logo item={tm} size={20} />{tm.n}</TeamLink></td>
                       {r.slice(1).map((v, j) => (
                         <td key={j} className={j === st.bold ? "pts" : ""}>{v}</td>
                       ))}
@@ -2127,9 +2148,9 @@ export default function SportsPage() {
           <div className="sp-track">
             {[...TICKER, ...TICKER].map((m, i) => (
               <div key={i} className="sp-lm">
-                <Logo item={T[m.h]} size={22} />{T[m.h].n}
+                <Logo item={T[m.h]} size={22} /><TeamLink k={m.h}>{T[m.h].n}</TeamLink>
                 <b>{m.s}</b>
-                {T[m.a].n}<Logo item={T[m.a]} size={22} />
+                <TeamLink k={m.a}>{T[m.a].n}</TeamLink><Logo item={T[m.a]} size={22} />
                 <s>{m.m}</s>
               </div>
             ))}
