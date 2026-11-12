@@ -1702,6 +1702,99 @@ const NT: Record<string, ClTeam> = {
   erzurumspor: ct("Erzurumspor", "ERZ", "#00a0c6", null, "Erzurumspor_FK"),
   corum: ct("Çorum FK", "COR", "#111111", null, "Çorum_FK"),
 };
+/* ---------- DİĞER TÜM TAKIMLAR (Süper Lig dışı) ----------
+   Ana sayfadaki her takım /team/<anahtar> adresinde açılsın diye burada tanımlıdır.
+   Menü, puan tablosu ve program yalnızca Süper Lig takımlarını (NT) kullanır; bu takımlar sadece kendi sayfalarında görünür. */
+const nba = (id: number) => `https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`;
+const OT: Record<string, ClTeam> = {
+  arsenal: { n: "Arsenal", s: "ARS", c: "#e5182a", u: fb(57), w: "Arsenal_F.C." },
+  mancity: { n: "Man City", s: "MCI", c: "#6cabdd", u: fb(65), w: "Manchester_City_F.C." },
+  liverpool: { n: "Liverpool", s: "LIV", c: "#c8102e", u: fb(64), w: "Liverpool_F.C." },
+  villa: { n: "Aston Villa", s: "AVL", c: "#7a003c", u: fb(58), w: "Aston_Villa_F.C." },
+  spurs: { n: "Tottenham", s: "TOT", c: "#132257", u: fb(73), w: "Tottenham_Hotspur_F.C." },
+  realmadrid: { n: "Real Madrid", s: "RMA", c: "#555a66", u: fb(86), w: "Real_Madrid_CF" },
+  barcelona: { n: "Barcelona", s: "BAR", c: "#a50044", u: fb(81), w: "FC_Barcelona" },
+  girona: { n: "Girona", s: "GIR", c: "#d11a2a", u: fb(298), w: "Girona_FC" },
+  atletico: { n: "Atlético Madrid", s: "ATM", c: "#c8102e", u: fb(78), w: "Atlético_Madrid" },
+  athletic: { n: "Athletic Club", s: "ATH", c: "#c8102e", u: fb(77), w: "Athletic_Bilbao" },
+  inter: { n: "Inter", s: "INT", c: "#0a2a6b", u: fb(108), w: "Inter_Milan" },
+  milan: { n: "Milan", s: "MIL", c: "#c8102e", u: fb(98), w: "AC_Milan" },
+  juventus: { n: "Juventus", s: "JUV", c: "#222222", u: fb(109), w: "Juventus_FC" },
+  napoli: { n: "Napoli", s: "NAP", c: "#1c7ed6", u: fb(113), w: "S.S.C._Napoli" },
+  atalanta: { n: "Atalanta", s: "ATA", c: "#1c5fa8", u: fb(102), w: "Atalanta_B.C." },
+  leverkusen: { n: "Leverkusen", s: "B04", c: "#e32219", u: fb(3), w: "Bayer_04_Leverkusen" },
+  bayern: { n: "Bayern", s: "FCB", c: "#dc052d", u: fb(5), w: "FC_Bayern_Munich" },
+  stuttgart: { n: "Stuttgart", s: "VFB", c: "#c8102e", u: fb(10), w: "VfB_Stuttgart" },
+  dortmund: { n: "Dortmund", s: "BVB", c: "#b59f00", u: fb(4), w: "Borussia_Dortmund" },
+  leipzig: { n: "Leipzig", s: "RBL", c: "#cc1e4a", u: fb(721), w: "RB_Leipzig" },
+  psg: { n: "PSG", s: "PSG", c: "#004170", u: fb(524), w: "Paris_Saint-Germain_F.C." },
+  monaco: { n: "Monaco", s: "ASM", c: "#e32219", u: fb(548), w: "AS_Monaco_FC" },
+  marseille: { n: "Marseille", s: "OM", c: "#2faee0", u: fb(516), w: "Olympique_de_Marseille" },
+  lille: { n: "Lille", s: "LOSC", c: "#c8102e", u: fb(521), w: "Lille_OSC" },
+  lyon: { n: "Lyon", s: "OL", c: "#1c3f94", u: fb(523), w: "Olympique_Lyonnais" },
+  lakers: { n: "Lakers", s: "LAL", c: "#552583", u: nba(1610612747), w: "Los_Angeles_Lakers" },
+  celtics: { n: "Celtics", s: "BOS", c: "#007a33", u: nba(1610612738), w: "Boston_Celtics" },
+  warriors: { n: "Warriors", s: "GSW", c: "#1d428a", u: nba(1610612744), w: "Golden_State_Warriors" },
+  nuggets: { n: "Nuggets", s: "DEN", c: "#0e2240", u: nba(1610612743), w: "Denver_Nuggets" },
+  bucks: { n: "Bucks", s: "MIL", c: "#00471b", u: nba(1610612749), w: "Milwaukee_Bucks" },
+  heat: { n: "Heat", s: "MIA", c: "#98002e", u: nba(1610612748), w: "Miami_Heat" },
+  knicks: { n: "Knicks", s: "NYK", c: "#006bb6", u: nba(1610612752), w: "New_York_Knicks" },
+  suns: { n: "Suns", s: "PHX", c: "#e56020", u: nba(1610612756), w: "Phoenix_Suns" },
+  thunder: { n: "Thunder", s: "OKC", c: "#007ac1", u: nba(1610612760), w: "Oklahoma_City_Thunder" },
+  mavs: { n: "Mavericks", s: "DAL", c: "#00538c", u: nba(1610612742), w: "Dallas_Mavericks" },
+  sixers: { n: "76ers", s: "PHI", c: "#006bb6", u: nba(1610612755), w: "Philadelphia_76ers" },
+  cavs: { n: "Cavaliers", s: "CLE", c: "#860038", u: nba(1610612739), w: "Cleveland_Cavaliers" },
+  efes: { n: "Anadolu Efes", s: "EFS", c: "#0b2a6b", w: "Anadolu_Efes_S.K." },
+  rmbasket: { n: "Real Madrid", s: "RMA", c: "#555a66", u: fb(86), w: "Real_Madrid_Baloncesto" },
+  fenerbasket: { n: "Fenerbahçe Beko", s: "FB", c: "#0a2a6b", w: "Fenerbahçe_Basketball" },
+  olympiacos: { n: "Olympiacos", s: "OLY", c: "#d4002a", w: "Olympiacos_B.C." },
+  barcabasket: { n: "Barcelona", s: "BAR", c: "#a50044", u: fb(81), w: "FC_Barcelona_Bàsquet" },
+  panathinaikos: { n: "Panathinaikos", s: "PAO", c: "#0a7a3a", w: "Panathinaikos_B.C." },
+  monacobasket: { n: "Monaco", s: "ASM", c: "#e32219", u: fb(548), w: "AS_Monaco_Basket" },
+  partizan: { n: "Partizan", s: "PAR", c: "#222222", w: "KK_Partizan" },
+  zalgiris: { n: "Žalgiris", s: "ZAL", c: "#0a7a3a", w: "BC_Žalgiris" },
+  baskonia: { n: "Baskonia", s: "BKN", c: "#0a2a6b", w: "Saski_Baskonia" },
+  chelsea: { n: "Chelsea", s: "CHE", c: "#034694", u: fb(61), w: "Chelsea_F.C." },
+  manutd: { n: "Man United", s: "MUN", c: "#da291c", u: fb(66), w: "Manchester_United_F.C." },
+  newcastle: { n: "Newcastle", s: "NEW", c: "#222222", u: fb(67), w: "Newcastle_United_F.C." },
+  sevilla: { n: "Sevilla", s: "SEV", c: "#c8102e", u: fb(559), w: "Sevilla_FC" },
+  villarreal: { n: "Villarreal", s: "VIL", c: "#f2c600", u: fb(94), w: "Villarreal_CF" },
+  roma: { n: "Roma", s: "ROM", c: "#8e1f2f", u: fb(100), w: "AS_Roma" },
+  lazio: { n: "Lazio", s: "LAZ", c: "#87c4ec", u: fb(110), w: "S.S._Lazio" },
+  frankfurt: { n: "Frankfurt", s: "SGE", c: "#222222", u: fb(19), w: "Eintracht_Frankfurt" },
+  chiefs: { n: "Chiefs", s: "KC", c: "#e31837", w: "Kansas_City_Chiefs" },
+  bills: { n: "Bills", s: "BUF", c: "#00338d", w: "Buffalo_Bills" },
+  eagles: { n: "Eagles", s: "PHI", c: "#004c54", w: "Philadelphia_Eagles" },
+  cowboys: { n: "Cowboys", s: "DAL", c: "#003594", w: "Dallas_Cowboys" },
+  ravens: { n: "Ravens", s: "BAL", c: "#241773", w: "Baltimore_Ravens" },
+  niners: { n: "49ers", s: "SF", c: "#aa0000", w: "San_Francisco_49ers" },
+  packers: { n: "Packers", s: "GB", c: "#203731", w: "Green_Bay_Packers" },
+  lions: { n: "Lions", s: "DET", c: "#0076b6", w: "Detroit_Lions" },
+  dodgers: { n: "Dodgers", s: "LAD", c: "#005a9c", w: "Los_Angeles_Dodgers" },
+  yankees: { n: "Yankees", s: "NYY", c: "#0c2340", w: "New_York_Yankees" },
+  braves: { n: "Braves", s: "ATL", c: "#ce1141", w: "Atlanta_Braves" },
+  astros: { n: "Astros", s: "HOU", c: "#eb6e1f", w: "Houston_Astros" },
+  mets: { n: "Mets", s: "NYM", c: "#002d72", w: "New_York_Mets" },
+  redsox: { n: "Red Sox", s: "BOS", c: "#bd3039", w: "Boston_Red_Sox" },
+  rangers: { n: "Rangers", s: "NYR", c: "#0038a8", w: "New_York_Rangers" },
+  bruins: { n: "Bruins", s: "BOS", c: "#fcb514", w: "Boston_Bruins" },
+  oilers: { n: "Oilers", s: "EDM", c: "#041e42", w: "Edmonton_Oilers" },
+  panthers: { n: "Panthers", s: "FLA", c: "#c8102e", w: "Florida_Panthers" },
+  avalanche: { n: "Avalanche", s: "COL", c: "#6f263d", w: "Colorado_Avalanche" },
+  leafs: { n: "Maple Leafs", s: "TOR", c: "#00205b", w: "Toronto_Maple_Leafs" },
+  liberty: { n: "Liberty", s: "NYL", c: "#6ecebb", w: "New_York_Liberty" },
+  aces: { n: "Aces", s: "LVA", c: "#a7a8aa", w: "Las_Vegas_Aces" },
+  lynx: { n: "Lynx", s: "MIN", c: "#266092", w: "Minnesota_Lynx" },
+  fever: { n: "Fever", s: "IND", c: "#e03a3e", w: "Indiana_Fever" },
+  storm: { n: "Storm", s: "SEA", c: "#2c5235", w: "Seattle_Storm" },
+  sky: { n: "Sky", s: "CHI", c: "#5b9bd5", w: "Chicago_Sky" },
+  intermiami: { n: "Inter Miami", s: "MIA", c: "#f7b5cd", w: "Inter_Miami_CF" },
+  lafc: { n: "LAFC", s: "LAF", c: "#111111", w: "Los_Angeles_FC" },
+  seattle: { n: "Seattle Sounders", s: "SEA", c: "#5d9732", w: "Seattle_Sounders_FC" },
+  galaxy: { n: "LA Galaxy", s: "LAG", c: "#00245d", w: "LA_Galaxy" },
+  atlutd: { n: "Atlanta United", s: "ATL", c: "#80000a", w: "Atlanta_United_FC" },
+};
+const ALL_TEAMS: Record<string, ClTeam> = { ...OT, ...NT };
 /* BU SAYFANIN TAKIMI artık adresten (slug) gelir: vexiasports.com/team/<slug> → bkz. TeamPage() içindeki TEAM.
    Puan tablosunda işaretlenir, header'da sitenin logosunun solunda görünür */
 /* üst menüdeki 8 takım */
@@ -1896,7 +1989,7 @@ const genCache: Record<string, TeamContent> = {};
 function contentFor(key: string): TeamContent {
   if (TEAM_CONTENT[key]) return TEAM_CONTENT[key];
   if (genCache[key]) return genCache[key];
-  const n = NT[key].n;
+  const n = ALL_TEAMS[key].n;
   const N = n.toUpperCase();
   const slides = [
     { tag: N, title: `${n} Look to Build Momentum in the Race at the Top`, desc: `Everything you need to know about ${n} ahead of the next league fixture.` },
@@ -2068,11 +2161,11 @@ export default function TeamPage() {
   let decoded = rawSlug;
   try { decoded = decodeURIComponent(rawSlug); } catch (e) {}
   const slug = slugOf(decoded);
-  if (!Object.prototype.hasOwnProperty.call(NT, slug)) notFound();
+  if (!Object.prototype.hasOwnProperty.call(ALL_TEAMS, slug)) notFound();
   const TEAM = slug;
   const C = contentFor(TEAM);
   useEffect(() => {
-    document.title = `${NT[TEAM].n} | Vexia Sports`;
+    document.title = `${ALL_TEAMS[TEAM].n} | Vexia Sports`;
   }, [TEAM]);
 
   /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
@@ -2342,8 +2435,8 @@ export default function TeamPage() {
           <div className="sp-mi">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
-          <a className="sp-brand" href="/" aria-label={`${NT[TEAM].n} – Vexia Sports`}>
-            <span className="sp-clchip"><Logo item={NT[TEAM]} size={56} /></span>
+          <a className="sp-brand" href="/" aria-label={`${ALL_TEAMS[TEAM].n} – Vexia Sports`}>
+            <span className="sp-clchip"><Logo item={ALL_TEAMS[TEAM]} size={56} /></span>
             <span className="sp-bvl" />
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
           </a>
@@ -2535,7 +2628,7 @@ export default function TeamPage() {
                   <div className="nb-tbl">
                     <div className="nb-tr h"><span /><span>{view === "all" ? "Turkish Super League · 18 Clubs" : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
                     {srows.map((r) => (
-                      <div key={r.k} style={r.k === TEAM ? ({ "--me": NT[TEAM].c } as CSSProperties) : undefined} className={(r.k === TEAM ? "me " : "") + "nb-tr " + (r.pos <= 2 ? "z1" : r.pos <= 5 ? "z2" : r.pos > 15 ? "z3" : "z0") + (view === "all" && (r.pos === 2 || r.pos === 5 || r.pos === 15) ? " cut" : "")}>
+                      <div key={r.k} style={r.k === TEAM ? ({ "--me": ALL_TEAMS[TEAM].c } as CSSProperties) : undefined} className={(r.k === TEAM ? "me " : "") + "nb-tr " + (r.pos <= 2 ? "z1" : r.pos <= 5 ? "z2" : r.pos > 15 ? "z3" : "z0") + (view === "all" && (r.pos === 2 || r.pos === 5 || r.pos === 15) ? " cut" : "")}>
                         <span>{r.pos}</span>
                         <div className="tm"><Logo item={NT[r.k]} size={26} /><a href={teamLink(r.k)}>{SHORT_N[NT[r.k].n] || NT[r.k].n}</a></div>
                         <span>{r.mp}</span>
