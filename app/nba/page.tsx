@@ -1972,7 +1972,9 @@ export default function NbaPage() {
   /* canlı bant: canlı maç yoksa görünmez */
   const live = LIVE.length > 0;
 
-  const teamLink = (k: string) => `/sports/nba/${k}`;
+  /* Takım sayfası: vexiasports.com/team/<slug> (dosya: app/team/[slug]/page.tsx).
+     "spurs" anahtarı futbolda Tottenham'a ait olduğu için San Antonio Spurs "sanantonio" slug'ıyla açılır. */
+  const teamLink = (k: string) => `/team/${k === "spurs" ? "sanantonio" : k}`;
 
   /* videolar (dikey kartlar, oklarla kayar) */
   const vidRef = useRef<HTMLDivElement>(null);
@@ -2138,11 +2140,11 @@ export default function NbaPage() {
                 </div>
                 <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
                   {tmRows.map((m, i) => (
-                    <a key={tmDay + "-" + i} className="sp-tmcard" href="#">
-                      <div className="side"><Logo item={NT[m[1]]} size={28} /><span>{NT[m[1]].n}</span></div>
+                    <div key={tmDay + "-" + i} className="sp-tmcard">
+                      <a className="side" href={teamLink(m[1])}><Logo item={NT[m[1]]} size={28} /><span>{NT[m[1]].n}</span></a>
                       <div className="time"><span className="tv" title={m[3]}>{TV_ICON}<span>{m[3]}</span></span><b>{m[0]}</b></div>
-                      <div className="side"><Logo item={NT[m[2]]} size={28} /><span>{NT[m[2]].n}</span></div>
-                    </a>
+                      <a className="side" href={teamLink(m[2])}><Logo item={NT[m[2]]} size={28} /><span>{NT[m[2]].n}</span></a>
+                    </div>
                   ))}
                 </div>
                 <div className="sp-tmpad">
@@ -2303,9 +2305,9 @@ export default function NbaPage() {
                         <div className="nb-str h"><span>Matchup</span><span>Status</span><span>Location</span></div>
                         {day.map((g, i) => (
                           <div key={i} className="nb-str">
-                            <a className="mu" href="#">
-                              <Logo item={NT[g[1]]} size={24} /><b>{NT[g[1]].s}</b><i>@</i><Logo item={NT[g[2]]} size={24} /><b>{NT[g[2]].s}</b>
-                            </a>
+                            <div className="mu">
+                              <a href={teamLink(g[1])} style={{ display: "flex", alignItems: "center", gap: 5 }}><Logo item={NT[g[1]]} size={24} /><b>{NT[g[1]].s}</b></a><i>@</i><a href={teamLink(g[2])} style={{ display: "flex", alignItems: "center", gap: 5 }}><Logo item={NT[g[2]]} size={24} /><b>{NT[g[2]].s}</b></a>
+                            </div>
                             <div className="stt">{t12(g[0])}<small>{g[3]}</small></div>
                             <div className="loc">{ARENA[g[2]][0]}<small>{ARENA[g[2]][1]}</small></div>
                           </div>
@@ -2467,9 +2469,9 @@ export default function NbaPage() {
             <div className="sp-track">
               {[...LIVE, ...LIVE].map((m, i) => (
                 <div key={i} className="sp-lm">
-                  <Logo item={NT[m.h]} size={22} />{NT[m.h].n}
+                  <Logo item={NT[m.h]} size={22} /><a href={teamLink(m.h)}>{NT[m.h].n}</a>
                   <b>{m.s}</b>
-                  {NT[m.a].n}<Logo item={NT[m.a]} size={22} />
+                  <a href={teamLink(m.a)}>{NT[m.a].n}</a><Logo item={NT[m.a]} size={22} />
                   <s>{m.m}</s>
                 </div>
               ))}
