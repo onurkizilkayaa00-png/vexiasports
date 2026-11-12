@@ -790,14 +790,16 @@ const T: Record<string, Team> = {
 
 /* ---------- TAKIM SAYFALARI ----------
    Bir takıma tıklayınca vexiasports.com/team/<takim-anahtari> açılır (dosya: app/team/[slug]/page.tsx).
-   Sayfası hazır olan takımların anahtarları TEAM_PAGES listesindedir; yeni takım sayfası eklediğinizde anahtarını buraya da ekleyin.
-   Listede olmayan takım tıklanamaz (404'e düşmez). */
-const TEAM_PAGES = new Set<string>([
-  "galatasaray", "amedspor", "trabzonspor", "besiktas", "fenerbahce", "basaksehir", "samsunspor", "goztepe", "konyaspor", "rizespor", "kocaelispor", "alanyaspor", "eyupspor", "kasimpasa", "gaziantep", "genclerbirligi", "erzurumspor", "corum"
+   T listesindeki TÜM takımlar (futbol, NBA, EuroLeague, NFL, MLB, NHL, WNBA, MLS...) otomatik tıklanabilir.
+   Bireysel sporcular (F1, MotoGP, tenis: "flag" alanı olanlar) takım sayfasına gitmez.
+   TEAM_EXTRA: T listesinde olmayıp sayfası olan ek takım anahtarları. */
+const TEAM_EXTRA = new Set<string>([
+  "amedspor", "samsunspor", "goztepe", "konyaspor", "rizespor", "kocaelispor", "alanyaspor", "eyupspor", "kasimpasa", "gaziantep", "genclerbirligi", "erzurumspor", "corum"
 ]);
+const hasTeamPage = (k: string) => (!!T[k] && !T[k].flag) || TEAM_EXTRA.has(k);
 const teamHref = (k: string) => `/team/${k}`;
 function TeamLink({ k, className, children }: { k: string; className?: string; children: ReactNode }) {
-  return TEAM_PAGES.has(k) ? (
+  return hasTeamPage(k) ? (
     <Link className={className} href={teamHref(k)}>{children}</Link>
   ) : (
     <span className={className}>{children}</span>
