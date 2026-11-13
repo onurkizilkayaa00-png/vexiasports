@@ -1227,6 +1227,17 @@ const CSS = String.raw`
 .nb-tr.me .tm a::after{content:"★";margin-left:6px;font-size:11px;color:var(--me)}
 .sp.dk .nb-tr.me{background:color-mix(in srgb,var(--me) 26%,transparent)}
 .sp.dk .nb-tr.me .tm a,.sp.dk .nb-tr.me b{color:#fff}
+
+/* ===== TAKIM SAYFASI v2: lig menüsü (seçili takım) + NBA puan tablosu ===== */
+.sp .sp-header .sp-nav a.on{background:#ffffff24;color:#fff;font-weight:700}
+.sp.dk .sp-header .sp-nav a.on{background:#eceef2;color:#000}
+.nb-tg a.on{background:#f3f4f6;font-weight:800}
+.sp.dk .nb-tg a.on{background:#1c2029}
+.nb-tbl.bk{min-width:400px}
+.nb-tbl.bk .nb-tr{grid-template-columns:20px minmax(0,1fr) 44px 40px 32px 38px 38px 40px 34px;font-size:12px}
+.nb-tbl.bk .nb-tr.h{font-size:11.5px}
+.nb-tbl.bk .nb-tr .tm{font-size:13px}
+
 `;
 
 /* =========================================================
@@ -1676,32 +1687,7 @@ const FOOT_CO = ["About Us", "Contact", "Privacy Policy", "Terms of Use"];
 const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap');";
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "sl", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
 
-/* =========================================================
-   TURKISH SUPER LEAGUE SAYFASI – VERİ (örnek veri, API'nize bağlayın)
-   Başka bir branş için sadece bu bölümü ve header logosunu değiştirmeniz yeterli.
-   ========================================================= */
-type ClTeam = Team & { feat?: boolean };
-const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
-const NT: Record<string, ClTeam> = {
-  galatasaray: ct("Galatasaray", "GAL", "#a90432", 610, "Galatasaray"),
-  amedspor: ct("Amedspor", "AMD", "#c8102e", null, "Amed_S.K."),
-  trabzonspor: ct("Trabzonspor", "TRA", "#7b1e3a", 998, "Trabzonspor"),
-  besiktas: ct("Beşiktaş", "BJK", "#111111", 549, "Beşiktaş"),
-  fenerbahce: ct("Fenerbahçe", "FEN", "#002d72", 611, "Fenerbahçe"),
-  basaksehir: ct("Başakşehir", "IBF", "#f58220", null, "İstanbul_Başakşehir_F.K."),
-  samsunspor: ct("Samsunspor", "SAM", "#d3122a", null, "Samsunspor"),
-  goztepe: ct("Göztepe", "GOZ", "#f2c800", null, "Göztepe_S.K."),
-  konyaspor: ct("Konyaspor", "KON", "#0a8f3c", null, "Konyaspor"),
-  rizespor: ct("Çaykur Rizespor", "RIZ", "#0a8f3c", null, "Çaykur_Rizespor"),
-  kocaelispor: ct("Kocaelispor", "KOC", "#0a8f3c", null, "Kocaelispor"),
-  alanyaspor: ct("Alanyaspor", "ALA", "#f58220", null, "Alanyaspor"),
-  eyupspor: ct("Eyüpspor", "EYU", "#6a1b9a", null, "Eyüpspor"),
-  kasimpasa: ct("Kasımpaşa", "KAS", "#0a3a8c", null, "Kasımpaşa_S.K."),
-  gaziantep: ct("Gaziantep FK", "GFK", "#d3122a", null, "Gaziantep_F.K."),
-  genclerbirligi: ct("Gençlerbirliği", "GEN", "#d3122a", null, "Gençlerbirliği_S.K."),
-  erzurumspor: ct("Erzurumspor", "ERZ", "#00a0c6", null, "Erzurumspor_FK"),
-  corum: ct("Çorum FK", "COR", "#111111", null, "Çorum_FK"),
-};
+type ClTeam = Team & { feat?: boolean; conf?: "E" | "W" };
 /* ---------- DİĞER TÜM TAKIMLAR (Süper Lig dışı) ----------
    Ana sayfadaki her takım /team/<anahtar> adresinde açılsın diye burada tanımlıdır.
    Menü, puan tablosu ve program yalnızca Süper Lig takımlarını (NT) kullanır; bu takımlar sadece kendi sayfalarında görünür. */
@@ -1813,9 +1799,86 @@ const OT: Record<string, ClTeam> = {
   sanantonio: { n: "Spurs", s: "SAS", c: "#6b7280", u: nba(1610612759), w: "San_Antonio_Spurs" },
   jazz: { n: "Jazz", s: "UTA", c: "#002b5c", u: nba(1610612762), w: "Utah_Jazz" },
 };
-const ALL_TEAMS: Record<string, ClTeam> = { ...OT, ...NT };
-/* BU SAYFANIN TAKIMI artık adresten (slug) gelir: vexiasports.com/team/<slug> → bkz. TeamPage() içindeki TEAM.
-   Puan tablosunda işaretlenir, header'da sitenin logosunun solunda görünür */
+
+/* =========================================================
+   TAKIM → LİG EŞLEMESİ (BU DOSYANIN YENİ KISMI)
+   Aşağıdaki D_xx blokları, lig sayfalarının (premier-league.tsx, laliga.tsx, seria.tsx, bundesliha.tsx,
+   ligue1.tsx, sportschampionsleague.txt, sportsnba.txt) VERİ bölümlerinin aynısıdır; Süper Lig verisi
+   bu dosyadaki eski bölümdür. Bir takıma tıklanınca takımın ligi bulunur (TEAM_LOC) ve menü, puan durumu,
+   istatistik, program, skorlar ve canlı bant o ligin verisinden gelir (LEAGUES).
+   Yeni lig eklemek için: 1) bir D_xx bloğu ekle, 2) LEAGUES içine bir kayıt ekle, 3) LEAGUE_ORDER'a yaz.
+   ========================================================= */
+type StatItem = [string, string, string, string, string];
+type G4 = [string, string, string, string];
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+type TRow = { k: string; w: number; d: number; l: number; gf: number; ga: number; mp: number; pts: number; gd: number; pos: number };
+type NRow = [string, number, number, string, string, string, string];
+type LiveItem = { h: string; a: string; s: string; m: string };
+type FbData = {
+  NT: Record<string, ClTeam>; FEATURED: string[]; SHORT_N: Record<string, string>; STAND: TRow[];
+  PLAYER_STATS: StatItem[]; TEAM_STATS: StatItem[]; SCHED: G4[][]; ARENA: Record<string, [string, string]>; LIVE: LiveItem[];
+  gamesFor: (i: number) => GameCard[]; oddsOf: (g: GameCard) => [string, string]; recOf: (k: string) => string;
+  wikiOf: (n: string) => string; playerLink: (n: string) => string;
+};
+type NbaData = {
+  NT: Record<string, ClTeam>; EAST: NRow[]; WEST: NRow[]; EAST_KEYS: string[]; WEST_KEYS: string[]; SHORT_N: Record<string, string>;
+  PLAYER_STATS: StatItem[]; TEAM_STATS: StatItem[]; SCHED: G4[][]; ARENA: Record<string, [string, string]>; LIVE: LiveItem[];
+  gamesFor: (i: number) => GameCard[]; oddsOf: (g: GameCard) => [string, string]; recOf: (k: string) => string;
+  wikiOf: (n: string) => string; playerLink: (n: string) => string;
+  pct: (w: number, l: number) => string; gbOf: (lead: NRow, r: NRow) => string;
+};
+type LeagueCfg = {
+  id: string; name: string; liveName: string;
+  vibe: "football" | "generic"; art: Kind;
+  NT: Record<string, ClTeam>; navKeys: string[];
+  table: "football" | "nba" | "none"; rows?: TRow[]; featured: string[];
+  zones?: [number, number, number]; legend?: [string, string][]; allLabel?: string; title?: string;
+  east?: NRow[]; west?: NRow[]; pct?: (w: number, l: number) => string; gb?: (lead: NRow, r: NRow) => string;
+  groups: { t: string; keys: string[] }[];
+  player: StatItem[]; teamStats: StatItem[];
+  /* program: [saat, SOLDAKİ takım, SAĞDAKİ takım, TV]  (futbolda ev sahibi solda, NBA'de deplasman solda) */
+  sched: G4[][]; away: boolean; sep: string;
+  games: (i: number) => GameCard[]; odds: (g: GameCard) => [string, string]; rec: (k: string) => string;
+  fin: [string, string];
+  arena: Record<string, [string, string]>; liveGames: LiveItem[]; shortN: Record<string, string>;
+  wikiOf: (n: string) => string; playerLink: (n: string) => string;
+  hasData: boolean;
+};
+
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+const NAV_VISIBLE = 6;
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+const D_SL: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  galatasaray: ct("Galatasaray", "GAL", "#a90432", 610, "Galatasaray"),
+  amedspor: ct("Amedspor", "AMD", "#c8102e", null, "Amed_S.K."),
+  trabzonspor: ct("Trabzonspor", "TRA", "#7b1e3a", 998, "Trabzonspor"),
+  besiktas: ct("Beşiktaş", "BJK", "#111111", 549, "Beşiktaş"),
+  fenerbahce: ct("Fenerbahçe", "FEN", "#002d72", 611, "Fenerbahçe"),
+  basaksehir: ct("Başakşehir", "IBF", "#f58220", null, "İstanbul_Başakşehir_F.K."),
+  samsunspor: ct("Samsunspor", "SAM", "#d3122a", null, "Samsunspor"),
+  goztepe: ct("Göztepe", "GOZ", "#f2c800", null, "Göztepe_S.K."),
+  konyaspor: ct("Konyaspor", "KON", "#0a8f3c", null, "Konyaspor"),
+  rizespor: ct("Çaykur Rizespor", "RIZ", "#0a8f3c", null, "Çaykur_Rizespor"),
+  kocaelispor: ct("Kocaelispor", "KOC", "#0a8f3c", null, "Kocaelispor"),
+  alanyaspor: ct("Alanyaspor", "ALA", "#f58220", null, "Alanyaspor"),
+  eyupspor: ct("Eyüpspor", "EYU", "#6a1b9a", null, "Eyüpspor"),
+  kasimpasa: ct("Kasımpaşa", "KAS", "#0a3a8c", null, "Kasımpaşa_S.K."),
+  gaziantep: ct("Gaziantep FK", "GFK", "#d3122a", null, "Gaziantep_F.K."),
+  genclerbirligi: ct("Gençlerbirliği", "GEN", "#d3122a", null, "Gençlerbirliği_S.K."),
+  erzurumspor: ct("Erzurumspor", "ERZ", "#00a0c6", null, "Erzurumspor_FK"),
+  corum: ct("Çorum FK", "COR", "#111111", null, "Çorum_FK"),
+};
+
 /* üst menüdeki 8 takım */
 const FEATURED = ["galatasaray", "amedspor", "trabzonspor", "besiktas", "fenerbahce", "basaksehir", "samsunspor", "goztepe"];
 /* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
@@ -1900,6 +1963,1131 @@ const LIVE: { h: string; a: string; s: string; m: string }[] = [
   { h: "alanyaspor", a: "goztepe", s: "2 - 1", m: "21'" },
 ];
 
+
+/* oyuncu fotoğrafı için Wikipedia sayfa adı (yoksa isimden üretilir) ve oyuncu sayfası adresi */
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/super-lig/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_PL: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  arsenal: ct("Arsenal", "ARS", "#ef0107", 57, "Arsenal"),
+  mancity: ct("Manchester City", "MCI", "#6cabdd", 65, "Manchester_City"),
+  liverpool: ct("Liverpool", "LIV", "#c8102e", 64, "Liverpool"),
+  chelsea: ct("Chelsea", "CHE", "#034694", 61, "Chelsea"),
+  manutd: ct("Manchester United", "MUN", "#da291c", 66, "Manchester_United"),
+  astonvilla: ct("Aston Villa", "AVL", "#670e36", 58, "Aston_Villa"),
+  tottenham: ct("Tottenham Hotspur", "TOT", "#132257", 73, "Tottenham_Hotspur"),
+  newcastle: ct("Newcastle United", "NEW", "#241f20", 67, "Newcastle_United"),
+  brighton: ct("Brighton", "BHA", "#0057b8", 397, "Brighton"),
+  brentford: ct("Brentford", "BRE", "#e30613", 402, "Brentford"),
+  bournemouth: ct("Bournemouth", "BOU", "#da291c", 1044, "Bournemouth"),
+  leeds: ct("Leeds United", "LEE", "#1d428a", 341, "Leeds_United"),
+  everton: ct("Everton", "EVE", "#003399", 62, "Everton"),
+  fulham: ct("Fulham", "FUL", "#111111", 63, "Fulham"),
+  crystalpalace: ct("Crystal Palace", "CRY", "#1b458f", 354, "Crystal_Palace"),
+  coventry: ct("Coventry City", "COV", "#59b8e6", null, "Coventry_City_F.C."),
+  hull: ct("Hull City", "HUL", "#f5a12d", null, "Hull_City_A.F.C."),
+  ipswich: ct("Ipswich Town", "IPS", "#3a64a3", 349, "Ipswich_Town"),
+  forest: ct("Nottingham Forest", "NFO", "#dd0000", 351, "Nottingham_Forest"),
+  sunderland: ct("Sunderland", "SUN", "#eb172b", 71, "Sunderland"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["arsenal", "mancity", "liverpool", "chelsea", "manutd", "astonvilla", "tottenham", "newcastle"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+  "Manchester City": "Man City", "Manchester United": "Man United", "Tottenham Hotspur": "Tottenham", "Newcastle United": "Newcastle", "Nottingham Forest": "Forest", "Crystal Palace": "Palace",
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["arsenal", 8, 2, 0, 22, 8], ["mancity", 7, 1, 2, 23, 7], ["liverpool", 7, 2, 1, 19, 11], ["chelsea", 8, 2, 0, 19, 11],
+  ["manutd", 6, 3, 1, 21, 9], ["astonvilla", 7, 1, 2, 18, 12], ["tottenham", 6, 1, 3, 18, 12], ["newcastle", 5, 3, 2, 17, 13],
+  ["brighton", 4, 1, 5, 19, 11], ["brentford", 6, 2, 2, 17, 13], ["bournemouth", 3, 2, 5, 17, 13], ["leeds", 3, 1, 6, 15, 14],
+  ["everton", 3, 1, 6, 15, 15], ["fulham", 2, 2, 6, 15, 14], ["crystalpalace", 4, 3, 3, 15, 15], ["coventry", 2, 3, 5, 15, 14],
+  ["hull", 3, 1, 6, 15, 15], ["ipswich", 2, 3, 5, 11, 18], ["forest", 3, 2, 5, 14, 16], ["sunderland", 0, 3, 7, 13, 16],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Erling Haaland", "mancity", "8", "GOALS"], ["Assists", "Bukayo Saka", "arsenal", "7", "AST"],
+  ["Goals + Assists", "Mohamed Salah", "liverpool", "11", "G+A"], ["Shots on Target", "Cole Palmer", "chelsea", "18", "SOT"],
+  ["Chances Created", "Bruno Fernandes", "manutd", "14", "KEY PASS"], ["Dribbles", "Declan Rice", "arsenal", "31", "DRIB"],
+  ["Tackles", "Martin Ødegaard", "arsenal", "27", "TKL"], ["Passes", "Rodri", "mancity", "611", "PASSES"],
+  ["Saves", "David Raya", "arsenal", "32", "SAVES"], ["Clean Sheets", "Alisson Becker", "liverpool", "4", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "arsenal", "22", "GOALS"], ["Fewest Conceded", "", "mancity", "5", "GA"],
+  ["Possession", "", "liverpool", "66", "POSS%"], ["Shots", "", "chelsea", "120", "SHOTS"],
+  ["Pass Accuracy", "", "manutd", "88", "PASS%"], ["Clean Sheets", "", "astonvilla", "4", "CS"],
+  ["Corners", "", "tottenham", "50", "CORNERS"], ["Tackles", "", "newcastle", "207", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["12:30", "arsenal", "coventry", "Sky Sports"], ["15:00", "crystalpalace", "hull", "TNT Sports"], ["17:30", "ipswich", "fulham", "Peacock"],
+   ["20:00", "everton", "forest", "USA Network"], ["12:30", "sunderland", "leeds", "Sky Sports"], ["15:00", "bournemouth", "mancity", "TNT Sports"]],
+  [["15:00", "crystalpalace", "arsenal", "TNT Sports"], ["17:30", "coventry", "fulham", "Peacock"], ["20:00", "everton", "hull", "USA Network"]],
+  [["17:30", "arsenal", "fulham", "Peacock"], ["20:00", "everton", "crystalpalace", "USA Network"], ["12:30", "coventry", "leeds", "Sky Sports"]],
+  [["20:00", "everton", "arsenal", "USA Network"], ["12:30", "fulham", "leeds", "Sky Sports"], ["15:00", "bournemouth", "crystalpalace", "TNT Sports"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["hull", 3, "arsenal", 2], ["ipswich", 2, "coventry", 1], ["crystalpalace", 2, "forest", 1], ["sunderland", 2, "fulham", 0],
+  ["everton", 1, "mancity", 2], ["liverpool", 0, "leeds", 1], ["bournemouth", 0, "chelsea", 0], ["manutd", 2, "brentford", 1],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  arsenal: ["Emirates Stadium", "London, UK"], mancity: ["Etihad Stadium", "Manchester, UK"],
+  liverpool: ["Anfield", "Liverpool, UK"], chelsea: ["Stamford Bridge", "London, UK"],
+  manutd: ["Old Trafford", "Manchester, UK"], astonvilla: ["Villa Park", "Birmingham, UK"],
+  tottenham: ["Tottenham Hotspur Stadium", "London, UK"], newcastle: ["St James' Park", "Newcastle, UK"],
+  brighton: ["Amex Stadium", "Brighton, UK"], brentford: ["Gtech Community Stadium", "London, UK"],
+  bournemouth: ["Vitality Stadium", "Bournemouth, UK"], leeds: ["Elland Road", "Leeds, UK"],
+  everton: ["Hill Dickinson Stadium", "Liverpool, UK"], fulham: ["Craven Cottage", "London, UK"],
+  crystalpalace: ["Selhurst Park", "London, UK"], coventry: ["Coventry Building Society Arena", "Coventry, UK"],
+  hull: ["MKM Stadium", "Hull, UK"], ipswich: ["Portman Road", "Ipswich, UK"],
+  forest: ["City Ground", "Nottingham, UK"], sunderland: ["Stadium of Light", "Sunderland, UK"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "arsenal", a: "coventry", s: "0 - 0", m: "34'" },
+  { h: "crystalpalace", a: "hull", s: "2 - 2", m: "58'" },
+  { h: "ipswich", a: "fulham", s: "2 - 1", m: "21'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/premier-league/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_LA: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  realmadrid: ct("Real Madrid", "RMA", "#febe10", 86, "Real_Madrid"),
+  barcelona: ct("Barcelona", "BAR", "#a50044", 81, "Barcelona"),
+  atletico: ct("Atlético Madrid", "ATM", "#cb3524", 78, "Atlético_Madrid"),
+  villarreal: ct("Villarreal", "VIL", "#f7d400", 94, "Villarreal"),
+  betis: ct("Real Betis", "BET", "#0bb363", 90, "Real_Betis"),
+  athletic: ct("Athletic Club", "ATH", "#c8102e", 77, "Athletic_Club"),
+  realsociedad: ct("Real Sociedad", "RSO", "#0067b1", 92, "Real_Sociedad"),
+  celta: ct("Celta Vigo", "CEL", "#8ac3ee", 558, "Celta_Vigo"),
+  rayo: ct("Rayo Vallecano", "RAY", "#e53027", 87, "Rayo_Vallecano"),
+  osasuna: ct("Osasuna", "OSA", "#d91a21", 79, "Osasuna"),
+  valencia: ct("Valencia", "VAL", "#f58220", 95, "Valencia"),
+  sevilla: ct("Sevilla", "SEV", "#d4021d", 559, "Sevilla"),
+  getafe: ct("Getafe", "GET", "#005999", 82, "Getafe"),
+  espanyol: ct("Espanyol", "ESP", "#007fc8", 80, "Espanyol"),
+  alaves: ct("Alavés", "ALA", "#0761af", 263, "Alavés"),
+  elche: ct("Elche", "ELC", "#00833e", 285, "Elche"),
+  levante: ct("Levante", "LEV", "#b4052e", 88, "Levante"),
+  racing: ct("Racing Santander", "RAC", "#00a650", null, "Racing_de_Santander"),
+  deportivo: ct("Deportivo La Coruña", "DEP", "#0a3d91", null, "Deportivo_de_La_Coruña"),
+  malaga: ct("Málaga", "MAL", "#2a6ebb", null, "Málaga_CF"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["realmadrid", "barcelona", "atletico", "villarreal", "betis", "athletic", "realsociedad", "celta"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+  "Atlético Madrid": "Atlético", "Rayo Vallecano": "Rayo", "Racing Santander": "Racing", "Deportivo La Coruña": "Deportivo", "Real Sociedad": "R. Sociedad",
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["realmadrid", 8, 2, 1, 25, 8], ["barcelona", 8, 1, 2, 25, 8], ["atletico", 8, 2, 1, 24, 8], ["villarreal", 8, 2, 1, 22, 11],
+  ["betis", 8, 1, 2, 23, 10], ["athletic", 8, 1, 2, 23, 10], ["realsociedad", 7, 3, 1, 22, 11], ["celta", 5, 1, 5, 18, 14],
+  ["rayo", 7, 2, 2, 18, 15], ["osasuna", 5, 1, 5, 18, 14], ["valencia", 5, 1, 5, 19, 14], ["sevilla", 3, 2, 6, 17, 16],
+  ["getafe", 4, 1, 6, 15, 17], ["espanyol", 4, 2, 5, 16, 17], ["alaves", 2, 2, 7, 16, 16], ["elche", 2, 2, 7, 14, 19],
+  ["levante", 1, 1, 9, 13, 20], ["racing", 2, 2, 7, 15, 17], ["deportivo", 3, 2, 6, 15, 18], ["malaga", 0, 1, 10, 11, 21],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Kylian Mbappé", "realmadrid", "8", "GOALS"], ["Assists", "Raphinha", "barcelona", "7", "AST"],
+  ["Goals + Assists", "Lamine Yamal", "barcelona", "13", "G+A"], ["Shots on Target", "Vinícius Júnior", "realmadrid", "18", "SOT"],
+  ["Chances Created", "Jude Bellingham", "realmadrid", "16", "KEY PASS"], ["Dribbles", "Pedri", "barcelona", "29", "DRIB"],
+  ["Tackles", "Robert Lewandowski", "barcelona", "28", "TKL"], ["Passes", "Antoine Griezmann", "atletico", "553", "PASSES"],
+  ["Saves", "Thibaut Courtois", "realmadrid", "35", "SAVES"], ["Clean Sheets", "Joan García", "barcelona", "4", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "realmadrid", "24", "GOALS"], ["Fewest Conceded", "", "barcelona", "5", "GA"],
+  ["Possession", "", "atletico", "62", "POSS%"], ["Shots", "", "villarreal", "140", "SHOTS"],
+  ["Pass Accuracy", "", "betis", "86", "PASS%"], ["Clean Sheets", "", "athletic", "4", "CS"],
+  ["Corners", "", "realsociedad", "59", "CORNERS"], ["Tackles", "", "celta", "157", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["14:00", "alaves", "realmadrid", "ESPN+"], ["16:15", "elche", "espanyol", "Movistar+"], ["18:30", "getafe", "levante", "DAZN"],
+   ["21:00", "racing", "sevilla", "beIN Sports"], ["14:00", "valencia", "deportivo", "ESPN+"], ["16:15", "malaga", "osasuna", "Movistar+"]],
+  [["16:15", "realmadrid", "espanyol", "Movistar+"], ["18:30", "getafe", "alaves", "DAZN"], ["21:00", "elche", "sevilla", "beIN Sports"]],
+  [["18:30", "getafe", "realmadrid", "DAZN"], ["21:00", "espanyol", "sevilla", "beIN Sports"], ["14:00", "valencia", "alaves", "ESPN+"]],
+  [["21:00", "realmadrid", "sevilla", "beIN Sports"], ["14:00", "valencia", "getafe", "ESPN+"], ["16:15", "espanyol", "osasuna", "Movistar+"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["realmadrid", 1, "elche", 1], ["alaves", 3, "levante", 2], ["racing", 3, "espanyol", 0], ["getafe", 3, "deportivo", 1],
+  ["malaga", 2, "sevilla", 2], ["valencia", 1, "barcelona", 2], ["atletico", 2, "osasuna", 0], ["rayo", 0, "villarreal", 0],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  realmadrid: ["Santiago Bernabéu", "Madrid, ES"], barcelona: ["Spotify Camp Nou", "Barcelona, ES"],
+  atletico: ["Riyadh Air Metropolitano", "Madrid, ES"], villarreal: ["Estadio de la Cerámica", "Villarreal, ES"],
+  betis: ["Estadio La Cartuja", "Seville, ES"], athletic: ["San Mamés", "Bilbao, ES"],
+  realsociedad: ["Reale Arena", "San Sebastián, ES"], celta: ["Balaídos", "Vigo, ES"],
+  rayo: ["Estadio de Vallecas", "Madrid, ES"], osasuna: ["El Sadar", "Pamplona, ES"],
+  valencia: ["Mestalla", "Valencia, ES"], sevilla: ["Ramón Sánchez-Pizjuán", "Seville, ES"],
+  getafe: ["Coliseum", "Getafe, ES"], espanyol: ["RCDE Stadium", "Cornellà, ES"],
+  alaves: ["Mendizorrotza", "Vitoria-Gasteiz, ES"], elche: ["Martínez Valero", "Elche, ES"],
+  levante: ["Ciutat de València", "Valencia, ES"], racing: ["El Sardinero", "Santander, ES"],
+  deportivo: ["Riazor", "A Coruña, ES"], malaga: ["La Rosaleda", "Málaga, ES"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "alaves", a: "realmadrid", s: "2 - 2", m: "34'" },
+  { h: "elche", a: "espanyol", s: "0 - 2", m: "58'" },
+  { h: "getafe", a: "levante", s: "0 - 2", m: "21'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/laliga/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_SA: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  inter: ct("Inter", "INT", "#0a3a8c", 108, "Inter"),
+  napoli: ct("Napoli", "NAP", "#12a0d7", 113, "Napoli"),
+  roma: ct("Roma", "ROM", "#8e1f2f", 100, "Roma"),
+  como: ct("Como", "COM", "#1b4f9c", 7397, "Como"),
+  milan: ct("AC Milan", "MIL", "#fb090b", 98, "AC_Milan"),
+  juventus: ct("Juventus", "JUV", "#111111", 109, "Juventus"),
+  atalanta: ct("Atalanta", "ATA", "#1e71b8", 102, "Atalanta"),
+  lazio: ct("Lazio", "LAZ", "#87d8f7", 110, "Lazio"),
+  bologna: ct("Bologna", "BOL", "#1a2f48", 103, "Bologna"),
+  fiorentina: ct("Fiorentina", "FIO", "#482e92", 99, "Fiorentina"),
+  torino: ct("Torino", "TOR", "#8a1e41", 586, "Torino"),
+  udinese: ct("Udinese", "UDI", "#111111", 115, "Udinese"),
+  genoa: ct("Genoa", "GEN", "#a6192e", 107, "Genoa"),
+  parma: ct("Parma", "PAR", "#f7d400", 112, "Parma"),
+  cagliari: ct("Cagliari", "CAG", "#a6192e", 104, "Cagliari"),
+  sassuolo: ct("Sassuolo", "SAS", "#00a651", 471, "Sassuolo"),
+  lecce: ct("Lecce", "LEC", "#f4d000", 5890, "Lecce"),
+  monza: ct("Monza", "MON", "#d3122a", 5911, "Monza"),
+  venezia: ct("Venezia", "VEN", "#f58220", 454, "Venezia"),
+  frosinone: ct("Frosinone", "FRO", "#f2d300", null, "Frosinone_Calcio"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["inter", "napoli", "roma", "como", "milan", "juventus", "atalanta", "lazio"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["inter", 8, 2, 1, 24, 9], ["napoli", 7, 1, 3, 25, 8], ["roma", 8, 2, 1, 24, 8], ["como", 7, 2, 2, 24, 9],
+  ["milan", 7, 3, 1, 22, 11], ["juventus", 8, 1, 2, 21, 12], ["atalanta", 7, 3, 1, 20, 13], ["lazio", 7, 2, 2, 19, 13],
+  ["bologna", 7, 1, 3, 18, 15], ["fiorentina", 5, 3, 3, 17, 15], ["torino", 6, 2, 3, 20, 13], ["udinese", 5, 1, 5, 18, 15],
+  ["genoa", 5, 3, 3, 16, 16], ["parma", 4, 3, 4, 18, 15], ["cagliari", 3, 3, 5, 15, 17], ["sassuolo", 2, 3, 6, 14, 19],
+  ["lecce", 3, 3, 5, 15, 18], ["monza", 1, 2, 8, 12, 20], ["venezia", 3, 2, 6, 12, 21], ["frosinone", 1, 1, 9, 11, 21],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Lautaro Martínez", "inter", "6", "GOALS"], ["Assists", "Marcus Thuram", "inter", "8", "AST"],
+  ["Goals + Assists", "Nico Paz", "como", "9", "G+A"], ["Shots on Target", "Rafael Leão", "milan", "12", "SOT"],
+  ["Chances Created", "Kenan Yıldız", "juventus", "16", "KEY PASS"], ["Dribbles", "Scott McTominay", "napoli", "25", "DRIB"],
+  ["Tackles", "Hakan Çalhanoğlu", "inter", "18", "TKL"], ["Passes", "Nicolò Barella", "inter", "572", "PASSES"],
+  ["Saves", "Yann Sommer", "inter", "31", "SAVES"], ["Clean Sheets", "Alex Meret", "napoli", "6", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "inter", "24", "GOALS"], ["Fewest Conceded", "", "napoli", "9", "GA"],
+  ["Possession", "", "roma", "60", "POSS%"], ["Shots", "", "como", "145", "SHOTS"],
+  ["Pass Accuracy", "", "milan", "87", "PASS%"], ["Clean Sheets", "", "juventus", "6", "CS"],
+  ["Corners", "", "atalanta", "69", "CORNERS"], ["Tackles", "", "lazio", "200", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["12:30", "inter", "parma", "Paramount+"], ["15:00", "genoa", "cagliari", "CBS"], ["18:00", "sassuolo", "udinese", "DAZN"],
+   ["20:45", "torino", "lecce", "Sky Sport"], ["12:30", "monza", "fiorentina", "Paramount+"], ["15:00", "bologna", "venezia", "CBS"]],
+  [["15:00", "genoa", "inter", "CBS"], ["18:00", "parma", "udinese", "DAZN"], ["20:45", "torino", "cagliari", "Sky Sport"]],
+  [["18:00", "inter", "udinese", "DAZN"], ["20:45", "torino", "genoa", "Sky Sport"], ["12:30", "parma", "fiorentina", "Paramount+"]],
+  [["20:45", "torino", "inter", "Sky Sport"], ["12:30", "udinese", "fiorentina", "Paramount+"], ["15:00", "bologna", "genoa", "CBS"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["cagliari", 0, "inter", 2], ["sassuolo", 0, "parma", 2], ["genoa", 2, "lecce", 2], ["monza", 1, "udinese", 0],
+  ["torino", 2, "venezia", 0], ["frosinone", 0, "fiorentina", 1], ["bologna", 3, "napoli", 0], ["roma", 0, "lazio", 1],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  inter: ["San Siro", "Milan, IT"], napoli: ["Stadio Maradona", "Naples, IT"],
+  roma: ["Stadio Olimpico", "Rome, IT"], como: ["Stadio Sinigaglia", "Como, IT"],
+  milan: ["San Siro", "Milan, IT"], juventus: ["Allianz Stadium", "Turin, IT"],
+  atalanta: ["New Balance Arena", "Bergamo, IT"], lazio: ["Stadio Olimpico", "Rome, IT"],
+  bologna: ["Stadio Dall'Ara", "Bologna, IT"], fiorentina: ["Stadio Artemio Franchi", "Florence, IT"],
+  torino: ["Stadio Olimpico Grande Torino", "Turin, IT"], udinese: ["Bluenergy Stadium", "Udine, IT"],
+  genoa: ["Stadio Luigi Ferraris", "Genoa, IT"], parma: ["Stadio Ennio Tardini", "Parma, IT"],
+  cagliari: ["Unipol Domus", "Cagliari, IT"], sassuolo: ["MAPEI Stadium", "Reggio Emilia, IT"],
+  lecce: ["Stadio Via del Mare", "Lecce, IT"], monza: ["U-Power Stadium", "Monza, IT"],
+  venezia: ["Stadio Penzo", "Venice, IT"], frosinone: ["Stadio Benito Stirpe", "Frosinone, IT"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "inter", a: "parma", s: "0 - 2", m: "34'" },
+  { h: "genoa", a: "cagliari", s: "0 - 1", m: "58'" },
+  { h: "sassuolo", a: "udinese", s: "0 - 0", m: "21'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/serie-a/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_BL: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  bayern: ct("Bayern Munich", "BAY", "#dc052d", 5, "Bayern_Munich"),
+  dortmund: ct("Borussia Dortmund", "BVB", "#fde100", 4, "Borussia_Dortmund"),
+  leverkusen: ct("Bayer Leverkusen", "B04", "#e32221", 3, "Bayer_Leverkusen"),
+  leipzig: ct("RB Leipzig", "RBL", "#dd0741", 721, "RB_Leipzig"),
+  stuttgart: ct("VfB Stuttgart", "STU", "#e32219", 10, "VfB_Stuttgart"),
+  frankfurt: ct("Eintracht Frankfurt", "SGE", "#e1000f", 19, "Eintracht_Frankfurt"),
+  freiburg: ct("SC Freiburg", "SCF", "#d2122e", 17, "SC_Freiburg"),
+  hoffenheim: ct("Hoffenheim", "TSG", "#1961ac", 2, "Hoffenheim"),
+  werder: ct("Werder Bremen", "SVW", "#1d9053", 12, "Werder_Bremen"),
+  mainz: ct("Mainz 05", "M05", "#c3141e", 15, "Mainz_05"),
+  union: ct("Union Berlin", "FCU", "#eb1923", 28, "Union_Berlin"),
+  augsburg: ct("FC Augsburg", "FCA", "#ba3733", 16, "FC_Augsburg"),
+  koln: ct("1. FC Köln", "KOE", "#ed1c24", 1, "1._FC_Köln"),
+  hamburg: ct("Hamburger SV", "HSV", "#0a3a8c", 7, "Hamburger_SV"),
+  gladbach: ct("Gladbach", "BMG", "#2a8a3e", 18, "Borussia_Mönchengladbach"),
+  schalke: ct("Schalke 04", "S04", "#004d9d", null, "FC_Schalke_04"),
+  paderborn: ct("SC Paderborn", "SCP", "#1d4fa3", null, "SC_Paderborn_07"),
+  elversberg: ct("SV Elversberg", "ELV", "#111111", null, "SV_Elversberg"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["bayern", "dortmund", "leverkusen", "leipzig", "stuttgart", "frankfurt", "freiburg", "hoffenheim"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+  "Borussia Dortmund": "Dortmund", "Bayern Munich": "Bayern", "Bayer Leverkusen": "Leverkusen", "Eintracht Frankfurt": "Frankfurt", "Werder Bremen": "Werder",
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["bayern", 7, 2, 0, 18, 9], ["dortmund", 7, 2, 0, 18, 9], ["leverkusen", 6, 1, 2, 20, 7], ["leipzig", 6, 1, 2, 20, 7],
+  ["stuttgart", 7, 1, 1, 19, 8], ["frankfurt", 6, 2, 1, 19, 8], ["freiburg", 6, 1, 2, 15, 12], ["hoffenheim", 4, 2, 3, 16, 10],
+  ["werder", 5, 2, 2, 15, 12], ["mainz", 5, 3, 1, 14, 13], ["union", 3, 3, 3, 13, 14], ["augsburg", 3, 3, 3, 13, 14],
+  ["koln", 2, 2, 5, 12, 15], ["hamburg", 1, 1, 7, 12, 15], ["gladbach", 2, 3, 4, 13, 14], ["schalke", 2, 3, 4, 11, 16],
+  ["paderborn", 1, 1, 7, 12, 14], ["elversberg", 0, 1, 8, 11, 16],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Harry Kane", "bayern", "8", "GOALS"], ["Assists", "Michael Olise", "bayern", "5", "AST"],
+  ["Goals + Assists", "Jamal Musiala", "bayern", "12", "G+A"], ["Shots on Target", "Serhou Guirassy", "dortmund", "17", "SOT"],
+  ["Chances Created", "Joshua Kimmich", "bayern", "23", "KEY PASS"], ["Dribbles", "Julian Brandt", "dortmund", "18", "DRIB"],
+  ["Tackles", "Deniz Undav", "stuttgart", "32", "TKL"], ["Passes", "Patrik Schick", "leverkusen", "550", "PASSES"],
+  ["Saves", "Manuel Neuer", "bayern", "36", "SAVES"], ["Clean Sheets", "Gregor Kobel", "dortmund", "5", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "bayern", "28", "GOALS"], ["Fewest Conceded", "", "dortmund", "9", "GA"],
+  ["Possession", "", "leverkusen", "61", "POSS%"], ["Shots", "", "leipzig", "113", "SHOTS"],
+  ["Pass Accuracy", "", "stuttgart", "90", "PASS%"], ["Clean Sheets", "", "frankfurt", "7", "CS"],
+  ["Corners", "", "freiburg", "65", "CORNERS"], ["Tackles", "", "hoffenheim", "164", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["15:30", "bayern", "augsburg", "ESPN+"], ["17:30", "union", "koln", "Sky Sport"], ["18:30", "hamburg", "mainz", "DAZN"],
+   ["20:30", "werder", "gladbach", "Bundesliga+"], ["15:30", "schalke", "hoffenheim", "ESPN+"], ["17:30", "freiburg", "paderborn", "Sky Sport"]],
+  [["17:30", "union", "bayern", "Sky Sport"], ["18:30", "augsburg", "mainz", "DAZN"], ["20:30", "werder", "koln", "Bundesliga+"]],
+  [["18:30", "bayern", "mainz", "DAZN"], ["20:30", "werder", "union", "Bundesliga+"], ["15:30", "augsburg", "hoffenheim", "ESPN+"]],
+  [["20:30", "werder", "bayern", "Bundesliga+"], ["15:30", "mainz", "hoffenheim", "ESPN+"], ["17:30", "freiburg", "union", "Sky Sport"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["koln", 1, "bayern", 0], ["hamburg", 3, "augsburg", 0], ["union", 0, "gladbach", 0], ["schalke", 0, "mainz", 2],
+  ["werder", 3, "paderborn", 2], ["elversberg", 1, "hoffenheim", 0], ["freiburg", 2, "dortmund", 2], ["leverkusen", 2, "frankfurt", 0],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  bayern: ["Allianz Arena", "Munich, DE"], dortmund: ["Signal Iduna Park", "Dortmund, DE"],
+  leverkusen: ["BayArena", "Leverkusen, DE"], leipzig: ["Red Bull Arena", "Leipzig, DE"],
+  stuttgart: ["MHPArena", "Stuttgart, DE"], frankfurt: ["Deutsche Bank Park", "Frankfurt, DE"],
+  freiburg: ["Europa-Park Stadion", "Freiburg, DE"], hoffenheim: ["PreZero Arena", "Sinsheim, DE"],
+  werder: ["Weserstadion", "Bremen, DE"], mainz: ["Mewa Arena", "Mainz, DE"],
+  union: ["Alte Försterei", "Berlin, DE"], augsburg: ["WWK Arena", "Augsburg, DE"],
+  koln: ["RheinEnergieStadion", "Cologne, DE"], hamburg: ["Volksparkstadion", "Hamburg, DE"],
+  gladbach: ["Borussia-Park", "Mönchengladbach, DE"], schalke: ["Veltins-Arena", "Gelsenkirchen, DE"],
+  paderborn: ["Home Deluxe Arena", "Paderborn, DE"], elversberg: ["Ursapharm-Arena", "Spiesen-Elversberg, DE"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "bayern", a: "augsburg", s: "1 - 2", m: "34'" },
+  { h: "union", a: "koln", s: "0 - 0", m: "58'" },
+  { h: "hamburg", a: "mainz", s: "2 - 2", m: "21'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/bundesliga/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_L1: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  psg: ct("Paris Saint-Germain", "PSG", "#004170", 524, "Paris_Saint-Germain"),
+  lens: ct("Lens", "LEN", "#e8b400", 546, "Lens"),
+  lille: ct("Lille", "LIL", "#e01e13", 521, "Lille"),
+  lyon: ct("Lyon", "OL", "#1d3f8f", 523, "Lyon"),
+  marseille: ct("Marseille", "OM", "#2faee0", 516, "Marseille"),
+  monaco: ct("Monaco", "ASM", "#e51b24", 548, "Monaco"),
+  rennes: ct("Rennes", "REN", "#c8102e", 529, "Rennes"),
+  nice: ct("Nice", "NIC", "#111111", 522, "Nice"),
+  strasbourg: ct("Strasbourg", "STR", "#0a77c9", 576, "Strasbourg"),
+  toulouse: ct("Toulouse", "TFC", "#5a2a82", 511, "Toulouse"),
+  brest: ct("Brest", "BRE", "#e2001a", 512, "Brest"),
+  lorient: ct("Lorient", "LOR", "#f58220", 336, "Lorient"),
+  auxerre: ct("Auxerre", "AUX", "#0a4ea1", 519, "Auxerre"),
+  lehavre: ct("Le Havre", "HAC", "#4aa3df", 533, "Le_Havre"),
+  angers: ct("Angers", "ANG", "#111111", 532, "Angers"),
+  parisfc: ct("Paris FC", "PFC", "#2b5fa8", null, "Paris_FC"),
+  troyes: ct("Troyes", "TRO", "#1b4f9c", null, "ES_Troyes_AC"),
+  lemans: ct("Le Mans", "LMN", "#d3122a", null, "Le_Mans_FC"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["psg", "lens", "lille", "lyon", "marseille", "monaco", "rennes", "nice"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+  "Paris Saint-Germain": "PSG",
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["psg", 7, 3, 0, 22, 8], ["lens", 6, 2, 2, 21, 9], ["lille", 6, 2, 2, 21, 9], ["lyon", 6, 3, 1, 19, 11],
+  ["marseille", 7, 1, 2, 20, 10], ["monaco", 6, 2, 2, 20, 9], ["rennes", 6, 2, 2, 20, 10], ["nice", 6, 2, 2, 16, 14],
+  ["strasbourg", 5, 1, 4, 18, 12], ["toulouse", 4, 3, 3, 17, 13], ["brest", 3, 1, 6, 14, 15], ["lorient", 3, 2, 5, 17, 13],
+  ["auxerre", 3, 3, 4, 13, 17], ["lehavre", 2, 2, 6, 12, 17], ["angers", 3, 2, 5, 14, 16], ["parisfc", 3, 1, 6, 11, 18],
+  ["troyes", 3, 1, 6, 14, 16], ["lemans", 2, 1, 7, 10, 20],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Ousmane Dembélé", "psg", "6", "GOALS"], ["Assists", "Désiré Doué", "psg", "5", "AST"],
+  ["Goals + Assists", "Bradley Barcola", "psg", "9", "G+A"], ["Shots on Target", "Vitinha", "psg", "14", "SOT"],
+  ["Chances Created", "Achraf Hakimi", "psg", "14", "KEY PASS"], ["Dribbles", "João Neves", "psg", "21", "DRIB"],
+  ["Tackles", "Mason Greenwood", "marseille", "21", "TKL"], ["Passes", "Alexandre Lacazette", "lyon", "658", "PASSES"],
+  ["Saves", "Matvey Safonov", "psg", "31", "SAVES"], ["Clean Sheets", "Brice Samba", "lens", "4", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "psg", "22", "GOALS"], ["Fewest Conceded", "", "lens", "5", "GA"],
+  ["Possession", "", "lille", "58", "POSS%"], ["Shots", "", "lyon", "125", "SHOTS"],
+  ["Pass Accuracy", "", "marseille", "89", "PASS%"], ["Clean Sheets", "", "monaco", "4", "CS"],
+  ["Corners", "", "rennes", "53", "CORNERS"], ["Tackles", "", "nice", "190", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["15:00", "psg", "lehavre", "beIN SPORTS"], ["17:00", "auxerre", "angers", "Ligue 1+"], ["19:00", "parisfc", "lorient", "Canal+"],
+   ["21:00", "brest", "troyes", "DAZN"], ["15:00", "lemans", "toulouse", "beIN SPORTS"], ["17:00", "strasbourg", "lens", "Ligue 1+"]],
+  [["17:00", "auxerre", "psg", "Ligue 1+"], ["19:00", "lehavre", "lorient", "Canal+"], ["21:00", "brest", "angers", "DAZN"]],
+  [["19:00", "psg", "lorient", "Canal+"], ["21:00", "brest", "auxerre", "DAZN"], ["15:00", "lehavre", "toulouse", "beIN SPORTS"]],
+  [["21:00", "brest", "psg", "DAZN"], ["15:00", "lorient", "toulouse", "beIN SPORTS"], ["17:00", "strasbourg", "auxerre", "Ligue 1+"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["angers", 1, "psg", 0], ["parisfc", 2, "lehavre", 1], ["auxerre", 3, "troyes", 1], ["lemans", 3, "lorient", 2],
+  ["brest", 3, "lens", 0], ["lille", 2, "toulouse", 1], ["strasbourg", 3, "lyon", 2], ["marseille", 2, "nice", 0],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  psg: ["Parc des Princes", "Paris, FR"], lens: ["Stade Bollaert-Delelis", "Lens, FR"],
+  lille: ["Decathlon Arena", "Villeneuve-d'Ascq, FR"], lyon: ["Groupama Stadium", "Décines, FR"],
+  marseille: ["Orange Vélodrome", "Marseille, FR"], monaco: ["Stade Louis II", "Monaco, MC"],
+  rennes: ["Roazhon Park", "Rennes, FR"], nice: ["Allianz Riviera", "Nice, FR"],
+  strasbourg: ["Stade de la Meinau", "Strasbourg, FR"], toulouse: ["Stadium de Toulouse", "Toulouse, FR"],
+  brest: ["Stade Francis-Le Blé", "Brest, FR"], lorient: ["Stade du Moustoir", "Lorient, FR"],
+  auxerre: ["Stade de l'Abbé-Deschamps", "Auxerre, FR"], lehavre: ["Stade Océane", "Le Havre, FR"],
+  angers: ["Stade Raymond Kopa", "Angers, FR"], parisfc: ["Stade Charléty", "Paris, FR"],
+  troyes: ["Stade de l'Aube", "Troyes, FR"], lemans: ["MMArena", "Le Mans, FR"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "psg", a: "lehavre", s: "2 - 0", m: "34'" },
+  { h: "auxerre", a: "angers", s: "2 - 2", m: "58'" },
+  { h: "parisfc", a: "lorient", s: "2 - 2", m: "21'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/ligue-1/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_UCL: FbData = (() => {
+type ClTeam = Team & { feat?: boolean };
+const ct = (n: string, s: string, c: string, id: number | string | null, w: string): ClTeam => ({ n, s, c, u: id ? fb(id) : undefined, w });
+const NT: Record<string, ClTeam> = {
+  psg: ct("PSG", "PSG", "#004170", 524, "Paris_Saint-Germain_F.C."),
+  realmadrid: ct("Real Madrid", "RMA", "#febe10", 86, "Real_Madrid_CF"),
+  bayern: ct("Bayern Munich", "BAY", "#dc052d", 5, "FC_Bayern_Munich"),
+  barcelona: ct("Barcelona", "BAR", "#a50044", 81, "FC_Barcelona"),
+  liverpool: ct("Liverpool", "LIV", "#c8102e", 64, "Liverpool_F.C."),
+  mancity: ct("Manchester City", "MCI", "#6cabdd", 65, "Manchester_City_F.C."),
+  inter: ct("Inter", "INT", "#0a3a8c", 108, "Inter_Milan"),
+  arsenal: ct("Arsenal", "ARS", "#ef0107", 57, "Arsenal_F.C."),
+  atletico: ct("Atlético Madrid", "ATM", "#cb3524", 78, "Atlético_Madrid"),
+  dortmund: ct("Borussia Dortmund", "BVB", "#fde100", 4, "Borussia_Dortmund"),
+  napoli: ct("Napoli", "NAP", "#12a0d7", 113, "S.S.C._Napoli"),
+  astonvilla: ct("Aston Villa", "AVL", "#670e36", 58, "Aston_Villa_F.C."),
+  sporting: ct("Sporting CP", "SCP", "#008057", 498, "Sporting_CP"),
+  galatasaray: ct("Galatasaray", "GAL", "#a90432", 610, "Galatasaray_S.K._(football)"),
+  porto: ct("Porto", "POR", "#003e7e", 503, "FC_Porto"),
+  psv: ct("PSV Eindhoven", "PSV", "#e2001a", 674, "PSV_Eindhoven"),
+  leipzig: ct("RB Leipzig", "RBL", "#dd0741", 721, "RB_Leipzig"),
+  fenerbahce: ct("Fenerbahçe", "FEN", "#002d72", 611, "Fenerbahçe_S.K._(football)"),
+  brugge: ct("Club Brugge", "BRU", "#0b5ea8", 851, "Club_Brugge_KV"),
+  villarreal: ct("Villarreal", "VIL", "#f7d400", 94, "Villarreal_CF"),
+  betis: ct("Real Betis", "BET", "#0bb363", 90, "Real_Betis"),
+  roma: ct("Roma", "ROM", "#8e1f2f", 100, "AS_Roma"),
+  manutd: ct("Manchester United", "MUN", "#da291c", 66, "Manchester_United_F.C."),
+  como: ct("Como", "COM", "#1b4f9c", 7397, "Como_1907"),
+  lens: ct("Lens", "LEN", "#e8b400", 546, "RC_Lens"),
+  lille: ct("Lille", "LIL", "#e01e13", 521, "Lille_OSC"),
+  feyenoord: ct("Feyenoord", "FEY", "#e2001a", 675, "Feyenoord"),
+  shakhtar: ct("Shakhtar Donetsk", "SHA", "#f58220", 1887, "FC_Shakhtar_Donetsk"),
+  stuttgart: ct("Stuttgart", "STU", "#e32219", 10, "VfB_Stuttgart"),
+  slavia: ct("Slavia Praha", "SLA", "#c8102e", null, "SK_Slavia_Prague"),
+  bodo: ct("Bodø/Glimt", "BOD", "#f7d400", null, "FK_Bodø/Glimt"),
+  aek: ct("AEK Athens", "AEK", "#f2c800", null, "AEK_Athens_F.C."),
+  lask: ct("LASK", "LAS", "#111111", null, "LASK"),
+  slovan: ct("Slovan Bratislava", "SLO", "#0a5cb8", null, "ŠK_Slovan_Bratislava"),
+  viking: ct("Viking", "VIK", "#003a8f", null, "Viking_FK"),
+  sabah: ct("Sabah", "SAB", "#0a8f3c", null, "Sabah_FC_(Azerbaijan)"),
+};
+/* üst menüdeki 8 takım */
+const FEATURED = ["psg", "realmadrid", "bayern", "barcelona", "liverpool", "mancity", "inter", "arsenal"];
+/* Üst menüde görünen takımlar (sayıyı azaltmak/artırmak için buradaki listeyi düzenle) */
+/* Menüde 36 takımın hepsi: NT listesindeki sırayla (ilk NAV_VISIBLE tanesi açılışta görünür) */
+const NAV_TEAMS = Object.keys(NT);
+/* Masaüstü menüde ilk açılışta kaç takım görünsün (kalanlar sağ okla kayar) */
+const NAV_VISIBLE = 6;
+const TEAM_KEYS = Object.keys(NT);
+const OTHER_KEYS = TEAM_KEYS.filter((k) => !FEATURED.includes(k));
+const SHORT_N: Record<string, string> = {
+  "Manchester City": "Man City", "Manchester United": "Man United", "Bayern Munich": "Bayern", "Borussia Dortmund": "Dortmund",
+  "Atlético Madrid": "Atlético", "Slovan Bratislava": "Slovan", "Shakhtar Donetsk": "Shakhtar", "PSV Eindhoven": "PSV",
+};
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings (league phase, 36 takım): [takım, G, B, M, AG, YG] — MP/PTS/GD/sıralama otomatik hesaplanır --- */
+type SRow = [string, number, number, number, number, number];
+const LEAGUE_RAW: SRow[] = [
+  ["psg", 4, 0, 0, 12, 3], ["realmadrid", 4, 0, 0, 11, 4], ["bayern", 3, 1, 0, 12, 4], ["arsenal", 3, 1, 0, 9, 2],
+  ["mancity", 3, 0, 1, 10, 4], ["liverpool", 3, 0, 1, 8, 5], ["inter", 3, 0, 1, 9, 5], ["barcelona", 2, 2, 0, 10, 5],
+  ["atletico", 2, 1, 1, 8, 5], ["dortmund", 2, 1, 1, 9, 6], ["napoli", 2, 1, 1, 6, 4], ["astonvilla", 2, 1, 1, 7, 5],
+  ["sporting", 2, 1, 1, 7, 5], ["galatasaray", 2, 0, 2, 6, 5], ["porto", 2, 0, 2, 6, 6], ["psv", 1, 3, 0, 6, 3],
+  ["leipzig", 2, 0, 2, 7, 8], ["fenerbahce", 2, 0, 2, 5, 7], ["brugge", 1, 2, 1, 6, 6], ["villarreal", 1, 2, 1, 5, 5],
+  ["betis", 1, 2, 1, 5, 5], ["roma", 1, 1, 2, 6, 8], ["manutd", 1, 1, 2, 5, 8], ["como", 1, 1, 2, 7, 9],
+  ["lens", 1, 1, 2, 5, 7], ["lille", 1, 1, 2, 4, 6], ["feyenoord", 1, 1, 2, 4, 7], ["shakhtar", 1, 0, 3, 4, 8],
+  ["stuttgart", 1, 0, 3, 3, 7], ["slavia", 0, 2, 2, 3, 7], ["bodo", 0, 2, 2, 3, 8], ["aek", 0, 1, 3, 2, 7],
+  ["lask", 0, 1, 3, 3, 9], ["slovan", 0, 1, 3, 2, 9], ["viking", 0, 0, 4, 2, 10], ["sabah", 0, 0, 4, 1, 12],
+];
+const STAND = LEAGUE_RAW.map((r) => ({ k: r[0], w: r[1], d: r[2], l: r[3], gf: r[4], ga: r[5], mp: r[1] + r[2] + r[3], pts: r[1] * 3 + r[2], gd: r[4] - r[5] }))
+  .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf)
+  .map((x, i) => ({ ...x, pos: i + 1 }));
+
+/* --- Stats: [kategori, isim, takım, değer, birim] --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Goals", "Harry Kane", "bayern", "8", "GOALS"], ["Assists", "Ousmane Dembélé", "psg", "5", "AST"],
+  ["Goals + Assists", "Kylian Mbappé", "realmadrid", "10", "G+A"], ["Shots on Target", "Erling Haaland", "mancity", "13", "SOT"],
+  ["Chances Created", "Lamine Yamal", "barcelona", "14", "KEY PASS"], ["Dribbles", "Vinícius Júnior", "realmadrid", "19", "DRIB"],
+  ["Tackles", "Declan Rice", "arsenal", "17", "TKL"], ["Passes", "Vitinha", "psg", "412", "PASSES"],
+  ["Saves", "Gianluigi Donnarumma", "mancity", "18", "SAVES"], ["Clean Sheets", "David Raya", "arsenal", "3", "CS"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Goals Scored", "", "psg", "12", "GOALS"], ["Fewest Conceded", "", "arsenal", "2", "GA"],
+  ["Possession", "", "barcelona", "66.4", "POSS%"], ["Shots", "", "mancity", "74", "SHOTS"],
+  ["Pass Accuracy", "", "bayern", "91.2", "PASS%"], ["Clean Sheets", "", "arsenal", "3", "CS"],
+  ["Corners", "", "liverpool", "31", "CORNERS"], ["Tackles", "", "inter", "88", "TKL"],
+];
+
+/* --- Maç programı: [saat, ev sahibi, deplasman, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler (saatler CET). Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["18:45", "slavia", "arsenal", "TNT Sports"], ["18:45", "fenerbahce", "liverpool", "Paramount+"], ["18:45", "aek", "realmadrid", "CBS"],
+   ["21:00", "leipzig", "mancity", "Paramount+"], ["21:00", "dortmund", "betis", "TNT Sports"], ["21:00", "porto", "napoli", "Paramount+"]],
+  [["18:45", "galatasaray", "astonvilla", "TNT Sports"], ["21:00", "arsenal", "dortmund", "CBS"], ["21:00", "mancity", "napoli", "Paramount+"]],
+  [["18:45", "lask", "liverpool", "Paramount+"], ["21:00", "roma", "realmadrid", "CBS"], ["21:00", "bayern", "sporting", "TNT Sports"]],
+  [["18:45", "villarreal", "psg", "CBS"], ["21:00", "inter", "feyenoord", "Paramount+"], ["21:00", "barcelona", "astonvilla", "TNT Sports"]],
+];
+/* dün oynanan maçlar: [ev sahibi, skor, deplasman, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["arsenal", 3, "slavia", 0], ["realmadrid", 4, "aek", 1], ["mancity", 4, "leipzig", 1], ["liverpool", 2, "fenerbahce", 1],
+  ["inter", 2, "shakhtar", 0], ["barcelona", 3, "astonvilla", 1], ["psg", 2, "villarreal", 0], ["bayern", 2, "atletico", 1],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın stadyumu */
+const ARENA: Record<string, [string, string]> = {
+  psg: ["Parc des Princes", "Paris, FR"], realmadrid: ["Santiago Bernabéu", "Madrid, ES"], bayern: ["Allianz Arena", "Munich, DE"],
+  barcelona: ["Spotify Camp Nou", "Barcelona, ES"], liverpool: ["Anfield", "Liverpool, UK"], mancity: ["Etihad Stadium", "Manchester, UK"],
+  inter: ["San Siro", "Milan, IT"], arsenal: ["Emirates Stadium", "London, UK"], atletico: ["Riyadh Air Metropolitano", "Madrid, ES"],
+  dortmund: ["Signal Iduna Park", "Dortmund, DE"], napoli: ["Stadio Maradona", "Naples, IT"], astonvilla: ["Villa Park", "Birmingham, UK"],
+  sporting: ["Estádio José Alvalade", "Lisbon, PT"], galatasaray: ["RAMS Park", "Istanbul, TR"], porto: ["Estádio do Dragão", "Porto, PT"],
+  psv: ["Philips Stadion", "Eindhoven, NL"], leipzig: ["Red Bull Arena", "Leipzig, DE"], fenerbahce: ["Şükrü Saracoğlu", "Istanbul, TR"],
+  brugge: ["Jan Breydel Stadium", "Bruges, BE"], villarreal: ["Estadio de la Cerámica", "Villarreal, ES"], betis: ["Benito Villamarín", "Seville, ES"],
+  roma: ["Stadio Olimpico", "Rome, IT"], manutd: ["Old Trafford", "Manchester, UK"], como: ["Stadio Sinigaglia", "Como, IT"],
+  lens: ["Stade Bollaert-Delelis", "Lens, FR"], lille: ["Decathlon Arena", "Villeneuve-d'Ascq, FR"], feyenoord: ["De Kuip", "Rotterdam, NL"],
+  shakhtar: ["Neutral Venue", "TBC"], stuttgart: ["MHPArena", "Stuttgart, DE"], slavia: ["Fortuna Arena", "Prague, CZ"],
+  bodo: ["Aspmyra Stadion", "Bodø, NO"], aek: ["OPAP Arena", "Athens, GR"], lask: ["Raiffeisen Arena", "Linz, AT"],
+  slovan: ["Tehelné pole", "Bratislava, SK"], viking: ["SR-Bank Arena", "Stavanger, NO"], sabah: ["Baku Venue", "Baku, AZ"],
+};
+/* "18:45" -> "6:45PM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. h = ev sahibi, a = deplasman */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "slavia", a: "arsenal", s: "0 - 1", m: "34'" },
+  { h: "fenerbahce", a: "liverpool", s: "1 - 1", m: "58'" },
+  { h: "aek", a: "realmadrid", s: "0 - 2", m: "21'" },
+  { h: "leipzig", a: "mancity", s: "1 - 2", m: "67'" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { Vitinha: "Vitinha_(footballer,_born_2000)" };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/champions-league/players/${slugOf(name)}`;
+
+/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
+type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
+const ptsOf = (k: string) => {
+  const r = STAND.find((x) => x.k === k);
+  return r ? r.pts : 0;
+};
+const recOf = (k: string) => `${ptsOf(k)} PTS`;
+/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.h + g.a;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
+  const price = (1.2 + (x % 130) / 100).toFixed(2);
+  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
+};
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
+    }
+    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, FEATURED, SHORT_N, STAND, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink };
+})();
+
+const D_NBA: NbaData = (() => {
+type NbaTeam = Team & { conf: "E" | "W" };
+const nt = (n: string, s: string, c: string, id: number, w: string, conf: "E" | "W"): NbaTeam => ({ n, s, c, u: nba(id), w, conf });
+const NT: Record<string, NbaTeam> = {
+  hawks: nt("Hawks", "ATL", "#e03a3e", 1610612737, "Atlanta_Hawks", "E"),
+  celtics: nt("Celtics", "BOS", "#007a33", 1610612738, "Boston_Celtics", "E"),
+  nets: nt("Nets", "BKN", "#111111", 1610612751, "Brooklyn_Nets", "E"),
+  hornets: nt("Hornets", "CHA", "#1d1160", 1610612766, "Charlotte_Hornets", "E"),
+  bulls: nt("Bulls", "CHI", "#ce1141", 1610612741, "Chicago_Bulls", "E"),
+  cavs: nt("Cavaliers", "CLE", "#860038", 1610612739, "Cleveland_Cavaliers", "E"),
+  pistons: nt("Pistons", "DET", "#c8102e", 1610612765, "Detroit_Pistons", "E"),
+  pacers: nt("Pacers", "IND", "#002d62", 1610612754, "Indiana_Pacers", "E"),
+  heat: nt("Heat", "MIA", "#98002e", 1610612748, "Miami_Heat", "E"),
+  bucks: nt("Bucks", "MIL", "#00471b", 1610612749, "Milwaukee_Bucks", "E"),
+  knicks: nt("Knicks", "NYK", "#006bb6", 1610612752, "New_York_Knicks", "E"),
+  magic: nt("Magic", "ORL", "#0077c0", 1610612753, "Orlando_Magic", "E"),
+  sixers: nt("76ers", "PHI", "#006bb6", 1610612755, "Philadelphia_76ers", "E"),
+  raptors: nt("Raptors", "TOR", "#ce1141", 1610612761, "Toronto_Raptors", "E"),
+  wizards: nt("Wizards", "WAS", "#002b5c", 1610612764, "Washington_Wizards", "E"),
+  mavs: nt("Mavericks", "DAL", "#00538c", 1610612742, "Dallas_Mavericks", "W"),
+  nuggets: nt("Nuggets", "DEN", "#0e2240", 1610612743, "Denver_Nuggets", "W"),
+  warriors: nt("Warriors", "GSW", "#1d428a", 1610612744, "Golden_State_Warriors", "W"),
+  rockets: nt("Rockets", "HOU", "#ce1141", 1610612745, "Houston_Rockets", "W"),
+  clippers: nt("Clippers", "LAC", "#c8102e", 1610612746, "Los_Angeles_Clippers", "W"),
+  lakers: nt("Lakers", "LAL", "#552583", 1610612747, "Los_Angeles_Lakers", "W"),
+  grizzlies: nt("Grizzlies", "MEM", "#5d76a9", 1610612763, "Memphis_Grizzlies", "W"),
+  wolves: nt("Timberwolves", "MIN", "#0c2340", 1610612750, "Minnesota_Timberwolves", "W"),
+  pelicans: nt("Pelicans", "NOP", "#0c2340", 1610612740, "New_Orleans_Pelicans", "W"),
+  thunder: nt("Thunder", "OKC", "#007ac1", 1610612760, "Oklahoma_City_Thunder", "W"),
+  suns: nt("Suns", "PHX", "#e56020", 1610612756, "Phoenix_Suns", "W"),
+  blazers: nt("Trail Blazers", "POR", "#e03a3e", 1610612757, "Portland_Trail_Blazers", "W"),
+  kings: nt("Kings", "SAC", "#5a2d81", 1610612758, "Sacramento_Kings", "W"),
+  spurs: nt("Spurs", "SAS", "#6b7280", 1610612759, "San_Antonio_Spurs", "W"),
+  jazz: nt("Jazz", "UTA", "#002b5c", 1610612762, "Utah_Jazz", "W"),
+};
+const TEAM_KEYS = Object.keys(NT);
+const EAST_KEYS = TEAM_KEYS.filter((k) => NT[k].conf === "E");
+const WEST_KEYS = TEAM_KEYS.filter((k) => NT[k].conf === "W");
+
+const TABS = ["STANDINGS", "STATS", "SCHEDULE", "SCORES", "TEAMS"] as const;
+type Tab = (typeof TABS)[number];
+
+/* --- Standings: [takım, W, L, HOME, AWAY, L10, STRK] (Doğu 13 satır ekran görüntüsünden, kalanlar örnek) --- */
+type SRow = [string, number, number, string, string, string, string];
+const EAST: SRow[] = [
+  ["sixers", 8, 1, "4-1", "4-0", "8-1", "W5"], ["pistons", 6, 2, "2-1", "4-1", "6-2", "L1"], ["celtics", 6, 2, "5-0", "1-2", "6-2", "W1"],
+  ["hawks", 5, 4, "1-2", "4-2", "5-4", "W2"], ["raptors", 4, 4, "2-1", "2-3", "4-4", "L1"], ["cavs", 4, 4, "3-1", "1-3", "4-4", "L2"],
+  ["wizards", 4, 4, "2-2", "2-2", "4-4", "L1"], ["knicks", 4, 4, "3-2", "1-2", "4-4", "W2"], ["heat", 3, 5, "1-3", "2-2", "3-5", "W1"],
+  ["hornets", 3, 6, "2-3", "1-3", "3-6", "L5"], ["pacers", 3, 6, "0-4", "3-2", "3-6", "W1"], ["magic", 2, 5, "0-4", "2-1", "2-5", "L2"],
+  ["nets", 2, 6, "1-3", "1-3", "2-6", "W1"], ["bucks", 2, 6, "1-2", "1-4", "2-6", "L3"], ["bulls", 1, 7, "0-3", "1-4", "1-7", "L4"],
+];
+const westRow = (k: string, w: number, l: number, st: string): SRow => {
+  const hw = Math.ceil(w / 2), hl = Math.floor(l / 2);
+  return [k, w, l, `${hw}-${hl}`, `${w - hw}-${l - hl}`, `${w}-${l}`, st];
+};
+const WEST: SRow[] = [
+  westRow("thunder", 8, 1, "W6"), westRow("nuggets", 7, 2, "W3"), westRow("rockets", 6, 3, "L1"), westRow("lakers", 6, 3, "W2"), westRow("spurs", 6, 3, "W1"),
+  westRow("wolves", 5, 4, "L2"), westRow("warriors", 5, 4, "W1"), westRow("mavs", 5, 4, "L1"), westRow("clippers", 4, 5, "W2"), westRow("suns", 4, 5, "L3"),
+  westRow("grizzlies", 4, 5, "W1"), westRow("kings", 3, 6, "L2"), westRow("blazers", 3, 6, "W1"), westRow("pelicans", 2, 7, "L4"), westRow("jazz", 1, 8, "L6"),
+];
+const pct = (w: number, l: number) => (w / (w + l)).toFixed(3).replace(/^0/, "");
+const gbOf = (lead: SRow, r: SRow) => {
+  const d = (lead[1] - r[1] + (r[2] - lead[2])) / 2;
+  return d === 0 ? "-" : d.toFixed(1);
+};
+
+/* --- Stats: [kategori, isim, takım, değer, birim] (ekran görüntüsündeki veriler) --- */
+type StatItem = [string, string, string, string, string];
+const PLAYER_STATS: StatItem[] = [
+  ["Scoring", "Luka Doncic", "lakers", "38.5", "PPG"], ["Rebounding", "Domantas Sabonis", "kings", "14.9", "RPG"],
+  ["Shooting", "Walker Kessler", "lakers", "71.8", "FG%"], ["Assists", "Trae Young", "wizards", "9.5", "APG"],
+  ["Defense", "Dyson Daniels", "hawks", "24", "STL"], ["Defense", "Victor Wembanyama", "spurs", "36", "BLK"],
+  ["Misc", "Karl-Anthony Towns", "knicks", "8", "DBL DBL"], ["Advanced", "Dalton Knecht", "knicks", "0.0", "OFF RTG"],
+  ["Advanced", "Darius Acuff Jr.", "kings", "37.3", "MPG"], ["Advanced", "Dalton Knecht", "knicks", "0.0", "DEF RTG"],
+];
+const TEAM_STATS: StatItem[] = [
+  ["Scoring", "", "blazers", "121.9", "PPG"], ["Rebounding", "", "grizzlies", "49.5", "RPG"],
+  ["Shooting", "", "lakers", "51.2", "FG%"], ["Assists", "", "hawks", "31.0", "APG"],
+  ["Defense", "", "pelicans", "99", "STL"], ["Defense", "", "lakers", "64", "BLK"],
+  ["Misc", "", "heat", "13", "DBL DBL"], ["Advanced", "", "sixers", "-", "NET RTG"],
+];
+
+/* --- Maç programı: [saat, deplasman, ev sahibi, TV] — 0: bugün, 1: yarın, 2-3: sonraki günler. Boş gün = maç yok --- */
+type G = [string, string, string, string];
+const SCHED: G[][] = [
+  [["01:00", "celtics", "knicks", "ESPN"], ["02:30", "lakers", "nuggets", "TNT"], ["03:00", "heat", "bucks", "NBA TV"], ["04:00", "warriors", "suns", "Prime Video"], ["04:30", "thunder", "spurs", "ESPN"]],
+  [["01:00", "sixers", "pistons", "NBC"], ["02:00", "mavs", "rockets", "ESPN"], ["03:30", "hawks", "raptors", "NBA TV"], ["04:30", "kings", "clippers", "TNT"]],
+  [["02:00", "cavs", "wizards", "NBA TV"], ["04:00", "wolves", "jazz", "ESPN"]],
+  [["01:30", "pacers", "magic", "Prime Video"], ["03:00", "nets", "bulls", "NBA TV"], ["04:30", "blazers", "grizzlies", "NBA TV"]],
+];
+/* dün oynanan maçlar: [deplasman, skor, ev sahibi, skor] */
+const RESULTS: [string, number, string, number, boolean?][] = [
+  ["knicks", 104, "celtics", 112], ["nuggets", 118, "lakers", 109], ["bucks", 99, "heat", 101], ["spurs", 121, "thunder", 117],
+  ["jazz", 113, "pelicans", 120, true], ["pacers", 107, "grizzlies", 103], ["hornets", 104, "nets", 114],
+];
+/* Schedule tablosundaki "Location" sütunu: ev sahibi takımın salonu */
+const ARENA: Record<string, [string, string]> = {
+  hawks: ["State Farm Arena", "Atlanta, GA"], celtics: ["TD Garden", "Boston, MA"], nets: ["Barclays Center", "Brooklyn, NY"],
+  hornets: ["Spectrum Center", "Charlotte, NC"], bulls: ["United Center", "Chicago, IL"], cavs: ["Rocket Arena", "Cleveland, OH"],
+  pistons: ["Little Caesars Arena", "Detroit, MI"], pacers: ["Gainbridge Fieldhouse", "Indianapolis, IN"], heat: ["Kaseya Center", "Miami, FL"],
+  bucks: ["Fiserv Forum", "Milwaukee, WI"], knicks: ["Madison Square Garden", "New York, NY"], magic: ["Kia Center", "Orlando, FL"],
+  sixers: ["Xfinity Mobile Arena", "Philadelphia, PA"], raptors: ["Scotiabank Arena", "Toronto, ON"], wizards: ["Capital One Arena", "Washington, DC"],
+  mavs: ["American Airlines Center", "Dallas, TX"], nuggets: ["Ball Arena", "Denver, CO"], warriors: ["Chase Center", "San Francisco, CA"],
+  rockets: ["Toyota Center", "Houston, TX"], clippers: ["Intuit Dome", "Inglewood, CA"], lakers: ["Crypto.com Arena", "Los Angeles, CA"],
+  grizzlies: ["FedExForum", "Memphis, TN"], wolves: ["Target Center", "Minneapolis, MN"], pelicans: ["Smoothie King Center", "New Orleans, LA"],
+  thunder: ["Paycom Center", "Oklahoma City, OK"], suns: ["Mortgage Matchup Center", "Phoenix, AZ"], blazers: ["Moda Center", "Portland, OR"],
+  kings: ["Golden 1 Center", "Sacramento, CA"], spurs: ["Frost Bank Center", "San Antonio, TX"], jazz: ["Delta Center", "Salt Lake City, UT"],
+};
+/* "01:00" -> "1:00AM" */
+const t12 = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")}${h >= 12 ? "PM" : "AM"}`;
+};
+/* canlı maçlar (alt bant). Liste boşsa bant otomatik kapanır. */
+const LIVE: { h: string; a: string; s: string; m: string }[] = [
+  { h: "knicks", a: "celtics", s: "58 - 61", m: "Q2 03:12" },
+  { h: "nuggets", a: "lakers", s: "71 - 69", m: "Q3 06:40" },
+  { h: "bucks", a: "heat", s: "40 - 44", m: "Q2 09:05" },
+  { h: "suns", a: "warriors", s: "22 - 25", m: "Q1 02:48" },
+];
+
+
+const PLAYER_WIKI: Record<string, string> = { "Luka Doncic": "Luka_Dončić", "Darius Acuff Jr.": "Darius_Acuff_Jr." };
+const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
+const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const playerLink = (name: string) => `/sports/nba/players/${slugOf(name)}`;
+
+/* --- Scores (Fox Sports düzeni): gün şeridi + maç kartları --- */
+type GameCard = { st: "final" | "live" | "sched"; a: string; h: string; as?: number; hs?: number; note: string; tv?: string; ot?: boolean };
+const recOf = (k: string) => {
+  const r = [...EAST, ...WEST].find((x) => x[0] === k);
+  return r ? `${r[1]}-${r[2]}` : "";
+};
+const winPct = (k: string) => {
+  const r = [...EAST, ...WEST].find((x) => x[0] === k);
+  return r ? r[1] / (r[1] + r[2]) : 0.5;
+};
+/* Bahis satırı (ör. "ATL -1.5 / UNDER 229.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
+const oddsOf = (g: GameCard): [string, string] => {
+  let x = 0;
+  const key = g.a + g.h;
+  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
+  const fav = winPct(g.a) > winPct(g.h) ? g.a : g.h;
+  const spread = (((x % 23) + 2) / 2).toFixed(1);
+  const total = (214 + (x % 31) + 0.5).toFixed(1);
+  return [`${NT[fav].s} -${spread}`, `${x % 2 ? "OVER" : "UNDER"} ${total}`];
+};
+const SHORT_N: Record<string, string> = { "Trail Blazers": "Blazers", Timberwolves: "Wolves" };
+const gamesFor = (idx: number): GameCard[] => {
+  if (idx < 3) {
+    const n = idx % RESULTS.length;
+    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, a: r[0], as: r[1], h: r[2], hs: r[3], ot: Boolean(r[4]), note: "FINAL" }));
+  }
+  return (SCHED[idx - 3] || []).map((g) => {
+    const lv = idx === 3 ? LIVE.find((m) => m.h === g[2] && m.a === g[1]) : undefined;
+    if (lv) {
+      const [hs, as] = lv.s.split(" - ").map(Number);
+      return { st: "live" as const, a: g[1], h: g[2], as, hs, note: lv.m };
+    }
+    return { st: "sched" as const, a: g[1], h: g[2], note: g[0], tv: g[3] };
+  });
+};
+
+  return { NT, EAST, WEST, EAST_KEYS, WEST_KEYS, SHORT_N, PLAYER_STATS, TEAM_STATS, SCHED, ARENA, LIVE, gamesFor, oddsOf, recOf, wikiOf, playerLink, pct, gbOf };
+})();
+
 /* --- Görseller: "cm:Isim" = Wikimedia Commons'tan yatay oyuncu fotoğrafı (aynı blokta tekrar etmez) --- */
 const SL_SP: Sport = {
   k: "slider", name: "", kind: "football", chips: [], items: [],
@@ -1983,126 +3171,6 @@ const VIDEOS_CL: [string, string, string][] = [
   ["INSIDE", "Inside Galatasaray Training: How the Squad Prepares", "5:30"],
   ["PRESSER", "Postgame Reactions From the Galatasaray Stars", "3:55"],
 ];
-/* oyuncu fotoğrafı için Wikipedia sayfa adı (yoksa isimden üretilir) ve oyuncu sayfası adresi */
-const PLAYER_WIKI: Record<string, string> = { "Vitinha": "Vitinha_(footballer,_born_2000)", "Rafa Silva": "Rafa_Silva_(footballer,_born_1993)", "Rodri": "Rodri_(footballer,_born_1996)", "João Neves": "João_Neves_(footballer,_born_2004)", "Gabriel Sara": "Gabriel_Sara", "Dani Olmo": "Dani_Olmo", "Gavi": "Gavi_(footballer)" };
-const wikiOf = (name: string) => PLAYER_WIKI[name] || name.replace(/ /g, "_");
-const slugOf = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const playerLink = (name: string) => `/sports/super-lig/players/${slugOf(name)}`;
-
-/* =========================================================
-   TAKIMA ÖZEL İÇERİK (haber, shorts, video, görsel)
-   - Yukarıdaki SLIDES_CL / NEWS_CL / SHORTS_CL / PORT_CL / VIDEOS_CL ve *_SP görsel listeleri Galatasaray'a aittir.
-   - Başka bir takıma özel içerik eklemek için aşağıdaki TEAM_CONTENT içine o takımın anahtarıyla bir kayıt ekleyin
-     (örn. fenerbahce: { slides: ..., news: ..., ... }). Kaydı olmayan takımlar için genel (takım adıyla) içerik üretilir,
-     görsel alanları boş bırakılır ("ONUR" = kendi görselinizi koyacağınız yer).
-   ========================================================= */
-type TeamContent = {
-  slides: typeof SLIDES_CL; news: typeof NEWS_CL; shorts: typeof SHORTS_CL; port: typeof PORT_CL; videos: typeof VIDEOS_CL;
-  sl: Sport; nw: Sport; sh: Sport; pt: Sport; vd: Sport;
-};
-const TEAM_CONTENT: Record<string, TeamContent> = {
-  galatasaray: { slides: SLIDES_CL, news: NEWS_CL, shorts: SHORTS_CL, port: PORT_CL, videos: VIDEOS_CL, sl: SL_SP, nw: NW_SP, sh: SH_SP, pt: PT_SP, vd: VD_SP },
-};
-const blankSport = (k: string, n: number): Sport => ({ k, name: "", kind: "football", chips: [], items: [], imgs: Array(n).fill("ONUR"), alt: [] });
-const genCache: Record<string, TeamContent> = {};
-function contentFor(key: string): TeamContent {
-  if (TEAM_CONTENT[key]) return TEAM_CONTENT[key];
-  if (genCache[key]) return genCache[key];
-  const n = ALL_TEAMS[key].n;
-  const N = n.toUpperCase();
-  const slides = [
-    { tag: N, title: `${n} Look to Build Momentum in the Race at the Top`, desc: `Everything you need to know about ${n} ahead of the next league fixture.` },
-    { tag: N, title: `${n} Prepare for the Next League Fixture`, desc: "Team news, expected line-ups and what to watch for." },
-    { tag: N, title: `Inside ${n}: Training Ground Update Ahead of the Weekend`, desc: "The squad gets ready for another important league date." },
-    { tag: N, title: `${n} Season So Far: Key Moments, Numbers and Standouts`, desc: "A look back at the highs and lows of the campaign." },
-    { tag: N, title: `Tactics Board: How ${n} Want to Control the Next Match`, desc: "The game plan, the key matchups and the areas to exploit." },
-  ];
-  const news: [string, string][] = [
-    ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
-    ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
-    ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
-    ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
-    ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
-    ["Training", `Training Ground: ${n} Prepare for the Weekend`],
-    ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
-    ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
-    ["Analysis", `${n}'s Standout Performers This Month`],
-    ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
-    ["Stats", `By the Numbers: ${n}'s League Campaign`],
-    ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
-    ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
-    ["Preview", `${n} Look Sharp as They Prepare for the Next Round`],
-    ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
-    ["Transfers", `Latest ${n} Transfer Talk and Squad Updates`],
-  ];
-  const shorts: [string, string, string, string][] = [
-    ["GOALS", `${n}'s Best Strikes of the Month`, "Top goals of the week.", "0:34"],
-    ["FREE KICKS", `Dead-Ball Moments From the ${n} Squad`, "Set-piece specialists.", "0:29"],
-    ["SAVES", `Point-Blank Stops That Kept ${n} Level`, "Goalkeeper at his best.", "0:31"],
-    ["SKILLS", `Skill of the Week at ${n}`, "Footwork and flair.", "0:27"],
-    ["ASSISTS", `Perfect Final Balls From ${n}`, "Creative play at its best.", "0:36"],
-    ["DEFENDING", `Last-Ditch Tackles From ${n}'s Back Line`, "Defending at its best.", "0:32"],
-    ["COUNTERS", `Lightning Counter-Attacks From ${n}`, "End-to-end action.", "0:40"],
-    ["RISING STARS", `Young Talents Breaking Through at ${n}`, "The next generation.", "0:44"],
-  ];
-  const port: [string, string, string][] = [
-    ["SPOTLIGHT", `${n} Are Playing With Real Authority`, "0:34"],
-    ["RISING", `The Young Players Making Their Mark at ${n}`, "0:29"],
-    ["FEATURE", `The Engine Room: How ${n} Win the Midfield Battle`, "0:41"],
-    ["PROFILE", `The Heartbeat of ${n}'s Season`, "0:37"],
-  ];
-  const videos: [string, string, string][] = [
-    ["RECAP", `${n}: Latest Match in 5 Minutes`, "5:12"],
-    ["TOP 10", `Top 10 ${n} Goals of the Season`, "3:47"],
-    ["INSIDE", `Inside the ${n} Dressing Room After the Big Win`, "6:05"],
-    ["PRESSER", `${n} Boss Breaks Down the Tactics`, "4:20"],
-    ["HIGHLIGHTS", `${n} Highlights: Every Key Moment`, "2:58"],
-    ["MIXTAPE", `${n} Skills and Assists Compilation`, "3:21"],
-    ["DEFENSE", `Last-Ditch Tackles by ${n}`, "2:35"],
-    ["GOALS", `Long-Range Screamers From ${n}`, "2:49"],
-    ["RECAP", `${n}: Full Match Recap`, "4:41"],
-    ["TOP 10", `Top 10 ${n} Saves of the Season`, "3:12"],
-    ["INSIDE", `Inside ${n} Training: How the Squad Prepares`, "5:30"],
-    ["PRESSER", `Postgame Reactions From the ${n} Stars`, "3:55"],
-  ];
-  return (genCache[key] = {
-    slides, news, shorts, port, videos,
-    sl: blankSport("slider", slides.length), nw: blankSport("news", news.length), sh: blankSport("shorts", shorts.length),
-    pt: blankSport("portrait", port.length), vd: blankSport("videos", videos.length),
-  });
-}
-
-/* --- Scores: gün şeridi + maç kartları (h = ev sahibi, a = deplasman) --- */
-type GameCard = { st: "final" | "live" | "sched"; h: string; a: string; hs?: number; as?: number; note: string; tv?: string; ot?: boolean };
-const ptsOf = (k: string) => {
-  const r = STAND.find((x) => x.k === k);
-  return r ? r.pts : 0;
-};
-const recOf = (k: string) => `${ptsOf(k)} PTS`;
-/* Bahis satırı (ör. "ARS 1.45 / O/U 2.5"): ÖRNEK veri, kendi odds API'nize bağlayın */
-const oddsOf = (g: GameCard): [string, string] => {
-  let x = 0;
-  const key = g.h + g.a;
-  for (let i = 0; i < key.length; i++) x = (x * 31 + key.charCodeAt(i)) >>> 0;
-  const fav = ptsOf(g.h) >= ptsOf(g.a) ? g.h : g.a;
-  const price = (1.2 + (x % 130) / 100).toFixed(2);
-  return [`${NT[fav].s} ${price}`, `O/U ${x % 2 ? "2.5" : "3.5"}`];
-};
-const gamesFor = (idx: number): GameCard[] => {
-  if (idx < 3) {
-    const n = idx % RESULTS.length;
-    return RESULTS.slice(n).concat(RESULTS.slice(0, n)).map((r) => ({ st: "final" as const, h: r[0], hs: r[1], a: r[2], as: r[3], ot: Boolean(r[4]), note: "FT" }));
-  }
-  return (SCHED[idx - 3] || []).map((g) => {
-    const lv = idx === 3 ? LIVE.find((m) => m.h === g[1] && m.a === g[2]) : undefined;
-    if (lv) {
-      const [hs, as] = lv.s.split(" - ").map(Number);
-      return { st: "live" as const, h: g[1], a: g[2], hs, as, note: lv.m };
-    }
-    return { st: "sched" as const, h: g[1], a: g[2], note: g[0], tv: g[3] };
-  });
-};
-
 /* --- 5'li haber blokları (ana sayfadaki SportBlock ile aynı) --- */
 const CL_BLOCKS: Sport[] = [
   {
@@ -2143,47 +3211,296 @@ const CL_BLOCKS: Sport[] = [
   },
 ];
 
-/* Alt bölümdeki 3 haber bloğu: Galatasaray'a özel blok burada (CL_BLOCKS), diğer takımlar için takım adıyla üretilir.
-   Başka bir takıma özel blok eklemek için TEAM_BLOCKS içine o takımın anahtarıyla Sport[] kaydı ekleyin
-   (imgs'te "ONUR" = görsel alanı boş, kendi görselinizi koyacağınız yer). */
+
+/* ---------- lig kayıtları ---------- */
+const mkFb = (
+  o: { id: string; name: string; zones: [number, number, number]; legend: [string, string][]; allLabel: string; title: string },
+  d: FbData
+): LeagueCfg => {
+  const keys = Object.keys(d.NT);
+  return {
+    id: o.id, name: o.name, liveName: o.name.toUpperCase(), vibe: "football", art: "football",
+    NT: d.NT, navKeys: keys, table: "football", rows: d.STAND, featured: d.FEATURED,
+    zones: o.zones, legend: o.legend, allLabel: o.allLabel, title: o.title,
+    groups: [{ t: "Featured Clubs", keys: d.FEATURED }, { t: "Other Clubs", keys: keys.filter((k) => !d.FEATURED.includes(k)) }],
+    player: d.PLAYER_STATS, teamStats: d.TEAM_STATS,
+    sched: d.SCHED, away: false, sep: "vs",
+    games: d.gamesFor, odds: d.oddsOf, rec: d.recOf, fin: ["FT", "FT / AET"],
+    arena: d.ARENA, liveGames: d.LIVE, shortN: d.SHORT_N, wikiOf: d.wikiOf, playerLink: d.playerLink, hasData: true,
+  };
+};
+const mkNba = (d: NbaData): LeagueCfg => ({
+  id: "nba", name: "NBA", liveName: "NBA", vibe: "generic", art: "basketball",
+  NT: d.NT, navKeys: Object.keys(d.NT), table: "nba", featured: [],
+  east: d.EAST, west: d.WEST, pct: d.pct, gb: d.gbOf,
+  groups: [{ t: "Eastern Conference", keys: d.EAST_KEYS }, { t: "Western Conference", keys: d.WEST_KEYS }],
+  player: d.PLAYER_STATS, teamStats: d.TEAM_STATS,
+  sched: d.SCHED, away: true, sep: "@",
+  games: d.gamesFor, odds: d.oddsOf, rec: d.recOf, fin: ["FINAL", "FINAL / OT"],
+  arena: d.ARENA, liveGames: d.LIVE, shortN: d.SHORT_N, wikiOf: d.wikiOf, playerLink: d.playerLink, hasData: true,
+});
+/* Puan durumu verisi henüz olmayan ligler: menü + takım listesi çalışır, tablolar "veri yok" mesajı gösterir */
+const mkLight = (id: string, name: string, art: Kind, vibe: "football" | "generic", keys: string[]): LeagueCfg => ({
+  id, name, liveName: name.toUpperCase(), vibe, art,
+  NT: keys.reduce((m, k) => { m[k] = OT[k]; return m; }, {} as Record<string, ClTeam>), navKeys: keys, table: "none", featured: [],
+  groups: [{ t: `${name} Teams`, keys }],
+  player: [], teamStats: [], sched: [[], [], [], []], away: false, sep: "vs",
+  games: () => [], odds: () => ["", ""], rec: () => "", fin: ["FINAL", "FINAL / OT"],
+  arena: {}, liveGames: [], shortN: {}, wikiOf: (n) => n.replace(/ /g, "_"), playerLink: () => "#", hasData: false,
+});
+const REL = (a: string): [string, string][] => [["#0a8f3c", "Top 4 · Champions League"], ["#1d6bff", "5–6 · Europa / Conference League"], ["#e5182a", a]];
+
+const LEAGUES: Record<string, LeagueCfg> = {
+  sl: mkFb({ id: "sl", name: "Turkish Super League", zones: [2, 5, 15], allLabel: "Full Table", title: "Turkish Super League · 18 Clubs",
+    legend: [["#0a8f3c", "1–2 · Champions League"], ["#1d6bff", "3–5 · Europa / Conference League"], ["#e5182a", "16–18 · Relegation"]] }, D_SL),
+  pl: mkFb({ id: "pl", name: "Premier League", zones: [4, 6, 17], allLabel: "Full Table", title: "Premier League · 20 Clubs", legend: REL("18–20 · Relegation") }, D_PL),
+  la: mkFb({ id: "la", name: "LaLiga", zones: [4, 6, 17], allLabel: "Full Table", title: "LaLiga · 20 Clubs", legend: REL("18–20 · Relegation") }, D_LA),
+  sa: mkFb({ id: "sa", name: "Serie A", zones: [4, 6, 17], allLabel: "Full Table", title: "Serie A · 20 Clubs", legend: REL("18–20 · Relegation") }, D_SA),
+  bl: mkFb({ id: "bl", name: "Bundesliga", zones: [4, 6, 16], allLabel: "Full Table", title: "Bundesliga · 18 Clubs", legend: REL("17–18 · Relegation") }, D_BL),
+  l1: mkFb({ id: "l1", name: "Ligue 1", zones: [4, 6, 16], allLabel: "Full Table", title: "Ligue 1 · 18 Clubs", legend: REL("17–18 · Relegation") }, D_L1),
+  ucl: mkFb({ id: "ucl", name: "Champions League", zones: [8, 24, 24], allLabel: "League Phase", title: "League Phase · 36 Clubs",
+    legend: [["#0a8f3c", "Top 8 · Round of 16"], ["#1d6bff", "9–24 · Knockout Playoff"], ["#c9cdd4", "25–36 · Eliminated"]] }, D_UCL),
+  nba: mkNba(D_NBA),
+  euroleague: mkLight("euroleague", "EuroLeague", "basketball", "generic", ["efes", "rmbasket", "fenerbasket", "olympiacos", "barcabasket", "panathinaikos", "monacobasket", "partizan", "zalgiris", "baskonia"]),
+  nfl: mkLight("nfl", "NFL", "arena", "generic", ["chiefs", "bills", "eagles", "cowboys", "ravens", "niners", "packers", "lions"]),
+  mlb: mkLight("mlb", "MLB", "arena", "generic", ["dodgers", "yankees", "braves", "astros", "mets", "redsox"]),
+  nhl: mkLight("nhl", "NHL", "arena", "generic", ["rangers", "bruins", "oilers", "panthers", "avalanche", "leafs"]),
+  wnba: mkLight("wnba", "WNBA", "basketball", "generic", ["liberty", "aces", "lynx", "fever", "storm", "sky"]),
+  mls: mkLight("mls", "MLS", "football", "football", ["intermiami", "lafc", "seattle", "galaxy", "atlutd"]),
+};
+/* öncelik: ulusal ligler > Champions League'e özel takımlar > veri olmayan ligler */
+const LEAGUE_ORDER = ["sl", "pl", "la", "sa", "bl", "l1", "nba", "ucl", "euroleague", "nfl", "mlb", "nhl", "wnba", "mls"];
+
+/* slug → { lig, ligin içindeki anahtar }.  Real Madrid → LaLiga, Liverpool → Premier League, Celtics → NBA ... */
+type Loc = { lg: string; key: string };
+const TEAM_LOC: Record<string, Loc> = {};
+const LINK: Record<string, Record<string, string>> = {};
+const slugFor = (lg: string, key: string) => (lg === "nba" && key === "spurs" ? "sanantonio" : key); /* "spurs" = Tottenham (eski adres), San Antonio = "sanantonio" */
+LEAGUE_ORDER.forEach((lg) => {
+  LINK[lg] = {};
+  Object.keys(LEAGUES[lg].NT).forEach((key) => {
+    const slug = slugFor(lg, key);
+    LINK[lg][key] = slug;
+    if (!TEAM_LOC[slug]) TEAM_LOC[slug] = { lg, key };
+  });
+});
+/* eski/alternatif adresler */
+TEAM_LOC["villa"] = { lg: "pl", key: "astonvilla" };
+TEAM_LOC["spurs"] = { lg: "pl", key: "tottenham" };
+if (!TEAM_LOC["girona"]) TEAM_LOC["girona"] = { lg: "la", key: "girona" }; /* LaLiga tablosunda yok: menü LaLiga, tabloda işaret yok */
+
+
+/* =========================================================
+   TAKIMA ÖZEL İÇERİK (haber, shorts, video, görsel)
+   - Galatasaray'a ait içerik (yukarıdaki SLIDES_CL / NEWS_CL ... ) TEAM_CONTENT.galatasaray içindedir.
+   - Diğer takımlar için ligin türüne göre (futbol / genel) takım adıyla içerik üretilir; görsel alanları boş
+     bırakılır ("ONUR" = kendi görselinizi koyacağınız yer). Özel içerik için TEAM_CONTENT'e kayıt ekleyin.
+   ========================================================= */
+type TeamContent = {
+  slides: { tag: string; title: string; desc: string }[]; news: [string, string][]; shorts: [string, string, string, string][];
+  port: [string, string, string][]; videos: [string, string, string][];
+  sl: Sport; nw: Sport; sh: Sport; pt: Sport; vd: Sport;
+};
+const TEAM_CONTENT: Record<string, TeamContent> = {
+  galatasaray: { slides: SLIDES_CL, news: NEWS_CL, shorts: SHORTS_CL, port: PORT_CL, videos: VIDEOS_CL, sl: SL_SP, nw: NW_SP, sh: SH_SP, pt: PT_SP, vd: VD_SP },
+};
+const blankSport = (k: string, n: number, kind: Kind): Sport => ({ k, name: "", kind, chips: [], items: [], imgs: Array(n).fill("ONUR"), alt: [] });
+const genCache: Record<string, TeamContent> = {};
+function contentFor(key: string, T: ClTeam, lg: LeagueCfg): TeamContent {
+  if (TEAM_CONTENT[key]) return TEAM_CONTENT[key];
+  const ck = key + "|" + lg.id;
+  if (genCache[ck]) return genCache[ck];
+  const n = T.n;
+  const N = n.toUpperCase();
+  const fbl = lg.vibe === "football";
+  const slides = fbl
+    ? [
+        { tag: N, title: `${n} Look to Build Momentum in the Race at the Top`, desc: `Everything you need to know about ${n} ahead of the next league fixture.` },
+        { tag: N, title: `${n} Prepare for the Next League Fixture`, desc: "Team news, expected line-ups and what to watch for." },
+        { tag: N, title: `Inside ${n}: Training Ground Update Ahead of the Weekend`, desc: "The squad gets ready for another important league date." },
+        { tag: N, title: `${n} Season So Far: Key Moments, Numbers and Standouts`, desc: "A look back at the highs and lows of the campaign." },
+        { tag: N, title: `Tactics Board: How ${n} Want to Control the Next Match`, desc: "The game plan, the key matchups and the areas to exploit." },
+      ]
+    : [
+        { tag: N, title: `${n} Look to Build Momentum as the Season Heats Up`, desc: `Everything you need to know about ${n} ahead of the next game.` },
+        { tag: N, title: `${n} Prepare for the Next Game`, desc: "Team news, expected lineups and what to watch for." },
+        { tag: N, title: `Inside ${n}: Practice Report Ahead of the Weekend`, desc: "The squad gets ready for another important date on the schedule." },
+        { tag: N, title: `${n} Season So Far: Key Moments, Numbers and Standouts`, desc: "A look back at the highs and lows of the campaign." },
+        { tag: N, title: `Game Plan: How ${n} Want to Control the Next Matchup`, desc: "The strategy, the key matchups and the areas to exploit." },
+      ];
+  const news: [string, string][] = fbl
+    ? [
+        ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
+        ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
+        ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
+        ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
+        ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
+        ["Training", `Training Ground: ${n} Prepare for the Weekend`],
+        ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
+        ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
+        ["Analysis", `${n}'s Standout Performers This Month`],
+        ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+        ["Stats", `By the Numbers: ${n}'s League Campaign`],
+        ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
+        ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
+        ["Preview", `${n} Look Sharp as They Prepare for the Next Round`],
+        ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+        ["Transfers", `Latest ${n} Transfer Talk and Squad Updates`],
+      ]
+    : [
+        ["Game Recap", `${n} Settle Into Their Rhythm in a Controlled Display`],
+        ["Press Conference", `${n} Coach Reflects on the Week and Looks Ahead`],
+        ["Strategy", `How ${n} Shape Their Game Plan Week to Week`],
+        ["Standings", `Where ${n} Stand in the Table After the Latest Games`],
+        ["Preview", `${n} Preview: What to Expect From the Next Game`],
+        ["Practice", `Practice Report: ${n} Prepare for the Weekend`],
+        ["Game Recap", `${n} Dig Deep for a Hard-Fought Win`],
+        ["Big Matchup", `Big Matchup Week: ${n} Prepare for a Major Test`],
+        ["Analysis", `${n}'s Standout Performers This Month`],
+        ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+        ["Stats", `By the Numbers: ${n}'s Season`],
+        ["Game Recap", `${n} Hold Firm on Defense in a Disciplined Display`],
+        ["Analysis", `Inside ${n}'s Rotation: Where the Games Are Won`],
+        ["Preview", `${n} Look Sharp as They Prepare for the Next Stretch`],
+        ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+        ["Trades", `Latest ${n} Trade Talk and Roster Updates`],
+      ];
+  const shorts: [string, string, string, string][] = fbl
+    ? [
+        ["GOALS", `${n}'s Best Strikes of the Month`, "Top goals of the week.", "0:34"],
+        ["FREE KICKS", `Dead-Ball Moments From the ${n} Squad`, "Set-piece specialists.", "0:29"],
+        ["SAVES", `Point-Blank Stops That Kept ${n} Level`, "Goalkeeper at his best.", "0:31"],
+        ["SKILLS", `Skill of the Week at ${n}`, "Footwork and flair.", "0:27"],
+        ["ASSISTS", `Perfect Final Balls From ${n}`, "Creative play at its best.", "0:36"],
+        ["DEFENDING", `Last-Ditch Tackles From ${n}'s Back Line`, "Defending at its best.", "0:32"],
+        ["COUNTERS", `Lightning Counter-Attacks From ${n}`, "End-to-end action.", "0:40"],
+        ["RISING STARS", `Young Talents Breaking Through at ${n}`, "The next generation.", "0:44"],
+      ]
+    : [
+        ["PLAYS", `${n}'s Best Plays of the Month`, "Top plays of the week.", "0:34"],
+        ["CLUTCH", `Late-Game Moments From the ${n} Roster`, "Ice in their veins.", "0:29"],
+        ["DEFENSE", `Game-Changing Stops That Kept ${n} in It`, "Defense at its best.", "0:31"],
+        ["SKILLS", `Skill of the Week at ${n}`, "Footwork and flair.", "0:27"],
+        ["ASSISTS", `Perfect Passes From ${n}`, "Creative play at its best.", "0:36"],
+        ["HUSTLE", `Hustle Plays From ${n}'s Bench`, "Energy that swings games.", "0:32"],
+        ["FAST BREAK", `Lightning Transition Plays From ${n}`, "End-to-end action.", "0:40"],
+        ["RISING STARS", `Young Talents Breaking Through at ${n}`, "The next generation.", "0:44"],
+      ];
+  const port: [string, string, string][] = fbl
+    ? [
+        ["SPOTLIGHT", `${n} Are Playing With Real Authority`, "0:34"],
+        ["RISING", `The Young Players Making Their Mark at ${n}`, "0:29"],
+        ["FEATURE", `The Engine Room: How ${n} Win the Midfield Battle`, "0:41"],
+        ["PROFILE", `The Heartbeat of ${n}'s Season`, "0:37"],
+      ]
+    : [
+        ["SPOTLIGHT", `${n} Are Playing With Real Authority`, "0:34"],
+        ["RISING", `The Young Players Making Their Mark at ${n}`, "0:29"],
+        ["FEATURE", `The Engine Room: How ${n} Win the Key Battles`, "0:41"],
+        ["PROFILE", `The Heartbeat of ${n}'s Season`, "0:37"],
+      ];
+  const videos: [string, string, string][] = fbl
+    ? [
+        ["RECAP", `${n}: Latest Match in 5 Minutes`, "5:12"],
+        ["TOP 10", `Top 10 ${n} Goals of the Season`, "3:47"],
+        ["INSIDE", `Inside the ${n} Dressing Room After the Big Win`, "6:05"],
+        ["PRESSER", `${n} Boss Breaks Down the Tactics`, "4:20"],
+        ["HIGHLIGHTS", `${n} Highlights: Every Key Moment`, "2:58"],
+        ["MIXTAPE", `${n} Skills and Assists Compilation`, "3:21"],
+        ["DEFENSE", `Last-Ditch Tackles by ${n}`, "2:35"],
+        ["GOALS", `Long-Range Screamers From ${n}`, "2:49"],
+        ["RECAP", `${n}: Full Match Recap`, "4:41"],
+        ["TOP 10", `Top 10 ${n} Saves of the Season`, "3:12"],
+        ["INSIDE", `Inside ${n} Training: How the Squad Prepares`, "5:30"],
+        ["PRESSER", `Postgame Reactions From the ${n} Stars`, "3:55"],
+      ]
+    : [
+        ["RECAP", `${n}: Latest Game in 5 Minutes`, "5:12"],
+        ["TOP 10", `Top 10 ${n} Plays of the Season`, "3:47"],
+        ["INSIDE", `Inside the ${n} Locker Room After the Big Win`, "6:05"],
+        ["PRESSER", `${n} Coach Breaks Down the Strategy`, "4:20"],
+        ["HIGHLIGHTS", `${n} Highlights: Every Key Moment`, "2:58"],
+        ["MIXTAPE", `${n} Skills and Assists Compilation`, "3:21"],
+        ["DEFENSE", `Top Defensive Plays by ${n}`, "2:35"],
+        ["CLUTCH", `Late-Game Heroics From ${n}`, "2:49"],
+        ["RECAP", `${n}: Full Game Recap`, "4:41"],
+        ["TOP 10", `Top 10 ${n} Highlights of the Season`, "3:12"],
+        ["INSIDE", `Inside ${n} Practice: How the Squad Prepares`, "5:30"],
+        ["PRESSER", `Postgame Reactions From the ${n} Stars`, "3:55"],
+      ];
+  const kind = lg.art;
+  return (genCache[ck] = {
+    slides, news, shorts, port, videos,
+    sl: blankSport("slider", slides.length, kind), nw: blankSport("news", news.length, kind), sh: blankSport("shorts", shorts.length, kind),
+    pt: blankSport("portrait", port.length, kind), vd: blankSport("videos", videos.length, kind),
+  });
+}
+
+/* Alt bölümdeki 3 haber bloğu: Galatasaray'a özel blok burada (CL_BLOCKS), diğer takımlar için takım adıyla üretilir. */
 const TEAM_BLOCKS: Record<string, Sport[]> = {
   galatasaray: CL_BLOCKS,
 };
 const blocksCache: Record<string, Sport[]> = {};
-function blocksFor(key: string): Sport[] {
+function blocksFor(key: string, T: ClTeam, lg: LeagueCfg): Sport[] {
   if (TEAM_BLOCKS[key]) return TEAM_BLOCKS[key];
-  if (blocksCache[key]) return blocksCache[key];
-  const n = ALL_TEAMS[key].n;
+  const ck = key + "|" + lg.id;
+  if (blocksCache[ck]) return blocksCache[ck];
+  const n = T.n;
+  const fbl = lg.vibe === "football";
   const mk = (id: string, name: string, chips: string[], items: [string, string][]): Sport => ({
-    k: `${id}-${key}`, name, kind: "football", chips, items, imgs: Array(5).fill("ONUR"), alt: [],
+    k: `${id}-${key}`, name, kind: lg.art, chips, items, imgs: Array(5).fill("ONUR"), alt: [],
   });
-  return (blocksCache[key] = [
-    mk("clb1", `Latest ${n} News`, ["Results", "Previews", "Injuries", "Transfers", "Awards"], [
-      ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
-      ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
-      ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
-      ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
-      ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
-    ]),
-    mk("clb2", `${n} Match Analysis`, ["Tactics", "Stats", "Previews", "Analysis", "Opinion"], [
-      ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
-      ["Analysis", `${n}'s Standout Performers This Month`],
-      ["Stats", `By the Numbers: ${n}'s League Campaign`],
-      ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
-      ["Tactics", `Tactics Board: How ${n} Want to Control the Next Match`],
-    ]),
-    mk("clb3", `Around ${n}`, ["Squad", "Table", "Fixtures", "Derby", "Fans"], [
-      ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
-      ["Training", `Training Ground: ${n} Prepare for the Weekend`],
-      ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
-      ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
-      ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
-    ]),
-  ]);
+  return (blocksCache[ck] = fbl
+    ? [
+        mk("clb1", `Latest ${n} News`, ["Results", "Previews", "Injuries", "Transfers", "Awards"], [
+          ["Match Report", `${n} Settle Into Their Rhythm in a Controlled League Display`],
+          ["Press Conference", `${n} Boss Reflects on the Week and Looks Ahead`],
+          ["Match Report", `${n} Dig Deep for a Hard-Fought Result`],
+          ["Standings", `Where ${n} Stand in the League Table After the Latest Round`],
+          ["Match Report", `${n} Hold Firm at the Back in a Disciplined Display`],
+        ]),
+        mk("clb2", `${n} Match Analysis`, ["Tactics", "Stats", "Previews", "Analysis", "Opinion"], [
+          ["Tactics", `How ${n} Shape Their Game Plan Week to Week`],
+          ["Analysis", `${n}'s Standout Performers This Month`],
+          ["Stats", `By the Numbers: ${n}'s League Campaign`],
+          ["Analysis", `Inside ${n}'s Midfield: Where the Games Are Won`],
+          ["Tactics", `Tactics Board: How ${n} Want to Control the Next Match`],
+        ]),
+        mk("clb3", `Around ${n}`, ["Squad", "Table", "Fixtures", "Derby", "Fans"], [
+          ["Preview", `${n} Preview: What to Expect From the Next League Fixture`],
+          ["Training", `Training Ground: ${n} Prepare for the Weekend`],
+          ["Big Fixture", `Big Fixture Week: ${n} Prepare for a Major Test`],
+          ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+          ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+        ]),
+      ]
+    : [
+        mk("clb1", `Latest ${n} News`, ["Results", "Previews", "Injuries", "Trades", "Awards"], [
+          ["Game Recap", `${n} Settle Into Their Rhythm in a Controlled Display`],
+          ["Press Conference", `${n} Coach Reflects on the Week and Looks Ahead`],
+          ["Game Recap", `${n} Dig Deep for a Hard-Fought Win`],
+          ["Standings", `Where ${n} Stand in the Table After the Latest Games`],
+          ["Game Recap", `${n} Hold Firm on Defense in a Disciplined Display`],
+        ]),
+        mk("clb2", `${n} Game Analysis`, ["Strategy", "Stats", "Previews", "Analysis", "Opinion"], [
+          ["Strategy", `How ${n} Shape Their Game Plan Week to Week`],
+          ["Analysis", `${n}'s Standout Performers This Month`],
+          ["Stats", `By the Numbers: ${n}'s Season`],
+          ["Analysis", `Inside ${n}'s Rotation: Where the Games Are Won`],
+          ["Strategy", `Game Plan: How ${n} Want to Control the Next Matchup`],
+        ]),
+        mk("clb3", `Around ${n}`, ["Roster", "Standings", "Schedule", "Rivalry", "Fans"], [
+          ["Preview", `${n} Preview: What to Expect From the Next Game`],
+          ["Practice", `Practice Report: ${n} Prepare for the Weekend`],
+          ["Big Matchup", `Big Matchup Week: ${n} Prepare for a Major Test`],
+          ["Fan Voices", `Supporters Have Their Say on ${n}'s Season So Far`],
+          ["Season", `${n} Season So Far: Key Moments, Numbers and Standouts`],
+        ]),
+      ]);
 }
 
 /* =========================================================
-   PAGE – Galatasaray takım sayfası
+   PAGE – takım sayfası (takımın ligine göre menü / puan durumu / istatistik)
    ========================================================= */
 function Face({ title, team }: { title: string; team: ClTeam }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -2219,12 +3536,22 @@ export default function TeamPage() {
   let decoded = rawSlug;
   try { decoded = decodeURIComponent(rawSlug); } catch (e) {}
   const slug = slugOf(decoded);
-  if (!Object.prototype.hasOwnProperty.call(ALL_TEAMS, slug)) notFound();
+  const loc = Object.prototype.hasOwnProperty.call(TEAM_LOC, slug) ? TEAM_LOC[slug] : null;
+  if (!loc) notFound();
   const TEAM = slug;
-  const C = contentFor(TEAM);
+  /* LG = takımın ligi. Menü, puan durumu, istatistik, program, skorlar ve canlı bant hep LG'den gelir. */
+  const LG = LEAGUES[loc.lg];
+  const ME = loc.key; /* ligin içindeki anahtar (puan tablosunda işaretlenen satır) */
+  const TM: ClTeam = LG.NT[ME] || OT[slug];
+  const NT = LG.NT;
+  const SCHED = LG.sched;
+  const LIVE = LG.liveGames;
+  const SHORT_N = LG.shortN;
+  const arenaOf = (g: string[]): [string, string] => LG.arena[g[LG.away ? 2 : 1]] || ["TBD", ""];
+  const C = contentFor(TEAM, TM, LG);
   useEffect(() => {
-    document.title = `${ALL_TEAMS[TEAM].n} | Vexia Sports`;
-  }, [TEAM]);
+    document.title = `${TM.n} | Vexia Sports`;
+  }, [TM.n]);
 
   /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
   const [dark, setDark] = useState(false);
@@ -2256,11 +3583,18 @@ export default function TeamPage() {
       })
     );
   }, []);
-  const scGames = gamesFor(scDay);
+  const scGames = LG.games(scDay);
 
   /* sekmeler / panel */
   const [tab, setTab] = useState<Tab>("STANDINGS");
   const [view, setView] = useState<"all" | "feat">("all");
+  const [conf, setConf] = useState<"E" | "W">(TM.conf === "W" ? "W" : "E");
+  /* takım değişince (ör. menüden başka takıma geçince) sekmeyi / konferansı sıfırla */
+  useEffect(() => {
+    setConf(TM.conf === "W" ? "W" : "E");
+    setView("all");
+    setTab("STANDINGS");
+  }, [TEAM]);
 
   /* today's matches: bugün / yarın */
   const [tmDay, setTmDay] = useState(0);
@@ -2323,6 +3657,15 @@ export default function TeamPage() {
     };
   }, []);
   useEffect(() => {
+    const t = setTimeout(() => {
+      const el = navRef.current;
+      const on = el && (el.querySelector("a.on") as HTMLElement | null);
+      if (el && on) el.scrollLeft = Math.max(0, on.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft - 8);
+      syncNav();
+    }, 120);
+    return () => clearTimeout(t);
+  }, [TEAM, navW]);
+  useEffect(() => {
     syncNav();
     window.addEventListener("resize", syncNav);
     return () => window.removeEventListener("resize", syncNav);
@@ -2347,7 +3690,7 @@ export default function TeamPage() {
   const shImgs = useBlockImages(C.sh, shSeen);
   const pic = (arr: string[][], i: number, sp: Sport, seed: number) => {
     const l = arr[i] || [];
-    return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind="football" seed={seed} />;
+    return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind={LG.art} seed={seed} />;
   };
 
   /* shorts */
@@ -2371,7 +3714,7 @@ export default function TeamPage() {
   /* canlı bant: canlı maç yoksa görünmez */
   const live = LIVE.length > 0;
 
-  const teamLink = (k: string) => `/team/${k}`;
+  const teamLink = (k: string) => `/team/${(LINK[LG.id] && LINK[LG.id][k]) || k}`;
 
   /* videolar (dikey kartlar, oklarla kayar) */
   const vidRef = useRef<HTMLDivElement>(null);
@@ -2448,7 +3791,7 @@ export default function TeamPage() {
   const pickTab = (t: Tab) => setTab(t);
 
   /* standings */
-  const srows = view === "all" ? STAND : STAND.filter((r) => FEATURED.includes(r.k));
+  const srows: TRow[] = LG.rows ? (view === "all" ? LG.rows : LG.rows.filter((r) => LG.featured.includes(r.k) || r.k === ME)) : [];
 
   /* paneller */
   const statBlock = (title: string, items: StatItem[], isTeam: boolean) => (
@@ -2456,13 +3799,13 @@ export default function TeamPage() {
       <div className="nb-sub" style={{ marginTop: isTeam ? 22 : 0 }}>{title}</div>
       <div className="nb-sg">
         {items.map((s, i) => {
-          const href = isTeam ? teamLink(s[2]) : playerLink(s[1]);
+          const href = isTeam ? teamLink(s[2]) : LG.playerLink(s[1]);
           return (
             <div key={i} className="nb-si">
               <div className="lb">{s[0]} ›</div>
               <div className="bd">
                 <a className="nb-ring" href={href} aria-label={isTeam ? NT[s[2]].n : s[1]}>
-                  {isTeam ? <Logo item={NT[s[2]]} size={46} /> : <Face title={wikiOf(s[1])} team={NT[s[2]]} />}
+                  {isTeam ? <Logo item={NT[s[2]]} size={46} /> : <Face title={LG.wikiOf(s[1])} team={NT[s[2]]} />}
                 </a>
                 <div className="nbx">
                   {isTeam ? (
@@ -2493,8 +3836,8 @@ export default function TeamPage() {
           <div className="sp-mi">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
-          <a className="sp-brand" href="/" aria-label={`${ALL_TEAMS[TEAM].n} – Vexia Sports`}>
-            <span className="sp-clchip"><Logo item={ALL_TEAMS[TEAM]} size={56} /></span>
+          <a className="sp-brand" href="/" aria-label={`${TM.n} – Vexia Sports`}>
+            <span className="sp-clchip"><Logo item={TM} size={56} /></span>
             <span className="sp-bvl" />
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
           </a>
@@ -2514,8 +3857,8 @@ export default function TeamPage() {
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
           <div className="sp-nav" ref={navRef} onScroll={syncNav} style={navW ? { flex: "0 1 auto", width: navW } : undefined}>
-            {NAV_TEAMS.map((k) => (
-              <a key={k} href={teamLink(k)}>
+            {LG.navKeys.map((k) => (
+              <a key={k} href={teamLink(k)} className={k === ME ? "on" : ""}>
                 <Logo item={NT[k]} size={20} />
                 {NT[k].n}
               </a>
@@ -2545,7 +3888,7 @@ export default function TeamPage() {
               </div>
             </div>
             {tmRows.length === 0 ? (
-              <div className="nb-tmempty">No Turkish Super League matches scheduled for this day.</div>
+              <div className="nb-tmempty">No {LG.name} matches scheduled for this day.</div>
             ) : (
               <div className="sp-tmrow">
                 <div className="sp-tmpad">
@@ -2676,45 +4019,81 @@ export default function TeamPage() {
                 </button>
               ))}
             </div>
-            {tab === "STANDINGS" && (
+            {!LG.hasData && tab !== "TEAMS" && (
+              <div className="nb-empty">
+                {LG.name} {tab.toLowerCase()} will appear here once the {LG.name} data feed is connected. You can still browse every {LG.name} team from the menu above.
+              </div>
+            )}
+            {LG.hasData && tab === "STANDINGS" && LG.table === "football" && (
               <>
                 <div className="nb-seg">
-                  <button className={view === "all" ? "on" : ""} onClick={() => setView("all")}>Full Table</button>
+                  <button className={view === "all" ? "on" : ""} onClick={() => setView("all")}>{LG.allLabel}</button>
                   <button className={view === "feat" ? "on" : ""} onClick={() => setView("feat")}>Featured Clubs</button>
                 </div>
                 <div className="nb-scroll">
                   <div className="nb-tbl">
-                    <div className="nb-tr h"><span /><span>{view === "all" ? "Turkish Super League · 18 Clubs" : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
-                    {srows.map((r) => (
-                      <div key={r.k} style={r.k === TEAM ? ({ "--me": ALL_TEAMS[TEAM].c } as CSSProperties) : undefined} className={(r.k === TEAM ? "me " : "") + "nb-tr " + (r.pos <= 2 ? "z1" : r.pos <= 5 ? "z2" : r.pos > 15 ? "z3" : "z0") + (view === "all" && (r.pos === 2 || r.pos === 5 || r.pos === 15) ? " cut" : "")}>
-                        <span>{r.pos}</span>
-                        <div className="tm"><Logo item={NT[r.k]} size={26} /><a href={teamLink(r.k)}>{SHORT_N[NT[r.k].n] || NT[r.k].n}</a></div>
-                        <span>{r.mp}</span>
-                        <span>{r.w}</span>
-                        <span>{r.d}</span>
-                        <span>{r.l}</span>
-                        <span className={r.gd > 0 ? "w" : r.gd < 0 ? "l" : ""}>{r.gd > 0 ? "+" : ""}{r.gd}</span>
-                        <b>{r.pts}</b>
-                      </div>
-                    ))}
+                    <div className="nb-tr h"><span /><span>{view === "all" ? LG.title : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
+                    {srows.map((r) => {
+                      const Z = LG.zones || [0, 0, 99];
+                      return (
+                        <div key={r.k} style={r.k === ME ? ({ "--me": TM.c } as CSSProperties) : undefined} className={(r.k === ME ? "me " : "") + "nb-tr " + (r.pos <= Z[0] ? "z1" : r.pos <= Z[1] ? "z2" : r.pos > Z[2] ? "z3" : "z0") + (view === "all" && (r.pos === Z[0] || r.pos === Z[1] || r.pos === Z[2]) ? " cut" : "")}>
+                          <span>{r.pos}</span>
+                          <div className="tm"><Logo item={NT[r.k]} size={26} /><a href={teamLink(r.k)}>{SHORT_N[NT[r.k].n] || NT[r.k].n}</a></div>
+                          <span>{r.mp}</span>
+                          <span>{r.w}</span>
+                          <span>{r.d}</span>
+                          <span>{r.l}</span>
+                          <span className={r.gd > 0 ? "w" : r.gd < 0 ? "l" : ""}>{r.gd > 0 ? "+" : ""}{r.gd}</span>
+                          <b>{r.pts}</b>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
                 <div className="nb-lgd">
-                  <span><i style={{ background: "#0a8f3c" }} />1–2 · Champions League</span>
-                  <span><i style={{ background: "#1d6bff" }} />3–5 · Europa / Conference League</span>
-                  <span><i style={{ background: "#e5182a" }} />16–18 · Relegation</span>
+                  {(LG.legend || []).map((x) => (<span key={x[1]}><i style={{ background: x[0] }} />{x[1]}</span>))}
                 </div>
               </>
             )}
+            {LG.hasData && tab === "STANDINGS" && LG.table === "nba" && (() => {
+              const nrows = (conf === "E" ? LG.east : LG.west) || [];
+              const lead = nrows[0];
+              return (
+                <>
+                  <div className="nb-seg">
+                    <button className={conf === "E" ? "on" : ""} onClick={() => setConf("E")}>Eastern</button>
+                    <button className={conf === "W" ? "on" : ""} onClick={() => setConf("W")}>Western</button>
+                  </div>
+                  <div className="nb-scroll">
+                    <div className="nb-tbl bk">
+                      <div className="nb-tr h"><span /><span>{conf === "E" ? "Eastern Conference" : "Western Conference"}</span><span>W-L</span><span>PCT</span><span>GB</span><span>Home</span><span>Away</span><span>L10</span><span>Strk</span></div>
+                      {nrows.map((r, i) => (
+                        <div key={r[0]} style={r[0] === ME ? ({ "--me": TM.c } as CSSProperties) : undefined} className={(r[0] === ME ? "me " : "") + "nb-tr" + (i === 9 ? " cut" : "")}>
+                          <span>{i + 1}</span>
+                          <div className="tm"><Logo item={NT[r[0]]} size={26} /><a href={teamLink(r[0])}>{SHORT_N[NT[r[0]].n] || NT[r[0]].n}</a></div>
+                          <b>{r[1]}-{r[2]}</b>
+                          <span>{LG.pct ? LG.pct(r[1], r[2]) : ""}</span>
+                          <span>{LG.gb ? LG.gb(lead, r) : ""}</span>
+                          <span>{r[3]}</span>
+                          <span>{r[4]}</span>
+                          <span>{r[5]}</span>
+                          <span className={r[6][0] === "W" ? "w" : "l"}>{r[6]}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
 
-            {tab === "STATS" && (
+            {LG.hasData && tab === "STATS" && (
               <>
-                {statBlock("Player Stats", PLAYER_STATS, false)}
-                {statBlock("Team Stats", TEAM_STATS, true)}
+                {statBlock("Player Stats", LG.player, false)}
+                {statBlock("Team Stats", LG.teamStats, true)}
               </>
             )}
 
-            {tab === "SCHEDULE" && (
+            {LG.hasData && tab === "SCHEDULE" && (
               <>
                 {SCHED.map((day, di) => (
                   <div key={di} className="nb-sd">
@@ -2727,10 +4106,10 @@ export default function TeamPage() {
                         {day.map((g, i) => (
                           <div key={i} className="nb-str">
                             <a className="mu" href="#">
-                              <Logo item={NT[g[1]]} size={24} /><b>{NT[g[1]].s}</b><i>vs</i><Logo item={NT[g[2]]} size={24} /><b>{NT[g[2]].s}</b>
+                              <Logo item={NT[g[1]]} size={24} /><b>{NT[g[1]].s}</b><i>{LG.sep}</i><Logo item={NT[g[2]]} size={24} /><b>{NT[g[2]].s}</b>
                             </a>
                             <div className="stt">{t12(g[0])}<small>{g[3]}</small></div>
-                            <div className="loc">{ARENA[g[1]][0]}<small>{ARENA[g[1]][1]}</small></div>
+                            <div className="loc">{arenaOf(g)[0]}<small>{arenaOf(g)[1]}</small></div>
                           </div>
                         ))}
                       </div>
@@ -2740,7 +4119,7 @@ export default function TeamPage() {
               </>
             )}
 
-            {tab === "SCORES" && (
+            {LG.hasData && tab === "SCORES" && (
               <>
                 <div className="nb-ds">
                   <button type="button" className="cal" aria-label="Choose date">
@@ -2753,25 +4132,26 @@ export default function TeamPage() {
                 </div>
                 <div className="nb-dh">{scDays[scDay].h}</div>
                 {scGames.length === 0 ? (
-                  <div className="nb-empty">No Turkish Super League matches on this day.</div>
+                  <div className="nb-empty">No {LG.name} matches on this day.</div>
                 ) : (
                   <div className="nb-sc">
                     {scGames.map((g, i) => {
                       const fin = g.st === "final";
-                      const od = oddsOf(g);
+                      const od = LG.odds(g);
                       return (
                         <div key={scDay + "-" + i} className="nb-gc">
                           <div className="mn">
                             <div className="tl">
-                              {[g.h, g.a].map((k, j) => {
-                                const sc = j === 0 ? g.hs : g.as;
-                                const ot = j === 0 ? g.as : g.hs;
+                              {(LG.away ? [g.a, g.h] : [g.h, g.a]).map((k, j) => {
+                                const homeSide = LG.away ? j === 1 : j === 0;
+                                const sc = homeSide ? g.hs : g.as;
+                                const ot = homeSide ? g.as : g.hs;
                                 const lose = fin && sc !== undefined && ot !== undefined && sc < ot;
                                 return (
                                   <div key={k} className={"tr" + (lose ? " lose" : "")}>
                                     <a className="tm" href={teamLink(k)}>
                                       <Logo item={NT[k]} size={26} />
-                                      <span className="n">{SHORT_N[NT[k].n] || NT[k].n}<sup>{recOf(k)}</sup></span>
+                                      <span className="n">{SHORT_N[NT[k].n] || NT[k].n}<sup>{LG.rec(k)}</sup></span>
                                     </a>
                                     <b>{sc !== undefined ? sc : ""}</b>
                                   </div>
@@ -2779,7 +4159,7 @@ export default function TeamPage() {
                               })}
                             </div>
                             <a className={"st" + (g.st === "live" ? " live" : "")} href="#">
-                              {fin ? (g.ot ? "FT / AET" : "FT") : g.st === "live" ? g.note : <>{t12(g.note)}{g.tv && <small>{g.tv}</small>}</>}
+                              {fin ? (g.ot ? LG.fin[1] : LG.fin[0]) : g.st === "live" ? g.note : <>{t12(g.note)}{g.tv && <small>{g.tv}</small>}</>}
                             </a>
                           </div>
                           <div className="od"><span>{od[0]}</span><span>{od[1]}</span></div>
@@ -2793,14 +4173,14 @@ export default function TeamPage() {
 
             {tab === "TEAMS" && (
               <>
-                <div className="nb-sub" style={{ marginTop: 0 }}>Featured Clubs</div>
-                <div className="nb-tg">
-                  {FEATURED.map((k) => (<a key={k} href={teamLink(k)}><Logo item={NT[k]} size={34} /><span>{SHORT_N[NT[k].n] || NT[k].n}</span></a>))}
-                </div>
-                <div className="nb-sub">Other Clubs</div>
-                <div className="nb-tg">
-                  {OTHER_KEYS.map((k) => (<a key={k} href={teamLink(k)}><Logo item={NT[k]} size={34} /><span>{SHORT_N[NT[k].n] || NT[k].n}</span></a>))}
-                </div>
+                {LG.groups.map((g, gi) => (
+                  <div key={g.t}>
+                    <div className="nb-sub" style={gi === 0 ? { marginTop: 0 } : undefined}>{g.t}</div>
+                    <div className="nb-tg">
+                      {g.keys.map((k) => (<a key={k} href={teamLink(k)} className={k === ME ? "on" : ""}><Logo item={NT[k]} size={34} /><span>{SHORT_N[NT[k].n] || NT[k].n}</span></a>))}
+                    </div>
+                  </div>
+                ))}
               </>
             )}
           </div>
@@ -2820,7 +4200,7 @@ export default function TeamPage() {
               const l = shImgs[i] || [];
               return (
                 <a key={i} className="sp-sh" href="#">
-                  <Photo src={l[0]} alts={l.slice(1)} top={isRemote(C.sh.imgs[i])} kind="football" seed={i} />
+                  <Photo src={l[0]} alts={l.slice(1)} top={isRemote(C.sh.imgs[i])} kind={LG.art} seed={i} />
                   <span className="dur">{s[3]}</span>
                   <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
                   <div className="cap"><small>{s[0]}</small><h4>{s[1]}</h4><p>{s[2]}</p></div>
@@ -2837,7 +4217,7 @@ export default function TeamPage() {
 
         {/* 5'Lİ WIDGETLAR (3 adet = 15 haber) */}
         <div className="sp-blks">
-          {blocksFor(TEAM).map((sp, bi) => (
+          {blocksFor(TEAM, TM, LG).map((sp, bi) => (
             <SportBlock key={sp.k} sp={sp} bi={bi} />
           ))}
         </div>
@@ -2885,7 +4265,7 @@ export default function TeamPage() {
       {/* CANLI SKOR BANDI – canlı Champions League maçı yoksa hiç görünmez */}
       {live && (
         <div className="sp-live">
-          <div className="lb">LIVE · TURKISH SUPER LEAGUE</div>
+          <div className="lb">LIVE · {LG.liveName}</div>
           <div className="sp-mq">
             <div className="sp-track">
               {[...LIVE, ...LIVE].map((m, i) => (
