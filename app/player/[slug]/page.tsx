@@ -205,7 +205,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         {(d.detail.length > 0 || d.injury) && (
           <section className="sec">
             <h2>Season Overview</h2>
-            <div className={'dg' + (d.action ? ' two' : '')}>
+            <div className={'dg' + (d.action || p.photo ? ' two' : '')}>
               {d.injury ? (
                 <div className="dc inj on">
                   <h3>Injury Report</h3>
@@ -220,12 +220,17 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
-              {d.action && (
+              {d.action ? (
                 <figure className="act">
                   <img src={d.action.src} alt={p.name} loading="lazy" />
                   {d.action.credit && <figcaption>Photo: {d.action.credit}</figcaption>}
                 </figure>
-              )}
+              ) : p.photo ? (
+                <figure className="act pf">
+                  <img className="bgb" src={p.photo} alt="" aria-hidden="true" />
+                  <img className="fg" src={p.photo} alt={p.name} loading="lazy" />
+                </figure>
+              ) : null}
             </div>
           </section>
         )}
@@ -323,7 +328,9 @@ const CSS = `
 .pp .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:stretch}
 .pp .dg.two{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 .pp .act{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:340px;background:#111;margin:0}
-.pp .act img.pt{object-fit:contain;object-position:bottom;background:linear-gradient(160deg,#1f2937,#08090c)}
+.pp .act.pf .bgb{filter:blur(28px) brightness(.55);transform:scale(1.25)}
+.pp .act.pf .fg{object-fit:contain;object-position:bottom;inset:8% 0 0 0;height:92%}
+.pp .dg.two .dc{height:100%}
 .pp .act figcaption{position:absolute;right:10px;bottom:8px;z-index:1;font-size:10px;color:#ffffffb3}
 .pp .act img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pp .act::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0008 0%,#0000 30%)}

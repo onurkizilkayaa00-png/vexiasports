@@ -493,12 +493,25 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
     }
     if (!cats.length) cats = me?.statistics?.splits?.categories || [];
     const label = (n: string) => n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
-    const detail = want.map((w) => cats.find((c: any) => c.name === w)).filter(Boolean).map((c: any) => ({
-      cat: label(c.displayName && c.displayName !== c.name ? c.displayName : c.name),
-      items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined)
-        .map((x: any) => ({ l: x.displayName || label(x.name), v: String(x.displayValue) }))
-        .slice(0, 14),
-    })).filter((c: any) => c.items.length);
+    /* her oyuncuda aynı satırlar, aynı sırada (kutu boyları eşit olsun) */
+    const FIXED: [string, string][] = [
+      ['appearances', 'Appearances'], ['starts', 'Starts'], ['subIns', 'Substitute Appearances'], ['minutes', 'Minutes'],
+      ['foulsCommitted', 'Fouls Committed'], ['foulsSuffered', 'Fouls Suffered'], ['yellowCards', 'Yellow Cards'], ['redCards', 'Red Cards'],
+      ['ownGoals', 'Own Goals'], ['passPct', 'Pass Accuracy'], ['subOuts', 'Subbed Off'], ['suspensions', 'Suspensions'],
+    ];
+    const gen = cats.find((c: any) => c.name === 'general');
+    const statMap: Record<string, any> = {};
+    for (const c of cats) for (const x of c.stats || []) statMap[x.name] = x;
+    const pick = (k: string) => statMap[k] || statMap[{ passPct: 'passPercentage', subOuts: 'subOut' }[k] || ''] || null;
+    const detail = gen || cats.length ? [{
+      cat: 'General',
+      items: FIXED.map(([k, l]) => {
+        const x = pick(k);
+        let v = x ? String(x.displayValue ?? x.value ?? 0) : '0';
+        if (k === 'passPct' && x) { const n = Number(x.value ?? x.displayValue); v = n <= 1 ? `${Math.round(n * 100)}%` : `${Math.round(n)}%`; }
+        return { l, v };
+      }),
+    }] : [];
     /* kariyer: kulüp bazında, sezon sezon tüm turnuvaların toplamı (milli takımlar hariç) + genel toplam */
     let career: PlayerPage['career'];
     try {
@@ -610,10 +623,18 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         wikiPic = (Object.values(w?.query?.pages || {})[0] as any)?.thumbnail?.source;
       } catch {}
     }
-    if (!action) {
-      const pool = [...(tn?.articles || []), ...(ov?.news || [])];
-      const hit = pool.find((n: any) => n.images?.[0]?.url && String(n.headline || '').toLowerCase().includes(lastN) && (n.images[0].width || 1000) >= (n.images[0].height || 0));
-      if (hit) action = { src: hit.images[0].url, credit: '' };
+    {
+      // ESPN fotoğraf altyazısı fotoğraftaki kişiyi yazar: altyazıda oyuncunun adı geçen, tercihen kulübüyle olan büyük fotoğraf
+      const full = a.displayName.toLowerCase();
+      const club = (team?.name || '').toLowerCase().split(' ')[0];
+      const natN = [a.citizenship, a.flag?.alt].filter(Boolean).map((x: string) => x.toLowerCase());
+      const imgs = [...(ov?.news || []), ...(tn?.articles || [])].flatMap((n: any) => n.images || [])
+        .filter((im: any) => im.url && (im.width || 0) >= 900 && (im.width || 0) >= (im.height || 0));
+      const cap = (im: any) => String(im.caption || im.alt || '').toLowerCase();
+      const named = imgs.filter((im: any) => cap(im).includes(lastN) && (cap(im).includes(full) || cap(im).split(lastN).length > 1));
+      const best = named.find((im: any) => club && cap(im).includes(club) && !natN.some((c: string) => cap(im).includes(c)))
+        || named.find((im: any) => !natN.some((c: string) => cap(im).includes(c)));
+      if (best) action = { src: best.url, credit: String(best.credit || 'ESPN') };
     }
     return {
       detail, career, injury, action,

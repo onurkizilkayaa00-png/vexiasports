@@ -4173,10 +4173,12 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       const grid = n.querySelector(".nb-news") as HTMLElement | null;
       need = Math.max(0, Math.round(p.getBoundingClientRect().bottom - sl.getBoundingClientRect().bottom - 18));
       const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 14;
-      if (left >= 60) {
+      const rowH = ((n.clientWidth - 28) / 3) * 0.625 + 84;
+      if (left >= 340) {
         ph = 1; /* dikey kutular kalan yeri tamamen kaplar (esnek yükseklik) */
-        const rowH = ((n.clientWidth - 28) / 3) * 0.625 + 84;
-        if (left > 620) xr = Math.min(4, Math.floor((left - 380) / (rowH + 14)));
+        if (left > 640) xr = Math.min(4, Math.floor((left - 400) / (rowH + 14)));
+      } else if (left >= 60) {
+        xr = 1; /* az yer kaldıysa dikey yerine 1 sıra normal (küçük başlıklı) haber kutusu */
       }
     }
     setFillMin((o) => (Math.abs(o - need) < 2 ? o : need));
