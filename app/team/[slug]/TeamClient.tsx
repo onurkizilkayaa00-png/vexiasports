@@ -1504,6 +1504,9 @@ const CSS = String.raw`
   .sp.dk .nb-scroll .nb-tr.h{background:#0b0d12}
 }
 
+/* telefonda puan durumundan sonra haber kutuları yok; doğrudan kadro gelir */
+@media(max-width:1100px){.sp .nb-main>.nb-fill{display:none!important}}
+
 `;
 
 /* =========================================================

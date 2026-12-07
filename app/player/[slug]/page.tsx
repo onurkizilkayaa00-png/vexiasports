@@ -392,7 +392,7 @@ const CSS = `
 .pp .news b{font-size:15px;line-height:1.3}
 .pp .news a:hover b{text-decoration:underline}
 @media(max-width:1000px){.pp .dg,.pp .dg.two{grid-template-columns:1fr}.pp .blk{grid-template-columns:1fr}.pp .blk.rev .bg{order:0}.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.pp .dg{grid-template-columns:1fr}.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
+@media(max-width:640px){.pp table{font-size:11px}.pp th,.pp td{padding:8px 3px}.pp th{font-size:9.5px}.pp td:first-child,.pp th:first-child{white-space:normal;min-width:96px;max-width:118px;line-height:1.25}.pp td.l,.pp th.l{white-space:normal;min-width:70px}.pp .dg{grid-template-columns:1fr}.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
 .pp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
 .pp.dk .pc,.pp.dk .tbl,.pp.dk .dc,.pp.dk .blk,.pp.dk .club,.pp.dk .empty{background:#14161b;border-color:#262a33}
 .pp.dk th,.pp.dk th:first-child,.pp.dk tr.tot td{background:#1a1d24}

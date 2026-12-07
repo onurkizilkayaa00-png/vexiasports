@@ -95,7 +95,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
       <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
 
       {scores.length > 0 && (
-        <div className="w"><MatchBox games={scores} /></div>
+        <div className="w mbw"><MatchBox games={scores} /></div>
       )}
 
       <main className="w">
@@ -182,6 +182,7 @@ const CSS = `
 .vsp{--red:#e5182a;--line:#e8eaee;--muted:#6b7280;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b0d12;background:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
 .vsp a{color:inherit;text-decoration:none}
 .vsp .w{max-width:1360px;margin:0 auto;padding:0 28px}
+.vsp .mbw{max-width:1360px}
 .vsp h2{display:flex;align-items:center;gap:10px;font-family:var(--font-sport),Inter,sans-serif;font-size:26px;font-weight:700;margin:0 0 18px;letter-spacing:.005em}
 .vsp .blk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:22px}
 .vsp .blk.rev .bg{order:2}

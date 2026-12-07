@@ -35,7 +35,8 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
       <div className="vxh-bar">
         <button className="vxh-mi" onClick={() => setOpen(true)} aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg></button>
         <a className="vxh-brand" href={badgeHref}>
-          {badgeLogo ? <img className="vxh-blogo" src={badgeLogo} alt={badge} /> : <span className="vxh-btxt">{badge}</span>}
+          {badgeLogo && <img className="vxh-blogo" src={badgeLogo} alt="" />}
+          <span className={'vxh-btxt' + (badgeLogo ? ' sm' : '')}>{badge}</span>
           <span className="vxh-line" />
           <img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" />
         </a>
@@ -79,6 +80,9 @@ const CSS = `
 .vxh-brand{display:flex;align-items:center;gap:0;height:64px;flex:none}
 .vxh-blogo{height:56px;width:auto;max-width:130px;object-fit:contain;display:block;filter:drop-shadow(0 0 1px #ffffffaa)}
 .vxh-btxt{font-family:var(--font-sport),Inter,sans-serif;font-size:28px;font-weight:700;font-style:italic;letter-spacing:.005em;text-transform:uppercase;line-height:1;display:block;white-space:nowrap;padding-right:2px}
+.vxh-blogo+.vxh-btxt{margin-left:12px}
+.vxh-btxt.sm{font-size:20px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.vxh-blogo{max-height:52px}
 .vxh-line{width:1px;height:50px;background:#ffffff59;margin:0 22px;flex:none;display:block}
 .vxh-word{height:38px;width:auto;display:block}
 .vxh-navw{display:flex;align-items:center;gap:8px;max-width:720px;justify-self:center;width:100%}
@@ -100,6 +104,7 @@ const CSS = `
   .vxh-tools{grid-column:3;grid-row:1;gap:14px}.vxh-mi2{display:none!important}
   .vxh-navw{grid-column:1/-1;grid-row:2;max-width:none}
   .vxh-arr{display:none!important}
-  .vxh-blogo{height:40px}.vxh-btxt{font-size:19px}.vxh-line{height:32px;margin:0 12px}.vxh-word{height:24px}
+  .vxh-blogo{height:32px}.vxh-btxt{font-size:19px}.vxh-btxt.sm{font-size:14px;max-width:96px}.vxh-blogo+.vxh-btxt{margin-left:8px}
+  .vxh-line{height:32px;margin:0 10px}.vxh-word{height:22px}
 }
 `;

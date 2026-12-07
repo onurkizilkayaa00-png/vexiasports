@@ -42,7 +42,10 @@ export async function homeNews(country?: string): Promise<HomeStory[]> {
       if (local && k === 0) push(l[i * 2 + 1]);
     });
   }
-  return out;
+  // manşete uzun başlıklar gelmesin: kısa başlıklılar öne
+  const short = out.filter((x) => x.title.length <= 70);
+  const long = out.filter((x) => x.title.length > 70);
+  return [...short.slice(0, 15), ...long, ...short.slice(15)];
 }
 
 const TABLE_KEYS: [string, string][] = [
