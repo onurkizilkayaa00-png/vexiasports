@@ -3,10 +3,25 @@ on:
   push:
     branches: [claude/espn-probe]
 jobs:
-  probe:
+  shots:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: claude/live-teams }
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: node .github/probe.mjs
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: (npm start -- -p 3000 > server.log 2>&1 &) && sleep 8
+      - name: screenshots
+        run: |
+          mkdir -p shots
+          for u in "/" "/football" "/sport/basketball" "/sport/baseball" "/premier-league" "/team/galatasaray" "/player/victor-osimhen-228296"; do
+            n=$(echo "$u" | tr '/' '_'); [ "$n" = "_" ] && n="_home"
+            curl -s -o /dev/null -w "$u %{http_code} %{time_total}\n" "http://localhost:3000$u"
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=15000 --window-size=1440,2400 --screenshot=shots/d$n.png "http://localhost:3000$u" 2>/dev/null
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=15000 --user-agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148" --window-size=390,3000 --screenshot=shots/m$n.png "http://localhost:3000$u" 2>/dev/null
+          done
+          tail -20 server.log
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots }
