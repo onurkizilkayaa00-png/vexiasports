@@ -201,7 +201,7 @@ function toTeamGame(e: any, teamId: string): TeamGame | null {
   const t = op.team || {};
   return {
     id: String(e.id), date: e.date, state, detail: st.shortDetail || st.detail || '',
-    comp: e.league?.abbreviation || e.league?.name || e.seasonType?.abbreviation || '',
+    comp: e.league?.abbreviation || e.league?.name || ({ reg: 'NBA', post: 'Playoffs', pre: 'Preseason' } as Record<string, string>)[e.seasonType?.abbreviation] || e.seasonType?.abbreviation || '',
     home: me.homeAway === 'home',
     opp: {
       id: String(t.id), name: t.displayName || t.name || '', abbr: t.abbreviation || '',
@@ -295,9 +295,11 @@ export async function getTeamExtra(lg: string, teamId: string): Promise<TeamExtr
     }).filter((r) => Number(r.v.app || 0) > 0)
       .sort((a, b) => Number(b.v.g || 0) - Number(a.v.g || 0) || Number(b.v.a || 0) - Number(a.v.a || 0) || Number(b.v.app || 0) - Number(a.v.app || 0));
     const sum = (k: string) => lines.reduce((n, r) => n + (Number(r.v[k]) || 0), 0);
+    cols = cols.filter((c) => lines.some((r) => r.v[c.k] !== ''));
+    const cs = Math.max(0, ...lines.map((r) => Number(r.v.cs) || 0));
     if (lines.length) {
       tstats.push({ l: 'Shots', v: String(sum('sh')) }, { l: 'Shots on target', v: String(sum('sot')) }, { l: 'Saves', v: String(sum('sv')) },
-        { l: 'Clean sheets', v: String(Math.max(0, ...lines.map((r) => Number(r.v.cs) || 0))) }, { l: 'Yellow cards', v: String(sum('yc')) }, { l: 'Red cards', v: String(sum('rc')) });
+        ...(cs ? [{ l: 'Clean sheets', v: String(cs) }] : []), { l: 'Yellow cards', v: String(sum('yc')) }, { l: 'Red cards', v: String(sum('rc')) });
     }
   } else {
     cols = NBA_COLS.map(({ k, l, t }) => ({ k, l, t }));
