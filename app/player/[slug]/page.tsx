@@ -88,6 +88,9 @@ export default async function PlayerPage({ params, searchParams }: Props) {
 
   const news: News[] = [...d.news, ...d.teamNews.filter((n) => !d.news.some((m) => m.url === n.url))].slice(0, 22);
   /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
+  /* istatistik kutusunun yanındaki fotoğraf: takım haberlerinden, başlığında oyuncunun adı geçen (kulübüyle maç anı) */
+  const last = p.name.split(' ').pop()?.toLowerCase() || '';
+  const action = [...d.teamNews.filter((n) => n.img && n.title.toLowerCase().includes(last)), ...d.news.filter((n) => n.img && n.title.toLowerCase().includes(last)), ...d.teamNews.filter((n) => n.img)][0];
   const blocks: News[][] = [];
   for (let i = 0; i + 5 <= news.length && blocks.length < 2; i += 5) blocks.push(news.slice(i, i + 5));
 
@@ -206,8 +209,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         {/* AYRINTILI İSTATİSTİKLER + SAKATLIK: sağda boşluk kalmaz */}
         {(d.detail.length > 0 || d.injury) && (
           <section className="sec">
-            <h2>Detailed Statistics</h2>
-            <div className="dg">
+            <h2>Season Overview</h2>
+            <div className="dg two">
               {d.injury ? (
                 <div className="dc inj on">
                   <h3>Injury Report</h3>
@@ -222,6 +225,12 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
+              {action && (
+                <a className="act" href={action.url} target="_blank" rel="noopener nofollow">
+                  <img src={action.img} alt={p.name} loading="lazy" />
+                  <span><small>{d.team?.name}</small><b>{action.title}</b></span>
+                </a>
+              )}
             </div>
           </section>
         )}
@@ -317,6 +326,13 @@ const CSS = `
 .pp th:first-child{background:#f8f9fb}
 .pp .empty{padding:22px;border:1px dashed #d1d5db;border-radius:14px;color:var(--muted);font-size:14px;background:#fff}
 .pp .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:stretch}
+.pp .dg.two{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.pp .act{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:320px;background:#111}
+.pp .act img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pp .act::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d 0%,#0000 55%)}
+.pp .act span{position:absolute;z-index:1;left:20px;right:20px;bottom:18px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.pp .act small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fca5a5}
+.pp .act b{font-family:var(--font-sport),Inter,sans-serif;font-size:22px;font-weight:600;line-height:1.2}
 .pp .note{margin:-8px 0 12px;font-size:12.5px;color:var(--muted)}
 .pp .dc.inj .st{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .pp .dc.inj .st span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:#fee2e2;color:#b91c1c}
@@ -358,7 +374,7 @@ const CSS = `
 .pp .news small{font-size:11px;color:var(--muted);margin-top:4px}
 .pp .news b{font-size:15px;line-height:1.3}
 .pp .news a:hover b{text-decoration:underline}
-@media(max-width:1000px){.pp .dg{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .blk{grid-template-columns:1fr}.pp .blk.rev .bg{order:0}.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.pp .dg,.pp .dg.two{grid-template-columns:1fr}.pp .blk{grid-template-columns:1fr}.pp .blk.rev .bg{order:0}.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pp .dg{grid-template-columns:1fr}.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
 .pp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
 .pp.dk .pc,.pp.dk .tbl,.pp.dk .dc,.pp.dk .blk,.pp.dk .club,.pp.dk .empty{background:#14161b;border-color:#262a33}

@@ -15,7 +15,7 @@ export default function AutoFill({ children, target, cols = 3, className }: { ch
       // kutu yüksekliği: 16:9 görsel + başlık alanı (gizliyken ölçülemediği için hesaplanır)
       const colW = (box.clientWidth - (cols - 1) * 18) / cols;
       const rowH = colW * 0.5625 + 96 + 22;
-      setN(Math.max(0, Math.min(items.length, Math.floor((space + 22) / rowH) * cols)));
+      setN(Math.max(0, Math.min(items.length, Math.round((space + 22) / rowH) * cols)));
     };
     fit();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;

@@ -484,7 +484,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
     const SKIP = /rating|avgRating|^dnp$|partialCleenSheet|shootOut|^draws$|^losses$|^wins$|goalDifference/i;
     const isGK = /goal/i.test(a.position?.displayName || '') || a.position?.abbreviation === 'G';
     /* mevkiye göre 3 kutu: kaleci → genel, kalecilik, savunma; diğerleri → genel, hücum, savunma */
-    const want = isGK ? ['general', 'goalKeeping', 'defensive'] : ['general', 'offensive', 'defensive'];
+    const want = ['general'];
     let cats: any[] = [];
     if (team && L.sport === 'soccer') {
       const core = await get<any>(`${CORE}/soccer/leagues/${ESPN_LEAGUES[teamLg].code}/seasons/${seasonYear('soccer')}/types/1/athletes/${id}/statistics/0`, 21600);
@@ -496,7 +496,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       cat: label(c.displayName && c.displayName !== c.name ? c.displayName : c.name),
       items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined)
         .map((x: any) => ({ l: x.displayName || label(x.name), v: String(x.displayValue) }))
-        .slice(0, 12),
+        .slice(0, 14),
     })).filter((c: any) => c.items.length);
     /* kariyer: kulüp bazında, sezon sezon tüm turnuvaların toplamı (milli takımlar hariç) + genel toplam */
     let career: PlayerPage['career'];

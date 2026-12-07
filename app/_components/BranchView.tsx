@@ -74,8 +74,8 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const rest = after.slice(12);
   /* ana sayfadaki gibi 5'li bloklar: 1 büyük + 4 küçük, sırayla sağ/sol yer değiştirir */
   const blocks: Story[][] = [];
-  for (let i = 0; i + 5 <= rest.length && blocks.length < 5; i += 5) blocks.push(rest.slice(i, i + 5));
-  const tail = rest.slice(blocks.length * 5, blocks.length * 5 + 8);
+  for (let i = 0; i + 5 <= rest.length && blocks.length < 3; i += 5) blocks.push(rest.slice(i, i + 5));
+  const tail: Story[] = [];
 
   const nav: NavItem[] = [
     { name: c ? `All ${b.short}` : b.short, href: branchHref(b), on: !c },

@@ -1436,7 +1436,7 @@ const CSS = String.raw`
 .sp .nb-fill .nb-news{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .sp .nb-fill .nb-nc .im{aspect-ratio:16/10!important}
 .sp .nb-fill .nb-nc h4{font-size:15px;line-height:1.3}
-.sp .nb-main{grid-template-rows:auto auto 1fr!important;align-items:start}
+.sp .nb-main{grid-template-rows:auto auto auto!important;align-items:start}
 .sp .nb-main>.nb-fill{align-self:start}
 .sp .nb-port .sp-sh{position:relative;overflow:hidden;display:block}
 .sp .nb-port .sp-sh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d 0%,#0000 60%)}
@@ -4150,15 +4150,20 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
      kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
   /* Sol alan: manşetin altında 2 sıra x 3 sütun = 6 yatay haber kutusu (Football ana sayfasındaki gibi) */
   /* manşet altında 6'lı kutu sabit; sağ panel daha uzunsa kalan boşluğa 2 dikey haber kutusu */
+  /* Sağ panel uzadığında grid satırı manşeti aşağı itmesin: sol haber alanına panel boyunda en az yükseklik verilir;
+     6'lı kutunun altında kalan yer 2 dikey haber kutusuyla dolar. */
+  const [fillMin, setFillMin] = useState(0);
   const fitNews = () => {
     const p = panelRef.current, n = newsRef.current;
-    let ph = 0;
-    if (p && n && window.innerWidth > 1100) {
+    const sl = n?.parentElement?.querySelector(".nb-slider") as HTMLElement | null;
+    let ph = 0, need = 0;
+    if (p && n && sl && window.innerWidth > 1100) {
       const grid = n.querySelector(".nb-news") as HTMLElement | null;
-      const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
-      const left = avail - (grid ? grid.getBoundingClientRect().height : 0) - 16;
-      if (left >= 260) ph = Math.round(Math.min(left, 520));
+      need = Math.max(0, Math.round(p.getBoundingClientRect().bottom - sl.getBoundingClientRect().bottom - 18));
+      const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 16;
+      if (left >= 240) ph = Math.round(Math.min(left, 560));
     }
+    setFillMin((o) => (Math.abs(o - need) < 2 ? o : need));
     setNewsFit((o) => (o.rows === 2 && o.cols === 3 && o.h === null && !o.big && o.pH === ph ? o : { rows: 2, cols: 3, h: null, pH: ph, pCols: 2, big: false, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
@@ -4405,7 +4410,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           </div>
 
           {/* slider altı alan: normal haber satırları / 2 büyük kutu + DİKEY (shorts tarzı) kartlar – boşluk kalmaz */}
-          <div className="nb-fill" ref={newsRef} style={newsFit.h ? { height: newsFit.h } : undefined}>
+          <div className="nb-fill" ref={newsRef} style={fillMin ? { minHeight: fillMin } : undefined}>
             {newsFit.big && (
               <div className="nb-bigs" style={newsFit.bigH > 0 ? { flex: "none", height: newsFit.bigH } : newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
                 {C.news.slice(0, 2).map((n, i) => (
@@ -4458,7 +4463,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             })()}
             {newsFit.pH > 0 && (
               <div className="nb-port" style={{ height: newsFit.pH, gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
-                {real && (RG.length > 6 ? RG.slice(6, 8) : RN.slice(0, 2)).map((n) => (
+                {real && [...RG.slice(6), ...RN.slice(1)].filter((n, i, a) => n.img && a.findIndex((x) => x.url === n.url) === i).slice(0, 2).map((n) => (
                   <a key={"p" + n.url} className="sp-sh" href={n.url} target="_blank" rel="noopener nofollow">
                     {n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}
                     <div className="cap"><small>{TM.n}</small><h4>{n.title}</h4></div>
