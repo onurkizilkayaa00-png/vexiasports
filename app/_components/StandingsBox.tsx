@@ -29,7 +29,7 @@ function LeaderBox({ t }: { t: Table }) {
   );
 }
 
-export default function StandingsBox({ tables, title = 'Standings', leaders = [] }: { tables: Table[]; title?: string; leaders?: Table[] }) {
+export default function StandingsBox({ tables, title = 'Standings', leaders = [], limit, links = {} }: { tables: Table[]; title?: string; leaders?: Table[]; limit?: number; links?: Record<string, string> }) {
   const [ti, setTi] = useState(0);
   const [gi, setGi] = useState(0);
   const tbRef = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
       <table>
         <thead><tr><th>#</th><th className="n">{t.title}</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
         <tbody>
-          {g.rows.map((r, i) => (
+          {(limit ? g.rows.slice(0, limit) : g.rows).map((r, i) => (
             <tr key={i}>
               <td className="p">{r.pos}</td>
               <td className="n">
@@ -94,6 +94,7 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
         </tbody>
       </table>
       </div>
+      {limit && links[t.key] && <a className="full" href={links[t.key]}>View Full Table →</a>}
     </div>
     {lead && <LeaderBox key={lead.key} t={lead} />}
     </>
@@ -131,6 +132,8 @@ const CSS = `
 .sbx td.n a:hover{color:#e5182a}
 .sbx td.b{font-weight:800}
 .sbx tr:nth-child(-n+4) td.p{color:#0a8f3c}
+.sbx .full{display:block;text-align:center;font-size:13px;font-weight:700;padding:12px 0 4px;color:inherit;text-decoration:none}
+.sbx .full:hover{color:#e5182a}
 @media(max-width:520px){.sbx td,.sbx th{padding-left:3px;padding-right:3px}.sbx table{font-size:12px}.sbx{padding:14px 10px 8px}.sbx td.n .nw{gap:6px}.sbx td.n img{width:18px;height:18px}}
 .sbx .tsc.long{max-height:760px;overflow-y:auto;scrollbar-width:thin}
 .sbx .tsc.long th{position:sticky;top:0;background:#fff;z-index:1}

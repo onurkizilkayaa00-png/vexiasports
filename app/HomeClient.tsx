@@ -640,7 +640,7 @@ const CSS = String.raw`
 .sp .sp-st-live tbody{display:table-row-group!important}
 .sp .sp-st-live tr{display:table-row!important}
 .sp .sp-st-live td,.sp .sp-st-live th{display:table-cell!important;padding:7px 4px}
-.sp-st-live .sbx .tsc{max-height:520px;overflow-y:auto}
+
 a.sp-fs{display:block;color:inherit}
 
 /* telefonda manşetin altındaki 4'lü haber listesi yok; puan durumu hemen gelir */
@@ -1658,6 +1658,13 @@ const FEAT_LG: Record<string, string> = {
   Tennis: "atp",
 };
 
+/* ana sayfadaki puan durumundan "View Full Table" bağlantıları */
+const FULL_TABLE: Record<string, string> = {
+  "super-lig": "/turkish-super-league", "premier-league": "/premier-league", laliga: "/laliga", "serie-a": "/seria", bundesliga: "/bundesliga", "ligue-1": "/ligue1",
+  "primeira-liga": "/primeira-liga", eredivisie: "/eredivisie", "champions-league": "/championsleague", nba: "/nba", nfl: "/sport/american-football/nfl",
+  nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
+};
+
 export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[] }) {
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
@@ -2077,7 +2084,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
           </div>
 
           {tables && tables.length > 0 ? (
-            <aside className="sp-st sp-st-live"><StandingsBox tables={tables} title="Standings" /></aside>
+            <aside className="sp-st sp-st-live"><StandingsBox tables={tables} title="Standings" limit={6} links={FULL_TABLE} /></aside>
           ) : (
           <aside className="sp-st">
             <div className="sp-tabwrap">
