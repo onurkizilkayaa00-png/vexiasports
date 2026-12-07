@@ -4,6 +4,27 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 const CSS = String.raw`
+.sp-foot{margin-top:64px;background:#08090c;color:#9ca3af;padding-top:56px;font-size:13px}
+.sp-ft{display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr;gap:36px;padding-bottom:44px}
+.sp-flogo{height:76px;width:auto;max-width:none;display:block}
+.sp-fabout p{margin:16px 0 20px;line-height:1.7;max-width:300px}
+.sp-soc{display:flex;gap:10px}
+.sp-soc a{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff26;display:grid;place-items:center;transition:.2s}
+.sp .sp-soc a:hover{background:#e5182a;border-color:#e5182a}
+.sp-soc svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-foot h5{display:flex;align-items:center;gap:9px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.sp-foot h5::before{content:"";width:8px;height:12px;background:var(--red);transform:skewX(-20deg);display:block}
+.sp-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.sp-foot ul.sp-f2{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:11px 28px;align-content:start}
+.sp .sp-foot li a{transition:.2s}
+.sp .sp-foot li a:hover{color:#fff;padding-left:4px}
+.sp-foot input{flex:1;min-width:0;height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0f;color:#fff;font:inherit;font-size:13px;outline:none}
+.sp-foot input::placeholder{color:#6b7280}
+.sp-foot input:focus{border-color:#ffffff66}
+.sp .sp-foot form button{height:40px;padding:0 16px;border-radius:10px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700;transition:.2s}
+.sp .sp-foot form button:hover{background:#c8101f}
+.sp-fbar{border-top:1px solid #ffffff1a;padding:20px 0 76px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#6b7280}
+
 /* All selectors are prefixed with "sp-" so they never clash with your global styles */
 .sp{--bg:#f6f7f9;--card:#fff;--ink:#0b0d12;--muted:#6b7280;--line:#e8eaee;--red:#e5182a;--dark:#08090c;--radius:14px;--wrap:1360px;
   font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:var(--ink);padding-bottom:0;min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -756,7 +777,6 @@ const CSS = String.raw`
 .nb-str .loc{font-size:11.5px;font-weight:600;line-height:1.3;min-width:0}
 
 /* FOOTER (Fox Sports düzeni: açık renk) */
-.sp .sp-foot.nbf{background:#fff;color:#111;margin-top:56px;padding-top:0;border-top:1px solid var(--line)}
 .sp .sp-foot.nbf .nbf-cols{grid-template-columns:1fr 1.2fr .9fr 1.2fr;gap:36px;padding:30px 0 26px}
 .sp .sp-foot.nbf h5{font-family:"Barlow Condensed","Oswald","Arial Narrow",sans-serif;font-size:15px;font-weight:700;letter-spacing:.01em;color:#111;text-transform:uppercase;margin-bottom:14px}
 .sp .sp-foot.nbf ul{gap:12px}
@@ -1131,6 +1151,18 @@ const CSS = String.raw`
 }
 /* manşet altı haber kutuları: büyük yatay kutuların yazısı biraz büyük */
 .sp .nb-fill .nb-nc h4{font-size:16px;line-height:1.28}
+
+@media(max-width:1100px){
+  .sp .sp-ft{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+  .sp .sp-fabout,.sp .sp-fnl,.sp .sp-fsp{grid-column:1/-1}
+  .sp .sp-foot ul.sp-f2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:start}
+  .sp .sp-foot ul.sp-f2 li a{display:block;line-height:1.35}
+  .sp .sp-fabout p{max-width:480px}
+}
+@media(max-width:640px){
+  .sp .sp-foot{margin-top:40px;padding-top:40px}
+  .sp .sp-fbar{flex-direction:column;padding-bottom:70px}
+}
 `;
 
 /* =========================================================
@@ -1573,8 +1605,10 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
   );
 }
 
-const FOOT_SPORTS = ["Football", "Basketball", "Tennis", "Formula 1", "American Football", "Baseball", "Boxing & UFC", "E-Sports"];
-const FOOT_CO = ["About Us", "Contact", "Careers", "Advertise", "Privacy Policy", "Terms of Use"];
+const FOOT_SPORTS = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
+const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Champions League", "NBA"];
+const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league"};
+const FOOT_CO: [string, string][] = [["About Us", "https://thevexia.com/about"], ["Editorial Standards", "https://thevexia.com/editorial-standards"], ["Contact Us", "https://thevexia.com/contact"], ["Privacy Policy", "https://thevexia.com/privacy-policy"], ["Terms of Service", "https://thevexia.com/terms-of-service"]];
 const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap');";
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "el", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
 
@@ -2470,61 +2504,34 @@ export default function ChampionsLeaguePage() {
         </div>
       </main>
 
-      {/* FOOTER (Fox Sports düzeni: açık renk, 4 sütun, sağda linkler) */}
-      <footer className="sp-foot nbf">
+      {/* FOOTER (tüm sayfalarda aynı, her zaman siyah) */}
+      <footer className="sp-foot">
         <div className="sp-wrap">
-          <div className="nbf-cols">
-            <div>
-              <h5>TOP LEAGUES</h5>
-              <ul>
-                {["ucl", "pl", "la", "sa", "bl", "l1", "sl"].filter((k) => L[k]).map((k) => (
-                  <li key={k}><a href="#"><span className="lgc"><Logo item={L[k]} size={20} /></span>{L[k].n}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>TOP VIDEOS</h5>
-              <ul>
-                {["Top 10 Goals of the Matchday", "Match Recaps in 5 Minutes", "Last-Minute Winners", "Goal of the Week", "Press Conferences"].map((x) => (
-                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg></span>{x}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>AFFILIATED APPS</h5>
-              <ul>
-                {["Vexia Sports", "Vexia Live"].map((x) => (
-                  <li key={x}><a href="#"><span className="ico"><svg viewBox="0 0 24 24"><path d="M3 5h5l4 10 4-10h5l-7 15h-4z" /></svg></span>{x}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h5>QUICK LINKS</h5>
-              <ul>
-                {SCHED[0].slice(0, 5).map((g, i) => (
-                  <li key={i}><a href="#"><span className="lgc"><Logo item={NT[g[1]]} size={20} /></span>Watch {SHORT_N[NT[g[1]].n] || NT[g[1]].n} vs {SHORT_N[NT[g[2]].n] || NT[g[2]].n}</a></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="nbf-bot">
-            <div>
-              <div className="nbf-legal">
-                VEXIA SPORTS and THE VEXIA are trademarks of their owners. © 2026 SPORTS. All rights reserved. Use of this website (including any and all parts and components) constitutes your acceptance of these <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a> | <a href="#">Advertising Choices</a> | <a href="#">Closed Captioning</a>
-              </div>
-              <div className="nbf-soc">
-                <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" /></svg></a>
-                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
+          <div className="sp-ft">
+            <div className="sp-fabout">
+              <img className="sp-flogo" src={FOOT_LOGO} alt="The Vexia" />
+              <p>Live scores, standings, breaking stories and shorts from the world of sport, all in one place and updated around the clock.</p>
+              <div className="sp-soc">
                 <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" /></svg></a>
+                <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a>
                 <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5l5 2.5-5 2.5z" /></svg></a>
-                <a href="#" aria-label="RSS"><svg viewBox="0 0 24 24"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" /><circle cx="6" cy="18" r="1.2" /></svg></a>
+                <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" /></svg></a>
               </div>
             </div>
-            <div className="nbf-lk">
-              <div>{["Help", "Press", "Advertise with Us", "Jobs", "RSS", "Sitemap"].map((x) => <a key={x} href="#">{x}</a>)}</div>
-              <div>{FOOT_SPORTS.slice(0, 5).map((x) => <a key={x} href="#">{x}</a>)}</div>
+            <div className="sp-fsp">
+              <h5>Sports</h5>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+            </div>
+            <div>
+              <h5>Leagues</h5>
+              <ul>{FOOT_LEAGUES.map((x) => <li key={x}><a href={FOOT_LEAGUE_HREF[x]}>{x}</a></li>)}</ul>
+            </div>
+            <div>
+              <h5>Company</h5>
+              <ul>{FOOT_CO.map(([x, h]) => <li key={x}><a href={h}>{x}</a></li>)}</ul>
             </div>
           </div>
+          <div className="sp-fbar"><span>© 2026 The Vexia Sports. All rights reserved.</span><span><a href="https://thevexia.com/privacy-policy">Privacy</a> · <a href="https://thevexia.com/terms-of-service">Terms</a> · <a href="https://thevexia.com/cookie-preferences">Cookies</a></span></div>
         </div>
       </footer>
 

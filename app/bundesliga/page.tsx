@@ -212,7 +212,7 @@ const CSS = String.raw`
 
 /* ---------- footer ---------- */
 .sp-foot{margin-top:64px;background:#08090c;color:#9ca3af;padding-top:56px;font-size:13px}
-.sp-ft{display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr 1.5fr;gap:36px;padding-bottom:44px}
+.sp-ft{display:grid;grid-template-columns:1.4fr 2fr 1fr 1fr;gap:36px;padding-bottom:44px}
 .sp-flogo{height:76px;width:auto;max-width:none;display:block}
 .sp-fabout p{margin:16px 0 20px;line-height:1.7;max-width:300px}
 .sp-soc{display:flex;gap:10px}
@@ -1664,8 +1664,9 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
 }
 
 const FOOT_SPORTS = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
-const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "NBA", "Turkish Super League"];
-const FOOT_CO = ["About Us", "Contact", "Privacy Policy", "Terms of Use"];
+const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Champions League", "NBA"];
+const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league"};
+const FOOT_CO: [string, string][] = [["About Us", "https://thevexia.com/about"], ["Editorial Standards", "https://thevexia.com/editorial-standards"], ["Contact Us", "https://thevexia.com/contact"], ["Privacy Policy", "https://thevexia.com/privacy-policy"], ["Terms of Service", "https://thevexia.com/terms-of-service"]];
 const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap');";
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "sl", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
 
@@ -2607,22 +2608,14 @@ export default function BundesligaPage() {
             </div>
             <div>
               <h5>Leagues</h5>
-              <ul>{FOOT_LEAGUES.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+              <ul>{FOOT_LEAGUES.map((x) => <li key={x}><a href={FOOT_LEAGUE_HREF[x]}>{x}</a></li>)}</ul>
             </div>
             <div>
               <h5>Company</h5>
-              <ul>{FOOT_CO.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
-            </div>
-            <div className="sp-fnl">
-              <h5>Newsletter</h5>
-              <p>The biggest stories and results, straight to your inbox every morning.</p>
-              <form onSubmit={(e) => e.preventDefault()}>
-                <input type="email" placeholder="Your email address" aria-label="Email address" />
-                <button type="submit">Subscribe</button>
-              </form>
+              <ul>{FOOT_CO.map(([x, h]) => <li key={x}><a href={h}>{x}</a></li>)}</ul>
             </div>
           </div>
-          <div className="sp-fbar"><span>© 2026 SPORTS. All rights reserved.</span><span>Privacy · Terms · Cookies</span></div>
+          <div className="sp-fbar"><span>© 2026 The Vexia Sports. All rights reserved.</span><span><a href="https://thevexia.com/privacy-policy">Privacy</a> · <a href="https://thevexia.com/terms-of-service">Terms</a> · <a href="https://thevexia.com/cookie-preferences">Cookies</a></span></div>
         </div>
       </footer>
 
