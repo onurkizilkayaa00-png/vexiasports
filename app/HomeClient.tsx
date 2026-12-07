@@ -4,6 +4,9 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import Link from "next/link";
 import { chipHref, keyHref, nameHref } from "@/app/_lib/links";
 import ShortsRail from "@/app/_components/ShortsRail";
+import StandingsBox from "@/app/_components/StandingsBox";
+import type { HomeStory } from "@/app/_lib/home";
+import type { Table } from "@/app/_lib/sports";
 import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
 import type { Short } from "@/app/_lib/sports";
 
@@ -630,6 +633,10 @@ const CSS = String.raw`
 
 /* logolar koyu zeminde kaybolmasın (ör. Juventus) */
 .sp.dk img.sp-logo,.sp-header img.sp-logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
+
+.sp-st-live{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.sp-st-live .sbx .tsc{max-height:520px;overflow-y:auto}
+a.sp-fs{display:block;color:inherit}
 
 `;
 
@@ -1643,7 +1650,15 @@ const FEAT_LG: Record<string, string> = {
   Tennis: "atp",
 };
 
-export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[] }) {
+  /* canlı haberler varsa sabit örnek içerik yerine onlar */
+  const LIVE_HERO = (heroNews || []).map((h) => ({ logo: "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
+  const FEAT = featNews && featNews.length >= 3
+    ? featNews.map((f, i) => ({ tag: f.league, title: f.title, desc: f.desc, time: "", c: "", kind: "football" as Kind, src: f.img, seed: i, url: f.url }))
+    : FEATURED.map((f) => ({ ...f, url: "" }));
+  const LIST = listNews && listNews.length >= 4
+    ? listNews.map((n, i) => ({ tag: n.league, title: n.title, src: n.img, kind: "football" as Kind, seed: i, url: n.url }))
+    : NEWS.map((n) => ({ ...n, url: "" }));
   /* dark mode (tercih tarayicida saklanir) */
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -1670,10 +1685,12 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
 
   /* hero: masaustunde sadece SLIDES, mobilde SLIDES + FEATURED (tek slider) */
   const [slide, setSlide] = useState(0);
-  const heroItems: typeof SLIDES = isMobile
+  const BASE_HERO: (typeof SLIDES[number] & { url?: string })[] = LIVE_HERO.length >= 5 ? LIVE_HERO : SLIDES;
+  const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile
     ? [
-        ...SLIDES,
-        ...FEATURED.map((f) => ({
+        ...BASE_HERO,
+        ...FEAT.map((f) => ({
+          url: f.url,
           logo: "",
           league: f.tag,
           lg: FEAT_LG[f.tag] || "pl",
@@ -1683,7 +1700,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
           src: f.src,
         })),
       ]
-    : SLIDES;
+    : BASE_HERO;
   const n = heroItems.length;
   const cur = slide % n;
   useEffect(() => {
@@ -1714,7 +1731,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
     return () => { clearTimeout(t); window.removeEventListener("resize", measure); };
   }, [isMobile]);
   useEffect(() => {
-    const t = setTimeout(() => setFeat((s) => (s + 1) % FEATURED.length), 7000);
+    const t = setTimeout(() => setFeat((s) => (s + 1) % FEAT.length), 7000);
     return () => clearTimeout(t);
   }, [feat]);
 
@@ -1743,8 +1760,8 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
     () => setSlide((cur + 1) % n)
   );
   const swipeFeat = swipeProps(
-    () => setFeat((feat - 1 + FEATURED.length) % FEATURED.length),
-    () => setFeat((feat + 1) % FEATURED.length)
+    () => setFeat((feat - 1 + FEAT.length) % FEAT.length),
+    () => setFeat((feat + 1) % FEAT.length)
   );
 
   /* standings */
@@ -1935,9 +1952,9 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
             <HeroPhoto src={s.src} kind={s.kind} seed={i} />
             <div className="sp-wrap sp-in">
               <div>
-                <a className="sp-hlink" href={keyHref(s.lg)}>
+                <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: "noopener nofollow" } : {})}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
-                  <h1>{s.title[0]}<br />{s.title[1]}</h1>
+                  <h1>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
                   <p className="d">{s.desc}</p>
                 </a>
               </div>
@@ -2016,32 +2033,32 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
         {/* TOP STORIES */}
         <div className="sp-ts">
           <div className="sp-feat" ref={featRef} style={arrY !== null ? ({ "--arr-y": arrY + "px" } as CSSProperties) : undefined} {...swipeFeat}>
-            {FEATURED.map((f, i) => (
-              <div key={i} className={"sp-fs" + (i === feat ? " on" : "")}>
+            {FEAT.map((f, i) => (
+              <a key={i} href={f.url || "#"} {...(f.url ? { target: "_blank", rel: "noopener nofollow" } : {})} className={"sp-fs" + (i === feat ? " on" : "")}>
                 <Photo src={f.src} kind={f.kind} seed={f.seed} />
                 <div className="cap">
                   <div className="sp-tag" ref={i === 0 ? featTagRef : undefined}>{f.tag}</div>
                   <h3>{f.title}</h3>
                   <p>{f.desc}</p>
                 </div>
-              </div>
+              </a>
             ))}
-            <button className="sp-arr l" onClick={() => setFeat((feat - 1 + FEATURED.length) % FEATURED.length)} aria-label="Previous story">
+            <button className="sp-arr l" onClick={() => setFeat((feat - 1 + FEAT.length) % FEAT.length)} aria-label="Previous story">
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
-            <button className="sp-arr r" onClick={() => setFeat((feat + 1) % FEATURED.length)} aria-label="Next story">
+            <button className="sp-arr r" onClick={() => setFeat((feat + 1) % FEAT.length)} aria-label="Next story">
               <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
             </button>
             <div className="sp-fdots">
-              {FEATURED.map((_, i) => (
+              {FEAT.map((_, i) => (
                 <button key={i} className={i === feat ? "on" : ""} onClick={() => setFeat(i)} aria-label={`Story ${i + 1}`} />
               ))}
             </div>
           </div>
 
           <div className="sp-list">
-            {NEWS.map((n, i) => (
-              <a key={i} className="sp-li" href={nameHref(n.tag)}>
+            {LIST.map((n, i) => (
+              <a key={i} className="sp-li" href={n.url || nameHref(n.tag)} {...(n.url ? { target: "_blank", rel: "noopener nofollow" } : {})}>
                 <div className="th"><Photo src={n.src} kind={n.kind} seed={n.seed} /></div>
                 <div className="tx">
                   <small>{n.tag}</small>
@@ -2051,6 +2068,9 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
             ))}
           </div>
 
+          {tables && tables.length > 0 ? (
+            <aside className="sp-st sp-st-live"><StandingsBox tables={tables} title="Standings" /></aside>
+          ) : (
           <aside className="sp-st">
             <div className="sp-tabwrap">
               <button className="sp-tarr" onClick={() => slideTabs(-1)} disabled={!tEdge.l} aria-label="Previous leagues">
@@ -2092,6 +2112,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
             </table></div>
             <a className="sp-full" href={keyHref(STANDINGS[lg].key)}>View Full Table →</a>
           </aside>
+          )}
         </div>
 
         <div className="sp-divider" />

@@ -7,6 +7,15 @@ import type { Short } from '@/app/_lib/sports';
 
 export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]; title?: string }) {
   const [open, setOpen] = useState<number | null>(null);
+  /* telefonlarda tarayıcılar sesli otomatik oynatmaya izin vermez: video sessiz başlar, ilk dokunuşta ses açılır ve
+     sonraki videolar sesli devam eder */
+  const [touch, setTouch] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const mutedRef = useRef(true);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => { setTouch(typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window)); }, []);
+  const cmd = (func: string) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+  const unmute = () => { cmd('unMute'); cmd('playVideo'); setMuted(false); mutedRef.current = false; };
   const railRef = useRef<HTMLDivElement>(null);
   const lock = useRef(0);
   const touchY = useRef<number | null>(null);
@@ -67,8 +76,14 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
           <button className="x" onClick={() => setOpen(null)} aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           <div className="stage" onClick={(e) => e.stopPropagation()}>
             <div className="pv">
-              <iframe key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`} title={v.title}
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+              <iframe ref={frameRef} key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${touch ? '&mute=1' : ''}`} title={v.title}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+                onLoad={() => { if (touch && !mutedRef.current) setTimeout(unmute, 400); }} />
+              {touch && muted && (
+                <button className="snd" onClick={(e) => { e.stopPropagation(); unmute(); }} aria-label="Turn sound on">
+                  <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6" /></svg>Tap for sound
+                </button>
+              )}
             </div>
             <div className="nv">
               <button onClick={() => go(-1)} disabled={open === 0} aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg></button>
@@ -112,6 +127,8 @@ html.vs-open body>*:not(.vs-ov){filter:blur(14px);transition:filter .2s}
 .vs-ov .stage{display:flex;align-items:center;gap:18px}
 .vs-ov .pv{position:relative;height:min(88vh,820px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 80px #000a}
 .vs-ov .pv iframe{width:100%;height:100%;border:0;display:block}
+.vs-ov .snd{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:700;padding:11px 18px;box-shadow:0 8px 24px #0006;cursor:pointer}
+.vs-ov .snd svg{width:18px;height:18px}
 .vs-ov .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
 .vs-ov .nv{display:flex;flex-direction:column;gap:12px}
 .vs-ov .nv button{width:50px;height:50px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer}

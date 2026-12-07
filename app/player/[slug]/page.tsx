@@ -88,8 +88,13 @@ export default async function PlayerPage({ params, searchParams }: Props) {
 
   const news: News[] = [...d.news, ...d.teamNews.filter((n) => !d.news.some((m) => m.url === n.url))].slice(0, 22);
   /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
+  /* Season Overview yanında oyuncuyla ilgili 2 dikey haber (önce adı geçenler) */
+  const lastN = p.name.split(' ').pop()?.toLowerCase() || '';
+  const withImg = news.filter((n) => n.img);
+  const side = [...withImg.filter((n) => n.title.toLowerCase().includes(lastN)), ...withImg].filter((n, i, a) => a.findIndex((x) => x.url === n.url) === i).slice(0, 2);
+  const restNews = news.filter((n) => !side.includes(n));
   const blocks: News[][] = [];
-  for (let i = 0; i + 5 <= news.length && blocks.length < 2; i += 5) blocks.push(news.slice(i, i + 5));
+  for (let i = 0; i + 5 <= restNews.length && blocks.length < 2; i += 5) blocks.push(restNews.slice(i, i + 5));
 
   const ld = {
     '@context': 'https://schema.org', '@type': 'Person', name: p.name,
@@ -205,7 +210,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         {(d.detail.length > 0 || d.injury) && (
           <section className="sec">
             <h2>Season Overview</h2>
-            <div className={'dg' + (d.action || p.photo ? ' two' : '')}>
+            <div className={'dg' + (side.length ? ' two' : '')}>
               {d.injury ? (
                 <div className="dc inj on">
                   <h3>Injury Report</h3>
@@ -220,17 +225,16 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
-              {d.action ? (
-                <figure className="act">
-                  <img src={d.action.src} alt={p.name} loading="lazy" />
-                  {d.action.credit && <figcaption>Photo: {d.action.credit}</figcaption>}
-                </figure>
-              ) : p.photo ? (
-                <figure className="act pf">
-                  <img className="bgb" src={p.photo} alt="" aria-hidden="true" />
-                  <img className="fg" src={p.photo} alt={p.name} loading="lazy" />
-                </figure>
-              ) : null}
+              {side.length > 0 && (
+                <div className="vrt">
+                  {side.map((n) => (
+                    <a key={n.url} className="vc" href={n.url} target="_blank" rel="noopener nofollow">
+                      <img src={n.img} alt="" loading="lazy" />
+                      <span><small>{d.team?.name || p.name}</small><b>{n.title}</b></span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -327,6 +331,15 @@ const CSS = `
 .pp .empty{padding:22px;border:1px dashed #d1d5db;border-radius:14px;color:var(--muted);font-size:14px;background:#fff}
 .pp .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:stretch}
 .pp .dg.two{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.pp .vrt{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:100%}
+.pp .vc{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:420px;background:#111}
+.pp .vc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pp .vc:hover img{transform:scale(1.03)}
+.pp .vc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0000 60%)}
+.pp .vc span{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;color:#fff}
+.pp .vc small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:7px}
+.pp .vc small::before{content:"";width:8px;height:12px;background:var(--red);transform:skewX(-20deg)}
+.pp .vc b{font-family:var(--font-sport),Inter,sans-serif;font-size:21px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pp .act{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:340px;background:#111;margin:0}
 .pp .act.pf .bgb{filter:blur(28px) brightness(.55);transform:scale(1.25)}
 .pp .act.pf .fg{object-fit:contain;object-position:bottom;inset:8% 0 0 0;height:92%}
