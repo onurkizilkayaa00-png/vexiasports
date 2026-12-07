@@ -1961,9 +1961,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <div className="sp-hlogo">
                 {s.logo && s.logo !== "ONUR" ? (
                   <img src={s.logo} alt="" style={{ width: 120, height: 120, objectFit: "contain" }} />
-                ) : (
+                ) : L[s.lg] ? (
                   <Logo item={L[s.lg]} size={120} />
-                )}
+                ) : null}
               </div>
             </div>
           </div>
