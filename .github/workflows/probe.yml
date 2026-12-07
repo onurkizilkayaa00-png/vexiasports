@@ -27,7 +27,7 @@ jobs:
           tail -20 server.log
       - name: publish screenshots to probe branch
         run: |
-          mkdir -p /tmp/out && cp shots/*.png /tmp/out/
+          mkdir -p /tmp/out && cp shots/*.png /tmp/out/ && rm -rf shots
           git fetch -q origin claude/espn-probe && git checkout -q -B claude/espn-probe origin/claude/espn-probe
           mkdir -p shots && cp /tmp/out/*.png shots/
           for f in shots/*.png; do convert "$f" -resize 50% -quality 80 "${f%.png}.jpg" && rm "$f"; done || true
