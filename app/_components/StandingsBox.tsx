@@ -134,6 +134,12 @@ const CSS = `
 .sbx tr:nth-child(-n+4) td.p{color:#0a8f3c}
 .sbx .full{display:block;text-align:center;font-size:13px;font-weight:700;padding:12px 0 4px;color:inherit;text-decoration:none}
 .sbx .full:hover{color:#e5182a}
+@media(max-width:700px){
+  /* telefonda ilk 6 sıra görünür, kalanı kutu içinde kaydırılır */
+  .sbx .tsc{max-height:272px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .sbx .tsc th{position:sticky;top:0;background:#fff;z-index:1}
+  .dk .sbx .tsc th{background:#14161b}
+}
 @media(max-width:520px){.sbx td,.sbx th{padding-left:3px;padding-right:3px}.sbx table{font-size:12px}.sbx{padding:14px 10px 8px}.sbx td.n .nw{gap:6px}.sbx td.n img{width:18px;height:18px}}
 .sbx .tsc.long{max-height:760px;overflow-y:auto;scrollbar-width:thin}
 .sbx .tsc.long th{position:sticky;top:0;background:#fff;z-index:1}

@@ -1497,6 +1497,13 @@ const CSS = String.raw`
   .sp .nb-tbl:not(.bk) .nb-tr .tm{font-size:13px;gap:6px}
 }
 
+/* telefonda puan tablosunun ilk 6 sırası görünür, kalanı kutu içinde kaydırılır */
+@media(max-width:700px){
+  .sp .nb-scroll{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+  .sp .nb-scroll .nb-tr.h{position:sticky;top:0;z-index:2;background:#fff}
+  .sp.dk .nb-scroll .nb-tr.h{background:#0b0d12}
+}
+
 `;
 
 /* =========================================================
