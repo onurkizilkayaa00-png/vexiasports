@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import { keyHref, nameHref } from "@/app/_lib/links";
 
 const CSS = String.raw`
 /* All selectors are prefixed with "sp-" so they never clash with your global styles */
@@ -1591,7 +1592,7 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
     return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind={sp.kind} seed={seed} />;
   };
   const big = (
-    <a key="big" className="sp-bigt" href="#">
+    <a key="big" className="sp-bigt" href={nameHref(sp.name)}>
       <div className="im">{pic(0, bi)}</div>
       <div className="tx">
         <small className="sp-lbl">{bl}</small>
@@ -1603,7 +1604,7 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
   const grid = (
     <div key="grid" className="sp-mg">
       {sp.items.slice(1).map(([lbl, t], i) => (
-        <a key={i} className="sp-mt" href="#">
+        <a key={i} className="sp-mt" href={nameHref(sp.name)}>
           <div className="im">{pic(i + 1, bi + i + 1)}</div>
           <small>{lbl}</small>
           <h4>{t}</h4>
@@ -1615,12 +1616,12 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
   return (
     <section className="sp-blk" ref={secRef}>
       <div className="sp-bh">
-        <h2>{sp.name}</h2>
-        <a href="#">See all →</a>
+        <h2><a href={nameHref(sp.name)}>{sp.name}</a></h2>
+        <a href={nameHref(sp.name)}>See all →</a>
       </div>
       <div className="sp-chips">
         {sp.chips.map((c) => (
-          <a key={c} href="#">{c}</a>
+          <a key={c} href={/^(olympics|champions league)$/i.test(c) && sp.k !== "football" ? nameHref(sp.name) : nameHref(c) !== "/" ? nameHref(c) : nameHref(sp.name)}>{c}</a>
         ))}
       </div>
       <div className="sp-bg">{bigRight ? [grid, big] : [big, grid]}</div>
@@ -1869,7 +1870,7 @@ export default function SportsPage() {
       <header className="sp-header">
         <div className="sp-wrap sp-bar">
           <div className="sp-hb">
-            <a className="sp-logo-t" href="#">
+            <a className="sp-logo-t" href="/">
               <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
@@ -1892,7 +1893,7 @@ export default function SportsPage() {
             </button>
             <div className="sp-nav" ref={navRef} onScroll={syncNav}>
               {NAV_ITEMS.map(([k, label]) => (
-                <a key={k} href="#">
+                <a key={k} href={keyHref(k)}>
                   <Logo item={L[k]} size={18} />
                   {label}
                 </a>
@@ -1912,7 +1913,7 @@ export default function SportsPage() {
             <HeroPhoto src={s.src} kind={s.kind} seed={i} />
             <div className="sp-wrap sp-in">
               <div>
-                <a className="sp-hlink" href="#">
+                <a className="sp-hlink" href={keyHref(s.lg)}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
                   <h1>{s.title[0]}<br />{s.title[1]}</h1>
                   <p className="d">{s.desc}</p>
@@ -2018,7 +2019,7 @@ export default function SportsPage() {
 
           <div className="sp-list">
             {NEWS.map((n, i) => (
-              <a key={i} className="sp-li" href="#">
+              <a key={i} className="sp-li" href={nameHref(n.tag)}>
                 <div className="th"><Photo src={n.src} kind={n.kind} seed={n.seed} /></div>
                 <div className="tx">
                   <small>{n.tag}</small>
@@ -2067,7 +2068,7 @@ export default function SportsPage() {
                 })}
               </tbody>
             </table></div>
-            <a className="sp-full" href="#">View Full Table →</a>
+            <a className="sp-full" href={keyHref(STANDINGS[lg].key)}>View Full Table →</a>
           </aside>
         </div>
 
@@ -2121,7 +2122,7 @@ export default function SportsPage() {
             </div>
             <div className="sp-fsp">
               <h5>Sports</h5>
-              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href={nameHref(x)}>{x}</a></li>)}</ul>
             </div>
             <div>
               <h5>Leagues</h5>

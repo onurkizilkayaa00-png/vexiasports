@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { keyHref, nameHref } from "@/app/_lib/links";
 
 const CSS = String.raw`
 /* All selectors are prefixed with "sp-" so they never clash with your global styles */
@@ -2607,7 +2608,7 @@ export default function PremierLeaguePage() {
             </div>
             <div className="sp-fsp">
               <h5>Sports</h5>
-              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href={nameHref(x)}>{x}</a></li>)}</ul>
             </div>
             <div>
               <h5>Leagues</h5>

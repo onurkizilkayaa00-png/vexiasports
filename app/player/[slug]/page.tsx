@@ -3,6 +3,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import SportsFooter from '@/app/_components/SportsFooter';
+import SportsHeader from '@/app/_components/SportsHeader';
 import { ESPN_LEAGUES, getPlayer, getTeamExtra, playerIdOf, slugOf } from '@/app/_lib/espn';
 
 export const revalidate = 3600;
@@ -125,16 +126,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     <div className="pp">
       <style>{CSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <header className="top">
-        <div className="w">
-          <a href="/" aria-label="Vexia Sports home"><img src="/logo.png" alt="The Vexia Sports" /></a>
-          <nav>
-            {Object.entries(LG_HREF).map(([k, h]) => (
-              <a key={k} href={h} style={k === d.lg ? { color: 'var(--red)' } : undefined}>{ESPN_LEAGUES[k].name}</a>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <SportsHeader active={LG_HREF[d.lg]} />
 
       <section className="hero" style={{ ['--tc' as string]: d.team?.color || '#111' }}>
         <div className="w">

@@ -4,9 +4,46 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
 import type { LiveLeague, TeamExtra } from "@/app/_lib/espn";
+import { keyHref, nameHref } from "@/app/_lib/links";
 
 const CSS = String.raw`
 /* kadro ve haber kutuları (canlı veri) */
+.nb-tt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nb-tt div{border:1px solid var(--line,#e8eaee);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.nb-tt small{font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.nb-tt b{font-size:20px;font-weight:800}
+.nb-pt{overflow-x:auto;border:1px solid var(--line,#e8eaee);border-radius:12px}
+.nb-pt table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.nb-pt th,.nb-pt td{padding:8px 7px;text-align:center;border-top:1px solid var(--line,#e8eaee)}
+.nb-pt th{border-top:0;font-size:10.5px;color:#6b7280;font-weight:700;background:#f8f9fb}
+.nb-pt th:first-child,.nb-pt td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+.nb-pt th:first-child{background:#f8f9fb}
+.nb-pt td:first-child a{font-weight:700}
+.nb-pt td:first-child a:hover{color:var(--red,#e5182a)}
+.nb-pt td small{margin-left:6px;font-size:10.5px;color:#9ca3af;font-weight:600}
+.nb-tg2{display:flex;flex-direction:column;border:1px solid var(--line,#e8eaee);border-radius:12px;overflow:hidden}
+.nb-fx{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line,#e8eaee)}
+.nb-fx:first-child{border-top:0}
+.nb-fx .dt{display:flex;flex-direction:column;gap:2px}
+.nb-fx .dt b{font-size:12.5px;font-weight:700}
+.nb-fx .dt small{font-size:11px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-fx .op{display:flex;align-items:center;gap:8px;min-width:0}
+.nb-fx .op i{font-style:normal;font-size:11px;color:#9ca3af;width:18px;flex:none}
+.nb-fx .op img,.nb-fx .op .ph{width:24px;height:24px;object-fit:contain;flex:none}
+.nb-fx .op b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-fx .op:hover b{color:var(--red,#e5182a)}
+.nb-fx .mt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:150px;text-align:right}
+.nb-fx .mt span{font-size:11px;font-weight:700;color:#374151}
+.nb-fx .mt small{font-size:10.5px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.nb-fx .sc{display:flex;align-items:center;gap:8px}
+.nb-fx .sc b{font-size:15px;font-weight:800;min-width:46px;text-align:right}
+.nb-fx .r{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.nb-fx .r.W{background:#16a34a}.nb-fx .r.D{background:#9ca3af}.nb-fx .r.L{background:#e5182a}
+.nb-fx .lv{font-size:10px;font-weight:800;color:#e5182a}
+.sp.dk .nb-tt div,.sp.dk .nb-pt,.sp.dk .nb-tg2,.sp.dk .nb-fx,.sp.dk .nb-pt th,.sp.dk .nb-pt td{border-color:#262a33}
+.sp.dk .nb-pt th,.sp.dk .nb-pt th:first-child{background:#14161b}
+.sp.dk .nb-pt td:first-child{background:#0b0d12}
+.sp.dk .nb-fx .mt span{color:#d1d5db}
 .sp-squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
 .sp-pl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line,#e8eaee);border-radius:12px;background:#fff;transition:.15s}
 .sp-pl:hover{border-color:#c9cdd4;transform:translateY(-1px)}
@@ -3925,13 +3962,51 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
   /* standings */
   const srows: TRow[] = LG.rows ? (view === "all" ? LG.rows : LG.rows.filter((r) => LG.featured.includes(r.k) || r.k === ME)) : [];
 
+  /* takıma özel veriler (ESPN): oyuncu istatistikleri, fikstür, sonuçlar */
+  const XL = extra?.lines || [];
+  const PSLUG: Record<string, string> = {};
+  (extra?.roster || []).forEach((p) => (PSLUG[p.name] = p.slug));
+  const isNbaT = LG.table === "nba";
+  const leadDefs: [string, string, string][] = isNbaT
+    ? [["Points", "pts", "PPG"], ["Rebounds", "reb", "RPG"], ["Assists", "ast", "APG"], ["Steals", "stl", "SPG"], ["Blocks", "blk", "BPG"], ["Field Goal %", "fg", "FG%"]]
+    : [["Goals", "g", "GOALS"], ["Assists", "a", "AST"], ["Shots on Target", "sot", "SOT"], ["Appearances", "app", "APP"], ["Saves", "sv", "SAVES"], ["Yellow Cards", "yc", "YC"]];
+  const myLeaders: StatItem[] = leadDefs
+    .map(([lbl, k, u]) => {
+      const top = [...XL].sort((a, b) => (Number(b.v[k]) || 0) - (Number(a.v[k]) || 0))[0];
+      return top && Number(top.v[k]) > 0 ? ([lbl, top.name, ME, top.v[k], u] as StatItem) : null;
+    })
+    .filter(Boolean) as StatItem[];
+  const myRow = (LG.rows || []).find((r) => r.k === ME);
+  const myNRow = [...(LG.east || []), ...(LG.west || [])].find((r) => r[0] === ME);
+  const myTiles: { l: string; v: string }[] = [
+    ...(myRow
+      ? [
+          { l: "Position", v: String(myRow.pos) }, { l: "Points", v: String(myRow.pts) }, { l: "Played", v: String(myRow.mp) },
+          { l: "Won", v: String(myRow.w) }, { l: "Drawn", v: String(myRow.d) }, { l: "Lost", v: String(myRow.l) },
+          { l: "Goals For", v: String(myRow.gf) }, { l: "Goals Against", v: String(myRow.ga) }, { l: "Goal Difference", v: (myRow.gd > 0 ? "+" : "") + myRow.gd },
+        ]
+      : myNRow
+        ? [{ l: "Record", v: `${myNRow[1]}-${myNRow[2]}` }, { l: "Home", v: String(myNRow[3] || "–") }, { l: "Away", v: String(myNRow[4] || "–") }, { l: "Last 10", v: String(myNRow[5] || "–") }, { l: "Streak", v: String(myNRow[6] || "–") }]
+        : []),
+    ...(extra?.tstats || []),
+  ];
+  const gDate = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  };
+  const gTime = (iso: string) => {
+    const d = new Date(iso);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+  const oppLink = (o: { slug: string }) => `/team/${o.slug}`;
+
   /* paneller */
   const statBlock = (title: string, items: StatItem[], isTeam: boolean) => (
     <>
       <div className="nb-sub" style={{ marginTop: isTeam ? 22 : 0 }}>{title}</div>
       <div className="nb-sg">
         {items.map((s, i) => {
-          const href = isTeam ? teamLink(s[2]) : LG.playerLink(s[1], s[2]);
+          const href = isTeam ? teamLink(s[2]) : PSLUG[s[1]] ? `/player/${PSLUG[s[1]]}` : LG.playerLink(s[1], s[2]);
           return (
             <div key={i} className="nb-si">
               <div className="lb">{s[0]} ›</div>
@@ -4218,14 +4293,60 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
               );
             })()}
 
-            {LG.hasData && tab === "STATS" && (
+            {tab === "STATS" && extra && (XL.length > 0 || myTiles.length > 0) ? (
+              <>
+                {myLeaders.length > 0 && statBlock(`${TM.n} Leaders`, myLeaders, false)}
+                {myTiles.length > 0 && (
+                  <>
+                    <div className="nb-sub" style={{ marginTop: myLeaders.length ? 22 : 0 }}>Team Stats</div>
+                    <div className="nb-tt">
+                      {myTiles.map((t) => (<div key={t.l}><small>{t.l}</small><b>{t.v}</b></div>))}
+                    </div>
+                  </>
+                )}
+                {XL.length > 0 && (
+                  <>
+                    <div className="nb-sub" style={{ marginTop: 22 }}>Squad Stats</div>
+                    <div className="nb-pt">
+                      <table>
+                        <thead><tr><th>Player</th>{extra.cols.map((c) => <th key={c.k} title={c.t}>{c.l}</th>)}</tr></thead>
+                        <tbody>
+                          {XL.map((r) => (
+                            <tr key={r.id}>
+                              <td><a href={`/player/${r.slug}`}>{r.name}</a>{r.pos && <small>{r.pos}</small>}</td>
+                              {extra.cols.map((c) => <td key={c.k}>{r.v[c.k] || "–"}</td>)}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </>
+            ) : LG.hasData && tab === "STATS" ? (
               <>
                 {statBlock("Player Stats", LG.player, false)}
                 {statBlock("Team Stats", LG.teamStats, true)}
               </>
-            )}
+            ) : null}
 
-            {LG.hasData && tab === "SCHEDULE" && (
+            {tab === "SCHEDULE" && extra && extra.fixtures.length > 0 && (
+              <div className="nb-tg2">
+                {extra.fixtures.map((g) => (
+                  <div key={g.id} className="nb-fx">
+                    <div className="dt"><b>{gDate(g.date)}</b><small>{gTime(g.date)}</small></div>
+                    <a className="op" href={oppLink(g.opp)}>
+                      <i>{g.home ? "vs" : "@"}</i>
+                      {g.opp.logo ? <img src={g.opp.logo} alt="" /> : <span className="ph" />}
+                      <b>{g.opp.name}</b>
+                    </a>
+                    <div className="mt">{g.comp && <span>{g.comp}</span>}{g.venue && <small>{g.venue}</small>}{g.tv && <small>{g.tv}</small>}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {tab === "SCHEDULE" && extra && extra.fixtures.length === 0 && extra.results.length > 0 && <div className="nb-empty">No upcoming {TM.n} games announced yet.</div>}
+            {LG.hasData && tab === "SCHEDULE" && !(extra && (extra.fixtures.length > 0 || extra.results.length > 0)) && (
               <>
                 {SCHED.map((day, di) => (
                   <div key={di} className="nb-sd">
@@ -4251,7 +4372,25 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
               </>
             )}
 
-            {LG.hasData && tab === "SCORES" && (
+            {tab === "SCORES" && extra && extra.results.length > 0 && (
+              <div className="nb-tg2">
+                {extra.results.map((g) => (
+                  <div key={g.id} className="nb-fx rs">
+                    <div className="dt"><b>{gDate(g.date)}</b><small>{g.comp}</small></div>
+                    <a className="op" href={oppLink(g.opp)}>
+                      <i>{g.home ? "vs" : "@"}</i>
+                      {g.opp.logo ? <img src={g.opp.logo} alt="" /> : <span className="ph" />}
+                      <b>{g.opp.name}</b>
+                    </a>
+                    <div className="sc">
+                      {g.state === "in" ? <span className="lv">LIVE</span> : g.res && <span className={"r " + g.res}>{g.res}</span>}
+                      <b>{g.us ?? "-"} – {g.them ?? "-"}</b>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {LG.hasData && tab === "SCORES" && !(extra && extra.results.length > 0) && (
               <>
                 <div className="nb-ds">
                   <button type="button" className="cal" aria-label="Choose date">
@@ -4407,7 +4546,7 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
             </div>
             <div className="sp-fsp">
               <h5>Sports</h5>
-              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+              <ul className="sp-f2">{FOOT_SPORTS.map((x) => <li key={x}><a href={nameHref(x)}>{x}</a></li>)}</ul>
             </div>
             <div>
               <h5>Leagues</h5>
