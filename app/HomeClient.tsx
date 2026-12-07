@@ -1660,7 +1660,7 @@ const FEAT_LG: Record<string, string> = {
 
 export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[] }) {
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
-  const LIVE_HERO = (heroNews || []).map((h) => ({ logo: "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
+  const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
     ? featNews.map((f, i) => ({ tag: f.league, title: f.title, desc: f.desc, time: "", c: "", kind: "football" as Kind, src: f.img, seed: i, url: f.url }))
     : FEATURED.map((f) => ({ ...f, url: "" }));

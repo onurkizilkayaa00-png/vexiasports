@@ -1,8 +1,8 @@
 // Ana sayfa verisi: manşet haberleri (en önemli ligler + ziyaretçinin ülkesinin ligi) ve canlı puan durumları.
-import { branchBySlug, compOf, tableFor, type Table } from '@/app/_lib/sports';
+import { branchBySlug, compOf, leagueLogo, tableFor, type Table } from '@/app/_lib/sports';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
-export type HomeStory = { title: string; desc: string; img: string; url: string; league: string; lg: string; date?: string };
+export type HomeStory = { title: string; desc: string; img: string; url: string; league: string; lg: string; date?: string; logo?: string };
 
 /* anahtar → [ESPN yolu, görünen ad] */
 const SRC: Record<string, [string, string]> = {
@@ -17,10 +17,11 @@ export const COUNTRY_LG: Record<string, string> = { TR: 'sl', GB: 'pl', IE: 'pl'
 
 async function news(key: string): Promise<HomeStory[]> {
   try {
-    const r = await fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } });
+    // ligin güncel resmî logosu (ESPN, koyu zemin sürümü)
+    const [r, logo] = await Promise.all([fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } }), leagueLogo(SRC[key][0])]);
     const d = r.ok ? await r.json() : null;
     return (d?.articles || [])
-      .map((a: any) => ({ title: a.headline || '', desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published }))
+      .map((a: any) => ({ title: a.headline || '', desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo }))
       .filter((s: HomeStory) => s.title && s.url && s.img);
   } catch {
     return [];

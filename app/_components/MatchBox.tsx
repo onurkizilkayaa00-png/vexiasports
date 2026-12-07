@@ -102,5 +102,15 @@ const CSS = `
 .dk .mbx .ar svg{stroke:#e5e7eb}
 .dk .mbx .pl button.on{background:#fff;color:#0b0d12}
 .dk .mbx .cd{border-color:#262a33}
-@media(max-width:640px){.mbx .hd{flex-wrap:wrap;padding:12px 12px 2px}.mbx .cd{width:250px}}
+@media(max-width:640px){
+  .mbx .hd{gap:10px;padding:10px 12px 0}
+  .mbx .tt{font-size:12.5px;gap:6px}.mbx .tt svg{width:18px;height:18px}
+  .mbx .pl button{padding:6px 12px;font-size:11.5px}
+  .mbx .row{padding:4px 6px 8px;gap:4px}
+  .mbx .ar{width:26px;height:26px}
+  .mbx .cd{width:176px;padding:4px 6px;gap:4px;grid-template-columns:1fr auto 1fr}
+  .mbx .sd img,.mbx .sd .nl{width:26px;height:26px}
+  .mbx .sd span{font-size:10.5px}
+  .mbx .tm{min-width:54px}.mbx .tm b{font-size:14px}.mbx .tv{font-size:9px;max-width:60px}
+}
 `;
