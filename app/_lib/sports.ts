@@ -4,8 +4,27 @@
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
+/* Alt kategori (lig, turnuva veya konu). table: puan durumu / sıralama kaynağı */
+export type TableSrc =
+  | { k: 'std'; p: string } // ESPN puan durumu (takım sporları, F1, IndyCar, NASCAR)
+  | { k: 'tennis'; p: 'atp' | 'wta' }
+  | { k: 'golf'; p: string }
+  | { k: 'ufc' }
+  | { k: 'poll'; p: string }; // kolej sıralaması (AP / Playoff)
+export type Comp = {
+  slug: string; name: string; short?: string;
+  espn?: string; // haber + skor yolu
+  gn?: string; // Google News araması
+  bbc?: string[];
+  table?: TableSrc;
+  href?: string; // kendi özel sayfası
+  logo?: string;
+  kw?: RegExp; // Shorts başlığında aranacak kelimeler
+};
 export type Branch = {
   slug: string;
+  comps?: Comp[];
+  group?: boolean; // ana sayfadaki toplu bloklar (ör. Indoor & Precision Sports)
   name: string;
   short: string; // menüde görünen kısa ad
   espn?: string[]; // ESPN yolu: haber + skor (ör. 'football/nfl')
@@ -41,8 +60,28 @@ const Y = {
   espn: 'UCiWLfSweyRNmLpgEHekhoAg', CBSSports: 'UCja8sZ2T4ylIqjggA1Zuukg', FoxSports: 'UCwNqHDsnBCKT-olwJwIFyfg', SkySportsNews: 'UCcw05gGzjLIs5dnxGkQHMvw', BBCSport: 'UCW6-BQWFA70Dyyc7ZpZ9Xlg',
 };
 
+/* sayfa bazında Shorts kanalları (ana sayfa, lig sayfaları, takım sayfaları) */
+const FB = [Y.ESPNFC, Y.CBSSportsGolazo, Y.f433, Y.UEFA, Y.DAZNFootball, Y.TNTSportsFootball, Y.FOXSoccer];
+export const PAGE_SHORTS: Record<string, { ch: string[]; kw?: RegExp }> = {
+  home: { ch: [Y.espn, Y.houseofhighlights, Y.ESPNFC, Y.NBA, Y.NFL, Y.UFC, Y.Formula1, Y.ATPTour, Y.premierleague, Y.BleacherReport] },
+  pl: { ch: [Y.premierleague, Y.SkySportsFootball, Y.SkySportsNews, ...FB], kw: /premier league|EPL|arsenal|chelsea|liverpool|man city|manchester|tottenham|spurs|newcastle|villa/i },
+  la: { ch: [Y.LaLiga, ...FB, Y.FIFA], kw: /laliga|la liga|madrid|barcelona|barça|atl[eé]tico|sevilla|betis|villarreal|mbapp|yamal/i },
+  sa: { ch: [Y.seriea, ...FB, Y.FIFA], kw: /serie a|inter|milan|juventus|napoli|roma|lazio|atalanta/i },
+  bl: { ch: [Y.Bundesliga, ...FB, Y.FIFA], kw: /bundesliga|bayern|dortmund|leverkusen|leipzig|kane/i },
+  l1: { ch: [Y.Ligue1, ...FB, Y.FIFA], kw: /ligue 1|psg|paris|marseille|monaco|lyon|lille/i },
+  sl: { ch: [...FB, Y.FIFA, Y.SkySportsFootball], kw: /galatasaray|fenerbah|be[sş]ikta[sş]|trabzon|osimhen|s[uü]per lig|turkish|turkey|t[uü]rkiye/i },
+  po: { ch: [...FB, Y.FIFA], kw: /benfica|porto|sporting|portugal/i },
+  ne: { ch: [...FB, Y.FIFA], kw: /ajax|psv|feyenoord|eredivisie|netherlands/i },
+  ucl: { ch: [Y.UEFA, Y.CBSSportsGolazo, Y.TNTSportsFootball, Y.ESPNFC, Y.f433, Y.premierleague, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1], kw: /champions league|UCL/i },
+  nba: { ch: [Y.NBA, Y.houseofhighlights, Y.BleacherReport, Y.espn, Y.CBSSports, Y.FoxSports], kw: /NBA/i },
+};
+export const pageShorts = (k: string, extraKw?: RegExp) => {
+  const p = PAGE_SHORTS[k] || PAGE_SHORTS.home;
+  return shortsFor(p.ch, 50, extraKw || p.kw);
+};
+
 export const BRANCHES: Branch[] = [
-  { slug: 'football', name: 'Football', short: 'Football', href: '/football', espn: ['soccer/eng.1', 'soccer/fifa.world'], bbc: ['football'], yt: [Y.premierleague, Y.ESPNFC, Y.UEFA, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1, Y.FIFA, Y.f433, Y.CBSSportsGolazo], color: '#0f7a3a' },
+  { slug: 'football', name: 'Football', short: 'Football', href: '/football', espn: ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/uefa.champions', 'soccer/fra.1', 'soccer/tur.1'], bbc: ['football'], yt: [Y.premierleague, Y.ESPNFC, Y.UEFA, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1, Y.FIFA, Y.f433, Y.CBSSportsGolazo], color: '#0f7a3a' },
   { slug: 'american-football', name: 'American Football', short: 'NFL', espn: ['football/nfl', 'football/college-football'], bbc: ['american-football'], yt: [Y.NFL, Y.NFLNetwork, Y.NFLonFOX, Y.NFLFilms, Y.CBSSports, Y.FoxSports, Y.espn, Y.BleacherReport], color: '#013369' },
   { slug: 'basketball', name: 'Basketball', short: 'Basketball', espn: ['basketball/nba', 'basketball/wnba', 'basketball/mens-college-basketball'], bbc: ['basketball'], yt: [Y.NBA, Y.houseofhighlights, Y.EuroLeague, Y.FIBA, Y.WNBA, Y.BleacherReport, Y.espn], color: '#c9082a' },
   { slug: 'baseball', name: 'Baseball', short: 'MLB', espn: ['baseball/mlb'], yt: [Y.MLB, Y.MLBNetwork, Y.JomboyMedia, Y.espn, Y.FoxSports], color: '#041e42' },
@@ -74,7 +113,164 @@ export const BRANCHES: Branch[] = [
   { slug: 'snooker', name: 'Snooker & Billiards', short: 'Snooker', bbc: ['snooker'], yt: [Y.WorldSnookerTour, Y.BBCSport], color: '#065f46' },
   { slug: 'esports', name: 'Esports', short: 'Esports', gn: 'esports', yt: [Y.LoLesports, Y.ValorantEsports], color: '#6d28d9' },
 ];
-export const branchBySlug = (slug: string) => BRANCHES.find((b) => b.slug === slug);
+
+/* ---------- alt kategoriler (ligler, turnuvalar, konular) ---------- */
+const g = (slug: string, name: string, gn: string, extra: Partial<Comp> = {}): Comp => ({ slug, name, gn, ...extra });
+const COMPS: Record<string, Comp[]> = {
+  football: [
+    { slug: 'premier-league', name: 'Premier League', espn: 'soccer/eng.1', table: { k: 'std', p: 'soccer/eng.1' }, href: '/premier-league', kw: /premier league|EPL/i },
+    { slug: 'laliga', name: 'LaLiga', espn: 'soccer/esp.1', table: { k: 'std', p: 'soccer/esp.1' }, href: '/laliga', kw: /laliga|la liga/i },
+    { slug: 'serie-a', name: 'Serie A', espn: 'soccer/ita.1', table: { k: 'std', p: 'soccer/ita.1' }, href: '/seria', kw: /serie a/i },
+    { slug: 'bundesliga', name: 'Bundesliga', espn: 'soccer/ger.1', table: { k: 'std', p: 'soccer/ger.1' }, href: '/bundesliga', kw: /bundesliga/i },
+    { slug: 'ligue-1', name: 'Ligue 1', espn: 'soccer/fra.1', table: { k: 'std', p: 'soccer/fra.1' }, href: '/ligue1', kw: /ligue 1/i },
+    { slug: 'super-lig', name: 'Süper Lig', espn: 'soccer/tur.1', table: { k: 'std', p: 'soccer/tur.1' }, href: '/turkish-super-league', kw: /süper lig|super lig|galatasaray|fenerbah|besiktas|beşiktaş/i },
+    { slug: 'primeira-liga', name: 'Primeira Liga', espn: 'soccer/por.1', table: { k: 'std', p: 'soccer/por.1' }, gn: 'Primeira Liga Benfica OR Porto OR Sporting', kw: /benfica|porto|sporting|primeira/i },
+    { slug: 'eredivisie', name: 'Eredivisie', espn: 'soccer/ned.1', table: { k: 'std', p: 'soccer/ned.1' }, gn: 'Eredivisie Ajax OR PSV OR Feyenoord', kw: /ajax|psv|feyenoord|eredivisie/i },
+    { slug: 'champions-league', name: 'Champions League', espn: 'soccer/uefa.champions', table: { k: 'std', p: 'soccer/uefa.champions' }, href: '/championsleague', kw: /champions league|UCL/i },
+    { slug: 'europa-league', name: 'Europa League', espn: 'soccer/uefa.europa', table: { k: 'std', p: 'soccer/uefa.europa' }, kw: /europa league|UEL/i },
+    { slug: 'mls', name: 'MLS', espn: 'soccer/usa.1', table: { k: 'std', p: 'soccer/usa.1' }, kw: /MLS|messi|inter miami/i },
+    { slug: 'world-cup', name: 'World Cup', espn: 'soccer/fifa.world', gn: 'FIFA World Cup 2030 OR qualifiers', kw: /world cup/i },
+  ],
+  'american-football': [
+    { slug: 'nfl', name: 'NFL', espn: 'football/nfl', table: { k: 'std', p: 'football/nfl' }, kw: /NFL/i },
+    { slug: 'college-football', name: 'College Football', espn: 'football/college-football', table: { k: 'poll', p: 'football/college-football' }, kw: /college|CFB|NCAA/i },
+    g('super-bowl', 'Super Bowl', '"Super Bowl"', { kw: /super bowl/i }),
+    g('cfl', 'CFL', 'CFL Canadian Football League'),
+    g('ufl', 'UFL', 'UFL football league'),
+  ],
+  basketball: [
+    { slug: 'nba', name: 'NBA', espn: 'basketball/nba', table: { k: 'std', p: 'basketball/nba' }, href: '/nba', kw: /NBA/i },
+    { slug: 'wnba', name: 'WNBA', espn: 'basketball/wnba', table: { k: 'std', p: 'basketball/wnba' }, kw: /WNBA/i },
+    g('euroleague', 'EuroLeague', 'EuroLeague basketball', { kw: /euroleague/i }),
+    g('fiba', 'FIBA', 'FIBA basketball', { kw: /FIBA/i }),
+    g('bsl', 'BSL', 'Turkish Basketball Super League Fenerbahce OR Anadolu Efes OR Galatasaray basketball', { kw: /efes|fenerbah/i }),
+    { slug: 'ncaa', name: 'NCAA', espn: 'basketball/mens-college-basketball', table: { k: 'poll', p: 'basketball/mens-college-basketball' }, kw: /college|NCAA|march madness/i },
+  ],
+  baseball: [
+    { slug: 'mlb', name: 'MLB', espn: 'baseball/mlb', table: { k: 'std', p: 'baseball/mlb' }, kw: /MLB/i },
+    g('world-series', 'World Series', '"World Series" MLB', { kw: /world series/i }),
+    g('npb', 'NPB', 'NPB Nippon Professional Baseball'),
+    g('kbo', 'KBO', 'KBO League baseball'),
+    g('minor-league', 'Minor League', '"Minor League Baseball" OR MiLB'),
+  ],
+  hockey: [
+    { slug: 'nhl', name: 'NHL', espn: 'hockey/nhl', table: { k: 'std', p: 'hockey/nhl' }, kw: /NHL/i },
+    g('stanley-cup', 'Stanley Cup', '"Stanley Cup"', { kw: /stanley cup/i }),
+    g('khl', 'KHL', 'KHL hockey'),
+    g('iihf', 'IIHF', 'IIHF ice hockey'),
+    g('fih-pro-league', 'FIH Pro League', '"FIH Pro League"'),
+    g('field-hockey', 'Field Hockey', '"field hockey"'),
+  ],
+  cricket: [
+    g('ipl', 'IPL', 'IPL cricket', { kw: /IPL/i }),
+    g('test-cricket', 'Test Cricket', '"Test match" cricket', { kw: /test/i }),
+    g('odi', 'ODI', 'ODI cricket', { kw: /ODI/i }),
+    g('t20-world-cup', 'T20 World Cup', '"T20 World Cup"', { kw: /T20/i }),
+    g('big-bash', 'Big Bash', '"Big Bash" BBL', { kw: /big bash|BBL/i }),
+    g('the-hundred', 'The Hundred', '"The Hundred" cricket', { kw: /hundred/i }),
+  ],
+  tennis: [
+    { slug: 'atp', name: 'ATP', espn: 'tennis/atp', table: { k: 'tennis', p: 'atp' }, kw: /ATP/i },
+    { slug: 'wta', name: 'WTA', espn: 'tennis/wta', table: { k: 'tennis', p: 'wta' }, kw: /WTA/i },
+    g('australian-open', 'Australian Open', '"Australian Open" tennis', { kw: /australian open|AO/i }),
+    g('roland-garros', 'Roland Garros', '"Roland Garros" OR "French Open" tennis', { kw: /roland|french open/i }),
+    g('wimbledon', 'Wimbledon', 'Wimbledon tennis', { kw: /wimbledon/i }),
+    g('us-open', 'US Open', '"US Open" tennis', { kw: /us open/i }),
+  ],
+  boxing: [
+    g('world-titles', 'World Titles', 'boxing "world title"'),
+    g('heavyweight', 'Heavyweight', 'heavyweight boxing', { kw: /heavyweight/i }),
+    g('kickboxing', 'Kickboxing', 'kickboxing GLORY OR ONE'),
+    g('muay-thai', 'Muay Thai', '"Muay Thai"'),
+  ],
+  'motor-racing': [
+    { slug: 'formula-1', name: 'Formula 1', espn: 'racing/f1', table: { k: 'std', p: 'racing/f1' }, bbc: ['formula1'], kw: /F1|formula 1|grand prix/i },
+    g('formula-2', 'Formula 2', '"Formula 2" F2 FIA'),
+    g('formula-e', 'Formula E', '"Formula E"', { kw: /formula e/i }),
+    g('motogp', 'MotoGP', 'MotoGP', { kw: /motogp/i }),
+    { slug: 'nascar', name: 'NASCAR', gn: 'NASCAR Cup Series', table: { k: 'std', p: 'racing/nascar-premier' }, kw: /NASCAR/i },
+    { slug: 'indycar', name: 'IndyCar', espn: 'racing/irl', table: { k: 'std', p: 'racing/irl' }, kw: /indycar|indy 500/i },
+  ],
+  volleyball: [
+    g('nations-league', 'Nations League', '"Volleyball Nations League" OR VNL'),
+    g('sultanlar-ligi', 'Sultanlar Ligi', '"Sultanlar Ligi" OR "Turkish women\'s volleyball league"'),
+    g('efeler-ligi', 'Efeler Ligi', '"Efeler Ligi" OR "Turkish men\'s volleyball league"'),
+    g('cev-champions-league', 'CEV Champions League', '"CEV Champions League" volleyball'),
+    g('world-championship', 'World Championship', '"Volleyball World Championship"'),
+  ],
+  'table-tennis': [
+    g('wtt', 'WTT', 'WTT table tennis', { kw: /WTT/i }),
+    g('ittf-world-cup', 'ITTF World Cup', '"ITTF" table tennis World Cup'),
+    g('olympics', 'Olympics', 'Olympic table tennis'),
+    g('champions-league', 'Champions League', 'table tennis "Champions League"'),
+  ],
+  rugby: [
+    { slug: 'six-nations', name: 'Six Nations', gn: '"Six Nations" rugby', table: { k: 'std', p: 'rugby/180659' }, kw: /six nations/i },
+    g('rugby-championship', 'Rugby Championship', '"Rugby Championship" All Blacks OR Springboks OR Wallabies OR Pumas'),
+    { slug: 'premiership', name: 'Premiership', gn: '"Premiership Rugby"', table: { k: 'std', p: 'rugby/267979' } },
+    g('top-14', 'Top 14', '"Top 14" rugby'),
+    { slug: 'urc', name: 'URC', gn: '"United Rugby Championship"', table: { k: 'std', p: 'rugby/270557' } },
+    { slug: 'super-rugby', name: 'Super Rugby', gn: '"Super Rugby"', table: { k: 'std', p: 'rugby/242041' } },
+    { slug: 'nrl', name: 'NRL', espn: 'rugby-league/3', table: { k: 'std', p: 'rugby-league/3' }, kw: /NRL/i },
+    g('rugby-world-cup', 'Rugby World Cup', '"Rugby World Cup" 2027'),
+  ],
+  golf: [
+    { slug: 'pga-tour', name: 'PGA Tour', espn: 'golf/pga', table: { k: 'golf', p: 'golf/pga' }, kw: /PGA/i },
+    { slug: 'lpga', name: 'LPGA', espn: 'golf/lpga', table: { k: 'golf', p: 'golf/lpga' }, kw: /LPGA/i },
+    { slug: 'dp-world-tour', name: 'DP World Tour', espn: 'golf/eur', table: { k: 'golf', p: 'golf/eur' }, kw: /DP World/i },
+    g('liv-golf', 'LIV Golf', '"LIV Golf"', { kw: /LIV/i }),
+    g('majors', 'Majors', 'golf Masters OR "US Open" OR "The Open" OR "PGA Championship" major'),
+  ],
+  athletics: [
+    g('diamond-league', 'Diamond League', '"Diamond League" athletics', { kw: /diamond league/i }),
+    g('marathon', 'Marathon', 'marathon race elite', { kw: /marathon/i }),
+    g('world-athletics', 'World Athletics', '"World Athletics"'),
+    g('olympics', 'Olympics', 'Olympic athletics track'),
+    g('indoor', 'Indoor', 'indoor athletics championships'),
+  ],
+  badminton: [
+    g('bwf-world-tour', 'BWF World Tour', '"BWF World Tour"'),
+    g('all-england', 'All England', '"All England" badminton'),
+    g('thomas-cup', 'Thomas Cup', '"Thomas Cup" badminton'),
+    g('uber-cup', 'Uber Cup', '"Uber Cup" badminton'),
+    g('olympics', 'Olympics', 'Olympic badminton'),
+  ],
+  swimming: [
+    g('world-aquatics', 'World Aquatics', '"World Aquatics" swimming'),
+    g('olympics', 'Olympics', 'Olympic swimming'),
+    g('european-aquatics', 'European Aquatics', '"European Aquatics" swimming'),
+    g('world-cup-series', 'World Cup Series', 'swimming "World Cup"'),
+  ],
+  cycling: [g('tour-de-france', 'Tour de France', '"Tour de France"', { kw: /tour de france/i }), g('giro-d-italia', "Giro d'Italia", '"Giro d\'Italia"'), g('vuelta', 'Vuelta', '"Vuelta a España"')],
+  snooker: [g('world-championship', 'World Championship', 'snooker "World Championship" Crucible'), g('billiards', 'Billiards', 'pool billiards "Mosconi Cup" OR "World Pool"')],
+  mma: [
+    { slug: 'ufc', name: 'UFC', espn: 'mma/ufc', table: { k: 'ufc' }, kw: /UFC/i },
+    g('pfl', 'PFL', 'PFL MMA', { kw: /PFL/i }),
+    g('one-championship', 'ONE Championship', '"ONE Championship"', { kw: /ONE/ }),
+  ],
+  wrestling: [g('wwe', 'WWE', 'WWE', { kw: /WWE|raw|smackdown/i }), g('aew', 'AEW', 'AEW wrestling', { kw: /AEW/i }), g('olympic-wrestling', 'Olympic Wrestling', 'UWW wrestling freestyle OR greco-roman')],
+  skiing: [g('alpine', 'Alpine Skiing', '"alpine skiing" World Cup'), g('ski-jumping', 'Ski Jumping', '"ski jumping"'), g('snowboard', 'Snowboard', 'snowboard World Cup')],
+};
+
+/* ana sayfadaki toplu bloklar: üyeleri ayrı branş sayfaları */
+const member = (slug: string): Comp => {
+  const b = BRANCHES.find((x) => x.slug === slug)!;
+  return { slug, name: b.name, href: `/sport/${slug}` };
+};
+const GROUPS: Branch[] = [
+  { slug: 'indoor', name: 'Indoor & Precision Sports', short: 'Indoor', group: true, gn: 'gymnastics OR handball OR archery OR bowling OR snooker', bbc: ['snooker'], yt: [Y.WorldSnookerTour, Y.Judo, Y.WorldArcheryTV, Y.PBATour, Y.USAGymnastics, Y.Olympics], color: '#4338ca',
+    comps: ['gymnastics', 'handball', 'archery', 'bowling', 'snooker'].map(member) },
+  { slug: 'outdoor', name: 'Outdoor & Action Sports', short: 'Outdoor', group: true, gn: 'surfing OR skateboarding OR equestrian OR "alpine skiing"', bbc: ['cycling', 'winter-sports'], yt: [Y.gcn, Y.WSL, Y.redbull, Y.RedBullSnow, Y.GCT, Y.braille, Y.FISskijumping], color: '#0f766e',
+    comps: ['cycling', 'skiing', 'surfing', 'equestrian', 'skateboarding'].map(member) },
+  { slug: 'combat', name: 'Combat & Strength Sports', short: 'Combat', group: true, espn: ['mma/ufc'], bbc: ['boxing', 'mixed-martial-arts'], yt: [Y.UFC, Y.WWE, Y.ONE, Y.PFL, Y.MatchroomBoxing, Y.Judo, Y.FloWrestling], color: '#7f1d1d',
+    comps: ['wrestling', 'mma', 'boxing', 'judo', 'weightlifting'].map(member) },
+];
+for (const b of BRANCHES) b.comps = COMPS[b.slug] || [];
+export const ALL_BRANCHES: Branch[] = [...BRANCHES, ...GROUPS];
+export const compOf = (b: Branch, slug: string) => b.comps?.find((c) => c.slug === slug);
+export const compHref = (b: Branch, c: Comp) => c.href || `/sport/${b.slug}/${c.slug}`;
+export const branchHref = (b: Branch) => b.href || `/sport/${b.slug}`;
+export const branchBySlug = (slug: string) => ALL_BRANCHES.find((b) => b.slug === slug);
 
 /* Eski menü anahtarları ve alt bilgi adları → branş adresi */
 export const MENU_TO_BRANCH: Record<string, string> = {
@@ -134,12 +330,22 @@ async function googleNews(q: string): Promise<Story[]> {
   }).filter((s) => s.title && s.url);
 }
 
+export async function compNews(b: Branch, c: Comp): Promise<Story[]> {
+  return mixNews([
+    ...(c.espn ? [espnNews(c.espn)] : []),
+    ...(c.bbc || []).map(bbcNews),
+    googleNews(c.gn || `"${c.name}" ${b.name}`),
+  ]);
+}
 export async function branchNews(b: Branch): Promise<Story[]> {
-  const lists = await Promise.all([
+  return mixNews([
     ...(b.espn || []).map(espnNews),
     ...(b.bbc || []).map(bbcNews),
     ...(b.gn ? [googleNews(b.gn)] : []),
   ]);
+}
+async function mixNews(srcs: Promise<Story[]>[]): Promise<Story[]> {
+  const lists = await Promise.all(srcs);
   // Kaynakları sırayla karıştır, aynı başlıkları ele, en yeniden eskiye
   const seen = new Set<string>();
   const out: Story[] = [];
@@ -162,9 +368,9 @@ export type ScoreItem = {
   id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
-export async function branchScores(b: Branch): Promise<ScoreItem[]> {
+export async function scoresFor(paths: string[]): Promise<ScoreItem[]> {
   const lists = await Promise.all(
-    (b.espn || []).filter((p) => !p.startsWith('soccer/')).map(async (p): Promise<ScoreItem[]> => {
+    paths.map(async (p): Promise<ScoreItem[]> => {
       const d = await getJson(`${SITE}/${p}/scoreboard`, 300);
       const lg = d?.leagues?.[0]?.abbreviation || p.split('/')[1].toUpperCase();
       return (d?.events || []).map((e: any): ScoreItem => {
@@ -188,8 +394,10 @@ export async function branchScores(b: Branch): Promise<ScoreItem[]> {
     })
   );
   const order = { in: 0, pre: 1, post: 2 } as const;
-  return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, 16);
+  return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, 24);
 }
+export const branchScores = (b: Branch) =>
+  scoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
 
 /* ---------- Shorts: her kanaldan en yeni 5, toplam en fazla 50 ---------- */
 export type Short = { id: string; title: string; channel: string; date: string };
@@ -201,12 +409,129 @@ async function channelShorts(cid: string): Promise<Short[]> {
     id: e.match(/<yt:videoId>([^<]+)/)?.[1] || '', title: tag(e, 'title'), channel: ch, date: e.match(/<published>([^<]+)/)?.[1] || '',
   })).filter((v) => v.id);
 }
-export async function branchShorts(b: Branch, max = 50): Promise<Short[]> {
-  const lists = await Promise.all(b.yt.slice(0, 10).map(channelShorts));
+export async function shortsFor(channels: string[], max = 50, kw?: RegExp): Promise<Short[]> {
+  const lists = (await Promise.all(channels.slice(0, 10).map(channelShorts))).map((l) => (kw ? [...l.filter((v) => kw.test(v.title)), ...l.filter((v) => !kw.test(v.title))] : l));
   // Kanal başına en fazla 5; kanal sayısı azsa kalan yer, aynı kanalların sıradaki videolarıyla dolar
   const per = Math.max(5, Math.ceil(max / Math.max(1, lists.filter((l) => l.length).length)));
   const out: Short[] = [];
   for (let i = 0; i < per && out.length < max; i++)
     for (const l of lists) if (l[i] && out.length < max) out.push(l[i]);
+  if (kw) out.sort((a, b) => Number(kw.test(b.title)) - Number(kw.test(a.title)));
   return out;
+}
+export const branchShorts = (b: Branch, max = 50, kw?: RegExp) => shortsFor(b.yt, max, kw);
+
+/* ---------- puan durumu ve sıralamalar ---------- */
+const V2 = 'https://site.api.espn.com/apis/v2/sports';
+const CORE = 'https://sports.core.api.espn.com/v2/sports';
+export type TRow = { pos: string; name: string; logo?: string; href?: string; vals: string[] };
+export type TGroup = { name: string; cols: string[]; rows: TRow[] };
+export type Table = { key: string; title: string; groups: TGroup[] };
+
+const slugify = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const TEAM_PAGES = new Set(['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/por.1', 'soccer/ned.1', 'soccer/uefa.champions', 'basketball/nba']);
+const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
+  [/^soccer\//, ['MP', 'W', 'D', 'L', 'GD', 'PTS'], ['gamesPlayed', 'wins', 'ties', 'losses', 'pointDifferential', 'points'], 'rank'],
+  [/^basketball\//, ['W', 'L', 'PCT', 'GB'], ['wins', 'losses', 'winPercent', 'gamesBehind'], 'pct'],
+  [/^football\//, ['W', 'L', 'T', 'PCT'], ['wins', 'losses', 'ties', 'winPercent'], 'seed'],
+  [/^hockey\//, ['GP', 'W', 'L', 'OTL', 'PTS'], ['gamesPlayed', 'wins', 'losses', 'otLosses', 'points'], 'pts'],
+  [/^baseball\//, ['W', 'L', 'PCT', 'GB'], ['wins', 'losses', 'winPercent', 'gamesBehind'], 'pct'],
+  [/^rugby/, ['P', 'W', 'D', 'L', 'PD', 'PTS'], ['gamesPlayed', 'gamesWon', 'gamesDrawn', 'gamesLost', 'pointsDifference', 'points'], 'rank'],
+  [/^racing\//, ['PTS'], ['championshipPts', 'points'], 'rank'],
+];
+const stv = (e: any, n: string) => e.stats?.find((x: any) => x.name === n || x.type === n);
+async function standingsTable(key: string, p: string, title: string): Promise<Table | null> {
+  const d = await getJson(`${V2}/${p}/standings`, 900);
+  if (!d) return null;
+  const spec = COLS.find(([re]) => re.test(p));
+  if (!spec) return null;
+  const [, cols, names, sort] = spec;
+  const racing = p.startsWith('racing/');
+  const groups: any[] = d.children?.length ? d.children : [d];
+  const out: TGroup[] = groups.map((gp: any) => {
+    let entries: any[] = gp.standings?.entries || [];
+    const num = (e: any, n: string) => Number(stv(e, n)?.value) || 0;
+    if (sort === 'rank') entries = [...entries].sort((a, b) => (num(a, 'rank') || 999) - (num(b, 'rank') || 999) || num(b, 'points') - num(a, 'points'));
+    if (sort === 'pct') entries = [...entries].sort((a, b) => num(b, 'winPercent') - num(a, 'winPercent'));
+    if (sort === 'pts') entries = [...entries].sort((a, b) => num(b, 'points') - num(a, 'points'));
+    if (sort === 'seed') entries = [...entries].sort((a, b) => (num(a, 'playoffSeed') || 99) - (num(b, 'playoffSeed') || 99));
+    const vcols = racing ? ['PTS'] : cols;
+    return {
+      name: gp.name || title,
+      cols: vcols,
+      rows: entries.slice(0, 40).map((e, i) => {
+        const t = e.team, a = e.athlete;
+        const name = a?.displayName || t?.displayName || t?.name || '';
+        const vals = racing ? [String(stv(e, 'championshipPts')?.displayValue ?? stv(e, 'points')?.displayValue ?? '')] : names.map((n) => String(stv(e, n)?.displayValue ?? '–'));
+        return {
+          pos: String(num(e, 'rank') && sort === 'rank' ? num(e, 'rank') : i + 1),
+          name,
+          logo: a ? a.flag?.href : t?.logos?.[0]?.href,
+          href: t && TEAM_PAGES.has(p) ? `/team/${slugify(t.displayName)}` : undefined,
+          vals,
+        };
+      }),
+    };
+  }).filter((g) => g.rows.length);
+  return out.length ? { key, title, groups: racing ? out.map((g) => ({ ...g, name: g.name.replace(' Standings', 's').replace('Driverss', 'Drivers') })) : out } : null;
+}
+async function tennisTable(key: string, p: string, title: string): Promise<Table | null> {
+  const d = await getJson(`${SITE}/tennis/${p}/rankings`, 21600);
+  const r = d?.rankings?.[0];
+  if (!r?.ranks?.length) return null;
+  return { key, title, groups: [{ name: `${title} Rankings`, cols: ['PTS'], rows: r.ranks.slice(0, 50).map((x: any) => ({ pos: String(x.current), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href, vals: [String(x.points ?? '')] })) }] };
+}
+async function golfTable(key: string, p: string, title: string): Promise<Table | null> {
+  const d = await getJson(`${SITE}/${p}/scoreboard`, 900);
+  const e = d?.events?.[0];
+  const cs: any[] = e?.competitions?.[0]?.competitors || [];
+  if (!cs.length) return null;
+  const rows = [...cs].sort((a, b) => (a.order || 999) - (b.order || 999)).slice(0, 40).map((x: any) => ({
+    pos: String(x.status?.position?.displayName || x.order || ''), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href,
+    vals: [String(typeof x.score === 'object' ? x.score?.displayValue ?? '' : x.score ?? '')],
+  }));
+  return { key, title, groups: [{ name: e.name || title, cols: ['TO PAR'], rows }] };
+}
+async function pollTable(key: string, p: string, title: string): Promise<Table | null> {
+  const d = await getJson(`${SITE}/${p}/rankings`, 21600);
+  const r = d?.rankings?.[0];
+  if (!r?.ranks?.length) return null;
+  return { key, title, groups: [{ name: r.name || 'Top 25', cols: ['REC'], rows: r.ranks.slice(0, 25).map((x: any) => ({
+    pos: String(x.current), name: [x.team?.location, x.team?.name].filter(Boolean).join(' ') || x.team?.nickname || '', logo: x.team?.logos?.[0]?.href, vals: [String(x.recordSummary || '')],
+  })) }] };
+}
+const UFC_DIVS = ['pound-for-pound', 'heavyweight', 'light-heavyweight', 'middleweight', 'welterweight', 'lightweight', 'featherweight', 'bantamweight', 'flyweight', 'womens-pound-for-pound'];
+async function ufcTable(key: string, title: string): Promise<Table | null> {
+  const https = (u: string) => u.replace(/^http:/, 'https:');
+  const groups = await Promise.all(UFC_DIVS.map(async (dv): Promise<TGroup | null> => {
+    const d = await getJson(`${CORE}/mma/leagues/ufc/rankings/${dv}`, 86400);
+    if (!d?.ranks?.length) return null;
+    const rows = await Promise.all(d.ranks.slice(0, 11).map(async (r: any): Promise<TRow> => {
+      const a = r.athlete?.$ref ? await getJson(https(r.athlete.$ref), 86400) : null;
+      return { pos: r.current === 0 ? 'C' : String(r.current), name: a?.displayName || a?.fullName || '', logo: a?.flag?.href, vals: [r.hasAccolade && r.current <= 1 ? 'Champion' : ''] };
+    }));
+    return { name: (d.shortName || d.name || dv).replace(' Division Rankings', '').replace(' Rankings', ''), cols: [''], rows: rows.filter((x) => x.name) };
+  }));
+  const gs = groups.filter(Boolean) as TGroup[];
+  return gs.length ? { key, title, groups: gs } : null;
+}
+export async function tableFor(c: Comp): Promise<Table | null> {
+  const t = c.table;
+  if (!t) return null;
+  try {
+    if (t.k === 'std') return await standingsTable(c.slug, t.p, c.name);
+    if (t.k === 'tennis') return await tennisTable(c.slug, t.p, c.name);
+    if (t.k === 'golf') return await golfTable(c.slug, t.p, c.name);
+    if (t.k === 'poll') return await pollTable(c.slug, t.p, c.name);
+    if (t.k === 'ufc') return await ufcTable(c.slug, c.name);
+  } catch {}
+  return null;
+}
+/* ligin ESPN logosu (koyu zemin için beyaz sürüm) */
+export async function leagueLogo(path?: string): Promise<string | undefined> {
+  if (!path) return undefined;
+  const d = await getJson(`${SITE}/${path}/scoreboard`, 86400);
+  const L = d?.leagues?.[0];
+  const dark = (L?.logos || []).find((l: any) => l.rel?.includes('dark'))?.href;
+  return dark || L?.logos?.[0]?.href;
 }

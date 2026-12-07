@@ -97,12 +97,21 @@ const names = [...new Set(players.map((p) => p.name))];
 const w1 = await wiki(names);
 const miss = names.filter((n) => !w1.has(n));
 const w2 = await wiki(miss.map((n) => `${n} (footballer)`));
+// 3. deneme: Wikipedia araması (ad + kulüp), ilk sonuç futbolcuysa
+const w3 = new Map();
+const miss2 = players.filter((p) => !w1.has(p.name) && !w2.has(`${p.name} (footballer)`));
+await pool(miss2, 4, async (p) => {
+  const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(`${p.name} footballer ${p.team.name}`)}&prop=pageimages|description&pithumbsize=400`, { 'user-agent': WUA });
+  const pg = Object.values(d?.query?.pages || {})[0];
+  const last = norm(p.last || p.name.split(' ').pop());
+  if (pg?.thumbnail?.source && isFootballer(pg) && norm(pg.title).includes(last)) w3.set(p.id, pg.thumbnail.source);
+});
 let photos = 0;
 for (const p of players) {
-  const u = w1.get(p.name) || w2.get(`${p.name} (footballer)`);
-  if (u) { P[p.id][1] = u; }
+  const u = w1.get(p.name) || w2.get(`${p.name} (footballer)`) || w3.get(p.id);
+  if (u) { P[p.id][1] = u.replace(/\?utm_[^#]*$/, ''); }
   if (P[p.id][1]) photos++;
 }
-console.log('photos', photos, '/', players.length, 'wiki', w1.size + w2.size);
+console.log('photos', photos, '/', players.length, 'wiki', w1.size + w2.size + w3.size);
 
 writeFileSync('app/_data/players.json', JSON.stringify({ updated: new Date().toISOString().slice(0, 10), source: 'transfermarkt-datasets + Wikipedia', p: P, t: T }));

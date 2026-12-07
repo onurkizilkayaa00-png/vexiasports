@@ -41,7 +41,7 @@ async function get<T = any>(url: string, revalidate: number): Promise<T | null> 
 export type LiveTeam = { id: string; slug: string; name: string; abbr: string; color: string; logo: string; logoDark?: string; conf?: 'E' | 'W' };
 
 /* Haftalık hazırlanan oyuncu verisi (piyasa değeri + fotoğraf): .github/workflows/players.yml */
-const PD = PDATA as { updated: string | null; p: Record<string, [number, string]>; t: Record<string, number> };
+const PD = PDATA as unknown as { updated: string | null; p: Record<string, [number, string]>; t: Record<string, number> };
 export const playersUpdated = PD.updated;
 export type LiveStand = { id: string; pos: number; mp: number; w: number; d: number; l: number; gf: number; ga: number; pts: number; streak?: string; home?: string; road?: string; l10?: string };
 export type LiveGame = {

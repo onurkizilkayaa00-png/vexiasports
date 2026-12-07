@@ -5,6 +5,8 @@ import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
 import type { LiveLeague, TeamExtra } from "@/app/_lib/espn";
 import { money } from "@/app/_lib/money";
+import ShortsRail from "@/app/_components/ShortsRail";
+import type { Short } from "@/app/_lib/sports";
 import { keyHref, nameHref } from "@/app/_lib/links";
 
 const CSS = String.raw`
@@ -3728,7 +3730,7 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
+export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }: { liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
   /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
   const params = useParams() as { slug?: string | string[] } | null;
   const rawSlug = Array.isArray(params?.slug) ? params!.slug[0] : params?.slug ?? "";
@@ -4497,34 +4499,9 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
           </>
         )}
 
-        {/* SHORTS – ilk görünümde 4 adet, oklarla devamı */}
+        {/* SHORTS – canlı, en fazla 50 (YouTube) */}
         <div className="sp-divider" />
-        <h2 className="sp-sec">Shorts <a href="#">See all →</a></h2>
-        <div className="sp-shwrap" ref={shSecRef}>
-          {sEdge.l && (
-            <button className="sp-sarr l" onClick={() => slideShorts(-1)} aria-label="Previous shorts">
-              <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
-            </button>
-          )}
-          <div className="sp-shorts" ref={shortsRef} onScroll={syncShorts}>
-            {C.shorts.map((s, i) => {
-              const l = shImgs[i] || [];
-              return (
-                <a key={i} className="sp-sh" href="#">
-                  <Photo src={l[0]} alts={l.slice(1)} top={isRemote(C.sh.imgs[i])} kind={LG.art} seed={i} />
-                  <span className="dur">{s[3]}</span>
-                  <span className="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg></span>
-                  <div className="cap"><small>{s[0]}</small><h4>{s[1]}</h4><p>{s[2]}</p></div>
-                </a>
-              );
-            })}
-          </div>
-          {sEdge.r && (
-            <button className="sp-sarr r" onClick={() => slideShorts(1)} aria-label="Next shorts">
-              <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
-            </button>
-          )}
-        </div>
+        <ShortsRail items={liveShorts || []} title="Shorts" />
 
         {/* 5'Lİ WIDGETLAR (3 adet = 15 haber) */}
         <div className="sp-blks">

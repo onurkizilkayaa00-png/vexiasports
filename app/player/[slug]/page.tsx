@@ -4,7 +4,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import SportsFooter from '@/app/_components/SportsFooter';
 import SportsHeader from '@/app/_components/SportsHeader';
-import { ESPN_LEAGUES, getPlayer, getTeamExtra, playerIdOf, slugOf } from '@/app/_lib/espn';
+import { ESPN_LEAGUES, getPlayer, getTeamExtra, money, playerIdOf, slugOf } from '@/app/_lib/espn';
+import { BRANCHES } from '@/app/_lib/sports';
 
 export const revalidate = 3600;
 
@@ -73,7 +74,7 @@ const CSS = `
 @media(max-width:640px){.pp .w{padding:0 16px}.pp .top nav{display:none}.pp .hero .w{flex-direction:column;align-items:flex-start;min-height:0;padding-top:24px}.pp .ph{width:150px;height:170px;align-self:center}.pp .tx{padding-bottom:26px}}
 `;
 
-const LG_HREF: Record<string, string> = { sl: '/turkish-super-league', pl: '/premier-league', la: '/laliga', sa: '/seria', bl: '/bundesliga', l1: '/ligue1', ucl: '/championsleague', nba: '/nba' };
+const LG_HREF: Record<string, string> = { sl: '/turkish-super-league', pl: '/premier-league', la: '/laliga', sa: '/seria', bl: '/bundesliga', l1: '/ligue1', po: '/sport/football/primeira-liga', ne: '/sport/football/eredivisie', ucl: '/championsleague', nba: '/nba' };
 
 export default async function PlayerPage({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -99,6 +100,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
       ['Team', d.team ? <a href={`/team/${d.team.slug}`}>{d.team.name}</a> : null],
       ['League', ESPN_LEAGUES[d.lg]?.name],
       ['Position', p.pos],
+      ['Market value', p.value ? money(p.value) : null],
+      ['Salary', p.salary ? `${money(p.salary, '$')} / year` : null],
       ['Shirt number', p.jersey ? `#${p.jersey}` : null],
       ['Age', p.age],
       ['Date of birth', p.birth],
@@ -126,7 +129,13 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     <div className="pp">
       <style>{CSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <SportsHeader active={LG_HREF[d.lg]} />
+      <SportsHeader
+        badge={ESPN_LEAGUES[d.lg]?.name || 'Vexia Sports'}
+        badgeLogo={d.team?.logoDark || d.team?.logo}
+        badgeHref={d.team ? `/team/${d.team.slug}` : '/'}
+        nav={Object.entries(LG_HREF).map(([k, h]) => ({ name: ESPN_LEAGUES[k].name, href: h, on: k === d.lg }))}
+        menu={[{ title: 'Leagues', items: Object.entries(LG_HREF).map(([k, h]) => ({ name: ESPN_LEAGUES[k].name, href: h })) }, { title: 'Sports', items: BRANCHES.map((b) => ({ name: b.name, href: b.href || `/sport/${b.slug}` })) }]}
+      />
 
       <section className="hero" style={{ ['--tc' as string]: d.team?.color || '#111' }}>
         <div className="w">
@@ -141,6 +150,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               {p.pos && <span>{p.pos}</span>}
               {p.nat && <span>{p.nat}</span>}
               {p.age ? <span>{p.age} years</span> : null}
+              {p.value ? <span>Value <b>{money(p.value)}</b></span> : null}
             </div>
           </div>
         </div>

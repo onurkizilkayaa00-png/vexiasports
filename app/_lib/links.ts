@@ -1,59 +1,46 @@
-// Sitedeki tüm bağlantılar tek yerde: lig sayfaları, branş sayfaları, menü anahtarları.
+// Sitedeki bağlantılar tek yerde: lig sayfaları, branş ve alt kategori sayfaları, menü anahtarları.
+import { ALL_BRANCHES, BRANCHES, branchHref, compHref, type Branch } from '@/app/_lib/sports';
+
 export const LEAGUE_PAGE: Record<string, string> = {
   pl: '/premier-league', la: '/laliga', sa: '/seria', bl: '/bundesliga', l1: '/ligue1', ucl: '/championsleague', nba: '/nba', sl: '/turkish-super-league',
 };
-const LEAGUE_NAME: Record<string, string> = {
-  'premier league': '/premier-league', laliga: '/laliga', 'la liga': '/laliga', 'serie a': '/seria', bundesliga: '/bundesliga', 'ligue 1': '/ligue1',
-  'champions league': '/championsleague', nba: '/nba', 'süper lig': '/turkish-super-league', 'super lig': '/turkish-super-league', 'turkish super league': '/turkish-super-league',
+/* menü anahtarı (ana sayfadaki L[k]) → sayfa */
+const KEY: Record<string, string> = {
+  football: '/football', mls: '/sport/football/mls', el: '/sport/basketball/euroleague', euroleague: '/sport/basketball/euroleague', esports: '/sport/esports',
+  mlb: '/sport/baseball/mlb', nhl: '/sport/hockey/nhl', hockey: '/sport/hockey', cricket: '/sport/cricket', volleyball: '/sport/volleyball', wnba: '/sport/basketball/wnba',
+  ufc: '/sport/mma/ufc', rugby: '/sport/rugby', pga: '/sport/golf/pga-tour', boxing: '/sport/boxing', athletics: '/sport/athletics', badminton: '/sport/badminton',
+  tabletennis: '/sport/table-tennis', nascar: '/sport/motor-racing/nascar', swimming: '/sport/swimming', motogp: '/sport/motor-racing/motogp', f1: '/sport/motor-racing/formula-1',
+  nfl: '/sport/american-football/nfl', atp: '/sport/tennis/atp', wta: '/sport/tennis/wta', combat: '/sport/combat', indoor: '/sport/indoor', action: '/sport/outdoor',
 };
-/* menü anahtarı (L[k]) → sayfa */
-const KEY_BRANCH: Record<string, string> = {
-  football: '/football', mls: '/football', el: 'basketball', euroleague: 'basketball', esports: 'esports', mlb: 'baseball', nhl: 'hockey', hockey: 'hockey', cricket: 'cricket',
-  volleyball: 'volleyball', wnba: 'basketball', ufc: 'mma', rugby: 'rugby', pga: 'golf', boxing: 'boxing', athletics: 'athletics', badminton: 'badminton',
-  tabletennis: 'table-tennis', nascar: 'motor-racing', swimming: 'swimming', motogp: 'motor-racing', f1: 'motor-racing', nfl: 'american-football',
-  atp: 'tennis', wta: 'tennis', combat: 'mma', indoor: 'snooker', action: 'surfing',
-};
-const toHref = (v: string) => (v.startsWith('/') ? v : `/sport/${v}`);
-export const keyHref = (k: string) => LEAGUE_PAGE[k] || (KEY_BRANCH[k] ? toHref(KEY_BRANCH[k]) : '/');
+export const keyHref = (k: string) => LEAGUE_PAGE[k] || KEY[k] || '/';
 
-/* ad (alt bilgi, bölüm başlığı, etiket) → sayfa */
-const WORDS: [RegExp, string][] = [
-  [/football|soccer|mls|fifa|world cup$/i, '/football'],
-  [/american football|nfl|college football|super bowl|cfl|ufl/i, 'american-football'],
-  [/basket|wnba|euroleague|fiba|bsl/i, 'basketball'],
-  [/baseball|mlb|world series|npb|kbo|minor league/i, 'baseball'],
-  [/hockey|nhl|stanley|khl|iihf|fih/i, 'hockey'],
-  [/cricket|ipl|test|odi|t20|big bash|hundred/i, 'cricket'],
-  [/tennis$|^tennis|atp|wta|australian open|roland|wimbledon|us open/i, 'tennis'],
-  [/table tennis|wtt|ittf/i, 'table-tennis'],
-  [/boxing|kickboxing|muay/i, 'boxing'],
-  [/formula|motor|motogp|nascar|indycar|grand prix/i, 'motor-racing'],
-  [/volleyball|sultanlar|efeler|cev|nations league/i, 'volleyball'],
-  [/rugby|six nations|premiership|top 14|super rugby/i, 'rugby'],
-  [/golf|pga|lpga|dp world|liv|majors/i, 'golf'],
-  [/athletics|marathon|diamond league|track/i, 'athletics'],
-  [/badminton|bwf|all england|thomas cup|uber cup/i, 'badminton'],
-  [/swim|aquatics/i, 'swimming'],
-  [/gymnastics/i, 'gymnastics'],
-  [/cycling|tour de france/i, 'cycling'],
-  [/wrestling/i, 'wrestling'],
-  [/mma|mixed martial|ufc|pfl|combat/i, 'mma'],
-  [/ski|winter/i, 'skiing'],
-  [/surf|outdoor/i, 'surfing'],
-  [/handball/i, 'handball'],
-  [/equestrian|horse/i, 'equestrian'],
-  [/skate/i, 'skateboarding'],
-  [/bowling/i, 'bowling'],
-  [/judo/i, 'judo'],
-  [/archery/i, 'archery'],
-  [/weightlifting|strength/i, 'weightlifting'],
-  [/snooker|billiard|indoor|precision/i, 'snooker'],
-  [/esport/i, 'esports'],
-];
+const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ALIAS: Record<string, string> = { 'formula 1 motor racing': 'motor racing', 'football soccer': 'football', 'field hockey ice hockey': 'hockey', 'athletics track and field': 'athletics',
+  'mixed martial arts mma': 'mma', 'equestrian horse riding': 'equestrian', 'snooker billiard': 'snooker', mma: 'mma', ufc: 'ufc', hockey: 'hockey', 'formula 1': 'formula 1' };
+
+/* ad → branş */
+function branchByName(name: string): Branch | undefined {
+  const k = ALIAS[n(name)] || n(name);
+  return (
+    ALL_BRANCHES.find((b) => n(b.name) === k || n(b.short) === k || b.slug.replace(/-/g, ' ') === k) ||
+    ALL_BRANCHES.find((b) => !b.group && (n(b.name).includes(k) || k.includes(n(b.short)) || k.includes(b.slug.replace(/-/g, ' '))))
+  );
+}
+/* ad → sayfa (branş, alt kategori ya da lig) */
 export function nameHref(name: string): string {
-  const n = name.trim().toLowerCase();
-  if (LEAGUE_NAME[n]) return LEAGUE_NAME[n];
-  // "Table Tennis" ve "American Football" gibi özel adlar önce
-  for (const [re, v] of [WORDS[7], WORDS[1], ...WORDS]) if (re.test(n)) return toHref(v);
-  return '/';
+  const k = n(name);
+  for (const b of BRANCHES) for (const c of b.comps || []) if (n(c.name) === k && k !== 'olympics' && k !== 'champions league') return compHref(b, c);
+  if (k === 'champions league') return '/championsleague';
+  const b = branchByName(name);
+  return b ? branchHref(b) : '/';
+}
+/* ana sayfadaki branş bloğunun etiketi: önce o branşın alt kategorisi, sonra diğer branşlar */
+export function chipHref(block: string, chip: string): string {
+  const b = branchByName(block);
+  const k = n(chip);
+  const c = b?.comps?.find((x) => n(x.name) === k);
+  if (b && c) return compHref(b, c);
+  const asBranch = ALL_BRANCHES.find((x) => !x.group && (n(x.name) === k || n(x.short) === k));
+  if (asBranch) return branchHref(asBranch);
+  return nameHref(chip) !== '/' ? nameHref(chip) : b ? branchHref(b) : '/';
 }

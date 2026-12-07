@@ -1,0 +1,210 @@
+// Branş / alt kategori sayfası şablonu (tüm branşlar aynı düzen): üst bant, skorlar, manşet + haberler,
+// sağda puan durumu / sıralama (lig seçmeli), 50 Shorts, diğer haberler, alt kategoriler, alt bilgi.
+/* eslint-disable @next/next/no-img-element */
+import SportsHeader, { type MenuGroup, type NavItem } from '@/app/_components/SportsHeader';
+import SportsFooter from '@/app/_components/SportsFooter';
+import ShortsRail from '@/app/_components/ShortsRail';
+import StandingsBox from '@/app/_components/StandingsBox';
+import {
+  ALL_BRANCHES, BRANCHES, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, leagueLogo, scoresFor, tableFor,
+  type Branch, type Comp, type Story, type Table,
+} from '@/app/_lib/sports';
+
+const LEAGUE_PAGES: NavItem[] = [
+  { name: 'Premier League', href: '/premier-league' }, { name: 'LaLiga', href: '/laliga' }, { name: 'Serie A', href: '/seria' }, { name: 'Bundesliga', href: '/bundesliga' },
+  { name: 'Ligue 1', href: '/ligue1' }, { name: 'Süper Lig', href: '/turkish-super-league' }, { name: 'Champions League', href: '/championsleague' }, { name: 'NBA', href: '/nba' },
+];
+
+const ago = (d?: string) => {
+  const t = d ? Date.parse(d) : NaN;
+  if (!t) return '';
+  const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+  return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+};
+
+function Card({ s, big, color, label }: { s: Story; big?: boolean; color: string; label: string }) {
+  return (
+    <a className={'cd' + (big ? ' big' : '')} href={s.url} target="_blank" rel="noopener nofollow">
+      <span className="im" style={{ background: `linear-gradient(135deg, ${color}, #08090c)` }}>
+        {s.img ? <img src={s.img} alt="" loading={big ? 'eager' : 'lazy'} /> : <i>{label}</i>}
+        {big && (
+          <span className="ov">
+            <small>{label}</small>
+            <b>{s.title}</b>
+            {s.desc && <em>{s.desc}</em>}
+          </span>
+        )}
+      </span>
+      {!big && (
+        <span className="tx">
+          <small>{s.source}{s.date ? ` · ${ago(s.date)}` : ''}</small>
+          <b>{s.title}</b>
+        </span>
+      )}
+    </a>
+  );
+}
+
+export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
+  const comps = b.comps || [];
+  const tableComps = c ? (c.table ? [c] : comps.filter((x) => x.table)) : comps.filter((x) => x.table);
+  const [news, scores, shorts, tablesRaw, badgeLogo, navLogos] = await Promise.all([
+    c ? compNews(b, c) : branchNews(b),
+    c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
+    branchShorts(b, 50, c?.kw),
+    Promise.all(tableComps.slice(0, 12).map(tableFor)),
+    c ? leagueLogo(c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined)) : Promise.resolve(undefined),
+    Promise.all(comps.map((x) => leagueLogo(x.espn))),
+  ]);
+  const tables = tablesRaw.filter(Boolean) as Table[];
+  const label = c ? c.name : b.name;
+  const withImg = news.filter((n) => n.img);
+  const lead = withImg[0] || news[0];
+  const top = news.filter((n) => n !== lead).slice(0, 6);
+  const rest = news.filter((n) => n !== lead && !top.includes(n));
+
+  const nav: NavItem[] = [
+    { name: c ? `All ${b.short}` : b.short, href: branchHref(b), on: !c },
+    ...comps.map((x, i) => ({ name: x.name, href: compHref(b, x), logo: navLogos[i], on: c?.slug === x.slug })),
+  ];
+  const menu: MenuGroup[] = [
+    ...(comps.length ? [{ title: b.name, items: comps.map((x) => ({ name: x.name, href: compHref(b, x), on: c?.slug === x.slug })) }] : []),
+    { title: 'Leagues', items: LEAGUE_PAGES },
+    { title: 'Sports', items: BRANCHES.map((x) => ({ name: x.name, href: branchHref(x), on: x.slug === b.slug })) },
+  ];
+
+  return (
+    <div className="vsp" style={{ ['--bc' as string]: b.color }}>
+      <style>{CSS}</style>
+      <SportsHeader badge={label} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
+
+      {scores.length > 0 && (
+        <section className="w scw">
+          <div className="scb">
+            <div className="sct">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+              Scores
+            </div>
+            <div className="scl">
+              {scores.map((g) => (
+                <div key={g.lg + g.id} className="gm">
+                  <div className="gh"><span>{g.lg}</span><span className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? '● ' : ''}{g.detail}</span></div>
+                  {g.teams ? g.teams.map((t, i) => (
+                    <div key={i} className={'tr' + (g.state === 'post' && !t.win ? ' ls' : '')}>
+                      {t.logo ? <img src={t.logo} alt="" /> : <span className="nl" />}
+                      <b>{t.name}</b>
+                      <strong>{t.score ?? ''}</strong>
+                    </div>
+                  )) : <div className="ev">{g.name}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <main className="w">
+        <div className={'mg' + (tables.length ? '' : ' one')}>
+          <div className="lf">
+            {lead ? (
+              <>
+                <Card s={lead} big color={b.color} label={label} />
+                <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>
+              </>
+            ) : (
+              <div className="empty">No {label} stories right now. Please check back soon.</div>
+            )}
+          </div>
+          {tables.length > 0 && (
+            <aside className="rt">
+              <StandingsBox tables={tables} title={tables.some((t) => /rank|leaderboard/i.test(t.groups[0]?.name || '')) || b.slug === 'tennis' || b.slug === 'golf' || b.slug === 'mma' ? 'Rankings' : 'Standings'} />
+            </aside>
+          )}
+        </div>
+
+        <ShortsRail items={shorts} title={`${c ? c.name : b.short} Shorts`} />
+
+        {rest.length > 0 && (
+          <section className="more">
+            <h2>More {label} News</h2>
+            <div className="ng">{rest.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>
+          </section>
+        )}
+
+        {comps.length > 0 && (
+          <section className="br">
+            <h2>{b.group ? 'Sports' : `${b.name} Competitions`}</h2>
+            <div className="bl">
+              {comps.map((x) => <a key={x.slug} href={compHref(b, x)} className={x.slug === c?.slug ? 'on' : ''}><span style={{ background: b.color }} />{x.name}</a>)}
+            </div>
+          </section>
+        )}
+        <section className="br">
+          <h2>All Sports</h2>
+          <div className="bl">
+            {ALL_BRANCHES.filter((x) => !x.group).map((x) => (
+              <a key={x.slug} href={branchHref(x)} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{x.name}</a>
+            ))}
+          </div>
+        </section>
+      </main>
+      <SportsFooter />
+    </div>
+  );
+}
+
+const CSS = `
+.vsp{--red:#e5182a;--line:#e8eaee;--muted:#6b7280;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b0d12;background:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
+.vsp a{color:inherit;text-decoration:none}
+.vsp .w{max-width:1360px;margin:0 auto;padding:0 28px}
+.vsp h2{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;margin:0 0 16px}
+.vsp h2::before{content:"";width:9px;height:16px;background:var(--red);transform:skewX(-20deg)}
+.vsp .scw{margin-top:18px}
+.vsp .scb{display:flex;align-items:stretch;gap:14px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 12px #0000000a}
+.vsp .sct{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.vsp .sct svg{width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2}
+.vsp .scl{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin}
+.vsp .gm{flex:none;width:210px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+.vsp .gh{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.vsp .gh span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.vsp .gh .lv{color:var(--red)}
+.vsp .tr{display:flex;align-items:center;gap:8px;font-size:13px}
+.vsp .tr img,.vsp .tr .nl{width:20px;height:20px;object-fit:contain;flex:none}
+.vsp .tr b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsp .tr strong{font-weight:800}
+.vsp .tr.ls{color:#9ca3af}
+.vsp .ev{font-size:13px;font-weight:700;line-height:1.35}
+.vsp .mg{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;margin-top:26px;align-items:start}
+.vsp .mg.one{grid-template-columns:1fr}
+.vsp .rt{position:sticky;top:104px}
+.vsp .cd{display:flex;flex-direction:column;gap:10px}
+.vsp .cd .im{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden}
+.vsp .cd .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.vsp .cd:hover .im img{transform:scale(1.03)}
+.vsp .cd .im i{position:absolute;left:14px;bottom:12px;font-style:normal;font-weight:800;color:#fff;font-size:15px;opacity:.9}
+.vsp .cd .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vsp .cd small{font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+.vsp .cd b{font-size:16px;line-height:1.3;font-weight:700}
+.vsp .cd:hover b{text-decoration:underline}
+.vsp .cd.big .im{aspect-ratio:16/8.4;border-radius:16px}
+.vsp .cd.big .im::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0006 45%,#0000 75%)}
+.vsp .cd.big .ov{position:absolute;z-index:1;left:28px;right:28px;bottom:26px;color:#fff;display:flex;flex-direction:column;gap:8px}
+.vsp .cd.big .ov small{color:#fff;display:flex;align-items:center;gap:8px}
+.vsp .cd.big .ov small::before{content:"";width:9px;height:13px;background:var(--red);transform:skewX(-20deg)}
+.vsp .cd.big .ov b{font-size:clamp(22px,2.4vw,32px);line-height:1.15;font-weight:800}
+.vsp .cd.big .ov em{font-style:normal;font-size:14px;opacity:.88;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:640px}
+.vsp .cd.big .im i{display:none}
+.vsp .ng2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;margin-top:22px}
+.vsp .empty{padding:40px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.vsp .more{margin-top:48px}
+.vsp .ng{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
+.vsp .br{margin-top:48px}
+.vsp .bl{display:flex;flex-wrap:wrap;gap:8px}
+.vsp .bl a{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600}
+.vsp .bl a span{width:9px;height:9px;border-radius:50%}
+.vsp .bl a:hover{border-color:#111}
+.vsp .bl a.on{background:#111;color:#fff;border-color:#111}
+@media(max-width:1100px){.vsp .mg{grid-template-columns:1fr}.vsp .rt{position:static}.vsp .ng{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.vsp .ng2{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .ng{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .cd.big .im{aspect-ratio:4/3}}
+@media(max-width:640px){.vsp .w{padding:0 14px}.vsp .ng,.vsp .ng2{grid-template-columns:1fr}.vsp .scb{flex-direction:column}.vsp .cd.big .ov{left:16px;right:16px;bottom:16px}}
+`;
