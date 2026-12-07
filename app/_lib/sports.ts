@@ -2,7 +2,7 @@
 // Hepsi ücretsiz ve anahtarsız kaynaklardır; sunucuda alınır ve önbelleğe konur. Bir kaynak çalışmazsa diğerleriyle devam edilir.
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
-const UA = 'Mozilla/5.0 (compatible; VexiaSportsBot/1.0; +https://thevexia.com)';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
 export type Branch = {
   slug: string;
