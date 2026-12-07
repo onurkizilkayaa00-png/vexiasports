@@ -10,6 +10,7 @@ export type TableSrc =
   | { k: 'tennis'; p: 'atp' | 'wta' }
   | { k: 'golf'; p: string }
   | { k: 'ufc' }
+  | { k: 'el'; p: 'E' | 'U' } // EuroLeague / EuroCup (resmî veri akışı)
   | { k: 'poll'; p: string }; // kolej sıralaması (AP / Playoff)
 export type Comp = {
   slug: string; name: string; short?: string;
@@ -73,6 +74,8 @@ export const PAGE_SHORTS: Record<string, { ch: string[]; kw?: RegExp }> = {
   sl: { ch: [...FB, Y.FIFA, Y.SkySportsFootball], kw: /galatasaray|fenerbah|be[sş]ikta[sş]|trabzon|osimhen|s[uü]per lig|turkish|turkey|t[uü]rkiye/i },
   po: { ch: [...FB, Y.FIFA], kw: /benfica|porto|sporting|portugal/i },
   ne: { ch: [...FB, Y.FIFA], kw: /ajax|psv|feyenoord|eredivisie|netherlands/i },
+  uel: { ch: [Y.UEFA, Y.CBSSportsGolazo, Y.TNTSportsFootball, Y.ESPNFC, Y.f433, ...FB], kw: /europa league|UEL/i },
+  uecl: { ch: [Y.UEFA, Y.CBSSportsGolazo, Y.ESPNFC, Y.f433, ...FB], kw: /conference league|UECL/i },
   ucl: { ch: [Y.UEFA, Y.CBSSportsGolazo, Y.TNTSportsFootball, Y.ESPNFC, Y.f433, Y.premierleague, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1], kw: /champions league|UCL/i },
   nba: { ch: [Y.NBA, Y.houseofhighlights, Y.BleacherReport, Y.espn, Y.CBSSports, Y.FoxSports], kw: /NBA/i },
 };
@@ -87,10 +90,10 @@ export const BRANCHES: Branch[] = [
   { slug: 'basketball', name: 'Basketball', short: 'Basketball', espn: ['basketball/nba', 'basketball/wnba', 'basketball/mens-college-basketball'], bbc: ['basketball'], yt: [Y.NBA, Y.houseofhighlights, Y.EuroLeague, Y.FIBA, Y.WNBA, Y.BleacherReport, Y.espn], color: '#c9082a' },
   { slug: 'baseball', name: 'Baseball', short: 'MLB', espn: ['baseball/mlb'], yt: [Y.MLB, Y.MLBNetwork, Y.JomboyMedia, Y.espn, Y.FoxSports], color: '#041e42' },
   { slug: 'hockey', name: 'Ice & Field Hockey', short: 'Hockey', espn: ['hockey/nhl'], gn: 'field hockey FIH', yt: [Y.NHL, Y.NHLNetwork, Y.FIHockey, Y.espn], color: '#111827' },
-  { slug: 'cricket', name: 'Cricket', short: 'Cricket', bbc: ['cricket'], gn: 'cricket ICC', yt: [Y.ICC, Y.cricketcomau, Y.SkySportsCricket], color: '#1b5e20' },
+  { slug: 'cricket', name: 'Cricket', short: 'Cricket', espn: ['cricket/8048'], bbc: ['cricket'], gn: 'cricket ICC', yt: [Y.ICC, Y.cricketcomau, Y.SkySportsCricket], color: '#1b5e20' },
   { slug: 'tennis', name: 'Tennis', short: 'Tennis', espn: ['tennis/atp', 'tennis/wta'], bbc: ['tennis'], yt: [Y.ATPTour, Y.WTA, Y.usopen, Y.rolandgarros, Y.Wimbledon, Y.tennischannel], color: '#4d7c0f' },
   { slug: 'boxing', name: 'Boxing', short: 'Boxing', extraTables: [['mma', 'ufc']], bbc: ['boxing'], yt: [Y.MatchroomBoxing, Y.TopRank, Y.DAZNBoxing, Y.Queensberry, Y.PBC, Y.SkySportsBoxing], color: '#7f1d1d' },
-  { slug: 'motor-racing', name: 'Formula 1 & Motor Racing', short: 'F1', espn: ['racing/f1', 'racing/irl'], bbc: ['formula1', 'motorsport'], yt: [Y.Formula1, Y.SkySportsF1, Y.MotoGP, Y.NASCAR, Y.INDYCAR, Y.WRC, Y.FIAWEC], color: '#e10600' },
+  { slug: 'motor-racing', name: 'Formula 1 & Motor Racing', short: 'Motorsport', espn: ['racing/f1', 'racing/irl'], bbc: ['formula1', 'motorsport'], yt: [Y.Formula1, Y.SkySportsF1, Y.MotoGP, Y.NASCAR, Y.INDYCAR, Y.WRC, Y.FIAWEC], color: '#e10600' },
   { slug: 'volleyball', name: 'Volleyball', short: 'Volleyball', gn: 'volleyball FIVB OR CEV OR VNL', yt: [Y.VolleyballWorld, Y.CEVolleyball, Y.Olympics], color: '#0369a1' },
   { slug: 'table-tennis', name: 'Table Tennis', short: 'Table Tennis', gn: '"table tennis" WTT OR ITTF', yt: [Y.WTTGlobal, Y.ITTFWorld, Y.Olympics], color: '#b91c1c' },
   { slug: 'rugby', name: 'Rugby', short: 'Rugby', espn: ['rugby-league/3'], bbc: ['rugby-union', 'rugby-league'], yt: [Y.WorldRugby, Y.SixNations, Y.RugbyPass, Y.NRL], color: '#14532d' },
@@ -125,10 +128,11 @@ const COMPS: Record<string, Comp[]> = {
     { slug: 'bundesliga', name: 'Bundesliga', espn: 'soccer/ger.1', table: { k: 'std', p: 'soccer/ger.1' }, href: '/bundesliga', kw: /bundesliga/i },
     { slug: 'ligue-1', name: 'Ligue 1', espn: 'soccer/fra.1', table: { k: 'std', p: 'soccer/fra.1' }, href: '/ligue1', kw: /ligue 1/i },
     { slug: 'super-lig', name: 'Süper Lig', espn: 'soccer/tur.1', table: { k: 'std', p: 'soccer/tur.1' }, href: '/turkish-super-league', kw: /süper lig|super lig|galatasaray|fenerbah|besiktas|beşiktaş/i },
-    { slug: 'primeira-liga', name: 'Primeira Liga', espn: 'soccer/por.1', table: { k: 'std', p: 'soccer/por.1' }, gn: 'Primeira Liga Benfica OR Porto OR Sporting', kw: /benfica|porto|sporting|primeira/i },
-    { slug: 'eredivisie', name: 'Eredivisie', espn: 'soccer/ned.1', table: { k: 'std', p: 'soccer/ned.1' }, gn: 'Eredivisie Ajax OR PSV OR Feyenoord', kw: /ajax|psv|feyenoord|eredivisie/i },
+    { slug: 'primeira-liga', name: 'Primeira Liga', espn: 'soccer/por.1', table: { k: 'std', p: 'soccer/por.1' }, href: '/primeira-liga', gn: 'Primeira Liga Benfica OR Porto OR Sporting', kw: /benfica|porto|sporting|primeira/i },
+    { slug: 'eredivisie', name: 'Eredivisie', espn: 'soccer/ned.1', table: { k: 'std', p: 'soccer/ned.1' }, href: '/eredivisie', gn: 'Eredivisie Ajax OR PSV OR Feyenoord', kw: /ajax|psv|feyenoord|eredivisie/i },
     { slug: 'champions-league', name: 'Champions League', espn: 'soccer/uefa.champions', table: { k: 'std', p: 'soccer/uefa.champions' }, href: '/championsleague', kw: /champions league|UCL/i },
-    { slug: 'europa-league', name: 'Europa League', espn: 'soccer/uefa.europa', table: { k: 'std', p: 'soccer/uefa.europa' }, kw: /europa league|UEL/i },
+    { slug: 'europa-league', name: 'Europa League', espn: 'soccer/uefa.europa', table: { k: 'std', p: 'soccer/uefa.europa' }, href: '/europa-league', kw: /europa league|UEL/i },
+    { slug: 'conference-league', name: 'Conference League', espn: 'soccer/uefa.europa.conf', table: { k: 'std', p: 'soccer/uefa.europa.conf' }, href: '/conference-league', kw: /conference league|UECL/i },
     { slug: 'mls', name: 'MLS', espn: 'soccer/usa.1', table: { k: 'std', p: 'soccer/usa.1' }, kw: /MLS|messi|inter miami/i },
     { slug: 'world-cup', name: 'World Cup', espn: 'soccer/fifa.world', gn: 'FIFA World Cup 2030 OR qualifiers', kw: /world cup/i },
   ],
@@ -142,7 +146,8 @@ const COMPS: Record<string, Comp[]> = {
   basketball: [
     { slug: 'nba', name: 'NBA', espn: 'basketball/nba', table: { k: 'std', p: 'basketball/nba' }, href: '/nba', kw: /NBA/i },
     { slug: 'wnba', name: 'WNBA', espn: 'basketball/wnba', table: { k: 'std', p: 'basketball/wnba' }, kw: /WNBA/i },
-    g('euroleague', 'EuroLeague', 'EuroLeague basketball', { kw: /euroleague/i }),
+    g('euroleague', 'EuroLeague', 'EuroLeague basketball', { kw: /euroleague/i, table: { k: 'el', p: 'E' } }),
+    g('eurocup', 'EuroCup', 'EuroCup basketball', { kw: /eurocup/i, table: { k: 'el', p: 'U' } }),
     g('fiba', 'FIBA', 'FIBA basketball', { kw: /FIBA/i }),
     g('bsl', 'BSL', 'Turkish Basketball Super League Fenerbahce OR Anadolu Efes OR Galatasaray basketball', { kw: /efes|fenerbah/i }),
     { slug: 'ncaa', name: 'NCAA', espn: 'basketball/mens-college-basketball', table: { k: 'poll', p: 'basketball/mens-college-basketball' }, kw: /college|NCAA|march madness/i },
@@ -163,7 +168,7 @@ const COMPS: Record<string, Comp[]> = {
     g('field-hockey', 'Field Hockey', '"field hockey"'),
   ],
   cricket: [
-    g('ipl', 'IPL', 'IPL cricket', { kw: /IPL/i }),
+    g('ipl', 'IPL', 'IPL cricket', { kw: /IPL/i, espn: 'cricket/8048' }),
     g('test-cricket', 'Test Cricket', '"Test match" cricket', { kw: /test/i }),
     g('odi', 'ODI', 'ODI cricket', { kw: /ODI/i }),
     g('t20-world-cup', 'T20 World Cup', '"T20 World Cup"', { kw: /T20/i }),
@@ -331,18 +336,33 @@ async function googleNews(q: string): Promise<Story[]> {
   }).filter((s) => s.title && s.url);
 }
 
+async function bingNews(q: string): Promise<Story[]> {
+  const x = await getText(`https://www.bing.com/news/search?q=${encodeURIComponent(q.replace(/"/g, ''))}&format=rss`, 1800);
+  if (!x) return [];
+  return (x.match(/<item>[\s\S]*?<\/item>/g) || []).map((it) => {
+    const link = tag(it, 'link');
+    const real = decodeURIComponent(link.match(/[?&]url=([^&]+)/)?.[1] || '') || link;
+    const img = it.match(/<News:Image>([^<]+)/)?.[1];
+    return { title: tag(it, 'title'), desc: tag(it, 'description'), url: real, img: img ? ent(img).replace(/^http:/, 'https:') + '&w=800&h=450&c=14' : undefined, date: tag(it, 'pubDate'), source: tag(it, 'News:Source') || 'News' };
+  }).filter((s) => s.title && s.url);
+}
+/* Google News sonuç vermezse Bing News */
+async function webNews(q: string): Promise<Story[]> {
+  const g = await googleNews(q);
+  return g.length >= 6 ? g : [...g, ...(await bingNews(q))];
+}
 export async function compNews(b: Branch, c: Comp): Promise<Story[]> {
   return mixNews([
     ...(c.espn ? [espnNews(c.espn)] : []),
     ...(c.bbc || []).map(bbcNews),
-    googleNews(c.gn || `"${c.name}" ${b.name}`),
+    webNews(c.gn || `"${c.name}" ${b.name}`),
   ]);
 }
 export async function branchNews(b: Branch): Promise<Story[]> {
   return mixNews([
     ...(b.espn || []).map(espnNews),
     ...(b.bbc || []).map(bbcNews),
-    ...(b.gn ? [googleNews(b.gn)] : []),
+    ...(b.gn ? [webNews(b.gn)] : []),
   ]);
 }
 async function mixNews(srcs: Promise<Story[]>[]): Promise<Story[]> {
@@ -430,7 +450,7 @@ export type TGroup = { name: string; cols: string[]; rows: TRow[] };
 export type Table = { key: string; title: string; groups: TGroup[] };
 
 const slugify = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const TEAM_PAGES = new Set(['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/por.1', 'soccer/ned.1', 'soccer/uefa.champions', 'basketball/nba']);
+const TEAM_PAGES = new Set(['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/por.1', 'soccer/ned.1', 'soccer/uefa.champions', 'soccer/uefa.europa', 'soccer/uefa.europa.conf', 'basketball/nba']);
 const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
   [/^soccer\//, ['MP', 'W', 'D', 'L', 'GD', 'PTS'], ['gamesPlayed', 'wins', 'ties', 'losses', 'pointDifferential', 'points'], 'rank'],
   [/^basketball\//, ['W', 'L', 'PCT', 'GB'], ['wins', 'losses', 'winPercent', 'gamesBehind'], 'pct'],
@@ -517,6 +537,25 @@ async function ufcTable(key: string, title: string): Promise<Table | null> {
   const gs = groups.filter(Boolean) as TGroup[];
   return gs.length ? { key, title, groups: gs } : null;
 }
+const ELF = 'https://feeds.incrowdsports.com/provider/euroleague-feeds';
+async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Table | null> {
+  const d = new Date();
+  const yr = d.getUTCMonth() + 1 >= 8 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+  const season = `${comp}${yr}`;
+  // güncel tur: herhangi bir takımın maç listesinden, oynanmış en son tur
+  const clubs = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/clubs`, 86400);
+  const code = clubs?.data?.[0]?.code;
+  if (!code) return null;
+  const games = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/games?teamCode=${code}`, 3600);
+  const played = (games?.data || []).filter((g: any) => Date.parse(g.date) < Date.now() - 3 * 3600e3).map((g: any) => Number(g.round?.round) || 0);
+  const round = Math.max(1, ...played);
+  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 1800);
+  const teams: any[] = st?.teams || [];
+  if (!teams.length) return null;
+  return { key, title, groups: [{ name: `Regular Season · Round ${round}`, cols: ['GP', 'W', 'L', '+/-'], rows: teams.map((t) => ({
+    pos: String(t.position), name: t.club?.name || '', logo: t.club?.images?.crest, vals: [String(t.gamesPlayed), String(t.gamesWon), String(t.gamesLost), String(t.pointsDifference ?? '')],
+  })) }] };
+}
 export async function tableFor(c: Comp): Promise<Table | null> {
   const t = c.table;
   if (!t) return null;
@@ -526,6 +565,7 @@ export async function tableFor(c: Comp): Promise<Table | null> {
     if (t.k === 'golf') return await golfTable(c.slug, t.p, c.name);
     if (t.k === 'poll') return await pollTable(c.slug, t.p, c.name);
     if (t.k === 'ufc') return await ufcTable(c.slug, c.name);
+    if (t.k === 'el') return await elTable(c.slug, t.p, c.name);
   } catch {}
   return null;
 }

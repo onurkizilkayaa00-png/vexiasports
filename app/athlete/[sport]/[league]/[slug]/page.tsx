@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import SportsFooter from '@/app/_components/SportsFooter';
 import SportsHeader from '@/app/_components/SportsHeader';
 import { money } from '@/app/_lib/money';
+import { THEME_BOOT } from '@/app/_lib/theme';
 import { ALL_BRANCHES, BRANCHES, branchHref, compHref } from '@/app/_lib/sports';
 
 export const revalidate = 3600;
@@ -82,7 +83,8 @@ export default async function AthletePage({ params }: Props) {
   const salary = a.contract?.salary;
 
   return (
-    <div className="pp">
+    <div className="pp" data-vx-root>
+      <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       <style>{CSS}</style>
       <SportsHeader
         badge={comp?.name || b?.name || 'Sports'}
@@ -195,6 +197,9 @@ const CSS = `
 .pp .news .im i{position:absolute;left:12px;bottom:10px;color:#fff;font-style:normal;font-weight:800}
 .pp .news small{font-size:11px;color:var(--muted)}
 .pp .news b{font-size:15px;line-height:1.3}
+.pp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
+.pp.dk .pc,.pp.dk .tbl,.pp.dk .club,.pp.dk .bd{background:#14161b;border-color:#262a33}
+.pp.dk th,.pp.dk th:first-child,.pp.dk td:first-child{background:#1a1d24}
 @media(max-width:1000px){.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pp .w{padding:0 14px}.pp .pcg{grid-template-columns:100px minmax(0,1fr)}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}}
 `;

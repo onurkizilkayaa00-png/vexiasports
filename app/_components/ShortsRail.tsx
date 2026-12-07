@@ -2,6 +2,7 @@
 // Shorts şeridi + tam ekran oynatıcı (yukarı/aşağı kaydırma, ok tuşları, fare tekerleği).
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Short } from '@/app/_lib/sports';
 
 export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]; title?: string }) {
@@ -26,9 +27,11 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
     document.addEventListener('keydown', key);
     const ov = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
+    document.documentElement.classList.add('vs-open');
     return () => {
       document.removeEventListener('keydown', key);
       document.documentElement.style.overflow = ov;
+      document.documentElement.classList.remove('vs-open');
     };
   }, [open, go]);
 
@@ -55,22 +58,25 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
         <button className="sa r" onClick={() => slide(1)} aria-label="Next shorts"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
       </div>
 
-      {v && (
-        <div className="ov" onClick={() => setOpen(null)}
+      {v && typeof document !== 'undefined' && createPortal(
+        <div className="vs-ov" onClick={() => setOpen(null)}
           onWheel={(e) => { if (Math.abs(e.deltaY) > 30) go(e.deltaY > 0 ? 1 : -1); }}
           onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
           onTouchEnd={(e) => { if (touchY.current === null) return; const d = touchY.current - e.changedTouches[0].clientY; if (Math.abs(d) > 50) go(d > 0 ? 1 : -1); touchY.current = null; }}>
+          <style>{CSS}</style>
           <button className="x" onClick={() => setOpen(null)} aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-          <div className="pv" onClick={(e) => e.stopPropagation()}>
-            <iframe key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`} title={v.title}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-            <div className="cap"><b>{v.title}</b><small>{v.channel}</small></div>
+          <div className="stage" onClick={(e) => e.stopPropagation()}>
+            <div className="pv">
+              <iframe key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`} title={v.title}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            </div>
+            <div className="nv">
+              <button onClick={() => go(-1)} disabled={open === 0} aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg></button>
+              <button onClick={() => go(1)} disabled={open === items.length - 1} aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></button>
+            </div>
           </div>
-          <div className="nv" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => go(-1)} disabled={open === 0} aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg></button>
-            <button onClick={() => go(1)} disabled={open === items.length - 1} aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></button>
-          </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
@@ -85,6 +91,7 @@ const CSS = `
 .vs-sh .sa{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 16px #0003;display:grid;place-items:center;cursor:pointer;color:#111}
 .vs-sh .sa.l{left:-20px}.vs-sh .sa.r{right:-20px}
 .vs-sh .sa:hover{background:#111;color:#fff}
+.dk .vs-sh .sa{background:#1f232b;color:#fff}
 .vs-sh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vs-sh .rl{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/5);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .vs-sh .rl::-webkit-scrollbar{display:none}
@@ -99,23 +106,26 @@ const CSS = `
 .vs-sh .tx{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:flex;flex-direction:column;gap:4px}
 .vs-sh .tx b{font-size:13.5px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vs-sh .tx small{font-size:11px;opacity:.8}
-.vs-sh .ov{position:fixed;inset:0;z-index:100;background:#000d;display:flex;align-items:center;justify-content:center;animation:vsf .2s}
+.vs-ov{position:fixed;inset:0;z-index:300;background:#0008;display:flex;align-items:center;justify-content:center;animation:vsf .2s;font-family:Inter,sans-serif}
+html.vs-open body>*:not(.vs-ov){filter:blur(14px);transition:filter .2s}
+.vs-ov svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vs-ov .stage{display:flex;align-items:center;gap:18px}
+.vs-ov .pv{position:relative;height:min(88vh,820px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 80px #000a}
+.vs-ov .pv iframe{width:100%;height:100%;border:0;display:block}
+.vs-ov .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.vs-ov .nv{display:flex;flex-direction:column;gap:12px}
+.vs-ov .nv button{width:50px;height:50px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer}
+.vs-ov .nv button:disabled{opacity:.3;cursor:default}
+.vs-ov .nv button:not(:disabled):hover,.vs-ov .x:hover{background:#ffffff45}
 @keyframes vsf{from{opacity:0}}
-.vs-sh .pv{position:relative;height:min(88vh,820px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000}
-.vs-sh .pv iframe{width:100%;height:100%;border:0}
-.vs-sh .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(180deg,#0000,#000c);color:#fff;pointer-events:none;display:none}
-.vs-sh .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
-.vs-sh .nv{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
-.vs-sh .nv button{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer}
-.vs-sh .nv button:disabled{opacity:.3;cursor:default}
-.vs-sh .nv button:not(:disabled):hover,.vs-sh .x:hover{background:#ffffff3a}
 @media(max-width:1000px){.vs-sh .rl{grid-auto-columns:calc((100% - 24px)/3)}}
 @media(max-width:640px){
   .vs-sh .rl{grid-auto-columns:calc((100% - 12px)/2.2)}
   .vs-sh .sa{display:none}
-  .vs-sh .ov{background:#000}
-  .vs-sh .pv{height:100%;width:100%;aspect-ratio:auto;border-radius:0}
-  .vs-sh .nv{right:8px}.vs-sh .nv button{width:36px;height:56px;border-radius:18px;background:#ffffff14}
-  .vs-sh .x{top:12px;right:12px}
+  .vs-ov{background:#000}
+  .vs-ov .stage{width:100%;height:100%;position:relative}
+  .vs-ov .pv{height:100%;width:100%;aspect-ratio:auto;border-radius:0}
+  .vs-ov .nv{position:absolute;right:8px;top:50%;transform:translateY(-50%)}.vs-ov .nv button{width:36px;height:56px;border-radius:18px;background:#ffffff14}
+  .vs-ov .x{top:12px;right:12px}
 }
 `;

@@ -49,6 +49,7 @@ export default function StandingsBox({ tables, title = 'Standings' }: { tables: 
         <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{x.name}</button>)}</div>
       )}
       {t.groups.length === 1 && <div className="gn">{g.name}</div>}
+      <div className={'tsc' + (g.rows.length > 25 ? ' long' : '')}>
       <table>
         <thead><tr><th>#</th><th className="n">{t.title}</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
         <tbody>
@@ -66,6 +67,7 @@ export default function StandingsBox({ tables, title = 'Standings' }: { tables: 
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -100,4 +102,13 @@ const CSS = `
 .sbx td.n a:hover{color:#e5182a}
 .sbx td.b{font-weight:800}
 .sbx tr:nth-child(-n+4) td.p{color:#0a8f3c}
+.sbx .tsc.long{max-height:760px;overflow-y:auto;scrollbar-width:thin}
+.sbx .tsc.long th{position:sticky;top:0;background:#fff;z-index:1}
+.dk .sbx{background:#14161b;border-color:#262a33;color:#e5e7eb}
+.dk .sbx .tb button,.dk .sbx .ar{background:#1f232b;color:#d1d5db}
+.dk .sbx .ar svg{stroke:#e5e7eb}
+.dk .sbx .tb button.on{background:#fff;color:#0b0d12}
+.dk .sbx th,.dk .sbx .tsc.long th{background:#14161b;border-color:#262a33}
+.dk .sbx td{border-color:#1f232b}
+.dk .sbx .gb{border-color:#262a33}.dk .sbx .gb button.on{color:#fff}
 `;

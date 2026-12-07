@@ -5,6 +5,7 @@ import SportsHeader, { type MenuGroup, type NavItem } from '@/app/_components/Sp
 import SportsFooter from '@/app/_components/SportsFooter';
 import ShortsRail from '@/app/_components/ShortsRail';
 import StandingsBox from '@/app/_components/StandingsBox';
+import { THEME_BOOT } from '@/app/_lib/theme';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, scoresFor, tableFor,
   type Branch, type Comp, type Story, type Table,
@@ -48,7 +49,8 @@ function Card({ s, big, color, label }: { s: Story; big?: boolean; color: string
 export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const comps = b.comps || [];
   const extra = (b.extraTables || []).map(([bs, cs]) => { const bb = branchBySlug(bs); return bb && compOf(bb, cs); }).filter(Boolean) as Comp[];
-  const tableComps = c ? (c.table ? [c] : [...comps.filter((x) => x.table), ...extra]) : [...comps.filter((x) => x.table), ...extra];
+  /* alt kategori sayfasında yalnızca kendi tablosu (başka ligin tablosu gösterilmez) */
+  const tableComps = c ? (c.table ? [c] : []) : [...comps.filter((x) => x.table), ...extra];
   const [news, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw] = await Promise.all([
     c ? compNews(b, c) : branchNews(b),
     c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
@@ -61,6 +63,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
   const label = c ? c.name : b.name;
+  const badge = c ? c.name : b.name.length > 14 ? b.short : b.name;
   const withImg = news.filter((n) => n.img);
   const lead = withImg[0] || news[0];
   const top = news.filter((n) => n !== lead).slice(0, 6);
@@ -81,9 +84,10 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   ];
 
   return (
-    <div className="vsp" style={{ ['--bc' as string]: b.color }}>
+    <div className="vsp" data-vx-root style={{ ['--bc' as string]: b.color }}>
+      <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       <style>{CSS}</style>
-      <SportsHeader badge={label} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
+      <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
 
       {scores.length > 0 && (
         <section className="w scw">
@@ -166,16 +170,16 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
         )}
 
         {comps.length > 0 && (
-          <section className="br">
+          <section className="vs-allb">
             <h2>{b.group ? 'Sports' : `${b.name} Competitions`}</h2>
-            <div className="bl">
+            <div className="vs-chips">
               {comps.map((x) => <a key={x.slug} href={compHref(b, x)} className={x.slug === c?.slug ? 'on' : ''}><span style={{ background: b.color }} />{x.name}</a>)}
             </div>
           </section>
         )}
-        <section className="br">
+        <section className="vs-allb">
           <h2>All Sports</h2>
-          <div className="bl">
+          <div className="vs-chips">
             {ALL_BRANCHES.filter((x) => !x.group).map((x) => (
               <a key={x.slug} href={branchHref(x)} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{x.name}</a>
             ))}
@@ -246,12 +250,16 @@ const CSS = `
 .vsp .empty{padding:40px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
 .vsp .more{margin-top:48px}
 .vsp .ng{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
-.vsp .br{margin-top:48px}
-.vsp .bl{display:flex;flex-wrap:wrap;gap:8px}
-.vsp .bl a{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600}
-.vsp .bl a span{width:9px;height:9px;border-radius:50%}
-.vsp .bl a:hover{border-color:#111}
-.vsp .bl a.on{background:#111;color:#fff;border-color:#111}
+.vsp .vs-allb{margin-top:48px}
+.vsp .vs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vsp .vs-chips a{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600}
+.vsp .vs-chips a span{width:9px;height:9px;border-radius:50%}
+.vsp .vs-chips a:hover{border-color:#111}
+.vsp .vs-chips a.on{background:#111;color:#fff;border-color:#111}
+.vsp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
+.vsp.dk .scb,.vsp.dk .gm,.vsp.dk .blk,.vsp.dk .vs-chips a,.vsp.dk .empty{background:#14161b;border-color:#262a33}
+.vsp.dk .vs-chips a.on{background:#fff;color:#0b0d12}
+.vsp.dk .tr.ls{color:#6b7280}
 @media(max-width:1100px){.vsp .mg{grid-template-columns:1fr}.vsp .rt{position:static}.vsp .ng{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.vsp .blk{grid-template-columns:1fr}.vsp .blk.rev .bg{order:0}.vsp .ng2{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .ng{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .cd.big .im{aspect-ratio:4/3}}
 @media(max-width:640px){.vsp .w{padding:0 14px}.vsp .ng,.vsp .ng2{grid-template-columns:1fr}.vsp .scb{flex-direction:column}.vsp .cd.big .ov{left:16px;right:16px;bottom:16px}}

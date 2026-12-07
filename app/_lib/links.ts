@@ -3,6 +3,7 @@ import { ALL_BRANCHES, BRANCHES, branchHref, compHref, type Branch } from '@/app
 
 export const LEAGUE_PAGE: Record<string, string> = {
   pl: '/premier-league', la: '/laliga', sa: '/seria', bl: '/bundesliga', l1: '/ligue1', ucl: '/championsleague', nba: '/nba', sl: '/turkish-super-league',
+  po: '/primeira-liga', ne: '/eredivisie', uel: '/europa-league', uecl: '/conference-league',
 };
 /* menü anahtarı (ana sayfadaki L[k]) → sayfa */
 const KEY: Record<string, string> = {

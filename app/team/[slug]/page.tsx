@@ -3,7 +3,7 @@
 import type { Metadata } from 'next';
 import TeamClient from './TeamClient';
 import { TEAM_INDEX } from './teamIndex';
-import { getLeagueLive, getTeamExtra, leagueTeams, LEAGUE_ORDER, slugOf, type LiveTeam } from '@/app/_lib/espn';
+import { ESPN_LEAGUES, euroFor, getLeagueLive, getTeamExtra, leagueTeams, LEAGUE_ORDER, slugOf, type LiveTeam } from '@/app/_lib/espn';
 import { pageShorts } from '@/app/_lib/sports';
 
 export const revalidate = 300;
@@ -53,8 +53,9 @@ export default async function TeamPage({ params }: Props) {
   // Takımın adı geçen Shorts önce gelir (ör. "Galatasaray", "Real Madrid")
   const nm = (r.team?.name || TEAM_INDEX[r.slug]?.[2] || '').replace(/[.*+?^${}()|[\]\\]/g, '');
   const kw = nm ? new RegExp(nm.split(' ').filter((w) => w.length > 3).join('|') || nm, 'i') : undefined;
-  const [live, extra, shorts] = r.lg
-    ? await Promise.all([getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(r.lg, kw)])
-    : [null, null, []];
-  return <TeamClient liveData={live} extra={extra} loc={r.lg ? { lg: r.lg, key: r.key } : null} liveShorts={shorts} />;
+  const soccer = r.lg && ESPN_LEAGUES[r.lg]?.sport === 'soccer' && !['ucl', 'uel', 'uecl'].includes(r.lg);
+  const [live, extra, shorts, euro] = r.lg
+    ? await Promise.all([getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(r.lg, kw), soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null)])
+    : [null, null, [], null];
+  return <TeamClient liveData={live} extra={extra} loc={r.lg ? { lg: r.lg, key: r.key } : null} liveShorts={shorts} euro={euro} />;
 }

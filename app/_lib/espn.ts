@@ -17,12 +17,14 @@ export const ESPN_LEAGUES: Record<string, { sport: 'soccer' | 'basketball'; code
   bl: { sport: 'soccer', code: 'ger.1', name: 'Bundesliga' },
   l1: { sport: 'soccer', code: 'fra.1', name: 'Ligue 1' },
   ucl: { sport: 'soccer', code: 'uefa.champions', name: 'Champions League' },
+  uel: { sport: 'soccer', code: 'uefa.europa', name: 'Europa League' },
+  uecl: { sport: 'soccer', code: 'uefa.europa.conf', name: 'Conference League' },
   po: { sport: 'soccer', code: 'por.1', name: 'Primeira Liga' },
   ne: { sport: 'soccer', code: 'ned.1', name: 'Eredivisie' },
   nba: { sport: 'basketball', code: 'nba', name: 'NBA' },
 };
 // Bir takım hangi ligin sayfasında gösterilsin (ulusal lig önce, Şampiyonlar Ligi en son)
-export const LEAGUE_ORDER = ['sl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'nba', 'ucl'];
+export const LEAGUE_ORDER = ['sl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'nba', 'ucl', 'uel', 'uecl'];
 
 export const slugOf = (name: string) =>
   name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -54,7 +56,7 @@ export type LiveGame = {
   id: string; date: string; state: 'pre' | 'in' | 'post'; clock: string; detail: string;
   home: string; away: string; hs?: number; as?: number; venue?: string; city?: string; tv?: string;
 };
-export type LiveLeague = { lg: string; teams: LiveTeam[]; stand: LiveStand[]; east?: LiveStand[]; west?: LiveStand[]; days: LiveGame[][] };
+export type LiveLeague = { lg: string; teams: LiveTeam[]; stand: LiveStand[]; east?: LiveStand[]; west?: LiveStand[]; days: LiveGame[][]; next: { date: string; games: LiveGame[] }[] };
 export type Player = {
   id: string; slug: string; name: string; jersey?: string; pos?: string; posAbbr?: string; age?: number; height?: string; weight?: string;
   nat?: string; flag?: string; photo?: string; college?: string; exp?: string; value?: number; salary?: number;
@@ -156,17 +158,32 @@ async function weekGames(lg: string): Promise<LiveGame[][]> {
   return days;
 }
 
+// Önümüzdeki 14 gün içinde maç olan ilk 4 gün (bugün/yarın maç yoksa hafta sonu gibi)
+async function nextMatchDays(lg: string): Promise<{ date: string; games: LiveGame[] }[]> {
+  const L = ESPN_LEAGUES[lg];
+  const days = await Promise.all(
+    Array.from({ length: 14 }, (_, off) => off).map(async (off) => {
+      const d = new Date(Date.now() + off * 86400000);
+      const r = await get<any>(`${SITE}/${L.sport}/${L.code}/scoreboard?dates=${ymd(d)}`, off < 2 ? 120 : 1800);
+      const games = ((r?.events || []).map(toGame).filter(Boolean) as LiveGame[]).filter((g) => g.state !== 'post').sort((a, b) => a.date.localeCompare(b.date));
+      return { date: d.toISOString().slice(0, 10), games };
+    })
+  );
+  return days.filter((d) => d.games.length).slice(0, 4);
+}
+
 export async function getLeagueLive(lg: string): Promise<LiveLeague | null> {
   const L = ESPN_LEAGUES[lg];
   if (!L) return null;
-  const [teams, st, days] = await Promise.all([
+  const [teams, st, days, next] = await Promise.all([
     leagueTeams(lg),
     get<any>(`${V2}/${L.sport}/${L.code}/standings`, 900),
     weekGames(lg),
+    nextMatchDays(lg),
   ]);
   if (!teams.length) return null;
   const groups: any[] = st?.children || [];
-  const out: LiveLeague = { lg, teams, stand: [], days };
+  const out: LiveLeague = { lg, teams, stand: [], days, next };
   if (L.sport === 'basketball') {
     const east = groups.find((g) => /east/i.test(g.name));
     const west = groups.find((g) => /west/i.test(g.name));
@@ -356,6 +373,24 @@ export async function getTeamExtra(lg: string, teamId: string): Promise<TeamExtr
   };
 }
 
+/* ---------- takım Avrupa'da oynuyorsa: o kupanın puan durumu ---------- */
+export type EuroRow = { pos: number; id: string; name: string; logo: string; slug: string; mp: number; w: number; d: number; l: number; gd: number; pts: number };
+export type EuroTable = { lg: string; name: string; rows: EuroRow[] };
+export async function euroFor(teamId: string): Promise<EuroTable | null> {
+  for (const lg of ['ucl', 'uel', 'uecl']) {
+    const L = ESPN_LEAGUES[lg];
+    const st = await get<any>(`${V2}/soccer/${L.code}/standings`, 900);
+    const entries: any[] = (st?.children || []).flatMap((g: any) => g?.standings?.entries || []);
+    if (!entries.some((e) => String(e.team?.id) === teamId)) continue;
+    const rows = entries.map((e: any, i: number) => {
+      const s = toStand(e, i);
+      return { pos: s.pos, id: s.id, name: e.team.displayName, logo: e.team.logos?.[0]?.href || `https://a.espncdn.com/i/teamlogos/soccer/500/${s.id}.png`, slug: slugOf(e.team.displayName), mp: s.mp, w: s.w, d: s.d, l: s.l, gd: s.gf - s.ga, pts: s.pts };
+    }).sort((a, b) => a.pos - b.pos);
+    return { lg, name: L.name, rows };
+  }
+  return null;
+}
+
 /* ---------- lig sayfaları: haberler ve istatistik liderleri ---------- */
 export async function getLeagueNews(lg: string): Promise<News[]> {
   const L = ESPN_LEAGUES[lg];
@@ -364,7 +399,7 @@ export async function getLeagueNews(lg: string): Promise<News[]> {
     title: a.headline, desc: a.description || '', url: a.links?.web?.href || '', img: a.images?.[0]?.url, date: a.published,
   })).filter((n: News) => n.url);
 }
-export type Leader = { label: string; unit: string; name: string; slug: string; teamId: string; value: string };
+export type Leader = { label: string; unit: string; name: string; slug: string; teamId: string; value: string; rest: { name: string; slug: string; value: string }[] };
 const LEAGUE_LEADS: Record<string, [string, string, string][]> = {
   soccer: [['goals', 'Goals', 'GOALS'], ['assists', 'Assists', 'AST'], ['shotsOnTarget', 'Shots on Target', 'SOT'], ['totalShots', 'Shots', 'SHOTS'], ['accuratePasses', 'Accurate Passes', 'PASSES'], ['foulsSuffered', 'Fouls Won', 'FW'], ['saves', 'Saves', 'SAVES'], ['yellowCards', 'Yellow Cards', 'YC']],
   basketball: [['pointsPerGame', 'Points', 'PPG'], ['reboundsPerGame', 'Rebounds', 'RPG'], ['assistsPerGame', 'Assists', 'APG'], ['stealsPerGame', 'Steals', 'SPG'], ['blocksPerGame', 'Blocks', 'BPG'], ['fieldGoalPercentage', 'Field Goal %', 'FG%'], ['3PointMadePerGame', '3-Pointers', '3PM'], ['doubleDouble', 'Double-Doubles', 'DD']],
@@ -376,13 +411,16 @@ export async function getLeagueLeaders(lg: string): Promise<Leader[]> {
   const d = await get<any>(`${CORE}/${L.sport}/leagues/${L.code}/seasons/${yr}/types/${ty}/leaders`, 21600);
   const cats: any[] = d?.categories || [];
   const out = await Promise.all(LEAGUE_LEADS[L.sport].map(async ([n, label, unit]): Promise<Leader | null> => {
-    const top = cats.find((c) => c.name === n)?.leaders?.[0];
+    const list = cats.find((c) => c.name === n)?.leaders || [];
+    const top = list[0];
     if (!top?.athlete?.$ref) return null;
-    const a = await get<any>(top.athlete.$ref.replace(/^http:/, 'https:'), 86400);
+    const fmt = (x: any) => { const v = Number(x); return Number.isInteger(v) ? String(v) : v.toFixed(1); };
+    const [a, ...others] = await Promise.all(list.slice(0, 3).map((l: any) => (l.athlete?.$ref ? get<any>(l.athlete.$ref.replace(/^http:/, 'https:'), 86400) : Promise.resolve(null))));
+    const rest = others.map((o: any, i: number) => (o?.displayName ? { name: o.displayName, slug: playerSlug(o.displayName, String(o.id)), value: fmt(list[i + 1].value) } : null)).filter(Boolean) as Leader['rest'];
     const teamId = top.team?.$ref?.match(/teams\/(\d+)/)?.[1] || String(a?.team?.$ref?.match(/teams\/(\d+)/)?.[1] || '');
     if (!a?.displayName || !teamId) return null;
     const v = Number(top.value);
-    return { label, unit, name: a.displayName, slug: playerSlug(a.displayName, String(a.id)), teamId, value: Number.isInteger(v) ? String(v) : v.toFixed(1) };
+    return { label, unit, name: a.displayName, slug: playerSlug(a.displayName, String(a.id)), teamId, value: Number.isInteger(v) ? String(v) : v.toFixed(1), rest };
   }));
   return out.filter(Boolean) as Leader[];
 }
@@ -405,6 +443,9 @@ export type PlayerPage = {
   team?: LiveTeam;
   stats?: { labels: string[]; names: string[]; rows: { label: string; values: string[] }[] };
   detail: { cat: string; items: { l: string; v: string }[] }[]; // sezonun ayrıntılı istatistikleri (kategori bazında)
+  career?: { labels: string[]; names: string[]; rows: { season: string; comp: string; team: string; teamId?: string; v: string[] }[]; total: string[] };
+  injury?: { status: string; short: string; long?: string; date?: string };
+  heightIn?: number; weightLb?: number;
   news: News[];
   teamNews: News[];
   extra: ReturnType<typeof playerExtra>;
@@ -445,11 +486,52 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       cat: c.displayName || c.name,
       items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined).map((x: any) => ({ l: x.displayName || x.name, v: String(x.displayValue) })),
     })).filter((c: any) => c.items.length && c.items.some((x: any) => x.v !== '0' && x.v !== '0.0'));
+    /* kariyer: önceki sezonlar ve takımlar (futbolda her lig için ayrı istek), en altta toplam */
+    let career: PlayerPage['career'];
+    try {
+      const base = L.sport === 'soccer' ? `${WEB}/soccer/athletes/${id}/stats` : `${WEB}/basketball/nba/athletes/${id}/stats`;
+      const first = await get<any>(base, 21600);
+      const teamName: Record<string, string> = {};
+      for (const f of first?.filters || []) if (f.name === 'team') for (const o of f.options || []) teamName[String(o.value)] = o.displayValue;
+      const lgOpts: { value: string; displayValue: string }[] = (first?.filters || []).find((f: any) => f.name === 'league')?.options || [];
+      const curLg = (first?.filters || []).find((f: any) => f.name === 'league')?.value;
+      const others = L.sport === 'soccer' ? await Promise.all(lgOpts.filter((o) => o.value !== curLg).slice(0, 7).map((o) => get<any>(`${base}?league=${o.value}`, 21600))) : [];
+      const cat0 = first?.categories?.[0];
+      if (cat0?.labels) {
+        const rows: NonNullable<PlayerPage['career']>['rows'] = [];
+        for (const doc of [first, ...others]) {
+          const c = (doc?.categories || []).find((x: any) => x.name === cat0.name) || doc?.categories?.[0];
+          if (!c || c.labels?.join() !== cat0.labels.join()) continue;
+          for (const r of c.statistics || []) {
+            const sn = r.season?.displayName || '';
+            rows.push({ season: r.season?.abbreviation || sn.slice(0, 7), comp: sn.replace(/^\d{4}(-\d{2})?\s*/, '') || (L.sport === 'basketball' ? 'NBA' : ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
+          }
+        }
+        rows.sort((a, b) => b.season.localeCompare(a.season));
+        const sumCol = (i: number) => {
+          const nums = rows.map((r) => r.v[i]).filter((x) => x !== undefined && /^-?\d+$/.test(x));
+          return nums.length === rows.length ? String(nums.reduce((n, x) => n + Number(x), 0)) : '';
+        };
+        const total = L.sport === 'basketball' && cat0.totals ? cat0.totals.map(String) : cat0.labels.map((_: string, i: number) => sumCol(i));
+        if (rows.length) career = { labels: cat0.labels, names: cat0.displayNames || cat0.names || cat0.labels, rows, total };
+      }
+    } catch {}
+    /* güncel sakatlık (ESPN yalnızca NBA için veriyor) */
+    let injury: PlayerPage['injury'];
+    if (L.sport === 'basketball') {
+      const inj = await get<any>(`${SITE}/basketball/nba/injuries`, 1800);
+      for (const t of inj?.injuries || []) for (const x of t.injuries || []) {
+        if (x.athlete?.displayName === a.displayName || (x.athlete?.links || []).some((l: any) => String(l.href || '').includes(`/id/${id}/`)))
+          injury = { status: x.status, short: x.shortComment || '', long: x.longComment, date: x.date };
+      }
+    }
     const mapNews = (arr: any[]) => arr.map((n: any) => ({
       title: n.headline, desc: n.description || '', url: n.links?.web?.href || '', img: n.images?.[0]?.url, date: n.published || n.lastModified,
     })).filter((n: News) => n.url);
     return {
-      detail,
+      detail, career, injury,
+      heightIn: typeof a.height === 'number' ? a.height : undefined,
+      weightLb: typeof a.weight === 'number' ? a.weight : undefined,
       teamNews: mapNews(tn?.articles || []),
       extra: playerExtra(id),
       lg: teamLg,

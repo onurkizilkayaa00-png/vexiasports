@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import Link from "next/link";
 import { chipHref, keyHref, nameHref } from "@/app/_lib/links";
 import ShortsRail from "@/app/_components/ShortsRail";
+import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
 import type { Short } from "@/app/_lib/sports";
 
 const CSS = String.raw`
@@ -627,6 +628,9 @@ const CSS = String.raw`
   .sp.dk .sp-narr,.sp.dk .sp-tmpad .sp-tmarr,.sp.dk .sp-tmh>button.sp-parr{background:#1c2029!important;color:#fff}
 }
 
+/* logolar koyu zeminde kaybolmasın (ör. Juventus) */
+.sp.dk img.sp-logo,.sp-header img.sp-logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
+
 `;
 
 /* =========================================================
@@ -1142,8 +1146,8 @@ const NAV_ITEMS: [string, string][] = [
 
 /* Footer linkleri */
 const FOOT_SPORTS = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
-const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Champions League", "NBA"];
-const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league"};
+const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Primeira Liga", "Eredivisie", "Champions League", "Europa League", "Conference League", "NBA"];
+const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league","Primeira Liga":"/primeira-liga","Eredivisie":"/eredivisie","Europa League":"/europa-league","Conference League":"/conference-league"};
 const FOOT_CO: [string, string][] = [["About Us", "https://thevexia.com/about"], ["Editorial Standards", "https://thevexia.com/editorial-standards"], ["Contact Us", "https://thevexia.com/contact"], ["Privacy Policy", "https://thevexia.com/privacy-policy"], ["Terms of Service", "https://thevexia.com/terms-of-service"]];
 
 const FEATURED = [
@@ -1745,6 +1749,21 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
 
   /* standings */
   const [lg, setLg] = useState("Premier League");
+  const [sOpen, setSOpen] = useState(false);
+  const [mOpen, setMOpen] = useState(false);
+  /* ziyaretçinin ülkesine göre ilk puan durumu (saat diliminden): Türkiye → Süper Lig, İspanya → LaLiga ... */
+  useEffect(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      const map: [RegExp, string][] = [[/Istanbul/, "Super Lig"], [/Madrid|Canary/, "LaLiga"], [/Rome/, "Serie A"], [/Berlin|Vienna|Zurich/, "Bundesliga"], [/Paris|Brussels/, "Ligue 1"], [/London|Dublin/, "Premier League"], [/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage|Toronto)/, "NBA"]];
+      const hit = map.find(([re]) => re.test(tz));
+      if (hit && TAB_LEAGUES.includes(hit[1])) {
+        setLg(hit[1]);
+        /* seçili sekme görünür olsun */
+        setTimeout(() => { const b = Array.from(tabsRef.current?.querySelectorAll("button") || []).find((x) => x.textContent?.includes(hit[1])); b?.scrollIntoView({ block: "nearest", inline: "center" }); }, 50);
+      }
+    } catch (e) {}
+  }, []);
 
   /* standings tab scroller */
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -1876,7 +1895,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
               <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <svg viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
                 {dark ? (
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -1885,7 +1904,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
                 )}
               </button>
             </div>
-            <div className="sp-tools sp-mi">
+            <div className="sp-tools sp-mi" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu">
               <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
             </div>
           </div>
@@ -2087,6 +2106,8 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
         </div>
       </main>
 
+      <SearchOverlay open={sOpen} onClose={() => setSOpen(false)} />
+      <MenuPanel open={mOpen} onClose={() => setMOpen(false)} groups={defaultMenu()} />
       <footer className="sp-foot">
         <div className="sp-wrap">
           <div className="sp-ft">

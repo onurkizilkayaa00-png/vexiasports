@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
-import type { Leader, LiveLeague, News, TeamExtra } from "@/app/_lib/espn";
+import type { EuroTable, Leader, LiveLeague, News, TeamExtra } from "@/app/_lib/espn";
+import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
 import { money } from "@/app/_lib/money";
 import ShortsRail from "@/app/_components/ShortsRail";
 import type { Short } from "@/app/_lib/sports";
@@ -1453,6 +1454,25 @@ const CSS = String.raw`
 .sp.dk .sq-g h4{color:#d1d5db}.sp.dk .sq-g h4 span{background:#1f232b}
 .sp.dk .sp-pl .mv{background:#15203a;color:#8fb4ff}
 
+/* ===== istatistik: 2. ve 3. sıradakiler ===== */
+.nb-rest{display:flex;flex-direction:column;gap:2px;margin-top:6px;border-top:1px dashed var(--line,#e8eaee);padding-top:6px}
+.nb-rest a{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#4b5563;min-width:0}
+.nb-rest a:hover{color:var(--red,#e5182a)}
+.nb-rest i{font-style:normal;font-weight:800;color:#9ca3af;width:10px}
+.nb-rest span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-rest b{font-weight:800;color:#111}
+.sp.dk .nb-rest a{color:#9ca3af}.sp.dk .nb-rest b{color:#e5e7eb}
+/* ===== kadro başlığı: başlık ve değer yan yana ===== */
+.sp .sq-hd{justify-content:flex-start;align-items:center;gap:18px}
+.sp .sq-hd .sp-sec{margin:0;display:flex;align-items:baseline;gap:10px}
+.sp .sq-n{font-size:13px;font-weight:600;color:#6b7280}
+.sp .sq-val{flex-direction:row;align-items:baseline;gap:10px;padding:8px 18px;border-radius:999px}
+.sp .sq-val b{font-size:24px}
+/* ===== canlı bant: az maçta kaymaz ===== */
+.sp-track.st{animation:none!important;width:auto;margin:0 auto}
+/* ===== logolar koyu zeminde kaybolmasın ===== */
+.sp.dk img.sp-logo:not(.lgd),.sp-header img.sp-logo:not(.lgd),.sp-live img.sp-logo:not(.lgd){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
+
 `;
 
 /* =========================================================
@@ -1906,8 +1926,8 @@ function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
 }
 
 const FOOT_SPORTS = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
-const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Champions League", "NBA"];
-const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league"};
+const FOOT_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Turkish Super League", "Primeira Liga", "Eredivisie", "Champions League", "Europa League", "Conference League", "NBA"];
+const FOOT_LEAGUE_HREF: Record<string, string> = {"Premier League":"/premier-league","LaLiga":"/laliga","Serie A":"/seria","Bundesliga":"/bundesliga","Ligue 1":"/ligue1","Champions League":"/championsleague","NBA":"/nba","Turkish Super League":"/turkish-super-league","Primeira Liga":"/primeira-liga","Eredivisie":"/eredivisie","Europa League":"/europa-league","Conference League":"/conference-league"};
 const FOOT_CO: [string, string][] = [["About Us", "https://thevexia.com/about"], ["Editorial Standards", "https://thevexia.com/editorial-standards"], ["Contact Us", "https://thevexia.com/contact"], ["Privacy Policy", "https://thevexia.com/privacy-policy"], ["Terms of Service", "https://thevexia.com/terms-of-service"]];
 const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap');";
 const FOOT_LOGOS = ["pl", "la", "sa", "bl", "l1", "ucl", "sl", "nba", "wnba", "nfl", "mlb", "nhl", "atp", "wta", "f1", "motogp", "mls", "ufc", "rugby", "pga"];
@@ -3495,6 +3515,10 @@ const LEAGUES: Record<string, LeagueCfg> = {
     legend: [["#0a8f3c", "1–2 · Champions League"], ["#1d6bff", "3–4 · Europa / Conference League"], ["#e5182a", "17–18 · Relegation"]] }, EMPTY_FB()),
   ne: mkFb({ id: "ne", name: "Eredivisie", zones: [2, 4, 16], allLabel: "Full Table", title: "Eredivisie · 18 Clubs",
     legend: [["#0a8f3c", "1–2 · Champions League"], ["#1d6bff", "3–4 · Europa / Conference League"], ["#e5182a", "17–18 · Relegation"]] }, EMPTY_FB()),
+  uel: mkFb({ id: "uel", name: "Europa League", zones: [8, 24, 24], allLabel: "League Phase", title: "League Phase · 36 Clubs",
+    legend: [["#0a8f3c", "Top 8 · Round of 16"], ["#1d6bff", "9–24 · Knockout Playoff"], ["#c9cdd4", "25–36 · Eliminated"]] }, EMPTY_FB()),
+  uecl: mkFb({ id: "uecl", name: "Conference League", zones: [8, 24, 24], allLabel: "League Phase", title: "League Phase · 36 Clubs",
+    legend: [["#0a8f3c", "Top 8 · Round of 16"], ["#1d6bff", "9–24 · Knockout Playoff"], ["#c9cdd4", "25–36 · Eliminated"]] }, EMPTY_FB()),
   euroleague: mkLight("euroleague", "EuroLeague", "basketball", "generic", ["efes", "rmbasket", "fenerbasket", "olympiacos", "barcabasket", "panathinaikos", "monacobasket", "partizan", "zalgiris", "baskonia"]),
   nfl: mkLight("nfl", "NFL", "arena", "generic", ["chiefs", "bills", "eagles", "cowboys", "ravens", "niners", "packers", "lions"]),
   mlb: mkLight("mlb", "MLB", "arena", "generic", ["dodgers", "yankees", "braves", "astros", "mets", "redsox"]),
@@ -3503,7 +3527,7 @@ const LEAGUES: Record<string, LeagueCfg> = {
   mls: mkLight("mls", "MLS", "football", "football", ["intermiami", "lafc", "seattle", "galaxy", "atlutd"]),
 };
 /* öncelik: ulusal ligler > Champions League'e özel takımlar > veri olmayan ligler */
-const LEAGUE_ORDER = ["sl", "pl", "la", "sa", "bl", "l1", "po", "ne", "nba", "ucl", "euroleague", "nfl", "mlb", "nhl", "wnba", "mls"];
+const LEAGUE_ORDER = ["sl", "pl", "la", "sa", "bl", "l1", "po", "ne", "nba", "ucl", "uel", "uecl", "euroleague", "nfl", "mlb", "nhl", "wnba", "mls"];
 
 /* slug → { lig, ligin içindeki anahtar }.  Real Madrid → LaLiga, Liverpool → Premier League, Celtics → NBA ... */
 type Loc = { lg: string; key: string };
@@ -3595,7 +3619,12 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
   const arena: Record<string, [string, string]> = { ...base.arena };
   games.flat().forEach((g) => { if (g.venue) arena[K(g.home)] = [g.venue, g.city || ""]; });
   /* tasarımdaki program biçimi: [saat, SOLDAKİ, SAĞDAKİ, TV] (NBA'de deplasman solda) */
-  const sched: G4[][] = [3, 4, 5, 6].map((i) => (games[i] || []).map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || ""] as G4));
+  /* program: önümüzdeki 14 günde maç olan ilk 4 gün (bugün maç yoksa hafta sonu vb.) */
+  const nextDays = (live.next || []).map((d) => ({ date: d.date, games: d.games.filter((g) => K(g.home) && K(g.away)) })).filter((d) => d.games.length);
+  const sched: G4[][] = nextDays.length
+    ? nextDays.map((d) => d.games.map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || ""] as G4))
+    : [3, 4, 5, 6].map((i) => (games[i] || []).map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || ""] as G4));
+  nextDays.forEach((d) => d.games.forEach((g) => { if (g.venue) arena[K(g.home)] = [g.venue, g.city || ""]; }));
   const liveGames: LiveItem[] = (games[3] || []).filter((g) => g.state === "in").map((g) => ({ h: K(g.home), a: K(g.away), s: `${g.hs ?? 0} - ${g.as ?? 0}`, m: g.clock || g.detail }));
   const pts: Record<string, number> = {};
   (rows || []).forEach((r) => (pts[r.k] = r.pts));
@@ -3636,6 +3665,7 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
     rec: (k: string) => (nba ? recs[k] || "" : pts[k] !== undefined ? `${pts[k]} PTS` : ""),
     hasData: true,
     idKey: byId,
+    sdays: nextDays.map((d) => d.date),
   } as LeagueCfg;
 }
 
@@ -3879,7 +3909,7 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league }: { league?: { lg: string; name: string; logo?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
+export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league, euro }: { euro?: EuroTable | null; league?: { lg: string; name: string; logo?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
   /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
   const params = useParams() as { slug?: string | string[] } | null;
   const rawSlug = Array.isArray(params?.slug) ? params!.slug[0] : params?.slug ?? "";
@@ -3911,6 +3941,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
     document.title = `${TM.n} | Vexia Sports`;
   }, [TM.n]);
 
+  const [sOpen, setSOpen] = useState(false);
+  const [mOpen, setMOpen] = useState(false);
   /* dark mode (tercih tarayicida saklanir, ana sayfayla ayni anahtar) */
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -3926,8 +3958,18 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       return !d;
     });
   /* tarih etiketleri (istemcide hesaplanır) */
+  const SDAYS = (LG as LeagueCfg & { sdays?: string[] }).sdays;
   const [days, setDays] = useState<string[]>(["Today", "Tomorrow", "", ""]);
-  useEffect(() => setDays([0, 1, 2, 3].map(dayLabel)), []);
+  useEffect(() => {
+    if (SDAYS && SDAYS.length) {
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      setDays(SDAYS.map((iso) => {
+        const d = new Date(iso + "T12:00:00");
+        const diff = Math.round((+new Date(iso + "T00:00:00") - +t0) / 86400000);
+        return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      }));
+    } else setDays([0, 1, 2, 3].map(dayLabel));
+  }, [SDAYS?.join(",")]);
   /* scores: gün şeridi (-3 ... +3) */
   const [scDay, setScDay] = useState(3);
   const [scDays, setScDays] = useState<{ p: string; h: string }[]>(() => [-3, -2, -1, 0, 1, 2, 3].map(() => ({ p: "", h: "" })));
@@ -4127,17 +4169,22 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   const leadDefs: [string, string, string][] = isNbaT
     ? [["Points", "pts", "PPG"], ["Rebounds", "reb", "RPG"], ["Assists", "ast", "APG"], ["Steals", "stl", "SPG"], ["Blocks", "blk", "BPG"], ["Field Goal %", "fg", "FG%"]]
     : [["Goals", "g", "GOALS"], ["Assists", "a", "AST"], ["Shots on Target", "sot", "SOT"], ["Appearances", "app", "APP"], ["Saves", "sv", "SAVES"], ["Yellow Cards", "yc", "YC"]];
+  /* her istatistikte 1. büyük; 2. ve 3. küçük (REST) */
+  const REST: Record<string, { name: string; href: string; v: string }[]> = {};
   const myLeaders: StatItem[] = leadDefs
     .map(([lbl, k, u]) => {
-      const top = [...XL].sort((a, b) => (Number(b.v[k]) || 0) - (Number(a.v[k]) || 0))[0];
-      return top && Number(top.v[k]) > 0 ? ([lbl, top.name, ME, top.v[k], u] as StatItem) : null;
+      const sorted = [...XL].sort((a, b) => (Number(b.v[k]) || 0) - (Number(a.v[k]) || 0)).filter((r) => Number(r.v[k]) > 0);
+      const top = sorted[0];
+      if (!top) return null;
+      REST[lbl + "|" + top.name] = sorted.slice(1, 3).map((r) => ({ name: r.name, href: `/player/${r.slug}`, v: r.v[k] }));
+      return [lbl, top.name, ME, top.v[k], u] as StatItem;
     })
     .filter(Boolean) as StatItem[];
   /* lig modu: ligin istatistik liderleri (ESPN) → istatistik kartları */
   const idKey = (LG as LeagueCfg & { idKey?: Record<string, string> }).idKey || {};
   const lgLeaders: StatItem[] = (league?.leaders || [])
     .filter((l) => idKey[l.teamId] && NT[idKey[l.teamId]])
-    .map((l) => { PSLUG[l.name] = l.slug; return [l.label, l.name, idKey[l.teamId], l.value, l.unit] as StatItem; });
+    .map((l) => { PSLUG[l.name] = l.slug; REST[l.label + "|" + l.name] = l.rest.map((r) => ({ name: r.name, href: `/player/${r.slug}`, v: r.value })); return [l.label, l.name, idKey[l.teamId], l.value, l.unit] as StatItem; });
   const myRow = (LG.rows || []).find((r) => r.k === ME);
   const myNRow = [...(LG.east || []), ...(LG.west || [])].find((r) => r[0] === ME);
   const myTiles: { l: string; v: string }[] = [
@@ -4186,6 +4233,11 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                     </div>
                   )}
                   <div className="v">{s[3]}<small>{s[4]}</small></div>
+                  {!isTeam && (REST[s[0] + "|" + s[1]] || []).length > 0 && (
+                    <div className="nb-rest">
+                      {REST[s[0] + "|" + s[1]].map((r, j) => (<a key={r.name} href={r.href}><i>{j + 2}</i><span>{r.name}</span><b>{r.v}</b></a>))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -4202,7 +4254,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       {/* HEADER – lacivert/camgöbeği/mor ışıklı menü: Champions League | VEXIA SPORTS, takımlar, ikonlar */}
       <header className="sp-header">
         <div className="sp-hb">
-          <div className="sp-mi">
+          <div className="sp-mi" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
           <a className="sp-brand" href="/" aria-label={`${TM.n} – Vexia Sports`}>
@@ -4211,7 +4263,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
           </a>
           <div className="sp-tools">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <svg viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
               {dark ? (
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -4240,20 +4292,21 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       </header>
 
       {/* TODAY'S MATCHES – sadece Champions League, bugün / yarın */}
+      {SCHED.some((d) => d.length > 0) && (
       <section className="sp-tmwrap">
         <div className="sp-wrap">
           <div className="sp-tmbox">
             <div className="sp-tmh">
               <div className="sp-tmt">
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-                {tmDay === 0 ? "Today\u2019s Matches" : "Tomorrow\u2019s Matches"}
+                {days[0] === "Today" && tmDay === 0 ? "Today\u2019s Matches" : "Upcoming Matches"}
               </div>
               <div className="sp-pills">
-                {[0, 1].map((d) => (
+                {SCHED.slice(0, 3).map((day, d) => (day.length ? (
                   <button key={d} className={d === tmDay ? "on" : ""} onClick={() => setTmDay(d)}>
-                    {d === 0 ? "Today" : "Tomorrow"}{days[d] && days[d] !== "Today" && days[d] !== "Tomorrow" ? ` - ${days[d]}` : ""}
+                    {days[d] || (d === 0 ? "Today" : "Tomorrow")}
                   </button>
-                ))}
+                ) : null))}
               </div>
             </div>
             {tmRows.length === 0 ? (
@@ -4284,6 +4337,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           </div>
         </div>
       </section>
+      )}
 
       <main className="sp-wrap">
         <div className="nb-main">
@@ -4417,7 +4471,25 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 <div className="nb-seg">
                   <button className={view === "all" ? "on" : ""} onClick={() => setView("all")}>{LG.allLabel}</button>
                   <button className={view === "feat" ? "on" : ""} onClick={() => setView("feat")}>Featured Clubs</button>
+                  {euro && <button className={view === ("euro" as typeof view) ? "on" : ""} onClick={() => setView("euro" as typeof view)}>{euro.name}</button>}
                 </div>
+                {euro && view === ("euro" as typeof view) ? (
+                  <div className="nb-scroll">
+                    <div className="nb-tbl">
+                      <div className="nb-tr h"><span /><span>{euro.name} · League Phase</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
+                      {euro.rows.map((r) => (
+                        <div key={r.id} style={r.name === TM.n || r.slug === slug ? ({ "--me": TM.c } as CSSProperties) : undefined} className={(r.name === TM.n || r.slug === slug ? "me " : "") + "nb-tr " + (r.pos <= 8 ? "z1" : r.pos <= 24 ? "z2" : "")}>
+                          <span>{r.pos}</span>
+                          <div className="tm"><img className="sp-logo" src={r.logo} alt="" width={26} height={26} style={{ width: 26, height: 26 }} /><a href={`/team/${r.slug}`}>{r.name}</a></div>
+                          <span>{r.mp}</span><span>{r.w}</span><span>{r.d}</span><span>{r.l}</span>
+                          <span className={r.gd > 0 ? "w" : r.gd < 0 ? "l" : ""}>{r.gd > 0 ? "+" : ""}{r.gd}</span>
+                          <b>{r.pts}</b>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="nb-lgd"><span><i style={{ background: "#0a8f3c" }} />Top 8 · Round of 16</span><span><i style={{ background: "#1d6bff" }} />9–24 · Knockout play-off</span></div>
+                  </div>
+                ) : (<>
                 <div className="nb-scroll">
                   <div className="nb-tbl">
                     <div className="nb-tr h"><span /><span>{view === "all" ? LG.title : "Featured Clubs"}</span><span>MP</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
@@ -4441,6 +4513,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 <div className="nb-lgd">
                   {(LG.legend || []).map((x) => (<span key={x[1]}><i style={{ background: x[0] }} />{x[1]}</span>))}
                 </div>
+                </>)}
               </>
             )}
             {LG.hasData && tab === "STANDINGS" && LG.table === "nba" && (() => {
@@ -4528,7 +4601,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
               <>
                 {SCHED.map((day, di) => (
                   <div key={di} className="nb-sd">
-                    <div className="nb-day">{days[di] || (di === 0 ? "Today" : di === 1 ? "Tomorrow" : "Upcoming")}{di < 2 && <small>{di === 0 ? "Today" : "Tomorrow"}</small>}</div>
+                    <div className="nb-day">{days[di] || (di === 0 ? "Today" : di === 1 ? "Tomorrow" : "Upcoming")}</div>
                     {day.length === 0 ? (
                       <div className="nb-empty">No games scheduled.</div>
                     ) : (
@@ -4640,7 +4713,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           <>
             <div className="sp-divider" />
             <div className="sq-hd">
-              <h2 className="sp-sec">{TM.n} Squad</h2>
+              <h2 className="sp-sec">{TM.n} Squad<span className="sq-n">{extra.roster.length} players</span></h2>
               {(extra.teamValue || extra.payroll) ? (
                 <div className="sq-val">
                   <small>{extra.teamValue ? "Squad market value" : "Team payroll"}</small>
@@ -4715,13 +4788,15 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
         </div>
       </footer>
 
+      <SearchOverlay open={sOpen} onClose={() => setSOpen(false)} />
+      <MenuPanel open={mOpen} onClose={() => setMOpen(false)} groups={defaultMenu([{ title: LG.name + " Teams", items: LG.navKeys.map((k) => ({ name: NT[k].n, href: teamLink(k), on: k === ME })) }])} />
       {/* CANLI SKOR BANDI – canlı Champions League maçı yoksa hiç görünmez */}
       {live && (
         <div className="sp-live">
           <div className="lb">LIVE · {LG.liveName}</div>
           <div className="sp-mq">
-            <div className="sp-track">
-              {[...LIVE, ...LIVE].map((m, i) => (
+            <div className={"sp-track" + (LIVE.length <= 4 ? " st" : "")}>
+              {(LIVE.length <= 4 ? LIVE : [...LIVE, ...LIVE]).map((m, i) => (
                 <div key={i} className="sp-lm">
                   <Logo item={NT[m.h]} size={22} />{NT[m.h].n}
                   <b>{m.s}</b>

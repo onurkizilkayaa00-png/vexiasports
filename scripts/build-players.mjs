@@ -111,8 +111,9 @@ await pool(miss2, 4, async (p) => {
 });
 let photos = 0;
 for (const p of players) {
+  // Öncelik: veri setindeki kulüp portresi (oyuncu güncel takımının formasıyla); yoksa Wikipedia
   const u = w1.get(p.name) || w2.get(`${p.name} (footballer)`) || w3.get(p.id);
-  if (u) { P[p.id][1] = u.replace(/\?utm_[^#]*$/, ''); }
+  if (u && !P[p.id][1]) { P[p.id][1] = u.replace(/\?utm_[^#]*$/, ''); }
   if (P[p.id][1]) photos++;
 }
 console.log('photos', photos, '/', players.length, 'wiki', w1.size + w2.size + w3.size);

@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import SportsFooter from '@/app/_components/SportsFooter';
 import SportsHeader from '@/app/_components/SportsHeader';
+import Units from '@/app/_components/Units';
+import { THEME_BOOT } from '@/app/_lib/theme';
 import { ESPN_LEAGUES, getPlayer, getTeamExtra, money, playerIdOf, playersUpdated, slugOf, type News } from '@/app/_lib/espn';
 import { BRANCHES } from '@/app/_lib/sports';
 
@@ -73,8 +75,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
       ['Date of birth / Age', p.birth ? `${fmtDate(p.birth)}${p.age ? ` (${p.age})` : ''}` : p.age ? `${p.age}` : null],
       ['Place of birth', x?.birthCity || p.birthPlace || null],
       ['Citizenship', p.nat ? <>{p.flag && <img className="fl" src={p.flag} alt="" />}{p.nat}</> : null],
-      ['Height', p.height],
-      ['Weight', p.weight],
+      ['Height', d.heightIn ? <Units kind="h" inches={d.heightIn} /> : p.height],
+      ['Weight', d.weightLb ? <Units kind="w" lbs={d.weightLb} /> : p.weight],
       ['Position', x?.subPos || p.pos],
       ['Foot', x?.foot ? x.foot[0].toUpperCase() + x.foot.slice(1) : null],
       ['Shirt number', p.jersey ? `#${p.jersey}` : null],
@@ -84,7 +86,12 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     ] as [string, React.ReactNode][]
   ).filter(([, v]) => v !== null && v !== undefined && v !== '');
 
-  const news: News[] = [...d.news, ...d.teamNews.filter((n) => !d.news.some((m) => m.url === n.url))].slice(0, 16);
+  const news: News[] = [...d.news, ...d.teamNews.filter((n) => !d.news.some((m) => m.url === n.url))].slice(0, 22);
+  /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
+  const blocks: News[][] = [];
+  for (let i = 0; i + 5 <= news.length && blocks.length < 2; i += 5) blocks.push(news.slice(i, i + 5));
+  const filler = news.slice(blocks.length * 5, blocks.length * 5 + 2);
+  const nCats = d.detail.length + (d.injury || !isNba ? 1 : 0);
   const ld = {
     '@context': 'https://schema.org', '@type': 'Person', name: p.name,
     ...(p.photo ? { image: p.photo } : {}), ...(p.nat ? { nationality: p.nat } : {}),
@@ -93,7 +100,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   };
 
   return (
-    <div className="pp">
+    <div className="pp" data-vx-root>
+      <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       <style>{CSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <SportsHeader
@@ -171,25 +179,84 @@ export default async function PlayerPage({ params, searchParams }: Props) {
           )}
         </section>
 
-        {/* AYRINTILI İSTATİSTİKLER */}
-        {d.detail.length > 0 && (
+        {/* KARİYER: önceki sezonlar ve takımlar + toplam */}
+        {d.career && d.career.rows.length > 0 && (
+          <section className="sec">
+            <h2>Career Statistics</h2>
+            <div className="tbl">
+              <table>
+                <thead><tr><th>Season</th><th className="l">Competition</th><th className="l">Team</th>{d.career.labels.map((l, i) => <th key={i} title={d.career!.names[i]}>{l}</th>)}</tr></thead>
+                <tbody>
+                  {d.career.rows.map((r, i) => (<tr key={i}><td>{r.season}</td><td className="l">{r.comp}</td><td className="l">{r.team}</td>{r.v.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
+                  <tr className="tot"><td>Total</td><td className="l">All competitions</td><td className="l" />{d.career.total.map((v, j) => <td key={j}>{v}</td>)}</tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* AYRINTILI İSTATİSTİKLER + SAKATLIK: sağda boşluk kalmaz */}
+        {(d.detail.length > 0 || d.injury) && (
           <section className="sec">
             <h2>Detailed Statistics</h2>
             <div className="dg">
+              {d.injury ? (
+                <div className="dc inj on">
+                  <h3>Injury Report</h3>
+                  <div className="st"><span>{d.injury.status}</span>{d.injury.date && <small>Updated {fmtDate(d.injury.date)}</small>}</div>
+                  <p>{d.injury.short}</p>
+                  {d.injury.long && <p className="lg">{d.injury.long}</p>}
+                </div>
+              ) : !isNba ? (
+                <div className="dc inj">
+                  <h3>Fitness</h3>
+                  <div className="st ok"><span>No reported injury</span></div>
+                  <p>No current injury has been reported for {p.name}.</p>
+                </div>
+              ) : null}
               {d.detail.map((c) => (
                 <div key={c.cat} className="dc">
                   <h3>{c.cat}</h3>
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
+              {Array.from({ length: (3 - (nCats % 3)) % 3 }).map((_, i) => filler[i] && (
+                <a key={filler[i].url} className="dc fill" href={filler[i].url} target="_blank" rel="noopener nofollow">
+                  <span className="im">{filler[i].img ? <img src={filler[i].img} alt="" loading="lazy" /> : null}</span>
+                  <small>{ago(filler[i].date)}</small>
+                  <b>{filler[i].title}</b>
+                </a>
+              ))}
             </div>
           </section>
         )}
 
-        {/* HABERLER */}
-        {news.length > 0 && (
+        {/* HABERLER: 5'li bloklar */}
+        {blocks.length > 0 ? (
           <section className="sec">
             <h2>Latest News{d.team ? ` · ${p.name} & ${d.team.name}` : ''}</h2>
+            {blocks.map((bk, i) => (
+              <div key={i} className={'blk' + (i % 2 ? ' rev' : '')}>
+                <a className="bg" href={bk[0].url} target="_blank" rel="noopener nofollow">
+                  <span className="im">{bk[0].img ? <img src={bk[0].img} alt="" loading="lazy" /> : <i>{d.team?.name || p.name}</i>}</span>
+                  <small>{ago(bk[0].date)}</small>
+                  <b>{bk[0].title}</b>
+                </a>
+                <div className="sm">
+                  {bk.slice(1).map((n) => (
+                    <a key={n.url} href={n.url} target="_blank" rel="noopener nofollow">
+                      <span className="im">{n.img ? <img src={n.img} alt="" loading="lazy" /> : <i>{d.team?.name || p.name}</i>}</span>
+                      <small>{ago(n.date)}</small>
+                      <b>{n.title}</b>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : news.length > 0 ? (
+          <section className="sec">
+            <h2>Latest News</h2>
             <div className="news">
               {news.map((n) => (
                 <a key={n.url} href={n.url} target="_blank" rel="noopener nofollow">
@@ -200,7 +267,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               ))}
             </div>
           </section>
-        )}
+        ) : null}
       </main>
       <SportsFooter />
     </div>
@@ -254,7 +321,32 @@ const CSS = `
 .pp th:first-child,.pp td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:700}
 .pp th:first-child{background:#f8f9fb}
 .pp .empty{padding:22px;border:1px dashed #d1d5db;border-radius:14px;color:var(--muted);font-size:14px;background:#fff}
-.pp .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.pp .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pp .dc.inj .st{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pp .dc.inj .st span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:#fee2e2;color:#b91c1c}
+.pp .dc.inj .st.ok span{background:#dcfce7;color:#15803d}
+.pp .dc.inj .st small{font-size:11px;color:var(--muted)}
+.pp .dc.inj p{font-size:13.5px;line-height:1.5;margin:0 0 8px}
+.pp .dc.inj p.lg{color:#4b5563;font-size:13px}
+.pp .dc.fill{display:flex;flex-direction:column;gap:6px;padding:12px}
+.pp .dc.fill .im{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#e5e7eb}
+.pp .dc.fill .im img{width:100%;height:100%;object-fit:cover}
+.pp .dc.fill small{font-size:11px;color:var(--muted)}
+.pp .dc.fill b{font-size:15px;line-height:1.3}
+.pp td.l,.pp th.l{text-align:left}
+.pp tr.tot td{font-weight:800;background:#f8f9fb;border-top:2px solid #d1d5db}
+.pp .blk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:20px}
+.pp .blk.rev .bg{order:2}
+.pp .blk a{display:flex;flex-direction:column;gap:6px}
+.pp .blk .im{position:relative;display:block;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1f2937,#08090c)}
+.pp .blk .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pp .blk a:hover .im img{transform:scale(1.03)}
+.pp .blk .im i{position:absolute;left:12px;bottom:10px;color:#fff;font-style:normal;font-weight:800}
+.pp .blk small{font-size:11px;color:var(--muted);margin-top:4px}
+.pp .blk b{font-size:15px;line-height:1.3}
+.pp .blk a:hover b{text-decoration:underline}
+.pp .blk .bg b{font-family:var(--font-sport),Inter,sans-serif;font-size:clamp(20px,2vw,28px);font-weight:600;line-height:1.2}
+.pp .blk .sm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
 .pp .dc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .pp .dc h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin:0 0 10px}
 .pp .di div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-top:1px solid #f1f2f4}
@@ -270,6 +362,13 @@ const CSS = `
 .pp .news small{font-size:11px;color:var(--muted);margin-top:4px}
 .pp .news b{font-size:15px;line-height:1.3}
 .pp .news a:hover b{text-decoration:underline}
-@media(max-width:1000px){.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
+@media(max-width:1000px){.pp .dg{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .blk{grid-template-columns:1fr}.pp .blk.rev .bg{order:0}.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.pp .dg{grid-template-columns:1fr}.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
+.pp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
+.pp.dk .pc,.pp.dk .tbl,.pp.dk .dc,.pp.dk .blk,.pp.dk .club,.pp.dk .empty{background:#14161b;border-color:#262a33}
+.pp.dk th,.pp.dk th:first-child,.pp.dk tr.tot td{background:#1a1d24}
+.pp.dk td:first-child{background:#14161b}
+.pp.dk .bd{background:#1a1d24;border-color:#262a33}
+.pp.dk .di div{border-color:#262a33}.pp.dk .di span{color:#9ca3af}
+.pp.dk .club b{color:#8fb4ff}
 `;
