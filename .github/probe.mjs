@@ -1,16 +1,8 @@
-const j=async(u)=>{try{const r=await fetch(u);return [r.status,await r.json()]}catch(e){return [0,null]}};
-const S='https://site.api.espn.com/apis/site/v2/sports', V2='https://site.api.espn.com/apis/v2/sports', C='https://sports.core.api.espn.com/v2/sports';
-{ const [s,d]=await j(`${S}/tennis/atp/rankings`); const r=d.rankings?.[0]; console.log('atp keys',Object.keys(r||{}).join(','), r?.name); console.log(JSON.stringify(r?.ranks?.slice(0,2)).slice(0,900)); }
-{ const [s,d]=await j(`${C}/mma/leagues/ufc/rankings/heavyweight`); console.log('ufc div',s,Object.keys(d||{}).join(','),JSON.stringify(d).slice(0,900)); }
-{ const [s,d]=await j(`${C}/mma/leagues/ufc/rankings/pound-for-pound`); console.log('p4p',s,JSON.stringify(d?.ranks?.slice(0,2)).slice(0,600)); }
-{ const [s,d]=await j(`${V2}/racing/nascar-premier/standings`); console.log('nascar',s,(d?.children||[]).map(c=>c.name+':'+c.standings?.entries?.length), d?.standings?.entries?.length); }
-{ const [s,d]=await j(`${S}/basketball/nba/teams`); const t=d.sports[0].leagues[0].teams.find(x=>x.team.abbreviation==='BKN').team; console.log('nba logos',JSON.stringify(t.logos.map(l=>[l.rel.join('/'),l.href]))); }
-for (const p of ['football/nfl','basketball/wnba','baseball/mlb','hockey/nhl','racing/f1','tennis/atp','golf/pga','mma/ufc','soccer/eng.1','soccer/por.1','soccer/ned.1','soccer/uefa.europa','soccer/usa.1','rugby/180659','rugby-league/3','basketball/mens-college-basketball','football/college-football','soccer/uefa.champions']) { const [s,d]=await j(`${S}/${p}/scoreboard`); const L=d?.leagues?.[0]; console.log('LOGO',p,L?.abbreviation,L?.name,L?.logos?.[0]?.href,(L?.logos||[]).find(l=>l.rel?.includes('dark'))?.href); }
-{ const [s,d]=await j(`${V2}/football/nfl/standings`); const e=d.children[0].standings.entries[0]; console.log('nfl stats',e.stats.map(x=>x.name+'='+x.displayValue).join(' ')); }
-{ const [s,d]=await j(`${V2}/hockey/nhl/standings`); const e=d.children[0].standings.entries[0]; console.log('nhl stats',e.stats.map(x=>x.name+'='+x.displayValue).join(' ')); }
-{ const [s,d]=await j(`${V2}/baseball/mlb/standings`); const e=d.children[0].standings.entries[0]; console.log('mlb stats',e.stats.map(x=>x.name+'='+x.displayValue).join(' ')); }
-{ const [s,d]=await j(`${V2}/rugby/180659/standings`); const e=d.children[0].standings.entries[0]; console.log('rugby stats',e.team?.displayName,e.stats.map(x=>x.name+'='+x.displayValue).join(' ')); }
-{ const [s,d]=await j(`${V2}/racing/f1/standings`); const e=d.children[1].standings.entries[0]; console.log('constructor',JSON.stringify(e).slice(0,500)); }
-{ const [s,d]=await j(`${S}/football/college-football/rankings`); const r=d.rankings?.[0]; console.log('cfb rank',r?.name,JSON.stringify(r?.ranks?.[0]).slice(0,500)); }
-const UA='VexiaSportsBot/1.0 (https://thevexia.com; contact@thevexia.com)';
-{ const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=300&redirects=1&titles='+encodeURIComponent('Kylian Mbappé|Arda Güler|Victor Osimhen|Barış Alper Yılmaz|Gabriel Sara|Kai Havertz'),{headers:{'user-agent':UA}}); const d=await r.json(); console.log('wiki',r.status, JSON.stringify(Object.values(d?.query?.pages||{}).map(p=>[p.title,p.thumbnail?.source?.slice(0,100)]))); }
+const S = await import('./lib/sports.ts');
+const show = (t) => { if (!t) return console.log('   NULL'); console.log(`   [${t.title}] groups: ${t.groups.map(g=>g.name+'('+g.rows.length+')').join(', ')}`); const g=t.groups[0]; console.log('   cols', g.cols.join(' '), '|', g.rows.slice(0,3).map(r=>`${r.pos}. ${r.name} ${r.vals.join(' ')} ${r.href||''} ${r.logo?'L':''}`).join(' ; ')); };
+const want = { football: ['premier-league','super-lig','primeira-liga','champions-league','mls'], 'american-football':['nfl','college-football'], basketball:['nba','wnba','ncaa'], baseball:['mlb'], hockey:['nhl'], tennis:['atp','wta'], 'motor-racing':['formula-1','nascar','indycar'], golf:['pga-tour'], mma:['ufc'], rugby:['six-nations','premiership','nrl'] };
+for (const [b, cs] of Object.entries(want)) { const B = S.branchBySlug(b); for (const c of cs) { const C = S.compOf(B, c); console.log(b, c); show(await S.tableFor(C)); } }
+console.log('logo', await S.leagueLogo('soccer/tur.1'), await S.leagueLogo('racing/f1'));
+const B = S.branchBySlug('american-football'); const C = S.compOf(B,'super-bowl'); const n = await S.compNews(B, C); console.log('super bowl news', n.length, n.slice(0,2).map(x=>x.title));
+const sh = await S.pageShorts('pl'); console.log('pl shorts', sh.length, sh.slice(0,3).map(x=>x.title.slice(0,40)));
+const sc = await S.branchScores(S.branchBySlug('football')); console.log('football scores', sc.length);
