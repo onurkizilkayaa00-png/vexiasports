@@ -5,7 +5,31 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Table } from '@/app/_lib/sports';
 
-export default function StandingsBox({ tables, title = 'Standings' }: { tables: Table[]; title?: string }) {
+/* seçili ligin istatistik liderleri (veri yoksa kutu hiç görünmez) */
+function LeaderBox({ t }: { t: Table }) {
+  const [gi, setGi] = useState(0);
+  const g = t.groups[Math.min(gi, t.groups.length - 1)];
+  return (
+    <div className="sbx" style={{ marginTop: 18 }}>
+      <h3>Stats Leaders · {t.title}</h3>
+      <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{x.name}</button>)}</div>
+      <table>
+        <thead><tr><th>#</th><th className="n">Player</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
+        <tbody>
+          {g.rows.map((r, i) => (
+            <tr key={i}>
+              <td className="p">{r.pos}</td>
+              <td className="n"><span className="nw">{r.logo ? <img src={r.logo} alt="" loading="lazy" /> : <span className="nl" />}{r.href ? <a href={r.href}>{r.name}</a> : <span>{r.name}</span>}</span></td>
+              {r.vals.map((v, j) => <td key={j} className="b">{v}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function StandingsBox({ tables, title = 'Standings', leaders = [] }: { tables: Table[]; title?: string; leaders?: Table[] }) {
   const [ti, setTi] = useState(0);
   const [gi, setGi] = useState(0);
   const tbRef = useRef<HTMLDivElement>(null);
@@ -32,7 +56,9 @@ export default function StandingsBox({ tables, title = 'Standings' }: { tables: 
     const n = Math.max(0, Math.min(tables.length - 1, ti + d));
     pick(n);
   };
+  const lead = leaders.find((l) => l.key === t.key);
   return (
+    <>
     <div className="sbx">
       <style>{CSS}</style>
       <h3>{title}</h3>
@@ -69,6 +95,8 @@ export default function StandingsBox({ tables, title = 'Standings' }: { tables: 
       </table>
       </div>
     </div>
+    {lead && <LeaderBox key={lead.key} t={lead} />}
+    </>
   );
 }
 

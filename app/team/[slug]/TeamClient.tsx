@@ -1436,7 +1436,13 @@ const CSS = String.raw`
 .sp .nb-fill .nb-news{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .sp .nb-fill .nb-nc .im{aspect-ratio:16/10!important}
 .sp .nb-fill .nb-nc h4{font-size:15px;line-height:1.3}
-.sp .nb-main{grid-template-rows:auto auto auto!important;align-items:start}
+.sp .nb-main{grid-template-rows:auto auto 1fr!important;align-items:start}
+.sp .nb-main>.nb-fill{align-self:start}
+.sp .nb-port .sp-sh{position:relative;overflow:hidden;display:block}
+.sp .nb-port .sp-sh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d 0%,#0000 60%)}
+.sp .nb-port .sp-sh .cap{z-index:2}
+.sp .nb-port .sp-sh h4{color:#fff;font-size:16px}
+.sp .nb-port .sp-sh small{color:#fff}
 @media(max-width:700px){.sp .nb-fill .nb-news{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* ===== kadro ===== */
 .sq-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
@@ -3588,6 +3594,8 @@ const hhmm = (iso: string) => {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
+/* ESPN yayıncı vermezse ligin yayın kuruluşu */
+const TV_DEFAULT: Record<string, string> = { sl: "beIN SPORTS" };
 function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
   const nba = base.table === "nba";
   const NT: Record<string, ClTeam> = {};
@@ -3622,8 +3630,8 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
   /* program: önümüzdeki 14 günde maç olan ilk 4 gün (bugün maç yoksa hafta sonu vb.) */
   const nextDays = (live.next || []).map((d) => ({ date: d.date, games: d.games.filter((g) => K(g.home) && K(g.away)) })).filter((d) => d.games.length);
   const sched: G4[][] = nextDays.length
-    ? nextDays.map((d) => d.games.map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || ""] as G4))
-    : [3, 4, 5, 6].map((i) => (games[i] || []).map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || ""] as G4));
+    ? nextDays.map((d) => d.games.map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || TV_DEFAULT[live.lg] || "TBA"] as G4))
+    : [3, 4, 5, 6].map((i) => (games[i] || []).map((g) => [hhmm(g.date), nba ? K(g.away) : K(g.home), nba ? K(g.home) : K(g.away), g.tv || TV_DEFAULT[live.lg] || "TBA"] as G4));
   nextDays.forEach((d) => d.games.forEach((g) => { if (g.venue) arena[K(g.home)] = [g.venue, g.city || ""]; }));
   const liveGames: LiveItem[] = (games[3] || []).filter((g) => g.state === "in").map((g) => ({ h: K(g.home), a: K(g.away), s: `${g.hs ?? 0} - ${g.as ?? 0}`, m: g.clock || g.detail }));
   const pts: Record<string, number> = {};
@@ -4141,13 +4149,23 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   /* Boşluk çözümü: sağ panelin yüksekliği ölçülür. Kalan alan, "normal haber satırları + dikey görsel şeridi"
      kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
   /* Sol alan: manşetin altında 2 sıra x 3 sütun = 6 yatay haber kutusu (Football ana sayfasındaki gibi) */
+  /* manşet altında 6'lı kutu sabit; sağ panel daha uzunsa kalan boşluğa 2 dikey haber kutusu */
   const fitNews = () => {
-    setNewsFit((o) => (o.rows === 2 && o.cols === 3 && o.h === null && !o.big ? o : { rows: 2, cols: 3, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
+    const p = panelRef.current, n = newsRef.current;
+    let ph = 0;
+    if (p && n && window.innerWidth > 1100) {
+      const grid = n.querySelector(".nb-news") as HTMLElement | null;
+      const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
+      const left = avail - (grid ? grid.getBoundingClientRect().height : 0) - 16;
+      if (left >= 260) ph = Math.round(Math.min(left, 520));
+    }
+    setNewsFit((o) => (o.rows === 2 && o.cols === 3 && o.h === null && !o.big && o.pH === ph ? o : { rows: 2, cols: 3, h: null, pH: ph, pCols: 2, big: false, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
     fitNews();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitNews) : null;
     if (ro && panelRef.current) ro.observe(panelRef.current);
+    if (ro && newsRef.current) ro.observe(newsRef.current);
     window.addEventListener("resize", fitNews);
     const t = setTimeout(fitNews, 500);
     return () => {
@@ -4320,7 +4338,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 </div>
                 <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
                   {tmRows.map((m, i) => (
-                    <a key={tmDay + "-" + i} className="sp-tmcard" href="#">
+                    <a key={tmDay + "-" + i} className="sp-tmcard" href={teamLink(m[1])}>
                       <div className="side"><Logo item={NT[m[1]]} size={34} /><span>{NT[m[1]].n}</span></div>
                       <div className="time"><span className="tv" title={m[3]}>{TV_ICON}<span>{m[3]}</span></span><b>{m[0]}</b></div>
                       <div className="side"><Logo item={NT[m[2]]} size={34} /><span>{NT[m[2]].n}</span></div>
@@ -4440,7 +4458,13 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             })()}
             {newsFit.pH > 0 && (
               <div className="nb-port" style={{ height: newsFit.pH, gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
-                {C.port.slice(0, newsFit.pCols).map((n, i) => (
+                {real && (RG.length > 6 ? RG.slice(6, 8) : RN.slice(0, 2)).map((n) => (
+                  <a key={"p" + n.url} className="sp-sh" href={n.url} target="_blank" rel="noopener nofollow">
+                    {n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}
+                    <div className="cap"><small>{TM.n}</small><h4>{n.title}</h4></div>
+                  </a>
+                ))}
+                {!real && C.port.slice(0, newsFit.pCols).map((n, i) => (
                   <a key={i} className="sp-sh" href="#">
                     {pic(ptImgs, i, C.pt, i + 7)}
                     <span className="dur">{n[2]}</span>

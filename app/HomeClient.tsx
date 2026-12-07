@@ -1188,7 +1188,7 @@ const STANDINGS: Record<string, Stand> = {
   "ATP Rankings": { key: "atp", label: "Player", cols: ["Pts"], w: [56], bold: 0, rows: [["alcaraz", 11340], ["sinner", 10980], ["djokovic", 8760], ["zverev", 7155], ["medvedev", 6020]] },
   "WTA Rankings": { key: "wta", label: "Player", cols: ["Pts"], w: [56], bold: 0, rows: [["swiatek", 9820], ["sabalenka", 9540], ["gauff", 7210], ["rybakina", 6180], ["pegula", 5890]] },
 };
-const TAB_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "Super Lig", "NBA", "WNBA", "EuroLeague", "NFL", "MLB", "NHL", "MLS", "Formula 1", "MotoGP", "ATP Rankings", "WTA Rankings"];
+const TAB_LEAGUES = ["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Super Lig", "Champions League", "NBA", "WNBA", "EuroLeague", "NFL", "MLB", "NHL", "MLS", "Formula 1", "MotoGP", "ATP Rankings", "WTA Rankings"];
 
 const SHORTS = [
   { cat: "LEGENDS", title: "Legends' Unforgettable Moments That Changed Their Sports Forever", desc: "Relive the moments that made history.", dur: "0:45", kind: "arena" as Kind, src: "https://res.cloudinary.com/se9fzrfa/image/upload/f_auto,q_auto/images_2", seed: 0 },
@@ -1749,6 +1749,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
 
   /* standings */
   const [lg, setLg] = useState("Premier League");
+  const [tabOrder, setTabOrder] = useState<string[]>(TAB_LEAGUES);
   const [sOpen, setSOpen] = useState(false);
   const [mOpen, setMOpen] = useState(false);
   /* ziyaretçinin ülkesine göre ilk puan durumu (saat diliminden): Türkiye → Süper Lig, İspanya → LaLiga ... */
@@ -1758,9 +1759,9 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
       const map: [RegExp, string][] = [[/Istanbul/, "Super Lig"], [/Madrid|Canary/, "LaLiga"], [/Rome/, "Serie A"], [/Berlin|Vienna|Zurich/, "Bundesliga"], [/Paris|Brussels/, "Ligue 1"], [/London|Dublin/, "Premier League"], [/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage|Toronto)/, "NBA"]];
       const hit = map.find(([re]) => re.test(tz));
       if (hit && TAB_LEAGUES.includes(hit[1])) {
+        /* ülkenin ligi en başa, seçili gelir */
+        setTabOrder([hit[1], ...TAB_LEAGUES.filter((x) => x !== hit[1])]);
         setLg(hit[1]);
-        /* seçili sekme görünür olsun */
-        setTimeout(() => { const b = Array.from(tabsRef.current?.querySelectorAll("button") || []).find((x) => x.textContent?.includes(hit[1])); b?.scrollIntoView({ block: "nearest", inline: "center" }); }, 50);
       }
     } catch (e) {}
   }, []);
@@ -2056,7 +2057,7 @@ export default function SportsPage({ liveShorts }: { liveShorts?: Short[] }) {
                 <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
               </button>
               <div className="sp-tabs" ref={tabsRef} onScroll={syncTabs}>
-                {TAB_LEAGUES.map((n) => (
+                {tabOrder.map((n) => (
                   <button key={n} className={n === lg ? "on" : ""} onClick={() => setLg(n)}>
                     <Logo item={L[STANDINGS[n].key]} size={18} />
                     {n}

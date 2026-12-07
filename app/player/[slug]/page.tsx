@@ -90,8 +90,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
   const blocks: News[][] = [];
   for (let i = 0; i + 5 <= news.length && blocks.length < 2; i += 5) blocks.push(news.slice(i, i + 5));
-  const filler = news.slice(blocks.length * 5, blocks.length * 5 + 2);
-  const nCats = d.detail.length + (d.injury || !isNba ? 1 : 0);
+
   const ld = {
     '@context': 'https://schema.org', '@type': 'Person', name: p.name,
     ...(p.photo ? { image: p.photo } : {}), ...(p.nat ? { nationality: p.nat } : {}),
@@ -171,7 +170,15 @@ export default async function PlayerPage({ params, searchParams }: Props) {
             <div className="tbl">
               <table>
                 <thead><tr><th>{isNba ? 'Season' : 'Competition'}</th>{d.stats.labels.map((l, i) => <th key={i} title={d.stats!.names[i]}>{l}</th>)}</tr></thead>
-                <tbody>{d.stats.rows.map((r, i) => (<tr key={i}><td>{r.label}</td>{r.values.map((v, j) => <td key={j}>{v}</td>)}</tr>))}</tbody>
+                <tbody>
+                  {d.stats.rows.map((r, i) => (<tr key={i}><td>{r.label}</td>{r.values.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
+                  {!isNba && d.stats.rows.length > 1 && (
+                    <tr className="tot"><td>Total · all competitions</td>{d.stats.labels.map((_, j) => {
+                      const col = d.stats!.rows.map((r) => r.values[j]);
+                      return <td key={j}>{col.every((x) => /^-?\d+$/.test(String(x))) ? col.reduce((n, x) => n + Number(x), 0) : ''}</td>;
+                    })}</tr>
+                  )}
+                </tbody>
               </table>
             </div>
           ) : (
@@ -183,12 +190,13 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         {d.career && d.career.rows.length > 0 && (
           <section className="sec">
             <h2>Career Statistics</h2>
+            <p className="note">{isNba ? 'Season averages per season.' : 'Each season adds up league, cup and European matches for that club.'}</p>
             <div className="tbl">
               <table>
-                <thead><tr><th>Season</th><th className="l">Competition</th><th className="l">Team</th>{d.career.labels.map((l, i) => <th key={i} title={d.career!.names[i]}>{l}</th>)}</tr></thead>
+                <thead><tr><th>Season</th><th className="l">Team</th>{d.career.labels.map((l, i) => <th key={i} title={d.career!.names[i]}>{l}</th>)}</tr></thead>
                 <tbody>
-                  {d.career.rows.map((r, i) => (<tr key={i}><td>{r.season}</td><td className="l">{r.comp}</td><td className="l">{r.team}</td>{r.v.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
-                  <tr className="tot"><td>Total</td><td className="l">All competitions</td><td className="l" />{d.career.total.map((v, j) => <td key={j}>{v}</td>)}</tr>
+                  {d.career.rows.map((r, i) => (<tr key={i}><td>{r.season}</td><td className="l">{r.team}</td>{r.v.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
+                  <tr className="tot"><td>Career</td><td className="l">{isNba ? 'Regular season' : 'All clubs · all competitions'}</td>{d.career.total.map((v, j) => <td key={j}>{v}</td>)}</tr>
                 </tbody>
               </table>
             </div>
@@ -207,25 +215,12 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <p>{d.injury.short}</p>
                   {d.injury.long && <p className="lg">{d.injury.long}</p>}
                 </div>
-              ) : !isNba ? (
-                <div className="dc inj">
-                  <h3>Fitness</h3>
-                  <div className="st ok"><span>No reported injury</span></div>
-                  <p>No current injury has been reported for {p.name}.</p>
-                </div>
               ) : null}
               {d.detail.map((c) => (
                 <div key={c.cat} className="dc">
                   <h3>{c.cat}</h3>
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
-              ))}
-              {Array.from({ length: (3 - (nCats % 3)) % 3 }).map((_, i) => filler[i] && (
-                <a key={filler[i].url} className="dc fill" href={filler[i].url} target="_blank" rel="noopener nofollow">
-                  <span className="im">{filler[i].img ? <img src={filler[i].img} alt="" loading="lazy" /> : null}</span>
-                  <small>{ago(filler[i].date)}</small>
-                  <b>{filler[i].title}</b>
-                </a>
               ))}
             </div>
           </section>
@@ -321,7 +316,8 @@ const CSS = `
 .pp th:first-child,.pp td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:700}
 .pp th:first-child{background:#f8f9fb}
 .pp .empty{padding:22px;border:1px dashed #d1d5db;border-radius:14px;color:var(--muted);font-size:14px;background:#fff}
-.pp .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pp .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:stretch}
+.pp .note{margin:-8px 0 12px;font-size:12.5px;color:var(--muted)}
 .pp .dc.inj .st{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .pp .dc.inj .st span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:#fee2e2;color:#b91c1c}
 .pp .dc.inj .st.ok span{background:#dcfce7;color:#15803d}

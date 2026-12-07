@@ -5,6 +5,7 @@ import SportsHeader, { type MenuGroup, type NavItem } from '@/app/_components/Sp
 import SportsFooter from '@/app/_components/SportsFooter';
 import ShortsRail from '@/app/_components/ShortsRail';
 import StandingsBox from '@/app/_components/StandingsBox';
+import AutoFill from '@/app/_components/AutoFill';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, scoresFor, tableFor,
@@ -58,7 +59,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
     Promise.all(tableComps.slice(0, 12).map(tableFor)),
     c ? leagueLogo(c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined)) : Promise.resolve(undefined),
     Promise.all(comps.map((x) => leagueLogo(x.espn))),
-    Promise.all(tableComps.slice(0, c ? 1 : 4).map(leadersFor)),
+    Promise.all(tableComps.slice(0, c ? 1 : 8).map(leadersFor)),
   ]);
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
@@ -67,7 +68,10 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const withImg = news.filter((n) => n.img);
   const lead = withImg[0] || news[0];
   const top = news.filter((n) => n !== lead).slice(0, 6);
-  const rest = news.filter((n) => n !== lead && !top.includes(n));
+  const after = news.filter((n) => n !== lead && !top.includes(n));
+  /* sağ sütun uzunsa sol taraf bu haberlerle dolar (en fazla 4 sıra) */
+  const fill = after.slice(0, 12);
+  const rest = after.slice(12);
   /* ana sayfadaki gibi 5'li bloklar: 1 büyük + 4 küçük, sırayla sağ/sol yer değiştirir */
   const blocks: Story[][] = [];
   for (let i = 0; i + 5 <= rest.length && blocks.length < 5; i += 5) blocks.push(rest.slice(i, i + 5));
@@ -100,6 +104,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
               {scores.map((g) => (
                 <div key={g.lg + g.id} className="gm">
                   <div className="gh"><span>{g.lg}</span><span className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? '● ' : ''}{g.detail}</span></div>
+                  {g.tv && <div className="tv"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>{g.tv}</div>}
                   {g.teams ? g.teams.map((t, i) => (
                     <div key={i} className={'tr' + (g.state === 'post' && !t.win ? ' ls' : '')}>
                       {t.logo ? <img src={t.logo} alt="" /> : <span className="nl" />}
@@ -121,6 +126,9 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
               <>
                 <Card s={lead} big color={b.color} label={label} />
                 <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>
+                {fill.length > 0 && (
+                  <AutoFill target=".vsp .rt" className="ng2 fl">{fill.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</AutoFill>
+                )}
               </>
             ) : (
               <div className="empty">No {label} stories right now. Please check back soon.</div>
@@ -128,8 +136,8 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
           </div>
           {(tables.length > 0 || leaders.length > 0) && (
             <aside className="rt">
-              {tables.length > 0 && <StandingsBox tables={tables} title={['tennis', 'golf', 'mma', 'boxing', 'combat'].includes(b.slug) || c?.table?.k === 'tennis' || c?.table?.k === 'ufc' || c?.table?.k === 'golf' ? 'Rankings' : 'Standings'} />}
-              {leaders.length > 0 && <div style={{ marginTop: 18 }}><StandingsBox tables={leaders} title="Stats Leaders" /></div>}
+              {tables.length > 0 && <StandingsBox tables={tables} leaders={leaders} title={['tennis', 'golf', 'mma', 'boxing', 'combat'].includes(b.slug) || c?.table?.k === 'tennis' || c?.table?.k === 'ufc' || c?.table?.k === 'golf' ? 'Rankings' : 'Standings'} />}
+              {tables.length === 0 && leaders.length > 0 && <StandingsBox tables={leaders} title="Stats Leaders" />}
             </aside>
           )}
         </div>
@@ -220,6 +228,10 @@ const CSS = `
 .vsp .gh{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
 .vsp .gh span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
 .vsp .gh .lv{color:var(--red)}
+.vsp .gm .tv{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);font-weight:600}
+.vsp .gm .tv svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.vsp .ng2.fl{margin-top:22px}
+.vsp .af-i{display:contents}
 .vsp .tr{display:flex;align-items:center;gap:8px;font-size:13px}
 .vsp .tr img,.vsp .tr .nl{width:20px;height:20px;object-fit:contain;flex:none}
 .vsp .tr b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

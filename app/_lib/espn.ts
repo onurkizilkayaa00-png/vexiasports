@@ -481,35 +481,77 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       team ? get<any>(`${SITE}/${L.sport}/${ESPN_LEAGUES[teamLg].code}/news?team=${team.id}&limit=12`, 1800) : Promise.resolve(null),
     ]);
     const me = (ro?.athletes || []).find((x: any) => String(x.id) === id);
-    const SKIP = /rating|avgRating|^dnp$|partialCleenSheet|shootOut/i;
-    const detail = (me?.statistics?.splits?.categories || []).map((c: any) => ({
-      cat: c.displayName || c.name,
-      items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined).map((x: any) => ({ l: x.displayName || x.name, v: String(x.displayValue) })),
-    })).filter((c: any) => c.items.length && c.items.some((x: any) => x.v !== '0' && x.v !== '0.0'));
-    /* kariyer: önceki sezonlar ve takımlar (futbolda her lig için ayrı istek), en altta toplam */
+    const SKIP = /rating|avgRating|^dnp$|partialCleenSheet|shootOut|^draws$|^losses$|^wins$|goalDifference/i;
+    const isGK = /goal/i.test(a.position?.displayName || '') || a.position?.abbreviation === 'G';
+    /* mevkiye göre 3 kutu: kaleci → genel, kalecilik, savunma; diğerleri → genel, hücum, savunma */
+    const want = isGK ? ['general', 'goalKeeping', 'defensive'] : ['general', 'offensive', 'defensive'];
+    let cats: any[] = [];
+    if (team && L.sport === 'soccer') {
+      const core = await get<any>(`${CORE}/soccer/leagues/${ESPN_LEAGUES[teamLg].code}/seasons/${seasonYear('soccer')}/types/1/athletes/${id}/statistics/0`, 21600);
+      cats = core?.splits?.categories || [];
+    }
+    if (!cats.length) cats = me?.statistics?.splits?.categories || [];
+    const label = (n: string) => n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
+    const detail = want.map((w) => cats.find((c: any) => c.name === w)).filter(Boolean).map((c: any) => ({
+      cat: label(c.displayName && c.displayName !== c.name ? c.displayName : c.name),
+      items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined)
+        .map((x: any) => ({ l: x.displayName || label(x.name), v: String(x.displayValue) }))
+        .slice(0, 12),
+    })).filter((c: any) => c.items.length);
+    /* kariyer: kulüp bazında, sezon sezon tüm turnuvaların toplamı (milli takımlar hariç) + genel toplam */
     let career: PlayerPage['career'];
     try {
       const base = L.sport === 'soccer' ? `${WEB}/soccer/athletes/${id}/stats` : `${WEB}/basketball/nba/athletes/${id}/stats`;
       const first = await get<any>(base, 21600);
-      const teamName: Record<string, string> = {};
-      for (const f of first?.filters || []) if (f.name === 'team') for (const o of f.options || []) teamName[String(o.value)] = o.displayValue;
-      const lgOpts: { value: string; displayValue: string }[] = (first?.filters || []).find((f: any) => f.name === 'league')?.options || [];
-      const curLg = (first?.filters || []).find((f: any) => f.name === 'league')?.value;
-      const others = L.sport === 'soccer' ? await Promise.all(lgOpts.filter((o) => o.value !== curLg).slice(0, 7).map((o) => get<any>(`${base}?league=${o.value}`, 21600))) : [];
       const cat0 = first?.categories?.[0];
       if (cat0?.labels) {
-        const rows: NonNullable<PlayerPage['career']>['rows'] = [];
-        for (const doc of [first, ...others]) {
+        type R = { season: string; comp: string; team: string; teamId?: string; v: string[] };
+        const raw: R[] = [];
+        const teamName: Record<string, string> = {};
+        const nat = (n: string) => /\bU\d{2}\b|olympic/i.test(n) || [a.citizenship, a.flag?.alt, a.citizenshipCountry?.name].filter(Boolean).some((c: string) => n.startsWith(c));
+        const take = (doc: any) => {
+          for (const f of doc?.filters || []) if (f.name === 'team') for (const o of f.options || []) teamName[String(o.value)] = o.displayValue;
           const c = (doc?.categories || []).find((x: any) => x.name === cat0.name) || doc?.categories?.[0];
-          if (!c || c.labels?.join() !== cat0.labels.join()) continue;
+          if (!c || c.labels?.join() !== cat0.labels.join()) return;
           for (const r of c.statistics || []) {
             const sn = r.season?.displayName || '';
-            rows.push({ season: r.season?.abbreviation || sn.slice(0, 7), comp: sn.replace(/^\d{4}(-\d{2})?\s*/, '') || (L.sport === 'basketball' ? 'NBA' : ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
+            raw.push({ season: r.season?.abbreviation || sn.slice(0, 7), comp: sn.replace(/^\d{4}(-\d{2})?\s*/, ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
           }
+        };
+        take(first);
+        if (L.sport === 'soccer') {
+          const teamOpts: { value: string; displayValue: string }[] = (first?.filters || []).find((f: any) => f.name === 'team')?.options || [];
+          const clubs = teamOpts.filter((o) => !nat(o.displayValue)).slice(0, 8);
+          // her kulüp için lig listesi, sonra her (kulüp, lig) için sezonlar
+          const perTeam = await Promise.all(clubs.map((o) => get<any>(`${base}?team=${o.value}`, 86400)));
+          const jobs: Promise<any>[] = [];
+          perTeam.forEach((doc, k) => {
+            take(doc);
+            const cur = (doc?.filters || []).find((f: any) => f.name === 'league')?.value;
+            for (const lo of ((doc?.filters || []).find((f: any) => f.name === 'league')?.options || []).filter((x: any) => x.value !== cur).slice(0, 6))
+              jobs.push(get<any>(`${base}?team=${clubs[k].value}&league=${lo.value}`, 86400));
+          });
+          (await Promise.all(jobs)).forEach(take);
         }
-        rows.sort((a, b) => b.season.localeCompare(a.season));
+        // tek yıllık turnuvalar (ör. 2025 Kulüpler Dünya Kupası) o yaz biten sezona yazılır
+        const seasonOf = (x: string) => /^\d{4}$/.test(x) ? `${+x - 1}-${String(x).slice(2)}` : x;
+        const isNum = (x: string) => /^-?\d+$/.test(x);
+        const seen = new Set<string>();
+        const groups = new Map<string, R>();
+        for (const r of raw) {
+          if (L.sport === 'soccer' && nat(r.team)) continue;
+          const sig = `${r.season}|${r.comp}|${r.teamId}`;
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          const key = `${seasonOf(r.season)}|${r.teamId || r.team}`;
+          const g = groups.get(key);
+          if (!g) groups.set(key, { ...r, season: seasonOf(r.season), comp: 'All competitions', v: [...r.v] });
+          else g.v = g.v.map((x, i) => (isNum(x) && isNum(r.v[i] || '') ? String(Number(x) + Number(r.v[i])) : x));
+        }
+        const rows = L.sport === 'soccer' ? [...groups.values()] : raw.map((r) => ({ ...r, comp: 'NBA' }));
+        rows.sort((x, y) => y.season.localeCompare(x.season));
         const sumCol = (i: number) => {
-          const nums = rows.map((r) => r.v[i]).filter((x) => x !== undefined && /^-?\d+$/.test(x));
+          const nums = rows.map((r) => r.v[i]).filter((x) => x !== undefined && isNum(x));
           return nums.length === rows.length ? String(nums.reduce((n, x) => n + Number(x), 0)) : '';
         };
         const total = L.sport === 'basketball' && cat0.totals ? cat0.totals.map(String) : cat0.labels.map((_: string, i: number) => sumCol(i));

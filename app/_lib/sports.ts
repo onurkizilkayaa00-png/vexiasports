@@ -11,6 +11,7 @@ export type TableSrc =
   | { k: 'golf'; p: string }
   | { k: 'ufc' }
   | { k: 'el'; p: 'E' | 'U' } // EuroLeague / EuroCup (resmî veri akışı)
+  | { k: 'empty'; p: string; note: string } // sezon başlamadı: takımlar 0 puanla
   | { k: 'poll'; p: string }; // kolej sıralaması (AP / Playoff)
 export type Comp = {
   slug: string; name: string; short?: string;
@@ -168,7 +169,7 @@ const COMPS: Record<string, Comp[]> = {
     g('field-hockey', 'Field Hockey', '"field hockey"'),
   ],
   cricket: [
-    g('ipl', 'IPL', 'IPL cricket', { kw: /IPL/i, espn: 'cricket/8048' }),
+    g('ipl', 'IPL', 'IPL cricket', { kw: /IPL/i, espn: 'cricket/8048', table: { k: 'empty', p: 'cricket/8048', note: 'Season starts in March' } }),
     g('test-cricket', 'Test Cricket', '"Test match" cricket', { kw: /test/i }),
     g('odi', 'ODI', 'ODI cricket', { kw: /ODI/i }),
     g('t20-world-cup', 'T20 World Cup', '"T20 World Cup"', { kw: /T20/i }),
@@ -386,7 +387,7 @@ async function mixNews(srcs: Promise<Story[]>[]): Promise<Story[]> {
 
 /* ---------- skorlar (ESPN'in takım sporları) ---------- */
 export type ScoreItem = {
-  id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string;
+  id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string; tv?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
 export async function scoresFor(paths: string[]): Promise<ScoreItem[]> {
@@ -401,6 +402,7 @@ export async function scoresFor(paths: string[]): Promise<ScoreItem[]> {
         return {
           id: String(e.id), lg, date: e.date, state: st.state === 'in' ? 'in' : st.state === 'post' ? 'post' : 'pre', detail: st.shortDetail || st.detail || '',
           name: two ? undefined : e.name || e.shortName,
+          tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0],
           teams: two
             ? [...c.competitors].sort((x: any) => (x.homeAway === 'away' ? -1 : 1)).map((x: any) => ({
                 name: x.team?.shortDisplayName || x.team?.displayName || x.athlete?.displayName || '',
@@ -556,6 +558,14 @@ async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Tab
     pos: String(t.position), name: t.club?.name || '', logo: t.club?.images?.crest, vals: [String(t.gamesPlayed), String(t.gamesWon), String(t.gamesLost), String(t.pointsDifference ?? '')],
   })) }] };
 }
+/* kriket gibi sezonu başlayınca dolan puan durumları */
+async function standingsTableAny(key: string, p: string, title: string): Promise<Table | null> {
+  const d = await getJson(`${V2}/${p}/standings`, 3600);
+  const entries: any[] = (d?.children || []).flatMap((g: any) => g?.standings?.entries || []);
+  if (!entries.length) return null;
+  const v = (e: any, n: string) => String(e.stats?.find((x: any) => x.name === n || x.abbreviation === n)?.displayValue ?? '–');
+  return { key, title, groups: [{ name: d.name || title, cols: ['M', 'W', 'L', 'NRR', 'PTS'], rows: entries.map((e, i) => ({ pos: String(i + 1), name: e.team?.displayName || '', logo: e.team?.logos?.[0]?.href, vals: [v(e, 'gamesPlayed'), v(e, 'wins'), v(e, 'losses'), v(e, 'netRunRate'), v(e, 'points')] })) }] };
+}
 export async function tableFor(c: Comp): Promise<Table | null> {
   const t = c.table;
   if (!t) return null;
@@ -566,6 +576,14 @@ export async function tableFor(c: Comp): Promise<Table | null> {
     if (t.k === 'poll') return await pollTable(c.slug, t.p, c.name);
     if (t.k === 'ufc') return await ufcTable(c.slug, c.name);
     if (t.k === 'el') return await elTable(c.slug, t.p, c.name);
+    if (t.k === 'empty') {
+      const real = await standingsTableAny(c.slug, t.p, c.name);
+      if (real) return real;
+      const d = await getJson(`${SITE}/${t.p}/teams`, 86400);
+      const teams: any[] = (d?.sports?.[0]?.leagues?.[0]?.teams || []).map((x: any) => x.team);
+      const names = teams.length ? teams.map((x) => ({ n: x.displayName, l: x.logos?.[0]?.href })) : ['Chennai Super Kings', 'Delhi Capitals', 'Gujarat Titans', 'Kolkata Knight Riders', 'Lucknow Super Giants', 'Mumbai Indians', 'Punjab Kings', 'Rajasthan Royals', 'Royal Challengers Bengaluru', 'Sunrisers Hyderabad'].map((n) => ({ n, l: undefined }));
+      return { key: c.slug, title: c.name, groups: [{ name: t.note, cols: ['M', 'W', 'L', 'NRR', 'PTS'], rows: names.map((x, i) => ({ pos: String(i + 1), name: x.n, logo: x.l, vals: ['0', '0', '0', '0.000', '0'] })) }] };
+    }
   } catch {}
   return null;
 }
