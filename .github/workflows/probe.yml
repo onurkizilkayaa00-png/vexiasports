@@ -2,6 +2,8 @@ name: probe
 on:
   push:
     branches: [claude/espn-probe]
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -23,5 +25,11 @@ jobs:
             google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=15000 --user-agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148" --window-size=390,3000 --screenshot=shots/m$n.png "http://localhost:3000$u" 2>/dev/null
           done
           tail -20 server.log
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots }
+      - name: publish screenshots to probe branch
+        run: |
+          mkdir -p /tmp/out && cp shots/*.png /tmp/out/
+          git fetch -q origin claude/espn-probe && git checkout -q -B claude/espn-probe origin/claude/espn-probe
+          mkdir -p shots && cp /tmp/out/*.png shots/
+          for f in shots/*.png; do convert "$f" -resize 50% -quality 80 "${f%.png}.jpg" && rm "$f"; done || true
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add shots && git commit -qm "shots result [skip ci]" && git push -q origin claude/espn-probe
