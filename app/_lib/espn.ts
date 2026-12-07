@@ -1,3 +1,5 @@
+import PDATA from '@/app/_data/players.json';
+
 // ESPN'in herkese açık veri adreslerinden lig, takım ve oyuncu verisi (yalnızca sunucuda).
 // Resmî bir servis değildir; bir uç çalışmazsa sayfa eldeki sabit veriyle açılmaya devam eder.
 
@@ -15,10 +17,12 @@ export const ESPN_LEAGUES: Record<string, { sport: 'soccer' | 'basketball'; code
   bl: { sport: 'soccer', code: 'ger.1', name: 'Bundesliga' },
   l1: { sport: 'soccer', code: 'fra.1', name: 'Ligue 1' },
   ucl: { sport: 'soccer', code: 'uefa.champions', name: 'Champions League' },
+  po: { sport: 'soccer', code: 'por.1', name: 'Primeira Liga' },
+  ne: { sport: 'soccer', code: 'ned.1', name: 'Eredivisie' },
   nba: { sport: 'basketball', code: 'nba', name: 'NBA' },
 };
 // Bir takım hangi ligin sayfasında gösterilsin (ulusal lig önce, Şampiyonlar Ligi en son)
-export const LEAGUE_ORDER = ['sl', 'pl', 'la', 'sa', 'bl', 'l1', 'nba', 'ucl'];
+export const LEAGUE_ORDER = ['sl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'nba', 'ucl'];
 
 export const slugOf = (name: string) =>
   name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -34,7 +38,11 @@ async function get<T = any>(url: string, revalidate: number): Promise<T | null> 
 }
 
 /* ---------- tipler (istemciye gönderilir: düz JSON) ---------- */
-export type LiveTeam = { id: string; slug: string; name: string; abbr: string; color: string; logo: string; conf?: 'E' | 'W' };
+export type LiveTeam = { id: string; slug: string; name: string; abbr: string; color: string; logo: string; logoDark?: string; conf?: 'E' | 'W' };
+
+/* Haftalık hazırlanan oyuncu verisi (piyasa değeri + fotoğraf): .github/workflows/players.yml */
+const PD = PDATA as { updated: string | null; p: Record<string, [number, string]>; t: Record<string, number> };
+export const playersUpdated = PD.updated;
 export type LiveStand = { id: string; pos: number; mp: number; w: number; d: number; l: number; gf: number; ga: number; pts: number; streak?: string; home?: string; road?: string; l10?: string };
 export type LiveGame = {
   id: string; date: string; state: 'pre' | 'in' | 'post'; clock: string; detail: string;
@@ -43,7 +51,7 @@ export type LiveGame = {
 export type LiveLeague = { lg: string; teams: LiveTeam[]; stand: LiveStand[]; east?: LiveStand[]; west?: LiveStand[]; days: LiveGame[][] };
 export type Player = {
   id: string; slug: string; name: string; jersey?: string; pos?: string; posAbbr?: string; age?: number; height?: string; weight?: string;
-  nat?: string; flag?: string; photo?: string; college?: string; exp?: string;
+  nat?: string; flag?: string; photo?: string; college?: string; exp?: string; value?: number; salary?: number;
 };
 export type News = { title: string; desc: string; url: string; img?: string; date?: string };
 export type TeamGame = {
@@ -58,6 +66,7 @@ export type TeamExtra = {
   results: TeamGame[]; fixtures: TeamGame[];
   cols: { k: string; l: string; t: string }[]; lines: PlayerLine[];
   tstats: { l: string; v: string }[];
+  teamValue?: number; payroll?: number;
 };
 
 export const playerSlug = (name: string, id: string) => `${slugOf(name)}-${id}`;
@@ -76,6 +85,7 @@ export async function leagueTeams(lg: string): Promise<LiveTeam[]> {
     abbr: t.abbreviation,
     color: `#${t.color || '111111'}`,
     logo: t.logos?.[0]?.href || `https://a.espncdn.com/i/teamlogos/${L.sport === 'soccer' ? 'soccer' : 'nba'}/500/${t.id}.png`,
+    logoDark: t.logos?.find((l: any) => l.rel?.includes('dark') && !l.rel?.includes('scoreboard'))?.href,
   }));
 }
 
@@ -169,7 +179,10 @@ export async function getLeagueLive(lg: string): Promise<LiveLeague | null> {
 
 /* ---------- takımın kadrosu ve haberleri ---------- */
 function toPlayer(a: any): Player {
+  const pd = PD.p[String(a.id)];
   return {
+    value: pd?.[0] || undefined,
+    salary: a.contract?.salary || undefined,
     id: String(a.id),
     slug: playerSlug(a.displayName || a.fullName, String(a.id)),
     name: a.displayName || a.fullName,
@@ -181,7 +194,7 @@ function toPlayer(a: any): Player {
     weight: a.displayWeight,
     nat: a.citizenship || a.birthPlace?.country,
     flag: a.flag?.href,
-    photo: a.headshot?.href,
+    photo: a.headshot?.href || pd?.[1] || undefined,
     college: a.college?.name,
     exp: a.experience?.years != null ? String(a.experience.years) : undefined,
   };
@@ -332,6 +345,8 @@ export async function getTeamExtra(lg: string, teamId: string): Promise<TeamExtr
     record: info?.team?.record?.items?.[0]?.summary,
     standing: info?.team?.standingSummary,
     results, fixtures, cols, lines, tstats,
+    teamValue: PD.t[teamId] || (soccer ? roster.reduce((n, p) => n + (p.value || 0), 0) || undefined : undefined),
+    payroll: soccer ? undefined : roster.reduce((n, p) => n + (p.salary || 0), 0) || undefined,
   };
 }
 
@@ -391,7 +406,8 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         age: a.age,
         nat: a.citizenship || a.flag?.alt,
         flag: a.flag?.href,
-        photo: a.headshot?.href,
+        photo: a.headshot?.href || PD.p[id]?.[1] || undefined,
+        value: PD.p[id]?.[0] || undefined,
         birth: a.displayDOB || a.dateOfBirth,
         birthPlace: [a.birthPlace?.city, a.birthPlace?.country].filter(Boolean).join(', '),
         debut: a.debutYear,
@@ -410,3 +426,5 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
   }
   return null;
 }
+
+export { money } from './money';

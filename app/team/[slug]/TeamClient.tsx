@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
 import type { LiveLeague, TeamExtra } from "@/app/_lib/espn";
+import { money } from "@/app/_lib/money";
 import { keyHref, nameHref } from "@/app/_lib/links";
 
 const CSS = String.raw`
@@ -44,6 +45,19 @@ const CSS = String.raw`
 .sp.dk .nb-pt th,.sp.dk .nb-pt th:first-child{background:#14161b}
 .sp.dk .nb-pt td:first-child{background:#0b0d12}
 .sp.dk .nb-fx .mt span{color:#d1d5db}
+.lgd{display:none!important}
+.sp.dk .lgl,.sp-header .lgl,.sp-live .lgl{display:none!important}
+.sp.dk .lgd,.sp-header .lgd,.sp-live .lgd{display:inline-block!important}
+.nb-rimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nb-sl .nb-rimg{z-index:0}
+.nb-noimg{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#1f2937,#08090c);color:#fff;font-weight:800;font-size:15px}
+.sp .nb-fill{height:auto!important}
+.sp .nb-fill .nb-news{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;height:auto!important;flex:none!important;gap:18px!important;align-items:start}
+.sp .nb-fill .nb-nc .im{flex:none!important;aspect-ratio:16/9!important;min-height:0!important;position:relative}
+.sp .nb-fill .nb-nc h4{font-size:16px;line-height:1.3}
+.sp-tval{margin-left:auto;font-size:13px;font-weight:600;color:#6b7280;text-transform:none;letter-spacing:0}
+.sp-tval b{color:var(--ink,#0b0d12);font-weight:800;margin-left:4px}
+.sp-pl em{font-style:normal;font-size:12px;font-weight:800;color:#0a8f3c}
 .sp-squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
 .sp-pl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line,#e8eaee);border-radius:12px;background:#fff;transition:.15s}
 .sp-pl:hover{border-color:#c9cdd4;transform:translateY(-1px)}
@@ -1324,7 +1338,7 @@ const FOOT_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAggAAAF3CAYAAAD
 
 const fb = (id: number | string) => `https://crests.football-data.org/${id}.png`;
 
-type Team = { n: string; s: string; c: string; u?: string; w?: string; flag?: string };
+type Team = { n: string; s: string; c: string; u?: string; ud?: string; w?: string; flag?: string };
 
 type League = { n: string; s: string; c: string; u?: string; w?: string; flag?: string };
 const L: Record<string, League> = {
@@ -1414,6 +1428,15 @@ function Logo({ item, size = 20 }: { item: Team | League; size?: number }) {
       >
         {item.s.slice(0, 3)}
       </span>
+    );
+  /* siyah logolar: koyu zeminde (üst menü, karanlık mod) ESPN'in beyaz sürümü gösterilir */
+  const ud = (item as Team).ud;
+  if (ud && src === direct)
+    return (
+      <>
+        <img className="sp-logo lgl" src={src} alt={item.n} width={size} height={size} style={{ width: size, height: size }} onError={fail} />
+        <img className="sp-logo lgd" src={ud} alt={item.n} width={size} height={size} style={{ width: size, height: size }} />
+      </>
     );
   return (
     <img
@@ -3298,6 +3321,10 @@ const mkNba = (d: NbaData): LeagueCfg => ({
   games: d.gamesFor, odds: d.oddsOf, rec: d.recOf, fin: ["FINAL", "FINAL / OT"],
   arena: d.ARENA, liveGames: d.LIVE, shortN: d.SHORT_N, wikiOf: d.wikiOf, playerLink: d.playerLink, hasData: true,
 });
+const EMPTY_FB = (): FbData => ({
+  NT: {}, FEATURED: [], SHORT_N: {}, STAND: [], PLAYER_STATS: [], TEAM_STATS: [], SCHED: [[], [], [], []], ARENA: {}, LIVE: [],
+  gamesFor: () => [], oddsOf: () => ["", ""], recOf: () => "", wikiOf: (n: string) => n.replace(/ /g, "_"), playerLink: () => "#",
+} as unknown as FbData);
 /* Puan durumu verisi henüz olmayan ligler: menü + takım listesi çalışır, tablolar "veri yok" mesajı gösterir */
 const mkLight = (id: string, name: string, art: Kind, vibe: "football" | "generic", keys: string[]): LeagueCfg => ({
   id, name, liveName: name.toUpperCase(), vibe, art,
@@ -3320,6 +3347,11 @@ const LEAGUES: Record<string, LeagueCfg> = {
   ucl: mkFb({ id: "ucl", name: "Champions League", zones: [8, 24, 24], allLabel: "League Phase", title: "League Phase · 36 Clubs",
     legend: [["#0a8f3c", "Top 8 · Round of 16"], ["#1d6bff", "9–24 · Knockout Playoff"], ["#c9cdd4", "25–36 · Eliminated"]] }, D_UCL),
   nba: mkNba(D_NBA),
+  /* canlı veriyle (ESPN) dolan ligler: sabit tasarım verisi yok */
+  po: mkFb({ id: "po", name: "Primeira Liga", zones: [2, 4, 16], allLabel: "Full Table", title: "Primeira Liga · 18 Clubs",
+    legend: [["#0a8f3c", "1–2 · Champions League"], ["#1d6bff", "3–4 · Europa / Conference League"], ["#e5182a", "17–18 · Relegation"]] }, EMPTY_FB()),
+  ne: mkFb({ id: "ne", name: "Eredivisie", zones: [2, 4, 16], allLabel: "Full Table", title: "Eredivisie · 18 Clubs",
+    legend: [["#0a8f3c", "1–2 · Champions League"], ["#1d6bff", "3–4 · Europa / Conference League"], ["#e5182a", "17–18 · Relegation"]] }, EMPTY_FB()),
   euroleague: mkLight("euroleague", "EuroLeague", "basketball", "generic", ["efes", "rmbasket", "fenerbasket", "olympiacos", "barcabasket", "panathinaikos", "monacobasket", "partizan", "zalgiris", "baskonia"]),
   nfl: mkLight("nfl", "NFL", "arena", "generic", ["chiefs", "bills", "eagles", "cowboys", "ravens", "niners", "packers", "lions"]),
   mlb: mkLight("mlb", "MLB", "arena", "generic", ["dodgers", "yankees", "braves", "astros", "mets", "redsox"]),
@@ -3328,7 +3360,7 @@ const LEAGUES: Record<string, LeagueCfg> = {
   mls: mkLight("mls", "MLS", "football", "football", ["intermiami", "lafc", "seattle", "galaxy", "atlutd"]),
 };
 /* öncelik: ulusal ligler > Champions League'e özel takımlar > veri olmayan ligler */
-const LEAGUE_ORDER = ["sl", "pl", "la", "sa", "bl", "l1", "nba", "ucl", "euroleague", "nfl", "mlb", "nhl", "wnba", "mls"];
+const LEAGUE_ORDER = ["sl", "pl", "la", "sa", "bl", "l1", "po", "ne", "nba", "ucl", "euroleague", "nfl", "mlb", "nhl", "wnba", "mls"];
 
 /* slug → { lig, ligin içindeki anahtar }.  Real Madrid → LaLiga, Liverpool → Premier League, Celtics → NBA ... */
 type Loc = { lg: string; key: string };
@@ -3390,7 +3422,7 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
     const k = keyFor(base.NT, t, nba);
     byId[t.id] = k;
     const old = base.NT[k];
-    NT[k] = { ...(old || {}), n: old?.n || t.name, s: t.abbr, c: old?.c || t.color, u: t.logo, w: old?.w || t.name.replace(/ /g, "_"), ...(nba ? { conf: t.conf } : {}) } as ClTeam;
+    NT[k] = { ...(old || {}), n: old?.n || t.name, s: t.abbr, c: old?.c || t.color, u: t.logo, ud: t.logoDark, w: old?.w || t.name.replace(/ /g, "_"), ...(nba ? { conf: t.conf } : {}) } as ClTeam;
   }
   const K = (id: string) => byId[id];
   const rows: TRow[] | undefined = !nba && live.stand.length
@@ -3842,7 +3874,12 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
 
   /* manşet slider */
   const [slide, setSlide] = useState(0);
-  const nS = C.slides.length;
+  /* gerçek haberler (ESPN): varsa manşet ve haber kutuları bunlarla dolar */
+  const RN = (extra?.news || []).filter((n) => n.img);
+  const real = RN.length >= 3;
+  const RS = real ? RN.slice(0, 5) : [];
+  const RG = real ? [...RN.slice(5), ...(extra?.news || []).filter((n) => !n.img)] : [];
+  const nS = real ? RS.length : C.slides.length;
   useEffect(() => {
     const t = setTimeout(() => setSlide((s) => (s + 1) % nS), 6500);
     return () => clearTimeout(t);
@@ -3904,46 +3941,18 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
   const [newsFit, setNewsFit] = useState<{ rows: number; cols: number; h: number | null; pH: number; pCols: number; big: boolean; rowH: number; bigH: number }>({ rows: 1, cols: 4, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 });
   /* Boşluk çözümü: sağ panelin yüksekliği ölçülür. Kalan alan, "normal haber satırları + dikey görsel şeridi"
      kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
+  /* Sol alan: yatay görselli haber kutuları, 2 sütun. Sağ panel uzadıkça satır sayısı artar; kutular esnemez. */
   const fitNews = () => {
     const p = panelRef.current, n = newsRef.current;
     if (!p || !n) return;
     if (window.innerWidth <= 1100) {
-      setNewsFit((o) => (o.h === null && o.cols === 2 ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
+      setNewsFit((o) => (o.rows === 2 && o.cols === 2 && o.h === null ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
       return;
     }
-    const ROW = 200, GAP = 14, PMIN = 230, PMAX = 380;
     const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
-    const A = Math.round(Math.max(avail, ROW));
-    /* Panel uzunsa (örn. Standings 36 takım): 2 büyük kutu + TEK sıra 4 büyük yatay haber + dikey şerit.
-       Eskiden 2 sıra (8 küçük kutu) çıkıyordu; artık hep 4 tane ve daha büyük. */
-    if (A >= 698) {
-      const BIG0 = 414, ROW0 = 260, PMIN2 = 230;
-      let rowH = ROW0, bigH = BIG0, ph = 0;
-      if (A >= BIG0 + ROW0 + PMIN2 + GAP * 2) {
-        let extra = A - (BIG0 + ROW0 + PMIN2 + GAP * 2);
-        const eR = Math.min(Math.round(extra * 0.4), 80); rowH += eR; extra -= eR;
-        const eP = Math.min(extra, 150); ph = PMIN2 + eP; extra -= eP;
-        bigH += extra;
-      } else {
-        let extra = A - (BIG0 + ROW0 + GAP);
-        const eR = Math.min(extra, 70); rowH += eR; extra -= eR;
-        bigH += extra;
-      }
-      const pc = ph / 187 > 1.55 ? 3 : 4;
-      setNewsFit((o) => (o.h === A && o.pH === ph && o.rowH === rowH && o.bigH === bigH && o.pCols === pc && o.big ? o : { rows: 3, cols: 4, h: A, pH: ph, pCols: pc, big: true, rowH, bigH }));
-      return;
-    }
-    const full = Math.max(0, Math.min(4, Math.floor((A + GAP) / (ROW + GAP))));
-    let rows = Math.max(1, full), pH = 0;
-    for (let r = full; r >= 0; r--) {
-      const used = r ? r * ROW + (r - 1) * GAP + GAP : 0;
-      const ph = A - used;
-      if (ph >= PMIN && ph <= PMAX) { rows = r; pH = ph; break; }
-    }
-    const pCols = pH / 187 > 1.55 ? 3 : 4;
-    /* 3+ satır esneyecekse: ilk satırlar yerine yan yana 2 BÜYÜK kutu + altta 1 satır küçük haber */
-    const big = pH > 0 ? rows >= 2 : rows >= 3;
-    setNewsFit((o) => (o.rows === rows && o.h === A && o.pH === pH && o.cols === 4 && o.pCols === pCols && o.big === big && o.rowH === 0 ? o : { rows, cols: 4, h: A, pH, pCols, big, rowH: 0, bigH: 0 }));
+    const rowH = (n.getBoundingClientRect().width - 18) / 2 * 0.5625 + 82;
+    const rows = Math.max(1, Math.min(6, Math.round(avail / (rowH + 18))));
+    setNewsFit((o) => (o.rows === rows && o.cols === 2 && o.h === null && !o.big ? o : { rows, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
     fitNews();
@@ -4137,7 +4146,17 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
               if (Math.abs(dx) > 45) setSlide((slide + (dx < 0 ? 1 : nS - 1)) % nS);
             }}
           >
-            {C.slides.map((s, i) => (
+            {real && RS.map((s, i) => (
+              <a key={s.url} href={s.url} target="_blank" rel="noopener nofollow" className={"nb-sl" + (i === slide ? " on" : "")}>
+                <img className="nb-rimg" src={s.img} alt="" loading={i ? "lazy" : "eager"} />
+                <div className="cap">
+                  <div className="sp-tag">{TM.n}</div>
+                  <h3>{s.title}</h3>
+                  {s.desc && <p>{s.desc}</p>}
+                </div>
+              </a>
+            ))}
+            {!real && C.slides.map((s, i) => (
               <div key={i} className={"nb-sl" + (i === slide ? " on" : "")}>
                 {pic(slImgs, i, C.sl, i)}
                 <div className="cap">
@@ -4154,7 +4173,7 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
               <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
             </button>
             <div className="sp-fdots">
-              {C.slides.map((_, i) => (
+              {Array.from({ length: nS }).map((_, i) => (
                 <button key={i} className={i === slide ? "on" : ""} onClick={() => setSlide(i)} aria-label={`Slide ${i + 1}`} />
               ))}
             </div>
@@ -4188,7 +4207,16 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
                 : undefined;
               return (
                 <div className="nb-news" style={st as CSSProperties | undefined}>
-                  {C.news.slice(off, off + sr * newsFit.cols).map((n, i) => {
+                  {real && RG.slice(0, sr * newsFit.cols).map((n) => (
+                    <a key={n.url} className="nb-nc" href={n.url} target="_blank" rel="noopener nofollow">
+                      <div className="im">{n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}</div>
+                      <div className="tx">
+                        <small>{TM.n}</small>
+                        <h4>{n.title}</h4>
+                      </div>
+                    </a>
+                  ))}
+                  {(real ? [] : C.news).slice(off, off + sr * newsFit.cols).map((n, i) => {
                     const k = i + off;
                     return (
                       <a key={k} className="nb-nc" href="#">
@@ -4293,20 +4321,12 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
               );
             })()}
 
-            {tab === "STATS" && extra && (XL.length > 0 || myTiles.length > 0) ? (
+            {tab === "STATS" && extra && XL.length > 0 ? (
               <>
                 {myLeaders.length > 0 && statBlock(`${TM.n} Leaders`, myLeaders, false)}
-                {myTiles.length > 0 && (
-                  <>
-                    <div className="nb-sub" style={{ marginTop: myLeaders.length ? 22 : 0 }}>Team Stats</div>
-                    <div className="nb-tt">
-                      {myTiles.map((t) => (<div key={t.l}><small>{t.l}</small><b>{t.v}</b></div>))}
-                    </div>
-                  </>
-                )}
                 {XL.length > 0 && (
                   <>
-                    <div className="nb-sub" style={{ marginTop: 22 }}>Squad Stats</div>
+                    <div className="nb-sub" style={{ marginTop: myLeaders.length ? 22 : 0 }}>Squad Stats</div>
                     <div className="nb-pt">
                       <table>
                         <thead><tr><th>Player</th>{extra.cols.map((c) => <th key={c.k} title={c.t}>{c.l}</th>)}</tr></thead>
@@ -4461,7 +4481,7 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
         {extra && extra.roster.length > 0 && (
           <>
             <div className="sp-divider" />
-            <h2 className="sp-sec">{TM.n} Squad</h2>
+            <h2 className="sp-sec">{TM.n} Squad{(extra.teamValue || extra.payroll) ? <span className="sp-tval">{extra.teamValue ? <>Squad market value <b>{money(extra.teamValue)}</b></> : <>Payroll <b>{money(extra.payroll, "$")}</b></>}</span> : null}</h2>
             <div className="sp-squad">
               {extra.roster.map((p) => (
                 <a key={p.id} href={`/player/${p.slug}`} className="sp-pl">
@@ -4469,24 +4489,8 @@ export default function TeamPage({ liveData, extra, loc: serverLoc }: { liveData
                   <span className="tx">
                     <b>{p.name}</b>
                     <small>{[p.jersey ? `#${p.jersey}` : "", p.pos || "", p.nat || ""].filter(Boolean).join(" · ")}</small>
+                    {(p.value || p.salary) ? <em>{p.value ? money(p.value) : `${money(p.salary, "$")} / yr`}</em> : null}
                   </span>
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* GÜNCEL HABERLER – kaynak sitede açılır */}
-        {extra && extra.news.length > 0 && (
-          <>
-            <div className="sp-divider" />
-            <h2 className="sp-sec">Latest {TM.n} News</h2>
-            <div className="sp-tnews">
-              {extra.news.slice(0, 8).map((n) => (
-                <a key={n.url} href={n.url} target="_blank" rel="noopener nofollow" className="sp-tn">
-                  {n.img && <span className="im"><img src={n.img} alt="" loading="lazy" /></span>}
-                  <b>{n.title}</b>
-                  {n.desc && <small>{n.desc}</small>}
                 </a>
               ))}
             </div>
