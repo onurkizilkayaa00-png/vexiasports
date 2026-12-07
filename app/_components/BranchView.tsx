@@ -251,7 +251,7 @@ const CSS = `
 .vsp.dk .scb,.vsp.dk .gm,.vsp.dk .blk,.vsp.dk .vs-chips a,.vsp.dk .empty{background:#14161b;border-color:#262a33}
 .vsp.dk .vs-chips a.on{background:#fff;color:#0b0d12}
 .vsp.dk .tr.ls{color:#6b7280}
-@media(max-width:1100px){.vsp .mg{grid-template-columns:1fr;display:flex;flex-direction:column;gap:22px}.vsp .lf{display:contents}.vsp .lf>.cd.big{order:1}.vsp .rt{order:2;position:static}.vsp .lf>.ng2{display:none}.vsp .lf>.empty{order:1}.vsp .ng{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.vsp .mg{grid-template-columns:1fr;display:flex;flex-direction:column;align-items:stretch;gap:22px}.vsp .mg>*,.vsp .lf>*{min-width:0;width:100%}.vsp .lf{display:contents}.vsp .lf>.cd.big{order:1}.vsp .rt{order:2;position:static}.vsp .lf>.ng2{display:none}.vsp .lf>.empty{order:1}.vsp .ng{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.vsp .blk{grid-template-columns:1fr}.vsp .blk.rev .bg{order:0}.vsp .ng2{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .ng{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .cd.big .im{aspect-ratio:4/3}}
 @media(max-width:640px){.vsp .w{padding:0 14px}.vsp .ng,.vsp .ng2{grid-template-columns:1fr}.vsp .scb{flex-direction:column}.vsp .cd.big .ov{left:16px;right:16px;bottom:16px}}
 `;

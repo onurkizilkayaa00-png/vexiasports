@@ -635,6 +635,11 @@ const CSS = String.raw`
 .sp.dk img.sp-logo,.sp-header img.sp-logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
 
 .sp-st-live{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.sp .sp-st-live table{display:table!important;height:auto!important;font-size:13px}
+.sp .sp-st-live thead{display:table-header-group!important}
+.sp .sp-st-live tbody{display:table-row-group!important}
+.sp .sp-st-live tr{display:table-row!important}
+.sp .sp-st-live td,.sp .sp-st-live th{display:table-cell!important;padding:7px 4px}
 .sp-st-live .sbx .tsc{max-height:520px;overflow-y:auto}
 a.sp-fs{display:block;color:inherit}
 

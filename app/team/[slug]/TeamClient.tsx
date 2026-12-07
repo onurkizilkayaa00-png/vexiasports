@@ -1490,6 +1490,13 @@ const CSS = String.raw`
 .sp .nb-port .sp-sh h4{font-family:var(--font-sport),Inter,sans-serif!important;font-size:24px!important;line-height:1.18!important;font-weight:600!important;margin-top:8px!important;text-shadow:0 2px 12px #0006}
 @media(max-width:1100px){.sp .nb-fill>.nb-port{display:none}}
 
+/* telefonda puan tablosu ekrana sığsın (yana kaydırma yok) */
+@media(max-width:520px){
+  .sp .nb-tbl:not(.bk){min-width:0!important}
+  .sp .nb-tbl:not(.bk) .nb-tr{grid-template-columns:16px minmax(0,1fr) 24px 22px 22px 22px 32px 28px!important;gap:3px!important;font-size:12px}
+  .sp .nb-tbl:not(.bk) .nb-tr .tm{font-size:13px;gap:6px}
+}
+
 `;
 
 /* =========================================================

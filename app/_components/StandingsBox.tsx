@@ -119,11 +119,14 @@ const CSS = `
 .sbx .gb button{flex:none;background:none;padding:8px 10px;font-size:12px;font-weight:700;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-1px}
 .sbx .gb button.on{color:#0b0d12;border-color:#e5182a}
 .sbx .gn{font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 6px}
-.sbx table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+.sbx table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.sbx th.p,.sbx td.p,.sbx th:first-child{width:28px}
+.sbx th:not(.n):not(:first-child){width:36px}
 .sbx th{font-size:10.5px;color:#6b7280;font-weight:700;text-transform:uppercase;padding:7px 4px;text-align:center;border-bottom:1px solid #e8eaee}
 .sbx td{padding:8px 4px;text-align:center;border-bottom:1px solid #f1f2f4;white-space:nowrap}
 .sbx .p{color:#6b7280;font-weight:700;width:24px}
-.sbx th.n,.sbx td.n{text-align:left;width:100%;max-width:0}
+.sbx th.n,.sbx td.n{text-align:left;width:auto}
+.sbx td{overflow:hidden;text-overflow:ellipsis}
 .sbx td.n .nw{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
 .sbx td.n img,.sbx td.n .nl{width:20px;height:20px;object-fit:contain;flex:none}
 .sbx td.n a,.sbx td.n .nw>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
