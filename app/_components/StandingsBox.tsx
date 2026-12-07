@@ -133,6 +133,7 @@ const CSS = `
 .sbx td.n a:hover{color:#e5182a}
 .sbx td.b{font-weight:800}
 .sbx tr:nth-child(-n+4) td.p{color:#0a8f3c}
+@media(max-width:520px){.sbx th:not(.n):not(:first-child){width:27px}.sbx th.p,.sbx td.p,.sbx th:first-child{width:22px}.sbx td,.sbx th{padding-left:2px;padding-right:2px}.sbx{padding:14px 10px 8px}}
 .sbx .tsc.long{max-height:760px;overflow-y:auto;scrollbar-width:thin}
 .sbx .tsc.long th{position:sticky;top:0;background:#fff;z-index:1}
 .dk .sbx{background:#14161b;border-color:#262a33;color:#e5e7eb}

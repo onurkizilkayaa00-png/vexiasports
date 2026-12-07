@@ -643,6 +643,9 @@ const CSS = String.raw`
 .sp-st-live .sbx .tsc{max-height:520px;overflow-y:auto}
 a.sp-fs{display:block;color:inherit}
 
+/* telefonda manşetin altındaki 4'lü haber listesi yok; puan durumu hemen gelir */
+@media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
+
 `;
 
 /* =========================================================
