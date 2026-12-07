@@ -9,14 +9,13 @@ jobs:
       - run: |
           B=https://site.api.espn.com/apis/site/v2/sports
           py(){ python3 -c "$1"; }
-          echo "=== roster athlete keys"; curl -s "$B/soccer/tur.1/teams/432/roster" | python3 -c "import sys,json;a=json.load(sys.stdin)['athletes'][3];print(list(a.keys()));print(json.dumps({k:a.get(k) for k in ['position','jersey','headshot','citizenship','flag','statistics','status']})[:900])"
-          echo "=== nba roster keys"; curl -s "$B/basketball/nba/teams/13/roster" | python3 -c "import sys,json;a=json.load(sys.stdin)['athletes'][0];print(list(a.keys()));print(json.dumps({k:a.get(k) for k in ['position','jersey','headshot','college','experience']})[:700])"
-          echo "=== standings entry"; curl -s "https://site.api.espn.com/apis/v2/sports/soccer/tur.1/standings" | python3 -c "import sys,json;e=json.load(sys.stdin)['children'][0]['standings']['entries'][0];print(e['team'].get('displayName'));print([(s.get('name'),s.get('displayValue')) for s in e['stats']])"
-          echo "=== nba standings"; curl -s "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings" | python3 -c "import sys,json;d=json.load(sys.stdin);c=d['children'];print([x['name'] for x in c]);e=c[0]['standings']['entries'][0];print(e['team']['displayName'],[(s.get('name'),s.get('displayValue')) for s in e['stats']][:20])"
-          echo "=== scoreboard dates"; curl -s "$B/soccer/tur.1/scoreboard?dates=20261205-20261212" | python3 -c "import sys,json;d=json.load(sys.stdin);ev=d['events'];print(len(ev));e=ev[0];c=e['competitions'][0];print(e['date'],e['status']['type']['name'],e['status'].get('displayClock'),c.get('venue',{}).get('fullName'),[ (x['team']['displayName'],x.get('score'),x['homeAway']) for x in c['competitors']],[b.get('names') for b in c.get('broadcasts',[])])"
+          set +e
+          echo "=== scoreboard dates"; curl -s "$B/soccer/tur.1/scoreboard?dates=20261206" | python3 -c "import sys,json;d=json.load(sys.stdin);ev=d['events'];print(len(ev));e=ev[0];c=e['competitions'][0];print(e['date'],e['status']['type']['name'],e['status'].get('displayClock'),c.get('venue',{}).get('fullName'),[ (x['team']['displayName'],x.get('score'),x['homeAway']) for x in c['competitors']],[b.get('names') for b in c.get('broadcasts',[])])"
           echo "=== athlete soccer v3"; curl -s "https://site.web.api.espn.com/apis/common/v3/sports/soccer/tur.1/athletes/217267" | head -c 1200; echo
           echo "=== athlete overview"; curl -s "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/217267/overview" | head -c 1500; echo
           echo "=== nba athlete overview"; curl -s "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/1966/overview" | head -c 1500; echo
+          echo "=== team schedule"; curl -s "$B/soccer/tur.1/teams/432/schedule" | python3 -c "import sys,json;d=json.load(sys.stdin);ev=d['events'];print(len(ev));e=ev[-1];c=e['competitions'][0];print(e['date'],c['status']['type']['name'] if 'status' in c else '',c.get('venue',{}).get('fullName'),[(x['team']['displayName'],x.get('score'),x['homeAway']) for x in c['competitors']])"
+          curl -s "$B/soccer/tur.1/teams/432/schedule?fixture=true" | python3 -c "import sys,json;d=json.load(sys.stdin);ev=d['events'];print('fixtures',len(ev),ev[0]['date'] if ev else None)"
           echo "=== team stats"; curl -s "$B/soccer/tur.1/teams/432/statistics" | head -c 1200; echo
           echo "=== leaders"; curl -s "https://site.web.api.espn.com/apis/site/v2/sports/soccer/tur.1/statistics" | head -c 800; echo
           echo "=== team news"; curl -s "$B/soccer/tur.1/news?team=432" | python3 -c "import sys,json;d=json.load(sys.stdin);print([a['headline'] for a in d.get('articles',[])][:5])"
