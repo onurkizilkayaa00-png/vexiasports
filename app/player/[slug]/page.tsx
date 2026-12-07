@@ -166,6 +166,41 @@ export default async function PlayerPage({ params, searchParams }: Props) {
           </div>
         </section>
 
+        {/* TELEFON PROFİL KARTI: solda fotoğraf + altında piyasa değeri, sağda bilgiler */}
+        <section className="pm">
+          <h1>{p.jersey && <span>#{p.jersey}</span>}{p.name}</h1>
+          <div className="pmg">
+            <div className="pml">
+              <div className="pmph">{p.photo ? <img src={p.photo} alt={p.name} /> : <span className="no">{initials}</span>}</div>
+              {(p.value || p.salary) ? (
+                <div className="pmv">
+                  <b>{p.value ? money(p.value) : money(p.salary, '$')}</b>
+                  <small>{p.value ? 'Market value' : 'Salary'}</small>
+                </div>
+              ) : null}
+            </div>
+            <div className="pmr">
+              {d.team && (
+                <a className="pmc" href={`/team/${d.team.slug}`}>
+                  <img src={d.team.logo} alt="" />
+                  <span><b>{d.team.name}</b>{lgName && <em>{lgName}</em>}</span>
+                </a>
+              )}
+              <div className="pmi">
+                {info.filter(([k]) => k !== 'Shirt number' && k !== 'International caps / goals').map(([k, v]) => (
+                  <div key={k}><span>{k.replace('Date of birth / Age', 'Born / Age')}:</span> <b>{v}</b></div>
+                ))}
+                {x?.contractEnd && <div><span>Contract until:</span> <b>{fmtDate(x.contractEnd)}</b></div>}
+              </div>
+            </div>
+          </div>
+          {badges.length > 0 && (
+            <div className="pmb">
+              {badges.map((b) => (<div key={b.l}><b>{b.v}</b><small>{b.l}</small></div>))}
+            </div>
+          )}
+        </section>
+
         {/* SEZON İSTATİSTİKLERİ */}
         <section className="sec">
           <h2>{isNba ? 'Season Averages' : 'Season Statistics'}</h2>
@@ -198,8 +233,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               <table>
                 <thead><tr><th>Season</th><th className="l">Team</th>{d.career.labels.map((l, i) => <th key={i} title={d.career!.names[i]}>{l}</th>)}</tr></thead>
                 <tbody>
-                  {d.career.rows.map((r, i) => (<tr key={i}><td>{r.season}</td><td className="l">{r.team}</td>{r.v.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
-                  <tr className="tot"><td>Career</td><td className="l">{isNba ? 'Regular season' : 'All clubs · all competitions'}</td>{d.career.total.map((v, j) => <td key={j}>{v}</td>)}</tr>
+                  {d.career.rows.map((r, i) => (<tr key={i}><td>{r.season}<span className="tmm">{r.team}</span></td><td className="l">{r.team}</td>{r.v.map((v, j) => <td key={j}>{v}</td>)}</tr>))}
+                  <tr className="tot"><td>Career<span className="tmm">{isNba ? 'Regular season' : 'All clubs'}</span></td><td className="l">{isNba ? 'Regular season' : 'All clubs · all competitions'}</td>{d.career.total.map((v, j) => <td key={j}>{v}</td>)}</tr>
                 </tbody>
               </table>
             </div>
@@ -393,6 +428,36 @@ const CSS = `
 .pp .news a:hover b{text-decoration:underline}
 @media(max-width:1000px){.pp .dg,.pp .dg.two{grid-template-columns:1fr}.pp .blk{grid-template-columns:1fr}.pp .blk.rev .bg{order:0}.pp .pc{grid-template-columns:1fr}.pp .news{grid-template-columns:repeat(2,minmax(0,1fr))}.pp .inf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pp table{font-size:11px}.pp th,.pp td{padding:8px 3px}.pp th{font-size:9.5px}.pp td:first-child,.pp th:first-child{white-space:normal;min-width:96px;max-width:118px;line-height:1.25}.pp td.l,.pp th.l{white-space:normal;min-width:70px}.pp .dg{grid-template-columns:1fr}.pp .w{padding:0 14px}.pp .pc{padding:16px}.pp .pcg{grid-template-columns:100px minmax(0,1fr);gap:14px}.pp .ph{width:100px;height:128px}.pp .news{grid-template-columns:1fr}.pp .mvb b{font-size:42px}}
+.pp .pm,.pp .tmm{display:none}
+@media(max-width:640px){
+  .pp .pc{display:none}
+  .pp .pm{display:block;margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px;box-shadow:0 8px 28px #0000000d}
+  .pp .pm h1{font-size:28px;margin:0 0 14px}
+  .pp .pmg{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:start}
+  .pp .pml{display:flex;flex-direction:column;gap:8px}
+  .pp .pmph{width:118px;height:148px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#e8ebf0,#cfd5de);display:grid;place-items:center}
+  .pp .pmph img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .pp .pmph .no{font-family:var(--font-sport),Inter,sans-serif;font-size:40px;font-weight:700;color:#6b7280}
+  .pp .pmv{border-radius:12px;background:linear-gradient(135deg,#5aa9ff,#1d6bff);color:#fff;display:flex;flex-direction:column;align-items:center;padding:9px 6px 8px;box-shadow:0 8px 20px #1d6bff40}
+  .pp .pmv b{font-family:var(--font-sport),Inter,sans-serif;font-size:27px;line-height:1;font-weight:600}
+  .pp .pmv small{font-size:10px;opacity:.9;margin-top:3px}
+  .pp .pmc{display:flex;align-items:center;gap:9px;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .pp .pmc img{width:34px;height:34px;object-fit:contain;flex:none}
+  .pp .pmc span{display:flex;flex-direction:column;min-width:0}
+  .pp .pmc b{font-size:15px;font-weight:800;color:#0b4fd6;line-height:1.15}
+  .pp .pmc em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
+  .pp .pmi{display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.3}
+  .pp .pmi span{color:var(--muted)}
+  .pp .pmi b{font-weight:700;display:inline-flex;align-items:center;gap:4px}
+  .pp .pmi .fl{width:16px;height:11px;object-fit:cover;border-radius:2px}
+  .pp .pmb{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+  .pp .pmb div{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:12px;background:#f3f5f9;border:1px solid var(--line)}
+  .pp .pmb b{font-family:var(--font-sport),Inter,sans-serif;font-size:18px;line-height:1.1}
+  .pp .pmb small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .pp .tmm{display:block;font-weight:500;font-size:10px;color:var(--muted);margin-top:2px}
+  .pp td.l,.pp th.l{display:none}
+  .pp.dk .pm{background:#14161b;border-color:#262a33}.pp.dk .pmb div{background:#1a1d24;border-color:#262a33}.pp.dk .pmc b{color:#6ea8ff}
+}
 .pp.dk{background:#0b0d12;color:#e5e7eb;--line:#262a33;--muted:#9ca3af}
 .pp.dk .pc,.pp.dk .tbl,.pp.dk .dc,.pp.dk .blk,.pp.dk .club,.pp.dk .empty{background:#14161b;border-color:#262a33}
 .pp.dk th,.pp.dk th:first-child,.pp.dk tr.tot td{background:#1a1d24}
