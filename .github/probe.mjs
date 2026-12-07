@@ -1,13 +1,19 @@
-const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36';
-const H=['BWF','BadmintonWorldFederation','bwfbadminton','HSBCBWFbadminton','BWFbadminton','EHFEURO','ehfchampionsleague','EHF','IHFhandball','IHF','handballworld','Judo','IJFjudo','JudoTV','worldarchery','WorldArcheryTV','archerytv','Thrasher','thrashermagazine','StreetLeagueSkateboarding','skatelinetv','brailleskateboarding','PBATour','pbabowling','pbatv','IWFweightlifting','iwfnet','gymnasticsFIG','FIG','FIGgymnastics','FIGChannel','EnglandCricket','ECB','SkySportsCricket','FIH','fihockey','FIHockey','HockeyIndia','FEItv','fei_global','LonginesGlobalChampionsTour','letour','UCI','FISAlpine','fis','RedBullSnow','SwimSwam','DiamondLeague','SkySportsBoxing','SkySportsF1','SkySportsGolf','SkySportsTennis','tennischannel','TNTSportsBoxing','EurosportUK','Ligue1UberEats','OlympicChannel','CBSSportsGolazo','Tottenham','espn','SkySportsPL','SkySportsNews','BBCSport','NFLFilms','barstoolsports','CBSSports','FoxSports','FOXSoccer','TheAthletic','DAZNFootball','beINSPORTSUSA','TNTSportsFootball','OneFootball'];
-const out={};
-await Promise.all(H.map(async(h)=>{ try{ const r=await fetch(`https://www.youtube.com/@${h}`,{headers:{'user-agent':UA,'accept-language':'en-US,en;q=0.9',cookie:'CONSENT=YES+1'}}); const html=await r.text();
- const id=html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/)?.[1]||html.match(/"externalId":"(UC[\w-]{22})"/)?.[1];
- if(!id){out[h]='NOID '+r.status;return}
- const f=await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH${id.slice(2)}`); const x=await f.text(); const n=(x.match(/<entry>/g)||[]).length; const last=x.match(/<published>([^<]+)/g)?.[1]||'';
- out[h]=`${id} shorts=${n} ${f.status} ${last.slice(11,21)}`; }catch(e){out[h]='ERR '+e}}));
-for (const h of H) console.log('yt',h,out[h]);
-for (const q of ['volleyball FIVB OR CEV OR VNL','"table tennis" WTT OR ITTF','badminton BWF','gymnastics','"wrestling" WWE OR UWW','surfing WSL','handball EHF OR IHF','equestrian "show jumping"','skateboarding','bowling PBA','judo IJF','archery','weightlifting','esports','cricket','snooker']) { const r=await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q+' when:7d')}&hl=en-US&gl=US&ceid=US:en`); const t=await r.text(); const items=t.match(/<item>[\s\S]*?<\/item>/g)||[]; console.log('\nGN',q,r.status,items.length); for(const it of items.slice(0,4)) console.log('  -',it.match(/<title>([^<]*)/)?.[1]?.slice(0,110)); }
-const b=await (await fetch('https://feeds.bbci.co.uk/sport/handball/rss.xml')).text(); console.log('\nbbc handball', (b.match(/<item>[\s\S]*?<\/item>/g)||[]).slice(0,3).map(x=>x.match(/<title><!\[CDATA\[([^\]]*)/)?.[1]));
-const b2=await (await fetch('https://feeds.bbci.co.uk/sport/rss.xml')).text(); console.log('bbc general first', (b2.match(/<item>[\s\S]*?<\/item>/g)||[]).slice(0,2).map(x=>x.match(/<title><!\[CDATA\[([^\]]*)/)?.[1]));
-const b3=await (await fetch('https://feeds.bbci.co.uk/sport/volleyball/rss.xml')).text(); console.log('bbc volleyball first', (b3.match(/<item>[\s\S]*?<\/item>/g)||[]).slice(0,2).map(x=>x.match(/<title><!\[CDATA\[([^\]]*)/)?.[1]), b3.match(/<item>[\s\S]*?<\/item>/)?.[0]?.slice(0,700));
+const E = await import('./lib/espn.ts'); const S = await import('./lib/sports.ts');
+for (const [lg,id] of [['pl','359'],['sl','432'],['nba','2']]) {
+  const x = await E.getTeamExtra(lg,id);
+  console.log(`\n== ${lg} ${id}: roster ${x.roster.length}, lines ${x.lines.length}, results ${x.results.length}, fixtures ${x.fixtures.length}, news ${x.news.length}`);
+  console.log(' cols', x.cols.map(c=>c.l).join(' '));
+  for (const l of x.lines.slice(0,4)) console.log(' ', l.name, l.pos, JSON.stringify(l.v));
+  console.log(' tstats', JSON.stringify(x.tstats));
+  for (const g of x.results.slice(0,3)) console.log('  R', g.date.slice(0,10), g.comp, g.home?'vs':'@', g.opp.name, g.us, '-', g.them, g.res);
+  for (const g of x.fixtures.slice(0,3)) console.log('  F', g.date.slice(0,10), g.comp, g.home?'vs':'@', g.opp.name, g.venue, g.tv);
+}
+const p = await E.getPlayer('bukayo-saka-243364'); console.log('\nplayer', p?.player.name, p?.team?.name, p?.lg, p?.stats?.labels?.join(','), p?.stats?.rows?.length);
+for (const slug of ['american-football','tennis','handball','motor-racing','cricket','esports']) {
+  const b = S.branchBySlug(slug);
+  const [n,sc,sh] = await Promise.all([S.branchNews(b),S.branchScores(b),S.branchShorts(b)]);
+  console.log(`\n## ${slug}: news ${n.length} (img ${n.filter(x=>x.img).length}), scores ${sc.length}, shorts ${sh.length}`);
+  for (const s of n.slice(0,3)) console.log('  N', s.source, '|', s.title.slice(0,80));
+  for (const g of sc.slice(0,2)) console.log('  S', g.lg, g.state, g.detail, g.teams? g.teams.map(t=>t.name+' '+(t.score??'')).join(' v '): g.name);
+  console.log('  SH', sh.slice(0,2).map(v=>v.channel+': '+v.title.slice(0,40)).join(' | '));
+}
