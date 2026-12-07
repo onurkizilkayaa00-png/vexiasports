@@ -41,7 +41,13 @@ async function get<T = any>(url: string, revalidate: number): Promise<T | null> 
 export type LiveTeam = { id: string; slug: string; name: string; abbr: string; color: string; logo: string; logoDark?: string; conf?: 'E' | 'W' };
 
 /* Haftalık hazırlanan oyuncu verisi (piyasa değeri + fotoğraf): .github/workflows/players.yml */
-const PD = PDATA as unknown as { updated: string | null; p: Record<string, [number, string]>; t: Record<string, number> };
+type PRow = [number, string, number?, number?, string?, string?, number?, string?, string?];
+const PD = PDATA as unknown as { updated: string | null; p: Record<string, PRow>; t: Record<string, number> };
+/* haftalık veri setinden oyuncu ayrıntıları (milli maç, ayak, sözleşme, en yüksek değer) */
+export const playerExtra = (id: string) => {
+  const r = PD.p[id];
+  return r ? { caps: r[2], intlGoals: r[3], foot: r[4], contractEnd: r[5], peak: r[6], birthCity: r[7], subPos: r[8] } : null;
+};
 export const playersUpdated = PD.updated;
 export type LiveStand = { id: string; pos: number; mp: number; w: number; d: number; l: number; gf: number; ga: number; pts: number; streak?: string; home?: string; road?: string; l10?: string };
 export type LiveGame = {
@@ -350,6 +356,37 @@ export async function getTeamExtra(lg: string, teamId: string): Promise<TeamExtr
   };
 }
 
+/* ---------- lig sayfaları: haberler ve istatistik liderleri ---------- */
+export async function getLeagueNews(lg: string): Promise<News[]> {
+  const L = ESPN_LEAGUES[lg];
+  const d = await get<any>(`${SITE}/${L.sport}/${L.code}/news?limit=20`, 1800);
+  return (d?.articles || []).map((a: any) => ({
+    title: a.headline, desc: a.description || '', url: a.links?.web?.href || '', img: a.images?.[0]?.url, date: a.published,
+  })).filter((n: News) => n.url);
+}
+export type Leader = { label: string; unit: string; name: string; slug: string; teamId: string; value: string };
+const LEAGUE_LEADS: Record<string, [string, string, string][]> = {
+  soccer: [['goals', 'Goals', 'GOALS'], ['assists', 'Assists', 'AST'], ['shotsOnTarget', 'Shots on Target', 'SOT'], ['totalShots', 'Shots', 'SHOTS'], ['accuratePasses', 'Accurate Passes', 'PASSES'], ['foulsSuffered', 'Fouls Won', 'FW'], ['saves', 'Saves', 'SAVES'], ['yellowCards', 'Yellow Cards', 'YC']],
+  basketball: [['pointsPerGame', 'Points', 'PPG'], ['reboundsPerGame', 'Rebounds', 'RPG'], ['assistsPerGame', 'Assists', 'APG'], ['stealsPerGame', 'Steals', 'SPG'], ['blocksPerGame', 'Blocks', 'BPG'], ['fieldGoalPercentage', 'Field Goal %', 'FG%'], ['3PointMadePerGame', '3-Pointers', '3PM'], ['doubleDouble', 'Double-Doubles', 'DD']],
+};
+export async function getLeagueLeaders(lg: string): Promise<Leader[]> {
+  const L = ESPN_LEAGUES[lg];
+  const yr = seasonYear(L.sport);
+  const ty = L.sport === 'soccer' ? 1 : 2;
+  const d = await get<any>(`${CORE}/${L.sport}/leagues/${L.code}/seasons/${yr}/types/${ty}/leaders`, 21600);
+  const cats: any[] = d?.categories || [];
+  const out = await Promise.all(LEAGUE_LEADS[L.sport].map(async ([n, label, unit]): Promise<Leader | null> => {
+    const top = cats.find((c) => c.name === n)?.leaders?.[0];
+    if (!top?.athlete?.$ref) return null;
+    const a = await get<any>(top.athlete.$ref.replace(/^http:/, 'https:'), 86400);
+    const teamId = top.team?.$ref?.match(/teams\/(\d+)/)?.[1] || String(a?.team?.$ref?.match(/teams\/(\d+)/)?.[1] || '');
+    if (!a?.displayName || !teamId) return null;
+    const v = Number(top.value);
+    return { label, unit, name: a.displayName, slug: playerSlug(a.displayName, String(a.id)), teamId, value: Number.isInteger(v) ? String(v) : v.toFixed(1) };
+  }));
+  return out.filter(Boolean) as Leader[];
+}
+
 /* ---------- adres çözümü: /team/<slug> hangi ligin hangi takımı? ---------- */
 export async function findTeam(slug: string, aliases: Record<string, string> = {}): Promise<{ lg: string; team: LiveTeam } | null> {
   const want = aliases[slug] || slug;
@@ -367,7 +404,10 @@ export type PlayerPage = {
   lg: string;
   team?: LiveTeam;
   stats?: { labels: string[]; names: string[]; rows: { label: string; values: string[] }[] };
+  detail: { cat: string; items: { l: string; v: string }[] }[]; // sezonun ayrıntılı istatistikleri (kategori bazında)
   news: News[];
+  teamNews: News[];
+  extra: ReturnType<typeof playerExtra>;
 };
 
 export async function getPlayer(slug: string): Promise<PlayerPage | null> {
@@ -394,7 +434,24 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       3600
     );
     const s = ov?.statistics;
+    // ayrıntılı sezon istatistikleri: futbolda takım kadrosundaki istatistik kategorileri
+    const [ro, tn] = await Promise.all([
+      team && L.sport === 'soccer' ? get<any>(`${SITE}/soccer/${ESPN_LEAGUES[teamLg].code}/teams/${team.id}/roster?enable=stats`, 21600) : Promise.resolve(null),
+      team ? get<any>(`${SITE}/${L.sport}/${ESPN_LEAGUES[teamLg].code}/news?team=${team.id}&limit=12`, 1800) : Promise.resolve(null),
+    ]);
+    const me = (ro?.athletes || []).find((x: any) => String(x.id) === id);
+    const SKIP = /rating|avgRating|^dnp$|partialCleenSheet|shootOut/i;
+    const detail = (me?.statistics?.splits?.categories || []).map((c: any) => ({
+      cat: c.displayName || c.name,
+      items: (c.stats || []).filter((x: any) => !SKIP.test(x.name) && x.displayValue !== undefined).map((x: any) => ({ l: x.displayName || x.name, v: String(x.displayValue) })),
+    })).filter((c: any) => c.items.length && c.items.some((x: any) => x.v !== '0' && x.v !== '0.0'));
+    const mapNews = (arr: any[]) => arr.map((n: any) => ({
+      title: n.headline, desc: n.description || '', url: n.links?.web?.href || '', img: n.images?.[0]?.url, date: n.published || n.lastModified,
+    })).filter((n: News) => n.url);
     return {
+      detail,
+      teamNews: mapNews(tn?.articles || []),
+      extra: playerExtra(id),
       lg: teamLg,
       team,
       player: {
@@ -415,13 +472,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       stats: s?.labels
         ? { labels: s.labels, names: s.displayNames || s.names || s.labels, rows: (s.splits || []).map((x: any) => ({ label: x.displayName, values: x.stats })) }
         : undefined,
-      news: (ov?.news || []).slice(0, 8).map((n: any) => ({
-        title: n.headline,
-        desc: n.description || '',
-        url: n.links?.web?.href || '',
-        img: n.images?.[0]?.url,
-        date: n.published || n.lastModified,
-      })).filter((n: News) => n.url),
+      news: mapNews((ov?.news || []).slice(0, 12)),
     };
   }
   return null;

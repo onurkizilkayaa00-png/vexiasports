@@ -1,15 +1,20 @@
-// LaLiga sayfası: tasarım Client.tsx'te; sunucu canlı Shorts'u (50) hazırlar.
+// LaLiga sayfası: takım sayfasıyla aynı şablon (lig modu). Puan durumu, maçlar, haberler, istatistik
+// liderleri ESPN'den; 50 Shorts YouTube'dan. Veri gelmezse tasarımdaki sabit veriyle açılır.
 import type { Metadata } from 'next';
-import Client from './Client';
-import { pageShorts } from '@/app/_lib/sports';
+import TeamClient from '@/app/team/[slug]/TeamClient';
+import { getLeagueLeaders, getLeagueLive, getLeagueNews } from '@/app/_lib/espn';
+import { leagueLogo, pageShorts } from '@/app/_lib/sports';
 
-export const revalidate = 1800;
+export const revalidate = 600;
 export const metadata: Metadata = {
-  title: 'LaLiga News, Scores, Standings & Shorts | The Vexia Sports',
-  description: 'Latest LaLiga news, fixtures, results, standings, teams and short videos.',
+  title: 'LaLiga News, Scores, Standings, Stats & Shorts | The Vexia Sports',
+  description: 'Latest LaLiga news, fixtures, results, standings, stats leaders, teams and short videos.',
   alternates: { canonical: '/laliga' },
 };
 
 export default async function Page() {
-  return <Client liveShorts={await pageShorts('la')} />;
+  const [live, news, leaders, logo, shorts] = await Promise.all([
+    getLeagueLive('la'), getLeagueNews('la'), getLeagueLeaders('la'), leagueLogo('soccer/esp.1'), pageShorts('la'),
+  ]);
+  return <TeamClient liveData={live} liveShorts={shorts} league={{ lg: 'la', name: 'LaLiga', logo, news, leaders }} />;
 }

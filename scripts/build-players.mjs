@@ -70,7 +70,10 @@ for (const p of players) {
   const v = m ? +m.market_value_in_eur || 0 : 0;
   const img = m && m.image_url && !/default/.test(m.image_url) ? m.image_url : '';
   if (m) matched++;
-  P[p.id] = [v, img];
+  // [değer, foto, milli maç, milli gol, ayak, sözleşme sonu, en yüksek değer, doğum yeri, mevki]
+  P[p.id] = m
+    ? [v, img, +m.international_caps || 0, +m.international_goals || 0, m.foot || '', (m.contract_expiration_date || '').slice(0, 10), +m.highest_market_value_in_eur || 0, (m.city_of_birth || '').trim(), m.sub_position || '']
+    : [0, ''];
   if (v) T[p.team.id] = (T[p.team.id] || 0) + v;
 }
 console.log('matched', matched, '/', players.length);

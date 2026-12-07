@@ -39,22 +39,20 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
   return (
     <section className="vs-sh">
       <style>{CSS}</style>
-      <div className="hd">
-        <h2>{title}</h2>
-        <div className="ar">
-          <button onClick={() => slide(-1)} aria-label="Previous shorts"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
-          <button onClick={() => slide(1)} aria-label="Next shorts"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
+      <div className="hd"><h2>{title}</h2></div>
+      <div className="rw">
+        <button className="sa l" onClick={() => slide(-1)} aria-label="Previous shorts"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <div className="rl" ref={railRef}>
+          {items.map((s, i) => (
+            <button key={s.id + i} className="cd" onClick={() => setOpen(i)} aria-label={s.title}>
+              <img src={`https://i.ytimg.com/vi/${s.id}/oar2.jpg`} alt="" loading="lazy"
+                onError={(e) => { const t = e.currentTarget; if (!t.dataset.f) { t.dataset.f = '1'; t.src = `https://i.ytimg.com/vi/${s.id}/hqdefault.jpg`; t.classList.add('hq'); } }} />
+              <span className="pl"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg></span>
+              <span className="tx"><b>{s.title}</b><small>{s.channel}</small></span>
+            </button>
+          ))}
         </div>
-      </div>
-      <div className="rl" ref={railRef}>
-        {items.map((s, i) => (
-          <button key={s.id + i} className="cd" onClick={() => setOpen(i)} aria-label={s.title}>
-            <img src={`https://i.ytimg.com/vi/${s.id}/oar2.jpg`} alt="" loading="lazy"
-              onError={(e) => { const t = e.currentTarget; if (!t.dataset.f) { t.dataset.f = '1'; t.src = `https://i.ytimg.com/vi/${s.id}/hqdefault.jpg`; t.classList.add('hq'); } }} />
-            <span className="pl"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg></span>
-            <span className="tx"><b>{s.title}</b><small>{s.channel}</small></span>
-          </button>
-        ))}
+        <button className="sa r" onClick={() => slide(1)} aria-label="Next shorts"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
       </div>
 
       {v && (
@@ -81,11 +79,12 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
 const CSS = `
 .vs-sh{margin-top:44px}
 .vs-sh .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.vs-sh h2{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;margin:0}
+.vs-sh h2{display:flex;align-items:center;gap:10px;font-family:var(--font-sport),Inter,sans-serif;font-size:24px;font-weight:700;margin:0}
 .vs-sh h2::before{content:"";width:9px;height:16px;background:#e5182a;transform:skewX(-20deg)}
-.vs-sh .ar{display:flex;gap:8px}
-.vs-sh .ar button{width:38px;height:38px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;display:grid;place-items:center;cursor:pointer}
-.vs-sh .ar button:hover{border-color:#111}
+.vs-sh .rw{position:relative}
+.vs-sh .sa{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 16px #0003;display:grid;place-items:center;cursor:pointer;color:#111}
+.vs-sh .sa.l{left:-20px}.vs-sh .sa.r{right:-20px}
+.vs-sh .sa:hover{background:#111;color:#fff}
 .vs-sh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vs-sh .rl{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/5);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .vs-sh .rl::-webkit-scrollbar{display:none}
@@ -113,7 +112,7 @@ const CSS = `
 @media(max-width:1000px){.vs-sh .rl{grid-auto-columns:calc((100% - 24px)/3)}}
 @media(max-width:640px){
   .vs-sh .rl{grid-auto-columns:calc((100% - 12px)/2.2)}
-  .vs-sh .ar{display:none}
+  .vs-sh .sa{display:none}
   .vs-sh .ov{background:#000}
   .vs-sh .pv{height:100%;width:100%;aspect-ratio:auto;border-radius:0}
   .vs-sh .nv{right:8px}.vs-sh .nv button{width:36px;height:56px;border-radius:18px;background:#ffffff14}

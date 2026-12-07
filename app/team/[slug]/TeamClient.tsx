@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
-import type { LiveLeague, TeamExtra } from "@/app/_lib/espn";
+import type { Leader, LiveLeague, News, TeamExtra } from "@/app/_lib/espn";
 import { money } from "@/app/_lib/money";
 import ShortsRail from "@/app/_components/ShortsRail";
 import type { Short } from "@/app/_lib/sports";
@@ -1311,6 +1311,147 @@ const CSS = String.raw`
 .nb-tbl.bk .nb-tr{grid-template-columns:20px minmax(0,1fr) 44px 40px 32px 38px 38px 40px 34px;font-size:12px}
 .nb-tbl.bk .nb-tr.h{font-size:11.5px}
 .nb-tbl.bk .nb-tr .tm{font-size:13px}
+
+/* ===== Today's Matches: ana sayfayla aynı görünüm; az maç varsa ortalanır ===== */
+/* ---------- today's matches ---------- */
+.sp-tmwrap{margin-top:22px}
+.sp-tmbox{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #0000000f}
+.sp-tmh{position:relative;display:flex;align-items:center;gap:18px;padding:12px 20px 2px}
+.sp-tmt{display:flex;align-items:center;gap:10px;flex:none;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.sp-tmt svg{width:24px;height:24px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sp-pills{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.sp-pills::-webkit-scrollbar{display:none}
+.sp .sp-pills button,.sp .sp-tmh>button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:#f3f4f6;font-size:12.5px;font-weight:600;color:#111;white-space:nowrap;transition:.2s}
+.sp .sp-pills button:hover,.sp .sp-tmh>button:hover{background:#e5e7eb}
+.sp .sp-pills button.on,.sp .sp-tmh>button.on{background:#0b0d12;color:#fff}
+.sp .sp-tmh>button.sp-parr{padding:0;width:28px;height:28px;border-radius:50%;justify-content:center;gap:0}
+.sp-pills svg,.sp-tmh>button svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-tmmenu{position:absolute;z-index:30;right:20px;top:calc(100% - 2px);min-width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px #0002;padding:6px;display:flex;flex-direction:column}
+.sp .sp-tmmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;font-size:12.5px;font-weight:600;border-radius:8px}
+.sp .sp-tmmenu button:hover{background:var(--bg)}
+.sp .sp-tmmenu button.on{background:#0b0d12;color:#fff}
+.sp-tmrow{display:flex;align-items:center;padding:2px 0 10px}
+.sp-tmpad{flex:none;width:52px;display:grid;place-items:center}
+.sp .sp-tmarr{width:34px;height:34px;border-radius:50%;background:#f1f2f4;display:grid;place-items:center;transition:.2s}
+.sp .sp-tmarr:hover{background:#e5e7eb}
+.sp-tmarr svg{width:16px;height:16px;stroke:#111;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sp-tmtrack{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sp-tmtrack::-webkit-scrollbar{display:none}
+.sp-tmcard{flex:0 0 33.3333%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px;border-left:1px solid var(--line);transition:.2s}
+.sp-tmcard:first-child{border-left:0}
+.sp-tmcard:hover{background:#fafbfc}
+.sp-tmcard .side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;min-width:0}
+.sp-tmcard .time{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sp-tmcard .time small{font-size:10px;color:var(--muted);font-weight:600;max-width:96px;text-align:center;line-height:1.2}
+.sp-tmcard .time .tv{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#6b7280;max-width:112px;line-height:1.2}
+.sp-tmcard .time .tv svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sp-tmcard .time .tv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-tmcard .time b{font-size:15px;font-weight:700}
+.sp .sp-tmcard a.side:hover span{text-decoration:underline}
+@media(max-width:1100px){
+.sp .sp-tmcard{flex-basis:50%}
+}
+@media(max-width:768px){
+.sp .sp-tmwrap{margin-top:16px}
+.sp .sp-tmh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:10px 12px 0}
+.sp .sp-tmt{font-size:13px;grid-column:1/-1;gap:8px}
+.sp .sp-tmt svg{width:18px;height:18px}
+.sp .sp-tmh>button{padding:6px 12px;font-size:11.5px}
+.sp .sp-pills button{padding:6px 12px;font-size:11.5px}
+.sp .sp-tmmenu{left:14px;right:14px;min-width:0}
+.sp .sp-tmpad{display:none}
+.sp .sp-tmrow{padding:2px 0 8px}
+.sp .sp-tmcard{flex-basis:46%;padding:8px 6px;gap:6px 4px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t t" "a b";align-items:start}
+.sp .sp-tmcard .time{grid-area:t;flex-direction:column;justify-content:center;gap:2px}
+.sp .sp-tmcard .time b{font-size:13px}
+.sp .sp-tmcard .time .tv{font-size:9.5px;max-width:100%}
+.sp .sp-tmcard .side:first-child{grid-area:a}
+.sp .sp-tmcard .side:last-child{grid-area:b}
+.sp .sp-tmcard .side{gap:4px;font-size:10.5px}
+.sp .sp-tmcard .side img.sp-logo,.sp .sp-tmcard .side .sp-badge{width:28px!important;height:28px!important}
+.sp .sp-tmcard .side span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+}
+@media(max-width:768px){
+/* today's matches: scroll arrows */
+  .sp .sp-tmh>button.sp-parr{padding:0;width:28px;height:28px;border-radius:50%;justify-content:center;gap:0}
+.sp .sp-tmrow{position:relative}
+.sp .sp-tmpad:first-child{display:block;position:absolute;left:6px;top:50%;transform:translateY(-50%);width:auto;z-index:4}
+.sp .sp-tmpad:first-child .sp-tmarr{width:28px;height:28px;background:#fff;box-shadow:0 2px 10px #0003}
+.sp .sp-tmpad:last-child{display:block;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;z-index:4}
+.sp .sp-tmpad:last-child .sp-tmarr{width:28px;height:28px;background:#fff;box-shadow:0 2px 10px #0003}
+}
+@media(max-width:768px){
+.sp .sp-tmh{position:relative!important}
+.sp .sp-tmh>.sp-pills{grid-column:1/-1!important}
+.sp .sp-tmh>button.sp-parr{position:absolute!important;bottom:3px!important;z-index:3!important;background:#fff!important;box-shadow:0 2px 8px #0002!important}
+.sp .sp-tmh>button.sp-parr:first-of-type{left:12px!important}
+.sp .sp-tmh>button.sp-parr:last-of-type{right:12px!important}
+.sp .sp-tmh>button.sp-parr[style*="hidden"]{display:none!important}
+}
+@media(max-width:768px){
+/* Today's Matches: ikonlu başlık Champions League pill'i ile aynı boyutta, kartlar tek satır, küçük */
+  .sp .sp-tmwrap{margin-top:10px}
+.sp .sp-tmt{display:flex;align-items:center;flex:none;gap:4px;margin-right:8px;padding:4px 0;font-size:10px;line-height:normal}
+.sp .sp-tmt svg{width:14px;height:14px}
+.sp .sp-tmh{display:flex;padding:9px 12px 6px;gap:0}
+.sp .sp-pills{padding:0;gap:6px}
+.sp .sp-pills button{padding:4px 9px;font-size:10px}
+.sp .sp-tmh>button.sp-parr{width:24px!important;height:24px!important;bottom:8px!important}
+/* sol ok: başlığın değil, kategori pill'lerinin (Champions League) başladığı yerde, pill'lerin üstünde dursun */
+  .sp .sp-tmh>button.sp-parr:first-of-type{position:relative!important;left:auto!important;bottom:auto!important;align-self:center;margin-right:-24px}
+.sp .sp-tmrow{padding:4px 26px 6px 0}
+.sp .sp-tmcard{flex-basis:50%;padding:4px 3px;gap:2px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none;align-items:center}
+.sp .sp-tmcard .time,.sp .sp-tmcard .side:first-child,.sp .sp-tmcard .side:last-child{grid-area:auto}
+.sp .sp-tmcard .time{gap:0}
+.sp .sp-tmcard .time b{font-size:12.5px}
+.sp .sp-tmcard .time .tv{font-size:8.5px;max-width:52px;gap:2px}
+.sp .sp-tmcard .time .tv svg{width:11px;height:11px}
+.sp .sp-tmcard .side{gap:2px;font-size:9px}
+.sp .sp-tmcard .side img.sp-logo,.sp .sp-tmcard .side .sp-badge{width:22px!important;height:22px!important}
+.sp .sp-tmpad:first-child{left:2px}
+.sp .sp-tmpad:last-child{right:2px}
+.sp .sp-tmpad:first-child .sp-tmarr,.sp .sp-tmpad:last-child .sp-tmarr{width:22px;height:22px}
+.sp .sp-tmarr svg{width:12px;height:12px}
+.sp .sp-tmcard .side span{-webkit-line-clamp:1}
+}
+.sp.dk .sp-st,.sp.dk .sp-menu,.sp.dk .sp-match,.sp.dk .sp-tmbox,.sp.dk .sp-tmmenu,.sp.dk .sp-blk,.sp.dk .sp-lg{background:#12151b}
+.sp.dk .sp-narr,.sp.dk .sp-tmarr,.sp.dk .sp-pills button,.sp.dk .sp-tmh>button{background:#1c2029;color:#f3f4f6}
+.sp.dk .sp-narr:hover,.sp.dk .sp-tmarr:hover,.sp.dk .sp-pills button:hover,.sp.dk .sp-tmh>button:hover{background:#262c38}
+.sp.dk .sp-pills button.on,.sp.dk .sp-tmh>button.on,.sp.dk .sp-cats button.on,.sp.dk .sp-tmmenu button.on{background:#fff;color:#0b0d12;border-color:#fff}
+.sp.dk .sp-narr svg,.sp.dk .sp-tools svg,.sp.dk .sp-tmarr svg,.sp.dk .sp-dd svg{stroke:#fff}
+.sp.dk .sp-menu button:hover,.sp.dk .sp-tmmenu button:hover{background:#1c2029}
+.sp.dk .sp-tmcard:hover{background:#171b22}
+.sp.dk .sp-st,.sp.dk .sp-tmbox{box-shadow:none}
+@media (max-width:768px){
+.sp.dk .sp-narr,.sp.dk .sp-tmpad .sp-tmarr,.sp.dk .sp-tmh>button.sp-parr{background:#1c2029!important;color:#fff}
+}
+.sp-tmtrack>:first-child{margin-left:auto}
+.sp-tmtrack>:last-child{margin-right:auto}
+.nb-tmempty{text-align:center}
+/* ===== manşet başlıkları her zaman beyaz ===== */
+.sp .nb-sl,.sp .nb-sl .cap,.sp .nb-sl .cap h3,.sp .nb-sl .cap p,.sp a.nb-sl:hover h3{color:#fff!important}
+.sp .nb-sl .cap h3{text-shadow:0 2px 12px #0006}
+/* ===== haber kutuları: 3 sütun x 2 sıra, yatay görsel ===== */
+.sp .nb-fill .nb-news{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.sp .nb-fill .nb-nc .im{aspect-ratio:16/10!important}
+.sp .nb-fill .nb-nc h4{font-size:15px;line-height:1.3}
+.sp .nb-main{grid-template-rows:auto auto auto!important;align-items:start}
+@media(max-width:700px){.sp .nb-fill .nb-news{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* ===== kadro ===== */
+.sq-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.sq-hd .sp-sec{margin-bottom:0}
+.sq-val{background:linear-gradient(135deg,#1d6bff,#0b4fd6);color:#fff;border-radius:14px;padding:12px 22px;display:flex;flex-direction:column;align-items:flex-end;box-shadow:0 8px 22px #1d6bff40}
+.sq-val small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.sq-val b{font-family:var(--font-sport),Inter,sans-serif;font-size:34px;font-weight:700;line-height:1.05}
+.sq-g{margin-top:22px}
+.sq-g h4{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#374151;margin:0 0 10px}
+.sq-g h4 span{font-size:11px;background:#f3f4f6;color:#6b7280;border-radius:999px;padding:2px 8px;letter-spacing:0}
+.sp .sp-pl{position:relative;padding-right:12px}
+.sp .sp-pl .tx{flex:1}
+.sp .sp-pl .mv{flex:none;font-style:normal;font-family:var(--font-sport),Inter,sans-serif;font-size:17px;font-weight:700;color:#0b4fd6;background:#eef4ff;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.sp .sp-pl .mv i{font-style:normal;font-size:11px;margin-left:2px;color:#6b7280}
+.sp.dk .sq-g h4{color:#d1d5db}.sp.dk .sq-g h4 span{background:#1f232b}
+.sp.dk .sp-pl .mv{background:#15203a;color:#8fb4ff}
 
 `;
 
@@ -3383,6 +3524,13 @@ TEAM_LOC["spurs"] = { lg: "pl", key: "tottenham" };
 if (!TEAM_LOC["girona"]) TEAM_LOC["girona"] = { lg: "la", key: "girona" }; /* LaLiga tablosunda yok: menü LaLiga, tabloda işaret yok */
 
 
+/* kadro grupları: futbol (kaleci, defans, orta saha, forvet), NBA (guard, forward, center) */
+const SQUAD_GROUPS = (nba: boolean): [string, (p: string) => boolean][] =>
+  nba
+    ? [["Guards", (p) => /^(G|PG|SG|Guard)/i.test(p)], ["Forwards", (p) => /^(F|SF|PF|Forward)/i.test(p)], ["Centers", (p) => /^(C|Center)/i.test(p)], ["Others", (p) => !/^(G|PG|SG|F|SF|PF|C|Guard|Forward|Center)/i.test(p)]]
+    : [["Goalkeepers", (p) => /^(G|GK|Goal)/i.test(p)], ["Defenders", (p) => /^(D|CB|LB|RB|Def)/i.test(p)], ["Midfielders", (p) => /^(M|CM|DM|AM|Mid)/i.test(p)], ["Forwards", (p) => /^(F|ST|CF|LW|RW|For|Att)/i.test(p)],
+       ["Others", (p) => !/^(G|GK|Goal|D|CB|LB|RB|Def|M|CM|DM|AM|Mid|F|ST|CF|LW|RW|For|Att)/i.test(p)]];
+
 /* =========================================================
    CANLI VERİ (ESPN): sunucu sayfası (page.tsx) ligin güncel takımlarını, puan durumunu ve maçlarını gönderir.
    Sabit tasarım verisi (yukarıdaki D_xx blokları) yedek olarak kalır; canlı veri gelirse onun yerine geçer.
@@ -3487,7 +3635,8 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
     },
     rec: (k: string) => (nba ? recs[k] || "" : pts[k] !== undefined ? `${pts[k]} PTS` : ""),
     hasData: true,
-  };
+    idKey: byId,
+  } as LeagueCfg;
 }
 
 
@@ -3730,21 +3879,27 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }: { liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
+export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league }: { league?: { lg: string; name: string; logo?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
   /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
   const params = useParams() as { slug?: string | string[] } | null;
   const rawSlug = Array.isArray(params?.slug) ? params!.slug[0] : params?.slug ?? "";
   let decoded = rawSlug;
   try { decoded = decodeURIComponent(rawSlug); } catch (e) {}
   const slug = slugOf(decoded);
-  const staticLoc = Object.prototype.hasOwnProperty.call(TEAM_LOC, slug) ? TEAM_LOC[slug] : null;
-  const loc = staticLoc || (serverLoc && serverLoc.key ? { lg: serverLoc.lg, key: serverLoc.key } : null);
+  /* lig sayfası modu (/premier-league vb.): takım yerine lig; tablo işaretlenmez, haberler ligin */
+  const extra: TeamExtra | null | undefined = league
+    ? { roster: [], news: league.news, results: [], fixtures: [], cols: [], lines: [], tstats: [] }
+    : extraIn;
+  const staticLoc = league ? null : Object.prototype.hasOwnProperty.call(TEAM_LOC, slug) ? TEAM_LOC[slug] : null;
+  const loc = league ? { lg: league.lg, key: "__league__" } : staticLoc || (serverLoc && serverLoc.key ? { lg: serverLoc.lg, key: serverLoc.key } : null);
   if (!loc || !LEAGUES[loc.lg]) notFound();
   const TEAM = slug;
   /* LG = takımın ligi. Canlı veri varsa (ESPN) güncel takımlar, puan durumu ve maçlar onunla gelir. */
   const LG = liveData && liveData.lg === loc.lg ? withLive(LEAGUES[loc.lg], liveData) : LEAGUES[loc.lg];
   const ME = loc.key; /* ligin içindeki anahtar (puan tablosunda işaretlenen satır) */
-  const TM: ClTeam = LG.NT[ME] || OT[slug] || LEAGUES[loc.lg].NT[ME];
+  const TM: ClTeam = league
+    ? ({ n: league.name, s: league.name.slice(0, 3).toUpperCase(), c: "#0b0d12", u: league.logo } as ClTeam)
+    : LG.NT[ME] || OT[slug] || LEAGUES[loc.lg].NT[ME];
   if (!TM) notFound();
   const NT = LG.NT;
   const SCHED = LG.sched;
@@ -3943,18 +4098,9 @@ export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }
   const [newsFit, setNewsFit] = useState<{ rows: number; cols: number; h: number | null; pH: number; pCols: number; big: boolean; rowH: number; bigH: number }>({ rows: 1, cols: 4, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 });
   /* Boşluk çözümü: sağ panelin yüksekliği ölçülür. Kalan alan, "normal haber satırları + dikey görsel şeridi"
      kombinasyonuyla boşluk kalmayacak şekilde doldurulur. Uygun kombinasyon yoksa satırlar esner. */
-  /* Sol alan: yatay görselli haber kutuları, 2 sütun. Sağ panel uzadıkça satır sayısı artar; kutular esnemez. */
+  /* Sol alan: manşetin altında 2 sıra x 3 sütun = 6 yatay haber kutusu (Football ana sayfasındaki gibi) */
   const fitNews = () => {
-    const p = panelRef.current, n = newsRef.current;
-    if (!p || !n) return;
-    if (window.innerWidth <= 1100) {
-      setNewsFit((o) => (o.rows === 2 && o.cols === 2 && o.h === null ? o : { rows: 2, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
-      return;
-    }
-    const avail = p.getBoundingClientRect().bottom - n.getBoundingClientRect().top;
-    const rowH = (n.getBoundingClientRect().width - 18) / 2 * 0.5625 + 82;
-    const rows = Math.max(1, Math.min(6, Math.round(avail / (rowH + 18))));
-    setNewsFit((o) => (o.rows === rows && o.cols === 2 && o.h === null && !o.big ? o : { rows, cols: 2, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
+    setNewsFit((o) => (o.rows === 2 && o.cols === 3 && o.h === null && !o.big ? o : { rows: 2, cols: 3, h: null, pH: 0, pCols: 4, big: false, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
     fitNews();
@@ -3987,6 +4133,11 @@ export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }
       return top && Number(top.v[k]) > 0 ? ([lbl, top.name, ME, top.v[k], u] as StatItem) : null;
     })
     .filter(Boolean) as StatItem[];
+  /* lig modu: ligin istatistik liderleri (ESPN) → istatistik kartları */
+  const idKey = (LG as LeagueCfg & { idKey?: Record<string, string> }).idKey || {};
+  const lgLeaders: StatItem[] = (league?.leaders || [])
+    .filter((l) => idKey[l.teamId] && NT[idKey[l.teamId]])
+    .map((l) => { PSLUG[l.name] = l.slug; return [l.label, l.name, idKey[l.teamId], l.value, l.unit] as StatItem; });
   const myRow = (LG.rows || []).find((r) => r.k === ME);
   const myNRow = [...(LG.east || []), ...(LG.west || [])].find((r) => r[0] === ME);
   const myTiles: { l: string; v: string }[] = [
@@ -4117,9 +4268,9 @@ export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }
                 <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
                   {tmRows.map((m, i) => (
                     <a key={tmDay + "-" + i} className="sp-tmcard" href="#">
-                      <div className="side"><Logo item={NT[m[1]]} size={28} /><span>{NT[m[1]].n}</span></div>
+                      <div className="side"><Logo item={NT[m[1]]} size={34} /><span>{NT[m[1]].n}</span></div>
                       <div className="time"><span className="tv" title={m[3]}>{TV_ICON}<span>{m[3]}</span></span><b>{m[0]}</b></div>
-                      <div className="side"><Logo item={NT[m[2]]} size={28} /><span>{NT[m[2]].n}</span></div>
+                      <div className="side"><Logo item={NT[m[2]]} size={34} /><span>{NT[m[2]].n}</span></div>
                     </a>
                   ))}
                 </div>
@@ -4345,6 +4496,11 @@ export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }
                   </>
                 )}
               </>
+            ) : tab === "STATS" && lgLeaders.length > 0 ? (
+              <>
+                {statBlock("Player Stats", lgLeaders, false)}
+                {statBlock("Team Stats", LG.teamStats, true)}
+              </>
             ) : LG.hasData && tab === "STATS" ? (
               <>
                 {statBlock("Player Stats", LG.player, false)}
@@ -4479,23 +4635,40 @@ export default function TeamPage({ liveData, extra, loc: serverLoc, liveShorts }
           </div>
         </div>
 
-        {/* KADRO – oyuncu sayfalarına bağlantı (ESPN) */}
+        {/* KADRO – mevkilere göre (ESPN) + piyasa değerleri */}
         {extra && extra.roster.length > 0 && (
           <>
             <div className="sp-divider" />
-            <h2 className="sp-sec">{TM.n} Squad{(extra.teamValue || extra.payroll) ? <span className="sp-tval">{extra.teamValue ? <>Squad market value <b>{money(extra.teamValue)}</b></> : <>Payroll <b>{money(extra.payroll, "$")}</b></>}</span> : null}</h2>
-            <div className="sp-squad">
-              {extra.roster.map((p) => (
-                <a key={p.id} href={`/player/${p.slug}`} className="sp-pl">
-                  <span className="ph">{p.photo ? <img src={p.photo} alt="" loading="lazy" /> : <span className="no">{p.jersey || p.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</span>}</span>
-                  <span className="tx">
-                    <b>{p.name}</b>
-                    <small>{[p.jersey ? `#${p.jersey}` : "", p.pos || "", p.nat || ""].filter(Boolean).join(" · ")}</small>
-                    {(p.value || p.salary) ? <em>{p.value ? money(p.value) : `${money(p.salary, "$")} / yr`}</em> : null}
-                  </span>
-                </a>
-              ))}
+            <div className="sq-hd">
+              <h2 className="sp-sec">{TM.n} Squad</h2>
+              {(extra.teamValue || extra.payroll) ? (
+                <div className="sq-val">
+                  <small>{extra.teamValue ? "Squad market value" : "Team payroll"}</small>
+                  <b>{extra.teamValue ? money(extra.teamValue) : money(extra.payroll, "$")}</b>
+                </div>
+              ) : null}
             </div>
+            {SQUAD_GROUPS(isNbaT).map(([title, test]) => {
+              const ps = extra.roster.filter((p) => test(p.posAbbr || p.pos || ""));
+              if (!ps.length) return null;
+              return (
+                <div key={title} className="sq-g">
+                  <h4>{title}<span>{ps.length}</span></h4>
+                  <div className="sp-squad">
+                    {ps.map((p) => (
+                      <a key={p.id} href={`/player/${p.slug}`} className="sp-pl">
+                        <span className="ph">{p.photo ? <img src={p.photo} alt="" loading="lazy" /> : <span className="no">{p.jersey || p.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</span>}</span>
+                        <span className="tx">
+                          <b>{p.name}</b>
+                          <small>{[p.jersey ? `#${p.jersey}` : "", p.pos || "", p.nat || ""].filter(Boolean).join(" · ")}</small>
+                        </span>
+                        {(p.value || p.salary) ? <em className="mv">{p.value ? money(p.value) : money(p.salary, "$")}{!p.value && <i>/yr</i>}</em> : null}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </>
         )}
 

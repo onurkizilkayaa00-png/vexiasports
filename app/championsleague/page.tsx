@@ -1,15 +1,20 @@
-// Champions League sayfası: tasarım Client.tsx'te; sunucu canlı Shorts'u (50) hazırlar.
+// Champions League sayfası: takım sayfasıyla aynı şablon (lig modu). Puan durumu, maçlar, haberler, istatistik
+// liderleri ESPN'den; 50 Shorts YouTube'dan. Veri gelmezse tasarımdaki sabit veriyle açılır.
 import type { Metadata } from 'next';
-import Client from './Client';
-import { pageShorts } from '@/app/_lib/sports';
+import TeamClient from '@/app/team/[slug]/TeamClient';
+import { getLeagueLeaders, getLeagueLive, getLeagueNews } from '@/app/_lib/espn';
+import { leagueLogo, pageShorts } from '@/app/_lib/sports';
 
-export const revalidate = 1800;
+export const revalidate = 600;
 export const metadata: Metadata = {
-  title: 'Champions League News, Scores, Standings & Shorts | The Vexia Sports',
-  description: 'Latest Champions League news, fixtures, results, standings, teams and short videos.',
+  title: 'Champions League News, Scores, Standings, Stats & Shorts | The Vexia Sports',
+  description: 'Latest Champions League news, fixtures, results, standings, stats leaders, teams and short videos.',
   alternates: { canonical: '/championsleague' },
 };
 
 export default async function Page() {
-  return <Client liveShorts={await pageShorts('ucl')} />;
+  const [live, news, leaders, logo, shorts] = await Promise.all([
+    getLeagueLive('ucl'), getLeagueNews('ucl'), getLeagueLeaders('ucl'), leagueLogo('soccer/uefa.champions'), pageShorts('ucl'),
+  ]);
+  return <TeamClient liveData={live} liveShorts={shorts} league={{ lg: 'ucl', name: 'Champions League', logo, news, leaders }} />;
 }

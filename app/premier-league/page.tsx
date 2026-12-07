@@ -1,15 +1,20 @@
-// Premier League sayfası: tasarım Client.tsx'te; sunucu canlı Shorts'u (50) hazırlar.
+// Premier League sayfası: takım sayfasıyla aynı şablon (lig modu). Puan durumu, maçlar, haberler, istatistik
+// liderleri ESPN'den; 50 Shorts YouTube'dan. Veri gelmezse tasarımdaki sabit veriyle açılır.
 import type { Metadata } from 'next';
-import Client from './Client';
-import { pageShorts } from '@/app/_lib/sports';
+import TeamClient from '@/app/team/[slug]/TeamClient';
+import { getLeagueLeaders, getLeagueLive, getLeagueNews } from '@/app/_lib/espn';
+import { leagueLogo, pageShorts } from '@/app/_lib/sports';
 
-export const revalidate = 1800;
+export const revalidate = 600;
 export const metadata: Metadata = {
-  title: 'Premier League News, Scores, Standings & Shorts | The Vexia Sports',
-  description: 'Latest Premier League news, fixtures, results, standings, teams and short videos.',
+  title: 'Premier League News, Scores, Standings, Stats & Shorts | The Vexia Sports',
+  description: 'Latest Premier League news, fixtures, results, standings, stats leaders, teams and short videos.',
   alternates: { canonical: '/premier-league' },
 };
 
 export default async function Page() {
-  return <Client liveShorts={await pageShorts('pl')} />;
+  const [live, news, leaders, logo, shorts] = await Promise.all([
+    getLeagueLive('pl'), getLeagueNews('pl'), getLeagueLeaders('pl'), leagueLogo('soccer/eng.1'), pageShorts('pl'),
+  ]);
+  return <TeamClient liveData={live} liveShorts={shorts} league={{ lg: 'pl', name: 'Premier League', logo, news, leaders }} />;
 }

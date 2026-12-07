@@ -25,6 +25,7 @@ export type Branch = {
   slug: string;
   comps?: Comp[];
   group?: boolean; // ana sayfadaki toplu bloklar (ör. Indoor & Precision Sports)
+  extraTables?: [string, string][]; // başka branştan sıralama (ör. boks sayfasında UFC): [branş, alt kategori]
   name: string;
   short: string; // menüde görünen kısa ad
   espn?: string[]; // ESPN yolu: haber + skor (ör. 'football/nfl')
@@ -88,7 +89,7 @@ export const BRANCHES: Branch[] = [
   { slug: 'hockey', name: 'Ice & Field Hockey', short: 'Hockey', espn: ['hockey/nhl'], gn: 'field hockey FIH', yt: [Y.NHL, Y.NHLNetwork, Y.FIHockey, Y.espn], color: '#111827' },
   { slug: 'cricket', name: 'Cricket', short: 'Cricket', bbc: ['cricket'], gn: 'cricket ICC', yt: [Y.ICC, Y.cricketcomau, Y.SkySportsCricket], color: '#1b5e20' },
   { slug: 'tennis', name: 'Tennis', short: 'Tennis', espn: ['tennis/atp', 'tennis/wta'], bbc: ['tennis'], yt: [Y.ATPTour, Y.WTA, Y.usopen, Y.rolandgarros, Y.Wimbledon, Y.tennischannel], color: '#4d7c0f' },
-  { slug: 'boxing', name: 'Boxing', short: 'Boxing', bbc: ['boxing'], yt: [Y.MatchroomBoxing, Y.TopRank, Y.DAZNBoxing, Y.Queensberry, Y.PBC, Y.SkySportsBoxing], color: '#7f1d1d' },
+  { slug: 'boxing', name: 'Boxing', short: 'Boxing', extraTables: [['mma', 'ufc']], bbc: ['boxing'], yt: [Y.MatchroomBoxing, Y.TopRank, Y.DAZNBoxing, Y.Queensberry, Y.PBC, Y.SkySportsBoxing], color: '#7f1d1d' },
   { slug: 'motor-racing', name: 'Formula 1 & Motor Racing', short: 'F1', espn: ['racing/f1', 'racing/irl'], bbc: ['formula1', 'motorsport'], yt: [Y.Formula1, Y.SkySportsF1, Y.MotoGP, Y.NASCAR, Y.INDYCAR, Y.WRC, Y.FIAWEC], color: '#e10600' },
   { slug: 'volleyball', name: 'Volleyball', short: 'Volleyball', gn: 'volleyball FIVB OR CEV OR VNL', yt: [Y.VolleyballWorld, Y.CEVolleyball, Y.Olympics], color: '#0369a1' },
   { slug: 'table-tennis', name: 'Table Tennis', short: 'Table Tennis', gn: '"table tennis" WTT OR ITTF', yt: [Y.WTTGlobal, Y.ITTFWorld, Y.Olympics], color: '#b91c1c' },
@@ -262,7 +263,7 @@ const GROUPS: Branch[] = [
     comps: ['gymnastics', 'handball', 'archery', 'bowling', 'snooker'].map(member) },
   { slug: 'outdoor', name: 'Outdoor & Action Sports', short: 'Outdoor', group: true, gn: 'surfing OR skateboarding OR equestrian OR "alpine skiing"', bbc: ['cycling', 'winter-sports'], yt: [Y.gcn, Y.WSL, Y.redbull, Y.RedBullSnow, Y.GCT, Y.braille, Y.FISskijumping], color: '#0f766e',
     comps: ['cycling', 'skiing', 'surfing', 'equestrian', 'skateboarding'].map(member) },
-  { slug: 'combat', name: 'Combat & Strength Sports', short: 'Combat', group: true, espn: ['mma/ufc'], bbc: ['boxing', 'mixed-martial-arts'], yt: [Y.UFC, Y.WWE, Y.ONE, Y.PFL, Y.MatchroomBoxing, Y.Judo, Y.FloWrestling], color: '#7f1d1d',
+  { slug: 'combat', name: 'Combat & Strength Sports', short: 'Combat', group: true, extraTables: [['mma', 'ufc']], espn: ['mma/ufc'], bbc: ['boxing', 'mixed-martial-arts'], yt: [Y.UFC, Y.WWE, Y.ONE, Y.PFL, Y.MatchroomBoxing, Y.Judo, Y.FloWrestling], color: '#7f1d1d',
     comps: ['wrestling', 'mma', 'boxing', 'judo', 'weightlifting'].map(member) },
 ];
 for (const b of BRANCHES) b.comps = COMPS[b.slug] || [];
@@ -467,7 +468,7 @@ async function standingsTable(key: string, p: string, title: string): Promise<Ta
           pos: String(num(e, 'rank') && sort === 'rank' ? num(e, 'rank') : i + 1),
           name,
           logo: a ? a.flag?.href : t?.logos?.[0]?.href,
-          href: t && TEAM_PAGES.has(p) ? `/team/${slugify(t.displayName)}` : undefined,
+          href: a?.id ? athleteHref(p, a.id, name) : t && TEAM_PAGES.has(p) ? `/team/${slugify(t.displayName)}` : undefined,
           vals,
         };
       }),
@@ -479,7 +480,7 @@ async function tennisTable(key: string, p: string, title: string): Promise<Table
   const d = await getJson(`${SITE}/tennis/${p}/rankings`, 21600);
   const r = d?.rankings?.[0];
   if (!r?.ranks?.length) return null;
-  return { key, title, groups: [{ name: `${title} Rankings`, cols: ['PTS'], rows: r.ranks.slice(0, 50).map((x: any) => ({ pos: String(x.current), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href, vals: [String(x.points ?? '')] })) }] };
+  return { key, title, groups: [{ name: `${title} Rankings`, cols: ['PTS'], rows: r.ranks.slice(0, 50).map((x: any) => ({ pos: String(x.current), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href, href: x.athlete?.id ? athleteHref(`tennis/${p}`, x.athlete.id, x.athlete.displayName) : undefined, vals: [String(x.points ?? '')] })) }] };
 }
 async function golfTable(key: string, p: string, title: string): Promise<Table | null> {
   const d = await getJson(`${SITE}/${p}/scoreboard`, 900);
@@ -488,6 +489,7 @@ async function golfTable(key: string, p: string, title: string): Promise<Table |
   if (!cs.length) return null;
   const rows = [...cs].sort((a, b) => (a.order || 999) - (b.order || 999)).slice(0, 40).map((x: any) => ({
     pos: String(x.status?.position?.displayName || x.order || ''), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href,
+    href: (x.athlete?.id || x.id) ? athleteHref(p, x.athlete?.id || x.id, x.athlete?.displayName || '') : undefined,
     vals: [String(typeof x.score === 'object' ? x.score?.displayValue ?? '' : x.score ?? '')],
   }));
   return { key, title, groups: [{ name: e.name || title, cols: ['TO PAR'], rows }] };
@@ -508,7 +510,7 @@ async function ufcTable(key: string, title: string): Promise<Table | null> {
     if (!d?.ranks?.length) return null;
     const rows = await Promise.all(d.ranks.slice(0, 11).map(async (r: any): Promise<TRow> => {
       const a = r.athlete?.$ref ? await getJson(https(r.athlete.$ref), 86400) : null;
-      return { pos: r.current === 0 ? 'C' : String(r.current), name: a?.displayName || a?.fullName || '', logo: a?.flag?.href, vals: [r.hasAccolade && r.current <= 1 ? 'Champion' : ''] };
+      return { pos: r.current === 0 ? 'C' : String(r.current), name: a?.displayName || a?.fullName || '', logo: a?.flag?.href, href: a?.id ? athleteHref('mma/ufc', a.id, a.displayName || '') : undefined, vals: [r.hasAccolade && r.current <= 1 ? 'Champion' : ''] };
     }));
     return { name: (d.shortName || d.name || dv).replace(' Division Rankings', '').replace(' Rankings', ''), cols: [''], rows: rows.filter((x) => x.name) };
   }));
@@ -527,6 +529,54 @@ export async function tableFor(c: Comp): Promise<Table | null> {
   } catch {}
   return null;
 }
+/* sporcu sayfası adresi: futbol ve NBA oyuncuları /player, diğer sporlar /athlete/<spor>/<lig>/<ad>-<no> */
+export function athleteHref(path: string, id: string | number, name: string): string {
+  const sl = `${slugify(name || 'athlete')}-${id}`;
+  if (path.startsWith('soccer/') || path === 'basketball/nba') return `/player/${sl}`;
+  return `/athlete/${path}/${sl}`;
+}
+
+/* ---------- istatistik liderleri (ESPN): futbol ligleri, NBA, WNBA, NFL, NHL, MLB ---------- */
+function season(path: string): [number, number] {
+  const d = new Date(), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  if (path.startsWith('soccer/')) return [m >= 7 ? y : y - 1, 1];
+  if (path === 'basketball/nba' || path === 'hockey/nhl') return [m >= 9 ? y + 1 : y, 2];
+  if (path === 'basketball/wnba') return [m >= 5 ? y : y - 1, 2];
+  if (path === 'football/nfl' || path === 'football/college-football') return [m >= 8 ? y : y - 1, 2];
+  if (path === 'baseball/mlb') return [m >= 3 ? y : y - 1, 2];
+  return [y, 2];
+}
+const LEAD_PICK: Record<string, string[]> = {
+  soccer: ['goals', 'assists', 'shotsOnTarget', 'saves', 'yellowCards'],
+  'basketball/nba': ['pointsPerGame', 'reboundsPerGame', 'assistsPerGame', 'stealsPerGame', 'blocksPerGame', 'fieldGoalPercentage'],
+  'basketball/wnba': ['pointsPerGame', 'reboundsPerGame', 'assistsPerGame', 'stealsPerGame', 'blocksPerGame'],
+};
+export async function leadersFor(c: Comp): Promise<Table | null> {
+  const path = c.espn || (c.table && c.table.k === 'std' ? c.table.p : '');
+  if (!/^(soccer\/|basketball\/(nba|wnba)|football\/nfl|hockey\/nhl|baseball\/mlb)/.test(path) || path === 'soccer/fifa.world') return null;
+  const [sport, league] = path.split('/');
+  const [yr, ty] = season(path);
+  const https = (u: string) => u.replace(/^http:/, 'https:');
+  const d = await getJson(`${CORE}/${sport}/leagues/${league}/seasons/${yr}/types/${ty}/leaders`, 21600);
+  const cats: any[] = d?.categories || [];
+  if (!cats.length) return null;
+  const pick = LEAD_PICK[sport === 'soccer' ? 'soccer' : path];
+  const chosen = pick ? pick.map((n) => cats.find((x) => x.name === n)).filter(Boolean) : cats.slice(0, 5);
+  const groups = await Promise.all(chosen.map(async (cat: any): Promise<TGroup> => {
+    const rows = await Promise.all((cat.leaders || []).slice(0, 5).map(async (l: any, i: number): Promise<TRow | null> => {
+      const a = l.athlete?.$ref ? await getJson(https(l.athlete.$ref), 86400) : null;
+      if (!a) return null;
+      const tid = l.team?.$ref?.match(/teams\/(\d+)/)?.[1];
+      const logo = sport === 'soccer' && tid ? `https://a.espncdn.com/i/teamlogos/soccer/500/${tid}.png` : a.headshot?.href || a.flag?.href;
+      const v = l.displayValue && !/[:,]/.test(l.displayValue) ? l.displayValue : Number(l.value) % 1 ? Number(l.value).toFixed(1) : String(l.value);
+      return { pos: String(i + 1), name: a.displayName || '', logo, href: athleteHref(path, a.id, a.displayName || ''), vals: [v] };
+    }));
+    return { name: cat.displayName || cat.name, cols: [cat.abbreviation || cat.shortDisplayName || ''], rows: rows.filter(Boolean) as TRow[] };
+  }));
+  const gs = groups.filter((g) => g.rows.length);
+  return gs.length ? { key: c.slug, title: c.name, groups: gs } : null;
+}
+
 /* ligin ESPN logosu (koyu zemin için beyaz sürüm) */
 export async function leagueLogo(path?: string): Promise<string | undefined> {
   if (!path) return undefined;
