@@ -57,7 +57,17 @@ export default async function AthletePage({ params }: Props) {
   const { a, ov, path } = r;
   const b = ALL_BRANCHES.find((x) => [...(x.espn || []), ...(x.comps || []).map((c) => c.espn || (c.table && 'p' in c.table ? c.table.p : ''))].some((p) => p === path || p === league));
   const comp = b?.comps?.find((c) => c.espn === path || (c.table && 'p' in c.table && (c.table.p === path || c.table.p === league)));
-  const photo = a.headshot?.href;
+  /* profil fotoğrafı: ESPN yoksa Wikipedia'daki sporcu fotoğrafı */
+  let photo: string | undefined = a.headshot?.href;
+  if (!photo) {
+    try {
+      const r = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=500&redirects=1&titles=${encodeURIComponent(a.displayName)}`, {
+        headers: { 'user-agent': 'VexiaSportsBot/1.0 (https://thevexia.com; contact@thevexia.com)' }, next: { revalidate: 604800 },
+      });
+      const w = r.ok ? await r.json() : null;
+      photo = (Object.values(w?.query?.pages || {})[0] as any)?.thumbnail?.source;
+    } catch {}
+  }
   const initials = (a.displayName || '').split(' ').map((w: string) => w[0]).slice(0, 2).join('');
   const team = a.team?.displayName || a.team?.name;
   const info: [string, string][] = ([
@@ -114,10 +124,12 @@ export default async function AthletePage({ params }: Props) {
                 <em>{comp?.name || b?.name}</em>
               </span>
             </div>
-            <div className={'mvb' + (salary || record ? '' : ' none')}>
-              <b>{salary ? money(salary, '$') : record || '–'}</b>
-              <small>{salary ? 'Salary per season' : record ? 'Record' : 'No contract data'}</small>
-            </div>
+            {(salary || record) && (
+              <div className="mvb">
+                <b>{salary ? money(salary, '$') : record}</b>
+                <small>{salary ? 'Salary per season' : 'Record'}</small>
+              </div>
+            )}
           </div>
         </section>
 

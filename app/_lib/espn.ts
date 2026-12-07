@@ -559,14 +559,15 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         if (rows.length) career = { labels: cat0.labels, names: cat0.displayNames || cat0.names || cat0.labels, rows, total };
       }
     } catch {}
-    /* maç içinden fotoğraf (özgür lisanslı, Wikimedia Commons): önce adı + kulübü geçen dosyalar */
+    /* geniş (wallpaper tarzı) maç fotoğrafı: önce Wikimedia Commons'ta yatay, büyük, kulüp adı geçen dosya;
+       yoksa takım haberlerinden başlığında oyuncunun adı geçen haberin fotoğrafı (yalnızca görsel) */
     let action: PlayerPage['action'];
+    const lastN = (a.lastName || a.displayName.split(' ').pop() || '').toLowerCase();
     try {
       const club = team?.name || '';
-      const lastN = (a.lastName || a.displayName.split(' ').pop() || '').toLowerCase();
       const nat = [a.citizenship, a.flag?.alt].filter(Boolean).map((x: string) => x.toLowerCase());
       const search = async (q: string) => {
-        const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1100`, {
+        const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600`, {
           headers: { 'user-agent': 'VexiaSportsBot/1.0 (https://thevexia.com; contact@thevexia.com)' }, next: { revalidate: 604800 },
         });
         const d = r.ok ? await r.json() : null;
@@ -574,13 +575,14 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       };
       const ok = (pg: any) => {
         const t = String(pg.title || '').toLowerCase();
-        return /\.(jpe?g|png|webp)$/.test(t) && t.includes(lastN) && !nat.some((n: string) => t.includes(n)) && !/national|portrait|signature|logo|kit|\bvs?\b.*\b(u\d\d)\b/.test(t);
+        const ii = pg.imageinfo?.[0];
+        return /\.(jpe?g|webp)$/.test(t) && t.includes(lastN) && !nat.some((n: string) => t.includes(n)) && !/crop|portrait|signature|logo|kit|headshot|national|team photo/.test(t)
+          && ii && ii.width >= 1200 && ii.width > ii.height * 1.2;
       };
-      let pages = club ? (await search(`${a.displayName} ${club}`)).filter(ok) : [];
-      if (!pages.length) pages = (await search(`${a.displayName} football match`)).filter(ok);
-      const pick = pages.find((pg) => club && String(pg.title).toLowerCase().includes(club.toLowerCase().split(' ')[0])) || pages[0];
+      const pages = club ? (await search(`${a.displayName} ${club}`)).filter(ok) : [];
+      const pick = pages.find((pg) => String(pg.title).toLowerCase().includes(club.toLowerCase().split(' ')[0])) || pages[0];
       const ii = pick?.imageinfo?.[0];
-      if (ii?.thumburl || ii?.url) {
+      if (ii) {
         const artist = String(ii.extmetadata?.Artist?.value || '').replace(/<[^>]+>/g, '').trim().slice(0, 60);
         action = { src: ii.thumburl || ii.url, credit: `${artist ? artist + ' · ' : ''}Wikimedia Commons` };
       }
@@ -597,6 +599,22 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
     const mapNews = (arr: any[]) => arr.map((n: any) => ({
       title: n.headline, desc: n.description || '', url: n.links?.web?.href || '', img: n.images?.[0]?.url, date: n.published || n.lastModified,
     })).filter((n: News) => n.url);
+    // profil fotoğrafı yoksa Wikipedia'dan
+    let wikiPic: string | undefined;
+    if (!a.headshot?.href && !PD.p[id]?.[1]) {
+      try {
+        const r = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=500&redirects=1&titles=${encodeURIComponent(a.displayName)}`, {
+          headers: { 'user-agent': 'VexiaSportsBot/1.0 (https://thevexia.com; contact@thevexia.com)' }, next: { revalidate: 604800 },
+        });
+        const w = r.ok ? await r.json() : null;
+        wikiPic = (Object.values(w?.query?.pages || {})[0] as any)?.thumbnail?.source;
+      } catch {}
+    }
+    if (!action) {
+      const pool = [...(tn?.articles || []), ...(ov?.news || [])];
+      const hit = pool.find((n: any) => n.images?.[0]?.url && String(n.headline || '').toLowerCase().includes(lastN) && (n.images[0].width || 1000) >= (n.images[0].height || 0));
+      if (hit) action = { src: hit.images[0].url, credit: '' };
+    }
     return {
       detail, career, injury, action,
       heightIn: typeof a.height === 'number' ? a.height : undefined,
@@ -614,7 +632,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         age: a.age,
         nat: a.citizenship || a.flag?.alt,
         flag: a.flag?.href,
-        photo: a.headshot?.href || PD.p[id]?.[1] || undefined,
+        photo: a.headshot?.href || PD.p[id]?.[1] || wikiPic || undefined,
         value: PD.p[id]?.[0] || undefined,
         birth: a.displayDOB || a.dateOfBirth,
         birthPlace: [a.birthPlace?.city, a.birthPlace?.country].filter(Boolean).join(', '),

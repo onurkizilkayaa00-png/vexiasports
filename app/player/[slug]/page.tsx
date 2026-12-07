@@ -157,9 +157,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                 <b>{p.value ? money(p.value) : money(p.salary, '$')}</b>
                 <small>{p.value ? `Market value${playersUpdated ? ` · Updated ${fmtDate(playersUpdated)}` : ''}` : 'Salary per season'}</small>
               </div>
-            ) : (
-              <div className="mvb none"><b>–</b><small>Market value not available</small></div>
-            )}
+            ) : null}
           </div>
         </section>
 
@@ -207,7 +205,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         {(d.detail.length > 0 || d.injury) && (
           <section className="sec">
             <h2>Season Overview</h2>
-            <div className="dg two">
+            <div className={'dg' + (d.action ? ' two' : '')}>
               {d.injury ? (
                 <div className="dc inj on">
                   <h3>Injury Report</h3>
@@ -222,10 +220,10 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
-              {(d.action || p.photo) && (
+              {d.action && (
                 <figure className="act">
-                  <img src={d.action?.src || p.photo} alt={p.name} loading="lazy" className={d.action ? '' : 'pt'} />
-                  {d.action && <figcaption>Photo: {d.action.credit}</figcaption>}
+                  <img src={d.action.src} alt={p.name} loading="lazy" />
+                  {d.action.credit && <figcaption>Photo: {d.action.credit}</figcaption>}
                 </figure>
               )}
             </div>

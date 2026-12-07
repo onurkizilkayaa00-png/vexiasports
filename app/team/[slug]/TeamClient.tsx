@@ -1483,7 +1483,8 @@ const CSS = String.raw`
 .sp .nb-fill{display:flex!important;flex-direction:column;gap:14px}
 .sp .nb-fill>.nb-port{flex:1 1 auto;min-height:220px;height:auto!important}
 .sp .nb-fill>.nb-port .sp-sh{height:100%!important;min-height:220px}
-.sp .nb-port .sp-sh .cap{left:20px;right:20px;bottom:20px}
+.sp .nb-port .sp-sh .cap{left:20px;right:20px;bottom:20px;top:auto;height:156px;display:flex;flex-direction:column;justify-content:flex-start}
+.sp .nb-port .sp-sh h4{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .sp .nb-port .sp-sh small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
 .sp .nb-port .sp-sh small::before{content:"";width:8px;height:12px;background:var(--red,#e5182a);transform:skewX(-20deg)}
 .sp .nb-port .sp-sh h4{font-family:var(--font-sport),Inter,sans-serif!important;font-size:24px!important;line-height:1.18!important;font-weight:600!important;margin-top:8px!important;text-shadow:0 2px 12px #0006}

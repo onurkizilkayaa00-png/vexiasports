@@ -6,6 +6,7 @@ import SportsFooter from '@/app/_components/SportsFooter';
 import ShortsRail from '@/app/_components/ShortsRail';
 import StandingsBox from '@/app/_components/StandingsBox';
 import AutoFill from '@/app/_components/AutoFill';
+import MatchBox from '@/app/_components/MatchBox';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, scoresFor, tableFor,
@@ -94,29 +95,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
       <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
 
       {scores.length > 0 && (
-        <section className="w scw">
-          <div className="scb">
-            <div className="sct">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-              Scores
-            </div>
-            <div className="scl">
-              {scores.map((g) => (
-                <div key={g.lg + g.id} className="gm">
-                  <div className="gh"><span>{g.lg}</span><span className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? '● ' : ''}{g.detail}</span></div>
-                  {g.tv && <div className="tv"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>{g.tv}</div>}
-                  {g.teams ? g.teams.map((t, i) => (
-                    <div key={i} className={'tr' + (g.state === 'post' && !t.win ? ' ls' : '')}>
-                      {t.logo ? <img src={t.logo} alt="" /> : <span className="nl" />}
-                      <b>{t.name}</b>
-                      <strong>{t.score ?? ''}</strong>
-                    </div>
-                  )) : <div className="ev">{g.name}</div>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <div className="w"><MatchBox games={scores} /></div>
       )}
 
       <main className="w">
