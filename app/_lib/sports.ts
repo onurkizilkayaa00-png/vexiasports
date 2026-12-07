@@ -352,14 +352,28 @@ async function webNews(q: string): Promise<Story[]> {
   const g = await googleNews(q);
   return g.length >= 6 ? g : [...g, ...(await bingNews(q))];
 }
+/* az haber gelirse genel web haberleriyle tamamlanır (alt bloklar ve boşluklar dolsun) */
+async function enough(list: Promise<Story[]>, q: string): Promise<Story[]> {
+  const l = await list;
+  if (l.length >= 40) return l;
+  const more = await webNews(q);
+  const seen = new Set(l.map((x) => x.title.toLowerCase().slice(0, 50)));
+  return [...l, ...more.filter((x) => !seen.has(x.title.toLowerCase().slice(0, 50)))].slice(0, 50);
+}
 export async function compNews(b: Branch, c: Comp): Promise<Story[]> {
+  return enough(compNewsRaw(b, c), `${c.name} ${b.name}`);
+}
+export async function branchNews(b: Branch): Promise<Story[]> {
+  return enough(branchNewsRaw(b), `${b.name} news`);
+}
+async function compNewsRaw(b: Branch, c: Comp): Promise<Story[]> {
   return mixNews([
     ...(c.espn ? [espnNews(c.espn)] : []),
     ...(c.bbc || []).map(bbcNews),
     webNews(c.gn || `"${c.name}" ${b.name}`),
   ]);
 }
-export async function branchNews(b: Branch): Promise<Story[]> {
+async function branchNewsRaw(b: Branch): Promise<Story[]> {
   return mixNews([
     ...(b.espn || []).map(espnNews),
     ...(b.bbc || []).map(bbcNews),
@@ -382,7 +396,7 @@ async function mixNews(srcs: Promise<Story[]>[]): Promise<Story[]> {
       out.push(s);
     }
   const t = (s: Story) => (s.date ? Date.parse(s.date) || 0 : 0);
-  return out.sort((a, b) => t(b) - t(a)).slice(0, 40);
+  return out.sort((a, b) => t(b) - t(a)).slice(0, 50);
 }
 
 /* ---------- skorlar (ESPN'in takım sporları) ---------- */

@@ -88,9 +88,6 @@ export default async function PlayerPage({ params, searchParams }: Props) {
 
   const news: News[] = [...d.news, ...d.teamNews.filter((n) => !d.news.some((m) => m.url === n.url))].slice(0, 22);
   /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
-  /* istatistik kutusunun yanındaki fotoğraf: takım haberlerinden, başlığında oyuncunun adı geçen (kulübüyle maç anı) */
-  const last = p.name.split(' ').pop()?.toLowerCase() || '';
-  const action = [...d.teamNews.filter((n) => n.img && n.title.toLowerCase().includes(last)), ...d.news.filter((n) => n.img && n.title.toLowerCase().includes(last)), ...d.teamNews.filter((n) => n.img)][0];
   const blocks: News[][] = [];
   for (let i = 0; i + 5 <= news.length && blocks.length < 2; i += 5) blocks.push(news.slice(i, i + 5));
 
@@ -225,11 +222,11 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                   <div className="di">{c.items.map((it) => (<div key={it.l}><span>{it.l}</span><b>{it.v}</b></div>))}</div>
                 </div>
               ))}
-              {action && (
-                <a className="act" href={action.url} target="_blank" rel="noopener nofollow">
-                  <img src={action.img} alt={p.name} loading="lazy" />
-                  <span><small>{d.team?.name}</small><b>{action.title}</b></span>
-                </a>
+              {(d.action || p.photo) && (
+                <figure className="act">
+                  <img src={d.action?.src || p.photo} alt={p.name} loading="lazy" className={d.action ? '' : 'pt'} />
+                  {d.action && <figcaption>Photo: {d.action.credit}</figcaption>}
+                </figure>
               )}
             </div>
           </section>
@@ -327,9 +324,11 @@ const CSS = `
 .pp .empty{padding:22px;border:1px dashed #d1d5db;border-radius:14px;color:var(--muted);font-size:14px;background:#fff}
 .pp .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:stretch}
 .pp .dg.two{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
-.pp .act{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:320px;background:#111}
+.pp .act{position:relative;display:block;border-radius:14px;overflow:hidden;min-height:340px;background:#111;margin:0}
+.pp .act img.pt{object-fit:contain;object-position:bottom;background:linear-gradient(160deg,#1f2937,#08090c)}
+.pp .act figcaption{position:absolute;right:10px;bottom:8px;z-index:1;font-size:10px;color:#ffffffb3}
 .pp .act img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pp .act::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000d 0%,#0000 55%)}
+.pp .act::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0008 0%,#0000 30%)}
 .pp .act span{position:absolute;z-index:1;left:20px;right:20px;bottom:18px;color:#fff;display:flex;flex-direction:column;gap:6px}
 .pp .act small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fca5a5}
 .pp .act b{font-family:var(--font-sport),Inter,sans-serif;font-size:22px;font-weight:600;line-height:1.2}

@@ -1479,6 +1479,16 @@ const CSS = String.raw`
 /* ===== logolar koyu zeminde kaybolmasın ===== */
 .sp.dk img.sp-logo:not(.lgd),.sp-header img.sp-logo:not(.lgd),.sp-live img.sp-logo:not(.lgd){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
 
+/* sol sütun: dikey kutular kalan boşluğu tamamen doldurur */
+.sp .nb-fill{display:flex!important;flex-direction:column;gap:14px}
+.sp .nb-fill>.nb-port{flex:1 1 auto;min-height:220px;height:auto!important}
+.sp .nb-fill>.nb-port .sp-sh{height:100%!important;min-height:220px}
+.sp .nb-port .sp-sh .cap{left:20px;right:20px;bottom:20px}
+.sp .nb-port .sp-sh small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
+.sp .nb-port .sp-sh small::before{content:"";width:8px;height:12px;background:var(--red,#e5182a);transform:skewX(-20deg)}
+.sp .nb-port .sp-sh h4{font-family:var(--font-sport),Inter,sans-serif!important;font-size:24px!important;line-height:1.18!important;font-weight:600!important;margin-top:8px!important;text-shadow:0 2px 12px #0006}
+@media(max-width:1100px){.sp .nb-fill>.nb-port{display:none}}
+
 `;
 
 /* =========================================================
@@ -4153,17 +4163,23 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   /* Sağ panel uzadığında grid satırı manşeti aşağı itmesin: sol haber alanına panel boyunda en az yükseklik verilir;
      6'lı kutunun altında kalan yer 2 dikey haber kutusuyla dolar. */
   const [fillMin, setFillMin] = useState(0);
+  const [xRows, setXRows] = useState(0);
   const fitNews = () => {
     const p = panelRef.current, n = newsRef.current;
     const sl = n?.parentElement?.querySelector(".nb-slider") as HTMLElement | null;
-    let ph = 0, need = 0;
+    let ph = 0, need = 0, xr = 0;
     if (p && n && sl && window.innerWidth > 1100) {
       const grid = n.querySelector(".nb-news") as HTMLElement | null;
       need = Math.max(0, Math.round(p.getBoundingClientRect().bottom - sl.getBoundingClientRect().bottom - 18));
-      const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 16;
-      if (left >= 240) ph = Math.round(Math.min(left, 560));
+      const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 14;
+      if (left >= 60) {
+        ph = 1; /* dikey kutular kalan yeri tamamen kaplar (esnek yükseklik) */
+        const rowH = ((n.clientWidth - 28) / 3) * 0.625 + 84;
+        if (left > 620) xr = Math.min(4, Math.floor((left - 380) / (rowH + 14)));
+      }
     }
     setFillMin((o) => (Math.abs(o - need) < 2 ? o : need));
+    setXRows((o) => (o === xr ? o : xr));
     setNewsFit((o) => (o.rows === 2 && o.cols === 3 && o.h === null && !o.big && o.pH === ph ? o : { rows: 2, cols: 3, h: null, pH: ph, pCols: 2, big: false, rowH: 0, bigH: 0 }));
   };
   useEffect(() => {
@@ -4461,9 +4477,19 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 </div>
               );
             })()}
+            {real && xRows > 0 && (
+              <div className="nb-news nb-xr">
+                {[...RG.slice(6), ...RN.slice(1)].filter((n, i, a) => a.findIndex((x) => x.url === n.url) === i).slice(0, xRows * 3).map((n) => (
+                  <a key={"x" + n.url} className="nb-nc" href={n.url} target="_blank" rel="noopener nofollow">
+                    <div className="im">{n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}</div>
+                    <div className="tx"><small>{TM.n}</small><h4>{n.title}</h4></div>
+                  </a>
+                ))}
+              </div>
+            )}
             {newsFit.pH > 0 && (
-              <div className="nb-port" style={{ height: newsFit.pH, gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
-                {real && [...RG.slice(6), ...RN.slice(1)].filter((n, i, a) => n.img && a.findIndex((x) => x.url === n.url) === i).slice(0, 2).map((n) => (
+              <div className="nb-port" style={{ gridTemplateColumns: `repeat(${newsFit.pCols}, minmax(0, 1fr))` }}>
+                {real && [...RG.slice(6), ...RN.slice(1)].filter((n, i, a) => n.img && a.findIndex((x) => x.url === n.url) === i).slice(xRows * 3, xRows * 3 + 2).map((n) => (
                   <a key={"p" + n.url} className="sp-sh" href={n.url} target="_blank" rel="noopener nofollow">
                     {n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}
                     <div className="cap"><small>{TM.n}</small><h4>{n.title}</h4></div>

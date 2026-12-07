@@ -69,9 +69,9 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const lead = withImg[0] || news[0];
   const top = news.filter((n) => n !== lead).slice(0, 6);
   const after = news.filter((n) => n !== lead && !top.includes(n));
-  /* sağ sütun uzunsa sol taraf bu haberlerle dolar (en fazla 4 sıra) */
-  const fill = after.slice(0, 12);
-  const rest = after.slice(12);
+  /* önce alttaki 3 blok (15 haber) ayrılır, kalanı sağ sütun uzunsa sol tarafı doldurur */
+  const rest = after.slice(0, 15);
+  const fill = after.slice(15, 27);
   /* ana sayfadaki gibi 5'li bloklar: 1 büyük + 4 küçük, sırayla sağ/sol yer değiştirir */
   const blocks: Story[][] = [];
   for (let i = 0; i + 5 <= rest.length && blocks.length < 3; i += 5) blocks.push(rest.slice(i, i + 5));
