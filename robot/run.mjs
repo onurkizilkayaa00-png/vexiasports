@@ -12,7 +12,7 @@
 import { db } from './lib/db.mjs';
 import { initModels, usage, chatJSON } from './lib/ai.mjs';
 import { parseFeed } from './lib/rss.mjs';
-import { extractArticle, fetchText, hoursAgo, similarity, slugify, tokens } from './lib/util.mjs';
+import { extractArticle, fetchText, hoursAgo, similarity, slugify, stripTags, tokens } from './lib/util.mjs';
 import { BLOCKED, ESPN, FEEDS, LEAGUES } from './sources.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
@@ -32,9 +32,9 @@ async function espnItems() {
         const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
         for (const a of d.articles || []) {
           const url = a.links?.web?.href;
-          if (!url || !a.headline || a.type === 'Media') continue;
+          if (!url || !a.headline || a.type === 'Media' || /\/video\/|live-updates|transfer-rumors/.test(url)) continue;
           out.push({
-            lang: 'en', lg, source: 'ESPN', url, title: a.headline, description: a.description || '',
+            lang: 'en', lg, source: 'ESPN', url, api: a.links?.api?.self?.href, title: a.headline, description: a.description || '',
             image: a.images?.find((i) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', published_at: a.published,
           });
         }
@@ -93,7 +93,12 @@ async function writeOne(it) {
   // kaynak sayfasından paragraf metni ve büyük görsel
   let page = { image: '', description: '', text: '' };
   try {
-    page = extractArticle(await fetchText(it.url, { timeout: 12000 }));
+    if (it.api) {
+      // ESPN haber sayfaları metni betikle yükler; metin ESPN'in içerik API'sinden alınır
+      const j = await fetch(it.api).then((r) => r.json());
+      const h = j.headlines?.[0] || {};
+      page = { image: h.images?.find((i) => (i.width || 0) >= 900)?.url || '', description: h.description || '', text: stripTags(h.story || '').slice(0, 4000) };
+    } else page = extractArticle(await fetchText(it.url, { timeout: 12000 }));
   } catch {
     /* sayfa açılmadıysa akıştaki bilgiyle yetin */
   }
@@ -134,7 +139,7 @@ async function main() {
   if (!DRY && !db.configured()) throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY tanımlı değil');
   await initModels();
   const all = [...(LANGS.includes('en') ? await espnItems() : []), ...(await rssItems())].filter(
-    (it) => it.url && !BLOCKED.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < 30)
+    (it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < 30)
   );
 
   for (const lang of LANGS) {
