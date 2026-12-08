@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node data/check.mjs > data/out.txt 2>&1 || true
+      - run: cat data/out.txt
       - run: |
+          git pull -q --rebase || true
           git config user.name bot && git config user.email bot@users.noreply.github.com
           git add data/out.txt && git commit -qm "data result [skip ci]" && git push -q

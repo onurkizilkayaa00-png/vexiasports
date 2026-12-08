@@ -2,7 +2,7 @@ name: probe
 on:
   push:
     branches: [claude/espn-probe]
-    paths-ignore: [data/**]
+    paths-ignore: ['data/**', '.github/workflows/data.yml']
 permissions:
   contents: write
 jobs:
