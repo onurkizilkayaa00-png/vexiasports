@@ -29,9 +29,13 @@ export default async function LiveView({ lang, date }: { lang: Lang; date?: stri
   // bir sonraki gününü birlikte çekiyoruz; ziyaretçinin saat dilimine göre o güne düşmeyen maçları LiveBoard ayıklıyor.
   const ymd = (x: Date) => x.toISOString().slice(0, 10).replace(/-/g, '');
   const base = d ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), 12)) : new Date();
-  const range = `${ymd(new Date(base.getTime() - 86400e3))}-${ymd(new Date(base.getTime() + 86400e3))}`;
+  const three = [-1, 0, 1].map((k) => ymd(new Date(base.getTime() + k * 86400e3))); // ESPN aralık (A-B) kabul etmiyor
+  const dayList = async (p: string) => {
+    const all = (await Promise.all(three.map((x) => scoresFor([p], 200, x)))).flat();
+    return all.filter((m, i) => all.findIndex((o) => o.id === m.id) === i);
+  };
   const [lists, logos, logosDark] = await Promise.all([
-    Promise.all(PATHS.map(([p]) => scoresFor([p], 200, range))),
+    Promise.all(PATHS.map(([p]) => dayList(p))),
     Promise.all(PATHS.map(([p]) => leagueLogoLight(p))),
     Promise.all(PATHS.map(([p]) => leagueLogo(p))),
   ]);
