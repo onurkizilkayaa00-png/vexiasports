@@ -1,3 +1,12 @@
-Q  18 2026-12-10T17:45Z TSG @ AND | 2026-12-10T17:45Z NEC @ ARA | 2026-12-10T17:45Z STG @ AZ | 2026-12-10T17:45Z JUV @ HBE 2026-12-10
-Q ?dates=20261208 0  undefined
-Q ?dates=20261207-20261209&limit=300 0  undefined
+Q soccer/uefa.champions  200 9 2026-12-08T17:45Z FEY @ VFK | 2026-12-08T17:45Z SAB @ VIL
+Q soccer/uefa.champions ?dates=20261208 200 9 2026-12-08T17:45Z FEY @ VFK | 2026-12-08T17:45Z SAB @ VIL
+Q soccer/uefa.champions ?dates=20261207-20261209 400 0 
+Q soccer/uefa.champions ?dates=20261207-20261209&limit=300 400 0 
+Q basketball/nba  200 2 2026-12-09T00:00Z BOS @ ATL | 2026-12-09T02:30Z SA @ MEM
+Q basketball/nba ?dates=20261208 200 2 2026-12-09T00:00Z BOS @ ATL | 2026-12-09T02:30Z SA @ MEM
+Q basketball/nba ?dates=20261207-20261209 400 0 
+Q basketball/nba ?dates=20261207-20261209&limit=300 400 0 
+Q soccer/eng.1  200 3 2026-12-06T14:00Z FUL @ EVE | 2026-12-06T14:00Z SUN @ NEW
+Q soccer/eng.1 ?dates=20261208 200 0 
+Q soccer/eng.1 ?dates=20261207-20261209 400 0 
+Q soccer/eng.1 ?dates=20261207-20261209&limit=300 400 0 
