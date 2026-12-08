@@ -43,7 +43,9 @@ const homeScores = async (lang: Lang): Promise<ScoreItem[]> => {
 };
 
 export default async function HomeView({ lang }: { lang: Lang }) {
-  const country = lang === 'tr' ? 'TR' : (await headers()).get('x-vercel-ip-country') || undefined;
+  // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
+  const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
+  const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
   const [shorts, ext, own, tables, scores] = await Promise.all([
     pageShorts('home'), lang === 'tr' ? trHomeNews(leagueLogo) : homeNews(country), ownNews(lang), homeTables(country), homeScores(lang),
   ]);
