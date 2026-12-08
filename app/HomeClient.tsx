@@ -2014,7 +2014,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <div className="sp-nav" ref={navRef} onScroll={syncNav}>
-              <a href="/live" className="sp-livelink"><i />Live Scores</a>
+              <a href="/live" target="_blank" rel="noopener" className="sp-livelink"><i />Live Scores</a>
               {NAV_ITEMS.map(([k, label]) => (
                 <a key={k} href={keyHref(k)}>
                   <Logo item={L[k]} size={18} />

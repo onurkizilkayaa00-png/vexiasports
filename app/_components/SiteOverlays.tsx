@@ -122,6 +122,7 @@ const LF_CSS = `
 .vxlf{position:relative;display:inline-flex;align-items:center}
 .vxlf-b{background:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center}
 .vxlf .flg{width:22px;height:15px;border-radius:3px;display:block;box-shadow:0 0 0 1px #0002;stroke:none!important}
+@media(max-width:900px){.vxlf .flg{width:18px;height:12px;border-radius:2px}}
 .vxlf-m{position:absolute;top:calc(100% + 10px);right:-6px;z-index:90;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 10px 30px #0003;min-width:130px}
 .vxlf-m button{display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#111;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .vxlf-m button.on{background:#f1f3f6}

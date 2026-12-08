@@ -55,7 +55,7 @@ const I = {
   down: <path d="M6 9l6 6 6-6" />,
 };
 
-export default function ShortsModal({ videos, startIndex, onClose }: { videos: Short[]; startIndex: number; onClose: () => void }) {
+export default function ShortsModal({ videos, startIndex, open, onClose }: { videos: Short[]; startIndex: number; open: boolean; onClose: () => void }) {
   const { lang } = useLang();
   const tr = lang === 'tr';
   const [index, setIndex] = useState(startIndex);
@@ -76,14 +76,28 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
 
   const cur = videos[index];
 
-  // arka plan bulanık, sayfa kaymaz
+  // Oynatıcı kapatılınca silinmez, gizlenir ve durur: tekrar açıldığında aynı oynatıcı kullanılır, böylece aynı
+  // oturumda açılan ses açık kalır.
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
     const h = document.documentElement;
+    if (!open) {
+      try { playerRef.current?.pauseVideo?.(); } catch {}
+      return;
+    }
     const ov = h.style.overflow;
     h.classList.add('vs-open');
     h.style.overflow = 'hidden';
+    if (playerRef.current?.loadVideoById) {
+      // yeniden açıldı: tıklanan videoya geç ve oynat
+      indexRef.current = startIndex;
+      if (startIndex === index) { firstPlayRef.current = true; playerRef.current.loadVideoById(videos[startIndex].id); }
+      else setIndex(startIndex);
+    }
     return () => { h.classList.remove('vs-open'); h.style.overflow = ov; };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, startIndex]);
 
   const go = (dir: 1 | -1) => {
     const now = Date.now();
@@ -111,6 +125,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
   };
   // klavye ve fare tekerleği
   keyRef.current = (e: KeyboardEvent) => {
+    if (!openRef.current) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); go(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
     else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
@@ -121,7 +136,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
     const h = (e: KeyboardEvent) => keyRef.current(e);
     window.addEventListener('keydown', h);
     const el = rootRef.current;
-    const wheel = (e: WheelEvent) => { e.preventDefault(); if (Math.abs(e.deltaY) >= 15) go(e.deltaY > 0 ? 1 : -1); };
+    const wheel = (e: WheelEvent) => { if (!openRef.current) return; e.preventDefault(); if (Math.abs(e.deltaY) >= 15) go(e.deltaY > 0 ? 1 : -1); };
     el?.addEventListener('wheel', wheel, { passive: false });
     return () => { window.removeEventListener('keydown', h); el?.removeEventListener('wheel', wheel); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -165,6 +180,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
             if (s === 0) {
               // video bitti: masaüstünde sonrakine geç, telefonda (YouTube Shorts gibi) baştan oynat
               const desktop = window.matchMedia('(min-width: 640px)').matches;
+              if (!openRef.current) return;
               if (desktop && indexRef.current < videos.length - 1) { lastNavRef.current = 0; go(1); }
               else { e.target.seekTo(0, true); e.target.playVideo(); }
             }
@@ -198,7 +214,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
   const nav = 'w-12 h-12 rounded-full bg-white/20 text-white shadow-lg flex items-center justify-center hover:bg-white/35 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
   return createPortal(
     <div ref={rootRef} className="vs-ov fixed inset-0 z-[300] flex items-center justify-center overscroll-contain bg-black sm:bg-black/60"
-      style={{ fontFamily: 'Inter,system-ui,sans-serif' }}
+      style={{ fontFamily: 'Inter,system-ui,sans-serif', display: open ? undefined : 'none' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       {/* telefon: üst şerit (kapat burada; videonun sağ üstündeki YouTube düğmeleriyle çakışmaz) */}
       <div className="sm:hidden absolute top-0 inset-x-0 h-[52px] z-[305] flex items-center justify-between px-3 bg-black text-white"
@@ -207,11 +223,6 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
         <span className="text-[13px] text-white/75 truncate pr-3">{cur.channel} · {index + 1}/{videos.length}</span>
         <button type="button" onClick={onClose} aria-label={tr ? 'Kapat' : 'Close'} className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center flex-none"><Ico size={22}>{I.close}</Ico></button>
       </div>
-      {/* masaüstü: sağ üstte kapat */}
-      <button type="button" onClick={onClose} aria-label={tr ? 'Kapat' : 'Close'}
-        className="hidden sm:flex fixed top-4 right-4 z-[310] w-11 h-11 rounded-full bg-white/20 text-white items-center justify-center hover:bg-white/35 cursor-pointer">
-        <Ico size={22}>{I.close}</Ico>
-      </button>
 
       <div className="relative flex items-center gap-5 w-full h-full pt-[52px] sm:pt-0 sm:w-auto sm:h-auto">
         {/* VİDEO KARTI */}
@@ -239,8 +250,12 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
           </div>
         </div>
 
-        {/* masaüstü: kartın sağında yukarı / aşağı */}
-        <div className="hidden sm:flex flex-col gap-3">
+        {/* masaüstü: kartın sağında; üstte kapat, ortada yukarı / aşağı */}
+        <div className="hidden sm:flex relative self-stretch flex-col justify-center gap-3">
+          <button type="button" onClick={onClose} aria-label={tr ? 'Kapat' : 'Close'}
+            className="absolute top-0 left-0 w-12 h-12 rounded-full bg-white text-gray-900 shadow-lg flex items-center justify-center hover:bg-gray-100 cursor-pointer">
+            <Ico size={22}>{I.close}</Ico>
+          </button>
           <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous" className={nav}><Ico size={18}>{I.up}</Ico></button>
           <button type="button" onClick={() => go(1)} disabled={index === videos.length - 1} aria-label="Next" className={nav}><Ico size={18}>{I.down}</Ico></button>
         </div>

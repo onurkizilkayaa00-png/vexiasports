@@ -123,7 +123,7 @@ const CSS = `
   .vxh-brand{grid-column:2;grid-row:1;justify-self:center;height:68px}
   .vxh-tools{grid-column:3;grid-row:1;justify-self:end;gap:14px}
   .vxh-ts,.vxh-mi2{display:none!important}
-  .vxh-lf{display:inline-flex!important}
+  .vxh-lf{display:none!important} /* telefonda bayrak sadece lig ve takım sayfalarında */
   .vxh svg{width:15px;height:15px}
   .vxh-navw{grid-column:1/-1;grid-row:2}
   .vxh-nav a{height:30px;font-size:11.5px;padding:0 11px 0 8px;gap:6px}

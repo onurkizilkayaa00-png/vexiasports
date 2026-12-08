@@ -1,61 +1,94 @@
 'use client';
-// Canlı skorlar / sonuçlar listesi: iki sekme (Canlı, Sonuçlar), lig lig gruplar. Sayfa her dakika yenilenir.
+// Canlı skorlar listesi: üstte gün seçimi ve "sadece canlı" düğmesi; altında branş başlıkları, her branşın altında
+// lig kartları (saat · durum · ev sahibi · skor · deplasman). Sayfa her dakika yenilenir.
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLang } from '@/app/_components/Lang';
 import type { ScoreItem } from '@/app/_lib/sports';
 
-export type LiveGroup = { label: string; branch: string; items: ScoreItem[] };
+export type LiveGroup = { label: string; branch: string; logo?: string; logoDark?: string; items: ScoreItem[] };
 
-export default function LiveBoard({ groups, now }: { groups: LiveGroup[]; now: number }) {
-  const { lang } = useLang();
+// tarih ve saatler önce UTC ile çizilir (sunucu ile aynı), sayfa açılınca ziyaretçinin saat dilimine geçer
+const ymdIn = (d: Date, tz?: string) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); return p.replace(/-/g, ''); };
+
+export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; date?: string; now: number }) {
+  const { lang, lp } = useLang();
   const T = lang === 'tr';
   const router = useRouter();
-  const [tab, setTab] = useState<'live' | 'results'>('live');
+  const [onlyLive, setOnlyLive] = useState(false);
+  const [tz, setTz] = useState<string | undefined>('UTC');
+  useEffect(() => setTz(undefined), []);
+  const ymd = (d: Date) => ymdIn(d, tz);
   useEffect(() => {
     const id = setInterval(() => router.refresh(), 60000);
     return () => clearInterval(id);
   }, [router]);
-  // sonuçlar: son 36 saatte biten maçlar
-  const pick = (g: LiveGroup) => g.items.filter((m) => (tab === 'live' ? m.state === 'in' : m.state === 'post' && now - Date.parse(m.date) < 36 * 3600e3));
-  const shown = groups.map((g) => ({ ...g, items: pick(g).sort((a, b) => (tab === 'live' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))) })).filter((g) => g.items.length);
+
+  const today = new Date(now);
+  const sel = date || ymd(today);
+  const days = Array.from({ length: 7 }, (_, i) => new Date(now + (i - 3) * 86400e3));
+  const loc = T ? 'tr-TR' : 'en-GB';
+  const hm = (d: string) => new Date(d).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz });
+
+  const shown = groups.map((g) => ({ ...g, items: g.items.filter((m) => !onlyLive || m.state === 'in').sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length);
+  const branches = [...new Set(shown.map((g) => g.branch))];
   const nLive = groups.reduce((n, g) => n + g.items.filter((m) => m.state === 'in').length, 0);
-  const time = (d: string) => new Date(d).toLocaleString(T ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className="vlb">
       <style>{CSS}</style>
-      <h1>{T ? 'Canlı Skorlar' : 'Live Scores'}</h1>
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'live'} className={tab === 'live' ? 'on' : ''} onClick={() => setTab('live')}>
-          <i className="dot" />{T ? 'Canlı' : 'Live'}{nLive ? <em>{nLive}</em> : null}
-        </button>
-        <button role="tab" aria-selected={tab === 'results'} className={tab === 'results' ? 'on' : ''} onClick={() => setTab('results')}>
-          {T ? 'Sonuçlar' : 'Results'}
-        </button>
-      </div>
-      {shown.length === 0 && (
-        <div className="empty">{tab === 'live' ? (T ? 'Şu anda oynanan maç yok. Biten maçlar için Sonuçlar sekmesine bakın.' : 'No matches are live right now. See the Results tab for finished games.') : (T ? 'Henüz sonuç yok.' : 'No results yet.')}</div>
-      )}
-      {shown.map((g) => (
-        <section key={g.label} className="grp">
-          <h2><span>{g.branch}</span>{g.label}</h2>
-          <div className="rows">
-            {g.items.map((m) => (
-              <div key={m.id} className="row">
-                <div className="st">{m.state === 'in' ? <b className="lv"><i className="dot" />{m.detail}</b> : <small>{T ? 'MS' : 'FT'} · {time(m.date)}</small>}</div>
-                {m.teams ? (
-                  <div className="mt">
-                    <div className={'tm' + (m.state === 'post' && m.teams[0].win ? ' w' : '')}>{m.teams[0].logo && <img src={m.teams[0].logo} alt="" />}<span>{m.teams[0].name}</span><b>{m.teams[0].score}</b></div>
-                    <div className={'tm' + (m.state === 'post' && m.teams[1].win ? ' w' : '')}>{m.teams[1].logo && <img src={m.teams[1].logo} alt="" />}<span>{m.teams[1].name}</span><b>{m.teams[1].score}</b></div>
-                  </div>
-                ) : (
-                  <div className="mt one"><span>{m.name}</span><small>{m.detail}</small></div>
-                )}
-              </div>
-            ))}
+      <div className="top">
+        <h1>{T ? 'Canlı Sonuçlar' : 'Live Scores'}</h1>
+        <div className="bar">
+          <div className="days">
+            {days.map((x) => {
+              const k = ymd(x);
+              return (
+                <a key={k} href={lp(k === ymd(today) ? '/live' : `/live?d=${k}`)} className={k === sel ? 'on' : ''}>
+                  <small>{x.toLocaleDateString(loc, { weekday: 'short', timeZone: tz }).replace('.', '')}</small>
+                  <b>{x.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: tz })}</b>
+                </a>
+              );
+            })}
           </div>
+          <button className={'lvb' + (onlyLive ? ' on' : '')} onClick={() => setOnlyLive((v) => !v)}>
+            <i className="dot" />{T ? 'Canlı' : 'Live'}{nLive ? <em>{nLive}</em> : null}
+          </button>
+        </div>
+      </div>
+
+      {shown.length === 0 && (
+        <div className="empty">{onlyLive ? (T ? 'Şu anda oynanan maç yok.' : 'No matches are live right now.') : (T ? 'Bu gün için maç yok.' : 'No matches on this day.')}</div>
+      )}
+
+      {branches.map((br) => (
+        <section key={br} className="br">
+          <h2>{br}</h2>
+          {shown.filter((g) => g.branch === br).map((g) => (
+            <div key={g.label} className="card">
+              <div className="ch">
+                {g.logo && <img className="ll" src={g.logo} alt="" />}
+                {g.logoDark && <img className="ld" src={g.logoDark} alt="" />}
+                <span>{g.label}</span>
+              </div>
+              {g.items.map((m) => (
+                <div key={m.id} className={'row' + (m.state === 'in' ? ' live' : '')}>
+                  <span className="tm">{hm(m.date)}</span>
+                  <span className="st">{m.state === 'in' ? <b>{m.detail}</b> : m.state === 'post' ? (T ? 'MS' : 'FT') : ''}</span>
+                  {m.teams ? (
+                    <>
+                      <span className={'h' + (m.state === 'post' && m.teams[0].win ? ' w' : '')}><span>{m.teams[0].name}</span>{m.teams[0].logo && <img src={m.teams[0].logo} alt="" />}</span>
+                      <span className="sc">{m.state === 'pre' ? '-' : `${m.teams[0].score ?? ''} - ${m.teams[1].score ?? ''}`}</span>
+                      <span className={'a' + (m.state === 'post' && m.teams[1].win ? ' w' : '')}>{m.teams[1].logo && <img src={m.teams[1].logo} alt="" />}<span>{m.teams[1].name}</span></span>
+                    </>
+                  ) : (
+                    <span className="ev">{m.name}<small>{m.state === 'pre' ? '' : m.detail}</small></span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
         </section>
       ))}
     </div>
@@ -63,33 +96,54 @@ export default function LiveBoard({ groups, now }: { groups: LiveGroup[]; now: n
 }
 
 const CSS = `
-.vlb h1{font-family:var(--font-sport),Inter,sans-serif;font-size:34px;font-weight:700;margin:0 0 16px}
-.vlb .tabs{display:flex;gap:8px;margin-bottom:22px}
-.vlb .tabs button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #e3e6eb;background:#fff;color:#111;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
-.vlb .tabs button.on{background:#0b0c10;color:#fff;border-color:#0b0c10}
-.vlb .tabs em{font-style:normal;font-size:12px;background:#e5182a;color:#fff;border-radius:999px;padding:1px 7px}
+.vlb .top{background:#0b0c10;color:#fff;border-radius:14px;padding:14px 16px 12px;margin-bottom:18px}
+.vlb h1{font-family:var(--font-sport),Inter,sans-serif;font-size:22px;font-weight:700;margin:0 0 10px}
+.vlb .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vlb .days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.vlb .days a{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 6px;border-radius:9px;color:#c4c9d4;text-decoration:none;line-height:1.15}
+.vlb .days a small{font-size:10.5px;text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+.vlb .days a b{font-size:12px;font-weight:600}
+.vlb .days a.on{background:#fff;color:#0b0c10}
+.vlb .lvb{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 14px;border-radius:999px;border:1px solid #ffffff33;background:none;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.vlb .lvb.on{background:#e5182a;border-color:#e5182a}
+.vlb .lvb em{font-style:normal;font-size:11px;background:#e5182a;border-radius:999px;padding:1px 6px}
+.vlb .lvb.on em{background:#fff;color:#e5182a}
 .vlb .dot{width:8px;height:8px;border-radius:50%;background:#e5182a;display:inline-block;animation:vlbp 1.2s infinite}
+.vlb .lvb.on .dot{background:#fff}
 @keyframes vlbp{50%{opacity:.25}}
-.vlb .empty{padding:40px 20px;text-align:center;color:#6b7280;background:#fff;border:1px solid #e8eaee;border-radius:16px}
-.vlb .grp{margin-bottom:18px;background:#fff;border:1px solid #e8eaee;border-radius:16px;overflow:hidden}
-.vlb h2{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;font-size:15px;font-weight:800;border-bottom:1px solid #eef0f3}
-.vlb h2 span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e5182a}
-.vlb .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.vlb .row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #f1f2f4}
-.vlb .row:nth-child(odd){border-right:1px solid #f1f2f4}
-.vlb .st{width:96px;flex:none;font-size:12px;color:#6b7280}
-.vlb .st .lv{display:inline-flex;align-items:center;gap:6px;color:#e5182a;font-weight:800}
-.vlb .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.vlb .tm{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
-.vlb .tm img{width:22px;height:22px;object-fit:contain;flex:none}
-.vlb .tm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vlb .tm b{font-size:15px;font-weight:800;min-width:24px;text-align:right}
-.vlb .tm.w span,.vlb .tm.w b{font-weight:900}
-.vlb .mt.one span{font-weight:700;font-size:14px}.vlb .mt.one small{color:#6b7280}
-.dk .vlb .tabs button{background:#14161b;border-color:#262a33;color:#e5e7eb}
-.dk .vlb .tabs button.on{background:#fff;color:#0b0c10;border-color:#fff}
-.dk .vlb .grp,.dk .vlb .empty{background:#14161b;border-color:#262a33}
-.dk .vlb h2,.dk .vlb .row{border-color:#22262e}
-.dk .vlb .row:nth-child(odd){border-right-color:#22262e}
-@media(max-width:760px){.vlb .rows{grid-template-columns:1fr}.vlb .row:nth-child(odd){border-right:0}.vlb .st{width:78px}.vlb h1{font-size:28px}}
+.vlb .empty{padding:40px 20px;text-align:center;color:#6b7280;background:#fff;border:1px solid #e3e6eb;border-radius:14px}
+.vlb .br{margin-bottom:26px}
+.vlb .br h2{display:flex;align-items:center;gap:9px;font-family:var(--font-sport),Inter,sans-serif;font-size:21px;font-weight:700;margin:0 0 10px}
+.vlb .br h2::before{content:"";width:8px;height:16px;background:#e5182a;transform:skewX(-20deg)}
+.vlb .card{background:#fff;border:1px solid #e3e6eb;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.vlb .ch{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;font-weight:800;background:#f7f8fa;border-bottom:1px solid #eceef2}
+.vlb .ch img{width:20px;height:20px;object-fit:contain}
+.vlb .ch .ld{display:none}
+.vlb .row{display:grid;grid-template-columns:48px 44px minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-top:1px solid #f0f1f4}
+.vlb .row:first-of-type{border-top:0}
+.vlb .row:nth-child(odd){background:#fafbfc}
+.vlb .tm{color:#6b7280;font-style:italic;font-size:12.5px}
+.vlb .st{font-size:11.5px;font-weight:800;color:#6b7280}
+.vlb .row.live .st b{color:#e5182a}
+.vlb .h,.vlb .a{display:flex;align-items:center;gap:8px;min-width:0}
+.vlb .h{justify-content:flex-end;text-align:right}
+.vlb .h span,.vlb .a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlb .h img,.vlb .a img{width:20px;height:20px;object-fit:contain;flex:none}
+.vlb .w span{font-weight:800}
+.vlb .sc{text-align:center;font-weight:800;font-size:14px}
+.vlb .row.live .sc{color:#e5182a}
+.vlb .ev{grid-column:3/-1;display:flex;flex-direction:column;font-weight:600}.vlb .ev small{color:#6b7280;font-weight:500}
+.dk .vlb .top{background:#14161b;border:1px solid #262a33}
+.dk .vlb .card,.dk .vlb .empty{background:#14161b;border-color:#262a33}
+.dk .vlb .ch{background:#181b21;border-color:#262a33}
+.dk .vlb .ch .ll{display:none}.dk .vlb .ch .ld{display:block}
+.dk .vlb .row{border-color:#1f232a}
+.dk .vlb .row:nth-child(odd){background:#16191e}
+@media(max-width:640px){
+  .vlb .row{grid-template-columns:40px 30px minmax(0,1fr) 46px minmax(0,1fr);gap:5px;padding:8px 8px;font-size:12px}
+  .vlb .h img,.vlb .a img{width:16px;height:16px}
+  .vlb .tm{font-size:11.5px}
+  .vlb .sc{font-size:13px}
+  .vlb .days a{min-width:44px}
+}
 `;

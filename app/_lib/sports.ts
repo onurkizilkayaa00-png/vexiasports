@@ -406,10 +406,10 @@ export type ScoreItem = {
   id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string; tv?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
-export async function scoresFor(paths: string[], max = 24): Promise<ScoreItem[]> {
+export async function scoresFor(paths: string[], max = 24, date?: string): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
-      const d = await getJson(`${SITE}/${p}/scoreboard`, 300);
+      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, date ? 600 : 60);
       const lg = d?.leagues?.[0]?.abbreviation || p.split('/')[1].toUpperCase();
       return (d?.events || []).map((e: any): ScoreItem => {
         const c = e.competitions?.[0] || {};

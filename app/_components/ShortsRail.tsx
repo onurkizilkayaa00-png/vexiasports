@@ -9,6 +9,7 @@ import type { Short } from '@/app/_lib/sports';
 export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]; title?: string }) {
   const { t } = useLang();
   const [open, setOpen] = useState<number | null>(null);
+  const [started, setStarted] = useState<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
 
   if (!items.length) return null;
@@ -22,7 +23,7 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
         <button className="sa l" onClick={() => slide(-1)} aria-label="Previous shorts"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
         <div className="rl" ref={railRef}>
           {items.map((s, i) => (
-            <button key={s.id + i} className="cd" onClick={() => setOpen(i)} aria-label={s.title}>
+            <button key={s.id + i} className="cd" onClick={() => { setOpen(i); setStarted((v) => (v === null ? i : v)); }} aria-label={s.title}>
               <img src={`https://i.ytimg.com/vi/${s.id}/oar2.jpg`} alt="" loading="lazy"
                 onError={(e) => { const t = e.currentTarget; if (!t.dataset.f) { t.dataset.f = '1'; t.src = `https://i.ytimg.com/vi/${s.id}/hqdefault.jpg`; t.classList.add('hq'); } }} />
               <span className="pl"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg></span>
@@ -33,7 +34,8 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
         <button className="sa r" onClick={() => slide(1)} aria-label="Next shorts"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
       </div>
 
-      {open !== null && <ShortsModal videos={items} startIndex={open} onClose={() => setOpen(null)} />}
+      {/* oynatıcı ilk açılıştan sonra sayfada kalır (kapatınca gizlenir): aynı oturumda ses açık kalır */}
+      {started !== null && <ShortsModal videos={items} startIndex={open ?? started} open={open !== null} onClose={() => setOpen(null)} />}
     </section>
   );
 }

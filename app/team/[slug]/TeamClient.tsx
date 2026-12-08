@@ -1614,6 +1614,52 @@ const CSS = String.raw`
 
 @media(max-width:900px){.sp .sp-header .sp-brand{transform:translateX(10px)}}
 
+/* İSTATİSTİK: sıralı liste (1. 2. 3.), iki sütun arasında çizgi (masaüstü ve telefon) */
+.sp .nb-sg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:0!important}
+.sp .nb-si{padding:14px 0 12px!important;border-bottom:1px solid var(--line,#e8eaee)}
+.sp .nb-si:nth-child(odd){padding-right:16px!important;border-right:1px solid var(--line,#e8eaee)}
+.sp .nb-si:nth-child(even){padding-left:16px!important}
+.sp .nb-rk{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.sp .nb-rk li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:7px 0;border-top:1px solid var(--line,#eef0f3)}
+.sp .nb-rk li:first-child{border-top:0}
+.sp .nb-rk li.r1{grid-template-columns:20px 40px minmax(0,1fr) auto;padding:6px 0 9px}
+.sp .nb-rk i{font-style:normal;font-family:var(--font-sport),Inter,sans-serif;font-weight:700;font-size:15px;color:#9ca3af}
+.sp .nb-rk .nb-ring{width:40px!important;height:40px!important;margin:0!important;flex:none}
+.sp .nb-rk .nb-ring{grid-column:auto!important;grid-row:auto!important}
+.sp .nb-rk .who{display:flex;flex-direction:column;min-width:0;gap:2px}
+.sp .nb-rk .who>a:first-child{font-weight:700;font-size:13.5px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .nb-rk li:not(.r1) .who>a:first-child{font-weight:600;font-size:13px}
+.sp .nb-rk .tm{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#6b7280;text-decoration:none;min-width:0}
+.sp .nb-rk .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .nb-rk .tm img{width:14px!important;height:14px!important}
+.sp .nb-rk b{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font-sport),Inter,sans-serif;font-weight:700;font-size:17px;line-height:1}
+.sp .nb-rk li.r1 b{font-size:30px}
+.sp .nb-rk b small{font-family:Inter,system-ui,sans-serif;font-size:9.5px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.sp.dk .nb-si,.sp.dk .nb-si:nth-child(odd),.sp.dk .nb-rk li{border-color:#262a33}
+@media(max-width:600px){
+  .sp .nb-si:nth-child(odd){padding-right:10px!important}
+  .sp .nb-si:nth-child(even){padding-left:10px!important}
+  .sp .nb-rk li{grid-template-columns:16px minmax(0,1fr) auto;column-gap:6px}
+  .sp .nb-rk li.r1{grid-template-columns:16px 30px minmax(0,1fr) auto}
+  .sp .nb-rk .nb-ring{width:30px!important;height:30px!important}
+  .sp .nb-rk i{font-size:13px}
+  .sp .nb-rk .who>a:first-child{font-size:12.5px}
+  .sp .nb-rk li:not(.r1) .who>a:first-child{font-size:12px}
+  .sp .nb-rk .tm{font-size:10.5px}
+  .sp .nb-rk li.r1 b{font-size:24px}
+  .sp .nb-rk b{font-size:15px}
+  .sp .nb-rk b small{font-size:8.5px}
+}
+
+/* telefonda fikstür: rakip adı görünsün, turnuva adı dar sütunda alt satıra geçebilir */
+@media(max-width:600px){
+  .sp .nb-fx .op{min-width:0;flex:1}
+  .sp .nb-fx .op b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sp .nb-fx .mt{flex:0 0 108px;max-width:108px;min-width:0}
+  .sp .nb-fx .mt span{white-space:normal;text-align:right;line-height:1.2}
+  .sp .nb-fx .mt small{max-width:108px}
+}
+
 `;
 
 /* =========================================================
@@ -4389,28 +4435,28 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           const href = isTeam ? teamLink(s[2]) : PSLUG[s[1]] ? `/player/${PSLUG[s[1]]}` : LG.playerLink(s[1], s[2]);
           return (
             <div key={i} className="nb-si">
-              <div className="lb">{s[0]} ›</div>
-              <div className="bd">
-                <a className="nb-ring" href={href} aria-label={isTeam ? NT[s[2]].n : s[1]}>
-                  {isTeam ? <Logo item={NT[s[2]]} size={46} /> : <Face title={LG.wikiOf(s[1])} team={NT[s[2]]} />}
-                </a>
-                <div className="nbx">
-                  {isTeam ? (
-                    <a className="nm" href={href}>{NT[s[2]].n}</a>
-                  ) : (
-                    <div className="nm">
-                      <a href={href}>{s[1]}</a>
-                      <a className="tl" href={teamLink(s[2])} aria-label={NT[s[2]].n} title={NT[s[2]].n}><Logo item={NT[s[2]]} size={20} /></a>
-                    </div>
-                  )}
-                  <div className="v">{s[3]}<small>{s[4]}</small></div>
-                  {!isTeam && (REST[s[0] + "|" + s[1]] || []).length > 0 && (
-                    <div className="nb-rest">
-                      {REST[s[0] + "|" + s[1]].map((r, j) => (<a key={r.name} href={r.href}><i>{j + 2}</i><span>{r.name}</span><b>{r.v}</b></a>))}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <div className="lb">{T(s[0])} ›</div>
+              {/* sıralı liste: 1. (fotoğraf + ad + takım) ve 2., 3.; değer sağda */}
+              <ol className="nb-rk">
+                <li className="r1">
+                  <i>1.</i>
+                  <a className="nb-ring" href={href} aria-label={isTeam ? NT[s[2]].n : s[1]}>
+                    {isTeam ? <Logo item={NT[s[2]]} size={30} /> : <Face title={LG.wikiOf(s[1])} team={NT[s[2]]} />}
+                  </a>
+                  <span className="who">
+                    <a href={href}>{isTeam ? NT[s[2]].n : s[1]}</a>
+                    {!isTeam && <a className="tm" href={teamLink(s[2])}><Logo item={NT[s[2]]} size={14} /><span>{NT[s[2]].n}</span></a>}
+                  </span>
+                  <b>{s[3]}<small>{s[4]}</small></b>
+                </li>
+                {!isTeam && (REST[s[0] + "|" + s[1]] || []).map((r, j) => (
+                  <li key={r.name}>
+                    <i>{j + 2}.</i>
+                    <span className="who"><a href={r.href}>{r.name}</a></span>
+                    <b>{r.v}</b>
+                  </li>
+                ))}
+              </ol>
             </div>
           );
         })}
@@ -4820,7 +4866,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                       {g.opp.logo ? <img src={g.opp.logo} alt="" /> : <span className="ph" />}
                       <b>{g.opp.name}</b>
                     </a>
-                    <div className="mt">{g.comp && <span>{g.comp}</span>}{g.venue && <small>{g.venue}</small>}{g.tv && <small>{g.tv}</small>}</div>
+                    <div className="mt">{g.comp && <span>{g.comp.replace(/^UEFA /, "")}</span>}{g.venue && <small>{g.venue}</small>}{g.tv && <small>{g.tv}</small>}</div>
                   </div>
                 ))}
               </div>

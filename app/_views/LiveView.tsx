@@ -1,14 +1,14 @@
-// Canlı skorlar ve sonuçlar sayfası (İngilizce: /live, Türkçe: /tr/live). Tüm branşlardan o anki canlı maçlar ve
-// biten maçlar, lig lig listelenir (ESPN). Sayfa her dakika kendini yeniler.
+// Canlı skorlar ve sonuçlar sayfası (İngilizce: /live, Türkçe: /tr/live). Sitedeki liglerin o günkü tüm maçları
+// tek sayfada: önce branş adı, altında lig lig liste (saat, durum, ev sahibi, skor, deplasman). Üstte gün seçimi.
 import SportsHeader from '@/app/_components/SportsHeader';
 import SportsFooter from '@/app/_components/SportsFooter';
 import LiveBoard, { type LiveGroup } from '@/app/_components/LiveBoard';
 import { LangProvider } from '@/app/_components/Lang';
 import { THEME_BOOT } from '@/app/_lib/theme';
-import { BRANCHES, branchHref, scoresFor } from '@/app/_lib/sports';
+import { BRANCHES, branchHref, leagueLogo, leagueLogoLight, scoresFor } from '@/app/_lib/sports';
 import { tr, type Lang } from '@/app/_lib/i18n';
 
-/* [ESPN yolu, görünen ad, branş] */
+/* [ESPN yolu, görünen ad, branş] – yalnızca sitede sayfası olan ligler */
 const PATHS: [string, string, string][] = [
   ['soccer/uefa.champions', 'UEFA Champions League', 'Football'], ['soccer/uefa.europa', 'Europa League', 'Football'],
   ['soccer/uefa.europa.conf', 'Conference League', 'Football'], ['soccer/tur.1', 'Süper Lig', 'Football'], ['soccer/eng.1', 'Premier League', 'Football'],
@@ -21,10 +21,15 @@ const PATHS: [string, string, string][] = [
   ['golf/pga', 'PGA Tour', 'Golf'], ['cricket/8048', 'Cricket', 'Cricket'], ['rugby-league/3', 'Rugby League', 'Rugby'],
 ];
 
-export default async function LiveView({ lang }: { lang: Lang }) {
+export default async function LiveView({ lang, date }: { lang: Lang; date?: string }) {
   const t = (x: string) => tr(lang, x);
-  const lists = await Promise.all(PATHS.map(([p]) => scoresFor([p], 40)));
-  const groups: LiveGroup[] = PATHS.map(([, label, branch], i) => ({ label: t(label), branch: t(branch), items: lists[i] })).filter((g) => g.items.length);
+  const d = date && /^\d{8}$/.test(date) ? date : undefined;
+  const [lists, logos, logosDark] = await Promise.all([
+    Promise.all(PATHS.map(([p]) => scoresFor([p], 60, d))),
+    Promise.all(PATHS.map(([p]) => leagueLogoLight(p))),
+    Promise.all(PATHS.map(([p]) => leagueLogo(p))),
+  ]);
+  const groups: LiveGroup[] = PATHS.map(([, label, branch], i) => ({ label: t(label), branch: t(branch), logo: logos[i], logoDark: logosDark[i], items: lists[i] })).filter((g) => g.items.length);
   const nav = BRANCHES.filter((b) => !b.group).slice(0, 12).map((b) => ({ name: b.short, href: branchHref(b) }));
   return (
     <LangProvider lang={lang}>
@@ -33,7 +38,7 @@ export default async function LiveView({ lang }: { lang: Lang }) {
         <style>{CSS}</style>
         <SportsHeader badge="Live" badgeHref="/live" nav={nav} />
         <main className="w">
-          <LiveBoard groups={groups} now={Date.now()} />
+          <LiveBoard groups={groups} date={d} now={Date.now()} />
         </main>
         <SportsFooter lang={lang} />
       </div>
@@ -42,8 +47,8 @@ export default async function LiveView({ lang }: { lang: Lang }) {
 }
 
 const CSS = `
-.vsp{min-height:100vh;background:#f5f6f8;color:#0b0c10;font-family:Inter,system-ui,sans-serif}
+.vsp{min-height:100vh;background:#f2f3f6;color:#0b0c10;font-family:Inter,system-ui,sans-serif}
 .vsp.dk{background:#0b0d12;color:#e5e7eb}
-.vsp .w{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
-@media(max-width:640px){.vsp .w{padding:18px 14px 40px}}
+.vsp .w{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+@media(max-width:640px){.vsp .w{padding:14px 10px 40px}}
 `;
