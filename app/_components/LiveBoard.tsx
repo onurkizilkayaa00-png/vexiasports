@@ -78,9 +78,9 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
                   <span className="st">{m.state === 'in' ? <b>{m.detail}</b> : m.state === 'post' ? (T ? 'MS' : 'FT') : ''}</span>
                   {m.teams ? (
                     <>
-                      <span className={'h' + (m.state === 'post' && m.teams[0].win ? ' w' : '')}><span>{m.teams[0].name}</span>{m.teams[0].logo && <img src={m.teams[0].logo} alt="" />}</span>
+                      <span className={'h' + (m.state === 'post' && m.teams[0].win ? ' win' : '')}><span>{m.teams[0].name}</span>{m.teams[0].logo && <img src={m.teams[0].logo} alt="" />}</span>
                       <span className="sc">{m.state === 'pre' ? '-' : `${m.teams[0].score ?? ''} - ${m.teams[1].score ?? ''}`}</span>
-                      <span className={'a' + (m.state === 'post' && m.teams[1].win ? ' w' : '')}>{m.teams[1].logo && <img src={m.teams[1].logo} alt="" />}<span>{m.teams[1].name}</span></span>
+                      <span className={'a' + (m.state === 'post' && m.teams[1].win ? ' win' : '')}>{m.teams[1].logo && <img src={m.teams[1].logo} alt="" />}<span>{m.teams[1].name}</span></span>
                     </>
                   ) : (
                     <span className="ev">{m.name}<small>{m.state === 'pre' ? '' : m.detail}</small></span>
@@ -129,7 +129,7 @@ const CSS = `
 .vlb .h{justify-content:flex-end;text-align:right}
 .vlb .h span,.vlb .a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vlb .h img,.vlb .a img{width:20px;height:20px;object-fit:contain;flex:none}
-.vlb .w span{font-weight:800}
+.vlb .win span{font-weight:800}
 .vlb .sc{text-align:center;font-weight:800;font-size:14px}
 .vlb .row.live .sc{color:#e5182a}
 .vlb .ev{grid-column:3/-1;display:flex;flex-direction:column;font-weight:600}.vlb .ev small{color:#6b7280;font-weight:500}
