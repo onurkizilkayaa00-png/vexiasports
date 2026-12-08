@@ -521,7 +521,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
       const first = await get<any>(base, 21600);
       const cat0 = first?.categories?.[0];
       if (cat0?.labels) {
-        type R = { season: string; comp: string; team: string; teamId?: string; v: string[]; sn?: string };
+        type R = { season: string; comp: string; team: string; teamId?: string; v: string[]; sn?: string; nt?: boolean };
         const raw: R[] = [];
         const teamName: Record<string, string> = {};
         const nat = (n: string) => /\bU\d{2}\b|olympic/i.test(n) || [a.citizenship, a.flag?.alt, a.citizenshipCountry?.name].filter(Boolean).some((c: string) => n.startsWith(c));
@@ -536,7 +536,8 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
             const ym = sn.match(/\b(\d{4})[-/](\d{2}|\d{4})\b/);
             const ab = r.season?.abbreviation || '';
             const season = ym ? `${ym[1]}-${ym[2].slice(-2)}` : /^\d{4}-\d{2}$/.test(ab) ? ab : ab || sn.slice(0, 7);
-            raw.push({ season, sn, comp: sn.replace(/^\d{4}(-\d{2})?\s*/, ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
+            const nt = /^[a-z]{3}(\.(w|u\d{2}))?$/.test(String(r.teamSlug || ''));
+            raw.push({ season, sn, nt, comp: sn.replace(/^\d{4}(-\d{2})?\s*/, ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
           }
         };
         take(first);
@@ -560,7 +561,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         const seen = new Set<string>();
         const groups = new Map<string, R>();
         for (const r of raw) {
-          if (L.sport === 'soccer' && nat(r.team)) continue;
+          if (L.sport === 'soccer' && (r.nt || nat(r.team))) continue;
           const sig = `${r.season}|${r.comp}|${r.teamId}`;
           if (seen.has(sig)) continue;
           seen.add(sig);
@@ -579,7 +580,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         // bu sezonun, ESPN özetinde olmayan maçları (ör. Şampiyonlar Ligi ön elemesi) sezon tablosuna da eklenir
         if (L.sport === 'soccer' && rows.length) {
           const top = rows[0].season;
-          curExtra = { labels: cat0.labels, rows: raw.filter((r) => r.season === top && r.sn && !nat(r.team) && !seenSn.has(r.sn)).filter((r, i, arr) => arr.findIndex((q) => q.sn === r.sn && q.teamId === r.teamId) === i).map((r) => ({ label: r.sn!, values: r.v })) };
+          curExtra = { labels: cat0.labels, rows: raw.filter((r) => r.season === top && r.sn && !r.nt && !nat(r.team) && !seenSn.has(r.sn)).filter((r, i, arr) => arr.findIndex((q) => q.sn === r.sn && q.teamId === r.teamId) === i).map((r) => ({ label: r.sn!, values: r.v })) };
         }
         if (rows.length) career = { labels: cat0.labels, names: cat0.displayNames || cat0.names || cat0.labels, rows, total };
       }
