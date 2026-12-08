@@ -57,6 +57,9 @@ const CSS = String.raw`
 .sp-slide.on{opacity:1;visibility:visible}
 .sp-in{position:relative;z-index:2;height:100%;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:52px}
 .sp-hlink{display:block}
+.sp-hcover{position:absolute;inset:0;z-index:1}
+.sp .sp-in{pointer-events:none}
+.sp .sp-in a,.sp .sp-in button{pointer-events:auto}
 .sp-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.05em;margin-bottom:14px;text-transform:uppercase}
 .sp-tag::before{content:"";width:10px;height:13px;background:var(--red);transform:skewX(-20deg);display:block}
 .sp-hero h1{font-size:40px;line-height:1.08;font-weight:700;max-width:520px;letter-spacing:-.02em}
@@ -2072,6 +2075,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         {heroItems.map((s, i) => (
           <div key={i} className={"sp-slide" + (i === cur ? " on" : "")}>
             <HeroPhoto src={s.src} kind={s.kind} seed={i} />
+            {/* görselin tamamı da habere gider */}
+            <a className="sp-hcover" href={s.url || keyHref(s.lg)} aria-hidden="true" tabIndex={-1} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})} />
             <div className="sp-wrap sp-in">
               <div>
                 <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})}>
