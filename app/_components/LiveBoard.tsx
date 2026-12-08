@@ -74,7 +74,7 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
               </div>
               {g.items.map((m) => (
                 <div key={m.id} className={'row' + (m.state === 'in' ? ' live' : '')}>
-                  <span className="tm">{hm(m.date)}</span>
+                  <span className="tm">{hm(m.date)}{m.state !== 'pre' && <em className={m.state === 'in' ? 'lv' : ''}>{m.state === 'in' ? m.detail : T ? 'MS' : 'FT'}</em>}</span>
                   <span className="st">{m.state === 'in' ? <b>{m.detail}</b> : m.state === 'post' ? (T ? 'MS' : 'FT') : ''}</span>
                   {m.teams ? (
                     <>
@@ -139,8 +139,15 @@ const CSS = `
 .dk .vlb .ch .ll{display:none}.dk .vlb .ch .ld{display:block}
 .dk .vlb .row{border-color:#1f232a}
 .dk .vlb .row:nth-child(odd){background:#16191e}
+.vlb .tm em{display:none}
 @media(max-width:640px){
-  .vlb .row{grid-template-columns:40px 30px minmax(0,1fr) 46px minmax(0,1fr);gap:5px;padding:8px 8px;font-size:12px}
+  /* telefon: durum saatin altında; takımlar daha geniş alanda, ortaya yakın */
+  .vlb .row{grid-template-columns:40px minmax(0,1fr) 44px minmax(0,1fr);gap:6px;padding:8px 8px;font-size:12px}
+  .vlb .st{display:none}
+  .vlb .tm{display:flex;flex-direction:column;line-height:1.2}
+  .vlb .tm em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#6b7280}
+  .vlb .tm em.lv{color:#e5182a}
+  .vlb .ev{grid-column:2/-1}
   .vlb .h img,.vlb .a img{width:16px;height:16px}
   .vlb .tm{font-size:11.5px}
   .vlb .sc{font-size:13px}

@@ -159,4 +159,13 @@ const CSS = `
   .dk>.vxh .vxh-line,.vxh.vxh-dk .vxh-line{background:#ffffff40}
 }
 
+/* MASAÜSTÜ: düz siyah başlık (lig sayfalarındaki gibi); ortadaki şerit dar (≈470px), ortalı, küçük yazılı, kaydırmalı */
+@media(min-width:901px){
+  .vxh-bar{background:#0b0c10!important;box-shadow:none!important}
+  .vxh-navw{max-width:470px;width:auto;justify-self:center;justify-content:center;min-width:0}
+  .vxh-nav{flex:0 1 auto;justify-content:safe center}
+  .vxh-nav a{height:30px;font-size:11.5px;padding:0 10px 0 8px;gap:6px}
+  .vxh-nav img{width:16px;height:16px}
+}
+
 `;

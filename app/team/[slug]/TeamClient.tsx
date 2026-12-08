@@ -1660,6 +1660,13 @@ const CSS = String.raw`
   .sp .nb-fx .mt small{max-width:108px}
 }
 
+/* MASAÜSTÜ lig sayfası başlığı: ortada dar (≈470px), kaydırmalı takım şeridi (logolu) */
+@media(min-width:901px){
+  .sp .sp-header .sp-navw.lgnav{max-width:470px!important;width:470px;justify-self:center!important;margin:0 auto!important}
+  .sp .sp-header .sp-navw.lgnav .sp-nav a{font-size:11.5px!important;height:30px!important;padding:0 10px 0 7px!important;gap:6px!important}
+  .sp .sp-header .sp-navw.lgnav .sp-nav a img{width:16px!important;height:16px!important}
+}
+
 `;
 
 /* =========================================================
@@ -4493,7 +4500,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             </button>
           </div>
         </div>
-        <nav className="sp-navw" style={league ? { display: "none" } : undefined}>
+        <nav className={"sp-navw" + (league ? " lgnav" : "")}>
           <button className="sp-narr" style={{ visibility: nEdge.l ? "visible" : "hidden" }} onClick={() => slideNav(-1)} aria-label="Scroll teams left">
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
