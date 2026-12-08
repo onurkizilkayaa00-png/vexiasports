@@ -647,7 +647,7 @@ a.sp-fs{display:block;color:inherit}
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
 /* manşet başlığı en fazla 2 satır */
-.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:720px;line-height:1.16;padding-bottom:.06em}
+.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:520px;line-height:1.16;padding-bottom:.06em}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 `;
