@@ -647,7 +647,7 @@ a.sp-fs{display:block;color:inherit}
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
 /* manşet başlığı en fazla 2 satır */
-.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:520px;line-height:1.16;padding-bottom:.06em}
+.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:440px;line-height:1.16;padding-bottom:.06em}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 `;
@@ -1979,7 +1979,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               </div>
               <div className="sp-hlogo">
                 {s.logo && s.logo !== "ONUR" ? (
-                  <img src={s.logo} alt="" style={{ width: 120, height: 120, objectFit: "contain" }} />
+                  <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : 120, height: s.lg === "la" ? 84 : 120, objectFit: "contain" }} />
                 ) : L[s.lg] ? (
                   <Logo item={L[s.lg]} size={120} />
                 ) : null}

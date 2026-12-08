@@ -21,7 +21,7 @@ async function news(key: string): Promise<HomeStory[]> {
     const [r, logo] = await Promise.all([fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } }), leagueLogo(SRC[key][0])]);
     const d = r.ok ? await r.json() : null;
     return (d?.articles || [])
-      .map((a: any) => ({ title: a.headline || '', desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo }))
+      .map((a: any) => ({ title: a.headline || '', desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo: key === 'atp' ? undefined : logo }))
       .filter((s: HomeStory) => s.title && s.url && s.img);
   } catch {
     return [];
