@@ -1,2 +1,6 @@
-dikey 200 https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Trendyol_S%C3%BCper_Lig_logo_dikey.svg/500px-Trendyol_S%C3%BCper_Lig_logo_dikey.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail
-yatay 200 https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Trendyol_super_lig_logo.svg/500px-Trendyol_super_lig_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail
+GS 432 [["https://a.espncdn.com/i/teamlogos/soccer/500/432.png",["full","default"]],["https://a.espncdn.com/i/teamlogos/soccer/500-dark/432.png",["full","dark"]]]
+commons ["File:Galatasaray Star Logo.png","File:Galatasaray SK football logo.png","File:Galatasaray 4 Sterne Logo.svg"]
+wiki [{"source":"https://upload.wikimedia.org/wikipedia/commons/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original","width":1905,"height":2366}]
+wikitr [{"source":"https://upload.wikimedia.org/wikipedia/commons/4/49/Galatasaray_SK_football_logo.png?utm_source=tr.wikipedia.org&utm_campaign=api&utm_content=original","width":1500,"height":1905}]
+en 200 https://upload.wikimedia.org/wikipedia/commons/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
+tr 200 https://upload.wikimedia.org/wikipedia/commons/4/49/Galatasaray_SK_football_logo.png?utm_source=tr.wikipedia.org&utm_campaign=api&utm_content=original
