@@ -25,8 +25,13 @@ const PATHS: [string, string, string][] = [
 export default async function LiveView({ lang, date }: { lang: Lang; date?: string }) {
   const t = (x: string) => tr(lang, x);
   const d = date && /^\d{8}$/.test(date) ? date : undefined;
+  // ESPN tarih verilmezse "güncel hafta"yı döndürüyor (bugün oynanmayan maçlar da geliyordu). Seçili günün bir önceki ve
+  // bir sonraki gününü birlikte çekiyoruz; ziyaretçinin saat dilimine göre o güne düşmeyen maçları LiveBoard ayıklıyor.
+  const ymd = (x: Date) => x.toISOString().slice(0, 10).replace(/-/g, '');
+  const base = d ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), 12)) : new Date();
+  const range = `${ymd(new Date(base.getTime() - 86400e3))}-${ymd(new Date(base.getTime() + 86400e3))}`;
   const [lists, logos, logosDark] = await Promise.all([
-    Promise.all(PATHS.map(([p]) => scoresFor([p], 60, d))),
+    Promise.all(PATHS.map(([p]) => scoresFor([p], 200, range))),
     Promise.all(PATHS.map(([p]) => leagueLogoLight(p))),
     Promise.all(PATHS.map(([p]) => leagueLogo(p))),
   ]);

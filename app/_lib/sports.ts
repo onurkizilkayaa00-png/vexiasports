@@ -409,7 +409,7 @@ export type ScoreItem = {
 export async function scoresFor(paths: string[], max = 24, date?: string): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
-      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, date ? 600 : 60);
+      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}${date.includes('-') ? '&limit=300' : ''}` : ''}`, date && !date.includes('-') ? 600 : 60);
       const lg = d?.leagues?.[0]?.abbreviation || p.split('/')[1].toUpperCase();
       return (d?.events || []).map((e: any): ScoreItem => {
         const c = e.competitions?.[0] || {};

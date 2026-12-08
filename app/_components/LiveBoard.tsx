@@ -31,9 +31,9 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
   const loc = T ? 'tr-TR' : 'en-GB';
   const hm = (d: string) => new Date(d).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz });
 
-  const shown = groups.map((g) => ({ ...g, items: g.items.filter((m) => !onlyLive || m.state === 'in').sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length);
+  const shown = groups.map((g) => ({ ...g, items: g.items.filter((m) => (ymd(new Date(m.date)) === sel || (!date && m.state === 'in')) && (!onlyLive || m.state === 'in')).sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length);
   const branches = [...new Set(shown.map((g) => g.branch))];
-  const nLive = groups.reduce((n, g) => n + g.items.filter((m) => m.state === 'in').length, 0);
+  const nLive = groups.reduce((n, g) => n + g.items.filter((m) => m.state === 'in' && (!date || ymd(new Date(m.date)) === sel)).length, 0);
 
   return (
     <div className="vlb">

@@ -1215,7 +1215,7 @@ const MENU: [string, string][] = [
 ];
 /* Menünün devamı (kaydırınca görünen diğer branş ve ligler) */
 const MORE_MENU = ["esports", "mlb", "nhl", "cricket", "volleyball", "wnba", "ufc", "rugby", "pga", "boxing", "athletics", "badminton", "tabletennis", "nascar", "mls", "swimming", "motogp"];
-const NAV_ORDER = ["pl", "la", "sa", "bl", "nba", "l1", "ucl"];
+const NAV_ORDER = ["nba", "pl", "la", "sa", "bl", "l1", "ucl"];
 const NAV_ITEMS: [string, string][] = [
   ...NAV_ORDER.map((k) => MENU.find(([mk]) => mk === k)!),
   ...MORE_MENU.map((k): [string, string] => [k, L[k].n]),
