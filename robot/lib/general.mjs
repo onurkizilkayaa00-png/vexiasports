@@ -4,7 +4,7 @@ import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
 import { pickImage } from './image.mjs';
 import { makeRow, save } from './save.mjs';
-import { BLOCKED, ESPN, FEEDS, LEAGUES } from '../sources.mjs';
+import { BLOCKED, ESPN, FEEDS, LEAGUES, TR_FROM_EN } from '../sources.mjs';
 
 export const SYSTEM = {
   en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
@@ -13,9 +13,11 @@ export const SYSTEM = {
 
 /* ---------------------------------------------------------------- toplama */
 export async function collect(langs, log) {
+  // Türkçe için de ESPN gerekir (Şampiyonlar Ligi, NBA vb. Türkçe yazılır)
+  const needEspn = langs.includes('en') || langs.includes('tr');
   const out = [];
   const jobs = [];
-  if (langs.includes('en'))
+  if (needEspn)
     for (const [lg, path] of ESPN)
       jobs.push(
         fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`)
@@ -40,19 +42,32 @@ export async function collect(langs, log) {
   return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < 30));
 }
 
-/** yazılmamış, birbirinin kopyası olmayan adaylar (en yeniler önce) */
+/* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
+const BUCKET = (it) =>
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? 'local' : 'rss';
+
+/** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
 export function candidates(all, lang, recentRows) {
   const done = new Set(recentRows.map((r) => r.source_url));
   const seenTok = recentRows.filter((r) => r.lang === lang).map((r) => tokens(r.title));
-  const pool = all.filter((it) => it.lang === lang && !done.has(it.url)).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
-  const picked = [];
+  const pool = all
+    .flatMap((it) =>
+      it.lang === lang ? [{ ...it, key: it.url }] : lang === 'tr' && it.lang === 'en' && it.source === 'ESPN' && TR_FROM_EN.includes(it.lg) ? [{ ...it, lang: 'tr', fromEn: true, key: `${it.url}#tr` }] : []
+    )
+    .filter((it) => !done.has(it.key))
+    .sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+  const groups = {};
   for (const it of pool) {
     const tk = tokens(it.title);
     if (seenTok.some((t) => similarity(t, tk) >= 0.55)) continue;
-    picked.push(it);
     seenTok.push(tk);
+    (groups[BUCKET(it)] ||= []).push(it);
   }
-  return picked;
+  // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
+  const order = ['uefa', 'local', 'nba', 'leagues', 'rss', 'other'].map((k) => groups[k] || []);
+  const out = [];
+  while (order.some((g) => g.length)) for (const g of order) if (g.length) out.push(g.shift());
+  return out;
 }
 
 /* ---------------------------------------------------------------- yazım */
@@ -81,6 +96,7 @@ Write the story in ${L}. Answer as JSON:
  "lg": "one key from this list that best fits the story: ${keys}",
  "ok": true
 }
+Write for readers in ${it.lang === 'tr' ? 'Turkey (use team and competition names as Turkish media write them, e.g. "Şampiyonlar Ligi", "Bayern Münih")' : 'the UK and US'}.
 If the article text is not a real news story (an advert, a list of links, a video page with no text, a live blog with no story), answer {"ok": false}.`;
 }
 
@@ -108,7 +124,7 @@ export async function writeGeneral(it, deadline, log) {
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
   if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.url });
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.key || it.url });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;

@@ -9,8 +9,20 @@ export const BLOCKED = /haberler\.com|sondakika\.com/i;
 export const LEAGUES = {
   pl: 'Premier League', ucl: 'Champions League', uel: 'Europa League', uecl: 'Conference League', la: 'LaLiga', sa: 'Serie A',
   bl: 'Bundesliga', l1: 'Ligue 1', sl: 'Süper Lig', po: 'Primeira Liga', ne: 'Eredivisie', nba: 'NBA', nfl: 'NFL', f1: 'Formula 1',
-  atp: 'Tennis', football: 'Football', basketball: 'Basketball', other: 'Sports',
+  atp: 'Tennis', football: 'Football', basketball: 'Basketball',
+  // diğer branşlar (sitedeki branş sayfasının adresiyle aynı)
+  volleyball: 'Volleyball', mlb: 'MLB', nhl: 'NHL', cricket: 'Cricket', golf: 'Golf', boxing: 'Boxing', mma: 'UFC & MMA',
+  cycling: 'Cycling', athletics: 'Athletics', rugby: 'Rugby', snooker: 'Snooker', handball: 'Handball', swimming: 'Swimming',
+  skiing: 'Skiing', 'table-tennis': 'Table Tennis', wrestling: 'Wrestling', other: 'Sports',
 };
+
+/* manşete çıkabilecek popüler ligler / branşlar (diğerleri yalnızca kendi branş sayfasında) */
+export const POPULAR = {
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'basketball', 'nfl', 'f1', 'atp'],
+  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'basketball', 'volleyball', 'f1', 'atp'],
+};
+/* Türkçe sürüm için İngilizce kaynaktan (ESPN) Türkçe yazılacak ligler: Türkiye dışı gündem de olsun */
+export const TR_FROM_EN = ['ucl', 'uel', 'uecl', 'nba', 'pl', 'la', 'sa', 'bl', 'l1', 'f1', 'atp'];
 
 /* ESPN haber API'si: lig belli */
 export const ESPN = [

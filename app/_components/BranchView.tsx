@@ -12,6 +12,7 @@ import { LangProvider } from '@/app/_components/Lang';
 import HeroSlider from '@/app/_components/HeroSlider';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
 import { TR_BRANCH, TR_LEAGUE, trNews } from '@/app/_lib/trnews';
+import { BRANCH_LGS, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor,
   type Branch, type Comp, type Story, type Table,
@@ -70,8 +71,10 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   /* alt kategori sayfasında yalnızca kendi tablosu (başka ligin tablosu gösterilmez) */
   const tableComps = c ? (c.table ? [c] : []) : [...comps.filter((x) => x.table), ...extra];
   const lgPath = c ? c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined) : undefined;
-  const [news, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
+  const ownLgs = c ? undefined : BRANCH_LGS[b.slug];
+  const [extNews, own, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
     lang === 'tr' ? trCompNews(b, c) : c ? compNews(b, c) : branchNews(b),
+    ownLgs ? latestNews(lang, 30, ownLgs) : Promise.resolve([]),
     c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
     Promise.all(tableComps.slice(0, 12).map(tableFor)),
@@ -81,6 +84,10 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
     leagueLogoLight(lgPath),
     Promise.all(comps.map((x) => leagueLogoLight(x.espn))),
   ]);
+  // sitenin kendi haberleri (robot) önce; dış kaynaklılardan aynı olayı anlatanlar çıkarılır
+  const ownStories = own.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
+  const seenT = ownStories.map((x) => titleTokens(x.title));
+  const news = [...ownStories, ...extNews.filter((x) => !seenT.some((t) => sameStory(t, titleTokens(x.title))))];
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
   const trn = (x: string) => (lang === 'tr' ? TR_BRANCH[b.slug]?.n && x === b.name ? TR_BRANCH[b.slug].n : t(x) : x);

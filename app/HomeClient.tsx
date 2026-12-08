@@ -246,8 +246,8 @@ const CSS = String.raw`
 .sp-fbar{border-top:1px solid #ffffff1a;padding:20px 0 76px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#6b7280}
 
 /* ---------- live ticker ---------- */
-.sp-live{position:fixed;left:0;right:0;bottom:0;z-index:50;height:56px;background:#262e40;color:#fff;display:flex;align-items:center;border-top:1px solid #ffffff26}
-.sp-live .lb{flex:none;height:100%;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#262e40;position:relative;z-index:2;box-shadow:12px 0 16px #262e40}
+.sp-live{position:fixed;left:0;right:0;bottom:0;z-index:50;height:56px;background:#0b0c10;color:#fff;display:flex;align-items:center;border-top:1px solid #ffffff26}
+.sp-live .lb{flex:none;height:100%;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#0b0c10;position:relative;z-index:2;box-shadow:12px 0 16px #0b0c10}
 .sp-live .lb::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:spblink 1.2s infinite}
 @keyframes spblink{50%{opacity:.25}}
 .sp-mq{flex:1;overflow:hidden}

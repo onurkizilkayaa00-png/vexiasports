@@ -29,9 +29,10 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
 }
 
 /** en yeni haberler (isteğe bağlı lig filtresi) — tam metin olmadan */
-export async function latestNews(lang: Lang, n = 30, lg?: string): Promise<SportNews[]> {
+export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
-  return q<SportNews>(`sport_news?select=*&lang=eq.${lang}${lg ? `&lg=eq.${lg}` : ''}&order=published_at.desc&limit=${n}`, 60);
+  const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
+  return q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
 }
 
 /** site haritası için: adres ve tarih */
@@ -50,3 +51,19 @@ export function sameStory(a: Set<string>, b: Set<string>): boolean {
   for (const w of a) if (b.has(w)) n++;
   return n / Math.min(a.size, b.size) >= 0.5 && n >= 2;
 }
+
+/* manşete çıkabilecek popüler ligler / branşlar (robot/sources.mjs POPULAR ile aynı) */
+export const POPULAR: Record<Lang, string[]> = {
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'basketball', 'nfl', 'f1', 'atp'],
+  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'basketball', 'volleyball', 'f1', 'atp'],
+};
+/* branş sayfası → o branşa ait robot anahtarları */
+export const BRANCH_LGS: Record<string, string[]> = {
+  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'],
+  basketball: ['nba', 'basketball'], 'american-football': ['nfl'], 'motor-racing': ['f1'], tennis: ['atp'], baseball: ['mlb'], hockey: ['nhl'],
+  volleyball: ['volleyball'], cricket: ['cricket'], golf: ['golf'], boxing: ['boxing'], mma: ['mma'], cycling: ['cycling'], athletics: ['athletics'],
+  rugby: ['rugby'], snooker: ['snooker'], handball: ['handball'], swimming: ['swimming'], skiing: ['skiing'], 'table-tennis': ['table-tennis'], wrestling: ['wrestling'],
+};
+/* haber grubu: manşette sırayla karıştırmak için */
+export const bucketOf = (lg = '') =>
+  ['ucl', 'uel', 'uecl'].includes(lg) ? 'uefa' : lg === 'nba' || lg === 'basketball' ? 'basket' : ['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(lg) ? 'leagues' : ['sl', 'football'].includes(lg) ? 'local' : 'other';

@@ -7,7 +7,7 @@ import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sp
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
-import { latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
+import { POPULAR, bucketOf, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 
 /* robotun lig anahtarı → ESPN yolu (logo için) */
 const LG_PATH: Record<string, string> = {
@@ -16,13 +16,14 @@ const LG_PATH: Record<string, string> = {
 };
 /* sitenin kendi haberleri (robot yazar, detay sayfası sitede) — manşette önce bunlar gelir */
 async function ownNews(lang: Lang) {
-  const rows = (await latestNews(lang, 60)).filter((r) => r.image);
+  // ana sayfada yalnızca popüler ligler / branşlar; diğerleri kendi branş sayfasında
+  const rows = (await latestNews(lang, 80)).filter((r) => r.image && POPULAR[lang].includes(r.lg || ''));
   // son 4 saatin flaş haberleri (maç sonucu, kırmızı kart, gol) en önde
   const fresh = (r: (typeof rows)[number]) => r.flash && Date.now() - Date.parse(r.published_at) < 4 * 3600000;
   rows.sort((a, b) => Number(!!fresh(b)) - Number(!!fresh(a)) || b.published_at.localeCompare(a.published_at));
   return Promise.all(
     rows.map(async (r) => ({
-      heroOk: r.hero_ok !== false,
+      heroOk: r.hero_ok !== false, flash: !!r.flash,
       title: r.title, desc: r.summary, img: r.image!, url: newsPath(lang, r.slug), league: tr(lang, r.league || 'Sports'), lg: r.lg || '',
       date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? await leagueLogo(LG_PATH[r.lg!]) : undefined,
     }))
@@ -52,7 +53,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const mine = uniq(own);
   const others = uniq(ext);
   // manşet: yakın çekim fotoğraflı haberler manşete girmez (aşağıdaki listelere iner); dış kaynaklılar yalnızca eksik kalırsa
-  const heroMine = mine.filter((x) => x.heroOk);
+  // manşet: önce son 4 saatin flaşları, sonra gruplar arasında sırayla (Avrupa kupaları, Türkiye/lig gündemi, basketbol, ...)
+  const ok = mine.filter((x) => x.heroOk);
+  const flashFirst = ok.filter((x) => x.flash && Date.now() - Date.parse(x.date || '') < 4 * 3600000);
+  const groups: Record<string, typeof ok> = {};
+  ok.filter((x) => !flashFirst.includes(x)).forEach((x) => (groups[bucketOf(x.lg)] ||= []).push(x));
+  const order = (lang === 'tr' ? ['uefa', 'local', 'basket', 'leagues', 'other'] : ['uefa', 'leagues', 'basket', 'local', 'other']).map((k) => groups[k] || []);
+  const mixed: typeof ok = [];
+  while (order.some((g) => g.length)) for (const g of order) if (g.length) mixed.push(g.shift()!);
+  const heroMine = [...flashFirst, ...mixed];
   const hero = [...heroMine, ...(heroMine.length >= 8 ? [] : others)].slice(0, 15);
   const used = new Set(hero.map((x) => x.url));
   const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
