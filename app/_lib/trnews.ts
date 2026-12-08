@@ -1,4 +1,4 @@
-// Türkçe sürümün haberleri: Türk spor sitelerinin herkese açık RSS akışları + Bing Haberler (Türkiye).
+// Türkçe sürümün haberleri: Türk spor sitelerinin (NTV Spor, A Spor, Sporx, Ajansspor) herkese açık RSS akışları + Bing Haberler (Türkiye).
 // Haberler.com ve Sondakika.com kullanılmaz. Haberin bağlantısı kaynağın kendi sayfasına gider.
 import type { News } from './espn';
 import { fixCaps } from './text';
@@ -8,13 +8,10 @@ const BLOCK = /haberler\.com|sondakika\.com/i;
 
 /* genel spor akışları (görselli) */
 const FEEDS: [string, string][] = [
-  ['TRT Haber', 'https://www.trthaber.com/spor_articles.rss'],
-  ['AA', 'https://www.aa.com.tr/tr/rss/default?cat=spor'],
-  ['Fotomaç', 'https://www.fotomac.com.tr/rss/anasayfa.xml'],
-  ['Sabah', 'https://www.sabah.com.tr/rss/spor.xml'],
-  ['Hürriyet', 'https://www.hurriyet.com.tr/rss/spor'],
-  ['Sözcü', 'https://www.sozcu.com.tr/feeds-rss-category-spor'],
-  ['CNN Türk', 'https://www.cnnturk.com/feed/rss/spor/news'],
+  ['NTV Spor', 'https://www.ntvspor.net/rss/anasayfa'],
+  ['A Spor', 'https://www.aspor.com.tr/rss/anasayfa.xml'],
+  ['Sporx', 'https://www.sporx.com/_xml/rss.php'],
+  ['Ajansspor', 'https://www.ajansspor.com/rss'],
 ];
 
 export type TrStory = News & { source: string };
