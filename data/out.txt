@@ -1,0 +1,271 @@
+
+===  Mason Greenwood 276221 Mason Greenwood
+teams: 448:England | 436:Fenerbahce | 2922:Getafe | 360:Manchester United | 20077:Manchester United U21 | 176:Marseille
+2026-27 | 2026-27 Turkish Super Lig | 436 tur.fenerbahce | 12,8,18
+2026-27 | 2026-27 UEFA Champions League | 436 tur.fenerbahce | 5,5,10
+2026 | 2026-27 UEFA Champions League Qualifying | 436 tur.fenerbahce | 4,4,2
+2023-24 | 2023-24 Spanish LALIGA | 2922 esp.getafe | 30,37,43
+2023-24 | 2023-24 Spanish Copa del Rey | 2922 esp.getafe | 3,3,4
+2021-22 | 2021-22 English Premier League | 360 eng.man_utd | 16,14,16
+2020-21 | 2020-21 English Premier League | 360 eng.man_utd | 21,17,20
+2019-20 | 2019-20 English Premier League | 360 eng.man_utd | 12,12,8
+2018-19 | 2018-19 English Premier League | 360 eng.man_utd | 1,0,1
+2019 | 2019  Club Friendly | 360 eng.man_utd | 1,0,1
+2018 | 2018  Club Friendly | 360 eng.man_utd | 0,0,1
+2021-22 | 2021-22 English Carabao Cup | 360 eng.man_utd | 0,0,0
+2020-21 | 2020-21 English Carabao Cup | 360 eng.man_utd | 1,0,0
+2019-20 | 2019-20 English Carabao Cup | 360 eng.man_utd | 4,1,3
+2021-22 | 2021-22 English FA Cup | 360 eng.man_utd | 1,1,1
+2020-21 | 2020-21 English FA Cup | 360 eng.man_utd | 4,0,3
+2019-20 | 2019-20 English FA Cup | 360 eng.man_utd | 3,2,2
+2021-22 | 2021-22 UEFA Champions League | 360 eng.man_utd | 3,3,3
+2020-21 | 2020-21 UEFA Champions League | 360 eng.man_utd | 2,2,3
+2018-19 | 2018-19 UEFA Champions League | 360 eng.man_utd | 0,1,0
+2020-21 | 2020-21 UEFA Europa League | 360 eng.man_utd | 8,7,7
+2019-20 | 2019-20 UEFA Europa League | 360 eng.man_utd | 7,7,7
+2019-21 | 2019-20 EFL Trophy | 20077 manchester_united_u21 | 1,1,2
+2025-26 | 2025-26 French Ligue 1 | 176 fra.marseille | 29,22,34
+2024-25 | 2024-25 French Ligue 1 | 176 fra.marseille | 32,24,37
+2025-26 | 2025-26 Coupe de France | 176 fra.marseille | 4,2,5
+2024-25 | 2024-25 Coupe de France | 176 fra.marseille | 2,0,0
+2025-26 | 2025 French Super Cup | 176 fra.marseille | 1,1,2
+2025-26 | 2025-26 UEFA Champions League | 176 fra.marseille | 8,7,10
+
+===  Marco Asensio 195821 Marco Asensio
+teams: 362:Aston Villa | 88:Espanyol | 436:Fenerbahce | 84:Mallorca | 160:Paris Saint-Germain | 86:Real Madrid | 164:Spain | 4371:Spain U21 | 18220:Spain U23
+2026-27 | 2026-27 Turkish Super Lig | 436 tur.fenerbahce | 3,0,0
+2025-26 | 2025-26 Turkish Super Lig | 436 tur.fenerbahce | 22,13,7
+2024-25 | 2024-25 English Premier League | 362 eng.aston_villa | 9,11,8
+2024-25 | 2024-25 English FA Cup | 362 eng.aston_villa | 3,2,2
+2024-25 | 2024-25 UEFA Champions League | 362 eng.aston_villa | 0,2,1
+2015-16 | 2015-16 Spanish LaLiga | 88 esp.espanyol | 33,39,57
+2015-16 | 2015-16 Spanish Copa del Rey | 88 esp.espanyol | 3,5,1
+2026 | 2026-27 UEFA Champions League Qualifying | 436 tur.fenerbahce | 3,1,1
+2025-26 | 2025-26 UEFA Europa League | 436 tur.fenerbahce | 6,2,2
+2014-15 | 2014/15 Spanish Liga Adelante | 84 esp.mallorca | 33,0,0
+2013-14 | 2013/14 Spanish Liga Adelante | 84 esp.mallorca | 12,0,0
+2024-25 | 2024-25 French Ligue 1 | 160 fra.psg | 8,1,4
+2023-24 | 2023-24 French Ligue 1 | 160 fra.psg | 13,7,10
+2024-25 | 2024-25 Coupe de France | 160 fra.psg | 0,0,0
+2023-24 | 2023-24 Coupe de France | 160 fra.psg | 2,0,2
+2024-25 | 2024 French Super Cup | 160 fra.psg | 0,0,0
+2023-24 | 2023 French Super Cup | 160 fra.psg | 0,1,0
+2024-25 | 2024-25 UEFA Champions League | 160 fra.psg | 2,0,1
+2023-24 | 2023-24 UEFA Champions League | 160 fra.psg | 1,1,1
+2022-23 | 2022-23 Spanish LaLiga | 86 esp.real_madrid | 15,8,16
+2021-22 | 2021-22 Spanish LaLiga | 86 esp.real_madrid | 19,8,21
+2020-21 | 2020-21 Spanish LaLiga | 86 esp.real_madrid | 21,6,28
+2019-20 | 2019-20 Spanish LaLiga | 86 esp.real_madrid | 3,2,4
+2018-19 | 2018-19 Spanish LaLiga | 86 esp.real_madrid | 19,18,21
+2017-18 | 2017-18 Spanish LaLiga | 86 esp.real_madrid | 19,9,27
+2016-17 | 2016-17 Spanish LaLiga | 86 esp.real_madrid | 11,15,15
+2018 | 2018  Club Friendly | 86 esp.real_madrid | 1,0,1
+2017 | 2017  Club Friendly | 86 esp.real_madrid | 1,0,2
+2015 | 2015  Club Friendly | 86 esp.real_madrid | 0,0,0
+2023 | 2022 FIFA Club World Cup | 86 esp.real_madrid | 0,0,0
+2018 | 2018 FIFA Club World Cup | 86 esp.real_madrid | 0,0,0
+2017 | Playoff | 86 esp.real_madrid | 0,0,0
+2017 | Final | 86 esp.real_madrid | 0,0,0
+2016 | Playoff | 86 esp.real_madrid | 0,0,0
+2016 | Final | 86 esp.real_madrid | 0,0,0
+2017 | 2017 MLS | 86 esp.real_madrid | 1,0,0
+2022-23 | 2022-23 Spanish Copa del Rey | 86 esp.real_madrid | 1,7,4
+2021-22 | 2021-22 Spanish Copa del Rey | 86 esp.real_madrid | 1,2,1
+2020-21 | 2020-21 Spanish Copa del Rey | 86 esp.real_madrid | 0,0,0
+2018-19 | 2018-19 Spanish Copa del Rey | 86 esp.real_madrid | 2,2,3
+2017-18 | 2017-18 Spanish Copa del Rey | 86 esp.real_madrid | 5,0,7
+2016-17 | 2016-17 Spanish Copa del Rey | 86 esp.real_madrid | 6,2,6
+2022-23 | 2022-23 Spanish Supercopa | 86 esp.real_madrid | 0,0,1
+2021-22 | 2021-22 Spanish Supercopa | 86 esp.real_madrid | 1,0,1
+2020-21 | 2020-21 Spanish Supercopa | 86 esp.real_madrid | 1,0,2
+2017-18 | 2017 Spanish Super Cup | 86 esp.real_madrid | 1,0,1
+2022-23 | 2022-23 UEFA Champions League | 86 esp.real_madrid | 2,0,3
+2021-22 | 2021-22 UEFA Champions League | 86 esp.real_madrid | 2,2,0
+2020-21 | 2020-21 UEFA Champions League | 86 esp.real_madrid | 7,4,8
+2019-20 | 2019-20 UEFA Champions League | 86 esp.real_madrid | 0,0,0
+2018-19 | 2018-19 UEFA Champions League | 86 esp.real_madrid | 2,4,7
+2017-18 | 2017-18 UEFA Champions League | 86 esp.real_madrid | 3,3,6
+2016-17 | 2016-17 UEFA Champions League | 86 esp.real_madrid | 1,1,2
+2022 | 2022-23 UEFA Nations League | 164 esp | 3,1,1
+2020 | 2020-21 UEFA Nations League | 164 esp | 0,0,0
+2018 | 2018-19 UEFA Nations League | 164 esp | 2,2,1
+2022 | 2022 FIFA World Cup | 164 esp | 3,2,3
+2018 | 2018 FIFA World Cup | 164 esp | 1,0,1
+2017 | 2018 World Cup Qualifying - UEFA | 164 esp | 2,2,3
+2022 | 2022 International Friendly | 164 esp | 1,2,1
+2020 | 2020 International Friendly | 164 esp | 1,1,1
+2018 | 2018 International Friendly | 164 esp | 2,2,3
+2017 | 2017 International Friendly | 164 esp | 1,0,4
+2016 | 2016 International Friendly | 164 esp | 1,0,3
+2016-17 | 2017 UEFA European Under-21 Championship | 4371 esp.u21 | 4,2,2
+
+===  Leroy Sane 202641 Leroy Sané
+teams: 132:Bayern München | 432:Galatasaray | 481:Germany | 382:Manchester City | 133:Schalke 04
+2026-27 | 2026-27 Turkish Super Lig | 432 tur.galatasaray | 4,5,8
+2025-26 | 2025-26 Turkish Super Lig | 432 tur.galatasaray | 27,28,18
+2024-25 | 2024-25 German Bundesliga | 132 ger.bayern_munich | 17,14,25
+2023-24 | 2023-24 German Bundesliga | 132 ger.bayern_munich | 25,26,21
+2022-23 | 2022-23 German Bundesliga | 132 ger.bayern_munich | 20,15,23
+2021-22 | 2021-22 German Bundesliga | 132 ger.bayern_munich | 22,24,24
+2020-21 | 2020-21 German Bundesliga | 132 ger.bayern_munich | 18,14,21
+2025 | 2025 FIFA Club World Cup | 132 ger.bayern_munich | 1,2,1
+2021 | 2020 FIFA Club World Cup | 132 ger.bayern_munich | 1,4,1
+2024-25 | 2024-25 German Cup | 132 ger.bayern_munich | 2,1,0
+2023-24 | 2023-24 German DFB Pokal | 132 ger.bayern_munich | 1,2,2
+2022-23 | 2022-23 German DFB Pokal | 132 ger.bayern_munich | 2,0,3
+2021-22 | 2021-22 German DFB Pokal | 132 ger.bayern_munich | 2,0,2
+2020-21 | 2020-21 German DFB Pokal | 132 ger.bayern_munich | 1,2,0
+2023-24 | 2023 German SuperCup | 132 ger.bayern_munich | 1,1,0
+2021-22 | 2021 German Super Cup | 132 ger.bayern_munich | 0,2,0
+2024-25 | 2024-25 UEFA Champions League | 132 ger.bayern_munich | 6,4,3
+2023-24 | 2023-24 UEFA Champions League | 132 ger.bayern_munich | 11,6,7
+2022-23 | 2022-23 UEFA Champions League | 132 ger.bayern_munich | 7,4,2
+2021-22 | 2021-22 UEFA Champions League | 132 ger.bayern_munich | 9,2,5
+2020-21 | 2020-21 UEFA Champions League | 132 ger.bayern_munich | 6,7,7
+2020-21 | 2020 UEFA Super Cup | 132 ger.bayern_munich | 1,0,1
+2026-27 | 2026-27 UEFA Champions League | 432 tur.galatasaray | 1,2,1
+2025-26 | 2025-26 UEFA Champions League | 432 tur.galatasaray | 7,7,6
+2024 | 2024-25 UEFA Nations League | 481 ger | 4,3,4
+2022 | 2022-23 UEFA Nations League | 481 ger | 4,2,5
+2020 | 2020-21 UEFA Nations League | 481 ger | 4,1,3
+2018 | 2018-19 UEFA Nations League | 481 ger | 2,0,1
+2026 | 2026 FIFA World Cup | 481 ger | 4,3,2
+2022 | 2022 FIFA World Cup | 481 ger | 1,0,0
+2026 | 2026 World Cup Qualifying - UEFA | 481 ger | 2,6,1
+2022 | 2022 World Cup Qualifying - UEFA | 481 ger | 9,5,8
+2017 | 2018 World Cup Qualifying - UEFA | 481 ger | 1,3,1
+2026 | 2026 International Friendly | 481 ger | 2,1,0
+2024 | 2024 International Friendly | 481 ger | 0,0,1
+2023 | 2023 International Friendly | 481 ger | 8,12,9
+2022 | 2022 International Friendly | 481 ger | 2,1,1
+2021 | 2021 International Friendly | 481 ger | 1,4,0
+2018 | 2018 International Friendly | 481 ger | 3,3,3
+2017 | 2017 International Friendly | 481 ger | 2,4,3
+2016 | 2016 International Friendly | 481 ger | 1,1,0
+2015 | 2015 International Friendly | 481 ger | 0,0,1
+2024 | 2024 European Championship | 481 ger | 2,2,3
+2021 | 2020 European Championship | 481 ger | 1,0,2
+2016 | 2016 European Championship | 481 ger | 0,0,0
+2019-20 | 2019-20 English Premier League | 382 eng.man_city | 0,0,0
+2018-19 | 2018-19 English Premier League | 382 eng.man_city | 21,9,14
+2017-18 | 2017-18 English Premier League | 382 eng.man_city | 27,24,27
+2016-17 | 2016-17 English Premier League | 382 eng.man_city | 20,14,17
+2019 | 2019  Club Friendly | 382 eng.man_city | 2,1,2
+2017 | 2017  Club Friendly | 382 eng.man_city | 2,3,3
+2018-19 | 2018-19 English Carabao Cup | 382 eng.man_city | 2,1,4
+2017-18 | 2017-18 English Carabao Cup | 382 eng.man_city | 4,5,6
+2016-17 | 2016-17 English Football League Cup | 382 eng.man_city | 2,0,2
+2019-20 | 2019 English FA Community Shield | 382 eng.man_city | 1,0,1
+2018-19 | 2018 English FA Community Shield | 382 eng.man_city | 1,0,0
+2019-20 | 2019-20 English FA Cup | 382 eng.man_city | 0,0,0
+2018-19 | 2018-19 English FA Cup | 382 eng.man_city | 2,1,1
+2017-18 | Round 3 | 382 eng.man_city | 1,1,1
+2017-18 | Round 4 | 382 eng.man_city | 1,1,1
+2017-18 | Round 5 | 382 eng.man_city | 1,1,0
+2016-17 | Round 4 | 382 eng.man_city | 1,3,0
+2016-17 | Round 5 | 382 eng.man_city | 3,2,8
+2016-17 | Quarterfinals | 382 eng.man_city | 1,0,1
+2016-17 | Semifinals | 382 eng.man_city | 1,2,6
+2018-19 | 2018-19 UEFA Champions League | 382 eng.man_city | 4,1,6
+2017-18 | 2017-18 UEFA Champions League | 382 eng.man_city | 7,11,6
+2016-17 | 2016-17 UEFA Champions League | 382 eng.man_city | 3,2,6
+2015-16 | 2015-16 German Bundesliga | 133 ger.schalke_04 | 23,33,43
+2014-15 | 2014-15 German Bundesliga | 133 ger.schalke_04 | 7,9,6
+2013-14 | 2013-14 German Bundesliga | 133 ger.schalke_04 | 0,1,0
+2015-16 | 2015-16 German DFB Pokal | 133 ger.schalke_04 | 0,1,2
+2014-15 | 2014-15 UEFA Champions League | 133 ger.schalke_04 | 0,0,0
+2015-16 | 2015-16 UEFA Europa League | 133 ger.schalke_04 | 6,8,10
+
+===  Jhon Duran 285629 Jhon Durán
+teams: 817:Al Nassr | 362:Aston Villa | 1929:Benfica | 182:Chicago Fire FC | 208:Colombia | 5481:Envigado FC | 436:Fenerbahce | 2533:Zenit St Petersburg
+2026-27 | 2026-27 Portuguese Primeira Liga | 1929 por.benfica | 0,5,2
+2024-25 | 2024-25 Saudi Pro League | 817 team.al_nassr | 12,17,18
+2024-25 | 2024-25 AFC Champions League Elite | 817 team.al_nassr | 5,3,3
+2024-25 | 2024-25 English Premier League | 362 eng.aston_villa | 4,14,15
+2023-24 | 2023-24 English Premier League | 362 eng.aston_villa | 3,10,8
+2022-23 | 2022-23 English Premier League | 362 eng.aston_villa | 0,8,3
+2024-25 | 2024-25 English Carabao Cup | 362 eng.aston_villa | 2,2,3
+2023-24 | 2023-24 English Carabao Cup | 362 eng.aston_villa | 1,1,0
+2023-24 | 2023-24 English FA Cup | 362 eng.aston_villa | 1,1,0
+2024-25 | 2024-25 UEFA Champions League | 362 eng.aston_villa | 1,7,4
+2023-24 | 2023-24 UEFA Europa Conference League | 362 eng.aston_villa | 4,6,7
+2026-27 | 2026-27 UEFA Europa League | 1929 por.benfica | 3,3,10
+2026 | 2026-27 UEFA Europa League Qualifying | 1929 por.benfica | 1,5,1
+2022 | 2022 MLS | 182 usa.chicago | 13,31,47
+2024 | 2024 International Friendly | 208 col | 0,1,0
+2023 | 2023 International Friendly | 208 col | 1,0,3
+2022 | 2022 International Friendly | 208 col | 0,2,1
+2024 | 2024 Copa América | 208 col | 0,1,0
+2025 | 2026 World Cup Qualifying - CONMEBOL | 208 col | 4,12,7
+2021 | Apertura | 5481 col.envigado | 10,18,22
+2021 | Quarterfinals | 5481 col.envigado | 9,25,36
+2020 | Apertura | 5481 col.envigado | 2,9,14
+2020 | Playoffs - Quarterfinals | 5481 col.envigado | 3,3,6
+2019 | Liga Águila 2019 | 5481 col.envigado | 4,18,10
+2025-26 | 2025-26 Turkish Super Lig | 436 tur.fenerbahce | 6,12,13
+2025 | 2025-26 UEFA Champions League Qualifying | 436 tur.fenerbahce | 2,2,8
+2025-26 | 2025-26 UEFA Europa League | 436 tur.fenerbahce | 1,6,2
+2025-26 | 2025-2026 Russian Premier League | 2533 rus.zenit_st_petersburg | 1,4,2
+
+===  Milan Skriniar 175195 Milan Skriniar
+teams: 436:Fenerbahce | 110:Internazionale | 2491:MSK Zilina | 160:Paris Saint-Germain | 2734:Sampdoria | 468:Slovakia | 18415:Slovakia U21
+2026-27 | 2026-27 Turkish Super Lig | 436 tur.fenerbahce | 14,12,12
+2025-26 | 2025-26 Turkish Super Lig | 436 tur.fenerbahce | 24,29,24
+2024-25 | 2024-25 Turkish Super Lig | 436 tur.fenerbahce | 16,22,8
+2026-27 | 2026-27 UEFA Champions League | 436 tur.fenerbahce | 5,3,5
+2026 | 2026-27 UEFA Champions League Qualifying | 436 tur.fenerbahce | 6,8,8
+2025 | 2025-26 UEFA Champions League Qualifying | 436 tur.fenerbahce | 4,6,4
+2025-26 | 2025-26 UEFA Europa League | 436 tur.fenerbahce | 8,6,12
+2024-25 | 2024-25 UEFA Europa League | 436 tur.fenerbahce | 4,5,0
+2022-23 | 2022-23 Italian Serie A | 110 ita.inter_milan | 20,34,14
+2021-22 | 2021-22 Italian Serie A | 110 ita.inter_milan | 35,40,23
+2020-21 | 2020-21 Italian Serie A | 110 ita.inter_milan | 31,34,27
+2019-20 | 2019-20 Italian Serie A | 110 ita.inter_milan | 30,52,27
+2018-19 | 2018-19 Italian Serie A | 110 ita.inter_milan | 35,41,27
+2017-18 | 2017-18 Italian Serie A | 110 ita.inter_milan | 38,40,29
+2020 | 2020 Club Friendly | 110 ita.inter_milan | 1,0,1
+2019 | 2019  Club Friendly | 110 ita.inter_milan | 3,3,0
+2018 | 2018  Club Friendly | 110 ita.inter_milan | 3,2,0
+2017 | 2017  Club Friendly | 110 ita.inter_milan | 4,0,1
+2022-23 | 2022-23 Coppa Italia | 110 ita.inter_milan | 0,0,0
+2021-22 | 2021-22 Coppa Italia | 110 ita.inter_milan | 4,7,2
+2020-21 | 2020-21 Coppa Italia | 110 ita.inter_milan | 4,6,5
+2017-18 | 2017-18 Italian Coppa Italia | 110 ita.inter_milan | 1,0,0
+2022-23 | 2022 Italian Supercoppa | 110 ita.inter_milan | 1,1,0
+2021-22 | 2021 Italian Supercoppa | 110 ita.inter_milan | 1,1,3
+2022-23 | 2022-23 UEFA Champions League | 110 ita.inter_milan | 6,6,2
+2021-22 | 2021-22 UEFA Champions League | 110 ita.inter_milan | 8,5,7
+2020-21 | 2020-21 UEFA Champions League | 110 ita.inter_milan | 3,2,5
+2019-20 | 2019-20 UEFA Champions League | 110 ita.inter_milan | 6,11,4
+2018-19 | 2018-19 UEFA Champions League | 110 ita.inter_milan | 6,6,4
+2019-20 | 2019-20 UEFA Europa League | 110 ita.inter_milan | 0,0,0
+2018-19 | 2018-19 UEFA Europa League | 110 ita.inter_milan | 3,6,2
+2024-25 | 2024-25 French Ligue 1 | 160 fra.psg | 4,4,5
+2023-24 | 2023-24 French Ligue 1 | 160 fra.psg | 17,14,10
+2023-24 | 2023 French Super Cup | 160 fra.psg | 1,0,1
+2024-25 | 2024-25 UEFA Champions League | 160 fra.psg | 0,0,0
+2023-24 | 2023-24 UEFA Champions League | 160 fra.psg | 6,6,5
+2016-17 | 2016-17 Italian Serie A | 2734 ita.sampdoria | 34,25,15
+2015-16 | 2015-16 Italian Serie A | 2734 ita.sampdoria | 2,2,1
+2026 | 2026-27 UEFA Nations League | 468 svk | 6,4,10
+2024 | 2024-25 UEFA Nations League | 468 svk | 7,5,8
+2022 | 2022-23 UEFA Nations League | 468 svk | 4,4,4
+2020 | 2020-21 UEFA Nations League | 468 svk | 4,9,7
+2018 | League A | 468 svk | 4,7,2
+2018 | League B | 468 svk | 4,7,2
+2026 | 2026 World Cup Qualifying - UEFA | 468 svk | 6,5,5
+2022 | 2022 World Cup Qualifying - UEFA | 468 svk | 10,6,9
+2017 | 2018 World Cup Qualifying - UEFA | 468 svk | 7,14,7
+2026 | 2026 International Friendly | 468 svk | 0,0,0
+2025 | 2025 International Friendly | 468 svk | 2,0,0
+2024 | 2024 International Friendly | 468 svk | 2,1,2
+2022 | 2022 International Friendly | 468 svk | 4,5,3
+2021 | 2021 International Friendly | 468 svk | 1,0,0
+2018 | 2018 International Friendly | 468 svk | 3,4,1
+2017 | 2017 International Friendly | 468 svk | 2,0,2
+2016 | 2016 International Friendly | 468 svk | 1,2,2
+2024 | 2024 European Championship | 468 svk | 4,3,7
+2021 | 2020 European Championship | 468 svk | 3,3,2
+2016 | 2016 European Championship | 468 svk | 0,0,0
+2019-20 | 2020 European Championship Qualifying | 468 svk | 1,0,2
+2016-17 | 2017 UEFA European Under-21 Championship | 18415 slovakia_u21 | 3,2,2
