@@ -9,7 +9,7 @@ import { useLang } from '@/app/_components/Lang';
 export type NavItem = { name: string; href: string; logo?: string; logoLight?: string; on?: boolean };
 export type { MenuGroup };
 
-export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu, hideNavMobile = false }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[]; hideNavMobile?: boolean }) {
+export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu, hideNavMobile = false, alwaysDark = false }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[]; hideNavMobile?: boolean; alwaysDark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [sOpen, setSOpen] = useState(false);
   const [dark, toggle] = useTheme();
@@ -32,7 +32,7 @@ export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHr
   const slide = (d: number) => navRef.current?.scrollBy({ left: d * 260, behavior: 'smooth' });
 
   return (
-    <header className={'vxh' + (dark ? ' vxh-dk' : '') + (hideNavMobile ? ' vxh-nonav' : '')}>
+    <header className={'vxh' + (dark || alwaysDark ? ' vxh-dk' : '') + (hideNavMobile ? ' vxh-nonav' : '')}>
       <style>{CSS}</style>
       <div className="vxh-bar">
         <div className="vxh-ml">

@@ -78,7 +78,7 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
         <style>{CSS}</style>
-        <SportsHeader badge={T ? 'Haberler' : 'News'} badgeHref="/" nav={nav} />
+        <SportsHeader badge={T ? 'Haberler' : 'News'} badgeHref="/" nav={nav} alwaysDark hideNavMobile />
         <main>
           <div className="vna-wrap">
             <Progress />
