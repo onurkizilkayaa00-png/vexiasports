@@ -1,17 +1,30 @@
-trthaber 200 items: 60 | img: https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2394000/turkiye-milli-takimi-formasi-turk-bayragi-aa-2395191 | A Milli Futbol Takımı'nın EURO 2028 Elemeleri fikstürü belli oldu
-aa 200 items: 30 | img: https://cdnuploads.aa.com.tr/uploads/Contents/2026/12/07/thumbs_b_c_31368c04904640e1b45fa9ab9b0290f8.jpg | Galatasaray Teknik Direktörü Okan Buruk: Zor bir atmosfer olacak
-ntvspor 200 items: 0 | img: - | 
-ntvspor2 404 items: 0 | img: - | 
-fotomac 200 items: 50 | img: https://iaftm.tmgrup.com.tr/590bc8/1200/675/0/33/559/348?u=https://iftm.tmgrup.com.tr/2025/05/31/fenerbahcede- | Fenerbahçe'de Dzeko ve Tadic için neden veda töreni düzenlenmedi? İşte o flaş ge
-fanatik 404 items: 0 | img: - | 
-sabahspor 200 items: 10 | img: https://iasbh.tmgrup.com.tr/ab3cc6/1200/675/0/17/800/467?u=https://isbh.tmgrup.com.tr/sbh/2026/12/07/kasimpasa | Kasımpaşa ile Göztepe puanları paylaştı!
-hurriyet 200 items: 84 | img: https://image.hurimg.com/i/hurriyet/90/620x350/6b1722e52e3f29d06ac15931.jpg | Stanimir Stoilov: 'Oyuna hâkim olan taraftık!'
-milliyet 404 items: 0 | img: - | 
-sozcu 200 items: 50 | img: https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/13203937jpg-Q9Usv60xAU6irVwqLyE7iA.jpg | Alperen Şengün&#x27;e NBA&#x27;de haftanın oyuncusu ödülü
-cnnturk 200 items: 35 | img: https://image.cnnturk.com/i/cnnturk/75/720x490/6b16a2904f03f81c0c438534.jpg | MİLLİ TAKIM EURO 2028 ELEMELERİ FİKSTÜRÜ: A Milli Takım EURO 2028 Elemelerinde H
-ensonhaber 403 items: 0 | img: - | 
-bbcturkce 200 items: 16 | img: https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2549/live/f8a42d70-f284-11f1-8165-b54a730d8d42.jpg | Bütçe görüşmelerinin ilk gününde neler yaşandı, hangi mesajlar öne çıktı?
-trtspor 404 items: 0 | img: - | 
-bing_gs 200 items: 12 | img: http://www.bing.com/th?id=ONUT.POvNUfeaYnl4jv9sl8JwZQ&amp;pid=News | Galatasaray AEK ma&#231;ı kadrosu: Sakatlar, cezalılar ve muhtemel 11'ler
-bing_pl 200 items: 11 | img: http://www.bing.com/th?id=ONUT.3_ErhxrCtoVJ_f4hdGNONQ&amp;pid=News | Ali Ko&#231; Everton'ı satın alıyor mu, ka&#231; milyon sterlin &#246;deyecek? P
-gnews_tr 200 items: 100 | img: - | Maça Doğru | AEK - Galatasaray - GALATASARAY.ORG
+soccer/eng.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/23.png 500 500
+soccer/eng.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/23.png 500 500
+soccer/uefa.champions 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/2.png 500 500
+soccer/uefa.champions 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png 500 500
+soccer/fra.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/9.png 500 500
+soccer/fra.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/9.png 500 500
+soccer/ger.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/10.png 500 500
+soccer/ger.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/10.png 500 500
+soccer/tur.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/18.png 500 500
+soccer/tur.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/18.png 500 500
+basketball/nba 0 full,default https://a.espncdn.com/i/teamlogos/leagues/500/nba.png 500 500
+basketball/nba 1 full,dark https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true 500 500
+soccer/esp.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/15.png 500 500
+soccer/esp.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/15.png 500 500
+soccer/ita.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/12.png 500 500
+soccer/ita.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/12.png 500 500
+soccer/uefa.europa 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png 500 500
+soccer/uefa.europa 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2310.png 500 500
+soccer/uefa.europa.conf 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/20296.png 500 500
+soccer/uefa.europa.conf 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/20296.png 500 500
+soccer/por.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/14.png 500 500
+soccer/por.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/14.png 500 500
+soccer/ned.1 0 full,default https://a.espncdn.com/i/leaguelogos/soccer/500/11.png 500 500
+soccer/ned.1 1 full,dark https://a.espncdn.com/i/leaguelogos/soccer/500-dark/11.png 500 500
+hockey/nhl 0 full,default https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png 500 500
+hockey/nhl 1 full,dark https://a.espncdn.com/i/teamlogos/leagues/500-dark/nhl.png 500 500
+football/nfl 0 full,default https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png 500 500
+football/nfl 1 full,dark https://a.espncdn.com/i/teamlogos/leagues/500-dark/nfl.png 500 500
+wiki [{"source":"https://upload.wikimedia.org/wikipedia/en/0/0f/Turkish_S%C3%BCper_Lig_logo_%282024%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original","width":1210,"height":478}]
+commons ["File:Trendyol Süper Lig logo dikey.svg","File:Trendyol super lig logo.svg","File:Superliglogodikey.jpg"]
