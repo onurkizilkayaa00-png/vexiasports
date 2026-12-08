@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Süper Lig News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Süper Lig news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/turkish-super-league' },
+  alternates: { canonical: '/turkish-super-league', languages: { en: '/turkish-super-league', tr: '/tr/turkish-super-league' } },
 };
 
 export default async function Page() {

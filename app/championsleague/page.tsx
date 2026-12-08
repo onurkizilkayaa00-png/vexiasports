@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Champions League News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Champions League news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/championsleague' },
+  alternates: { canonical: '/championsleague', languages: { en: '/championsleague', tr: '/tr/championsleague' } },
 };
 
 export default async function Page() {

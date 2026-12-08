@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Ligue 1 News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Ligue 1 news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/ligue1' },
+  alternates: { canonical: '/ligue1', languages: { en: '/ligue1', tr: '/tr/ligue1' } },
 };
 
 export default async function Page() {

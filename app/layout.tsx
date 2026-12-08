@@ -23,8 +23,13 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vexiasports.com"),
   title: "The Vexia Sports | Live Scores, Standings, News & Shorts",
   description: "Live scores, standings, team and player pages, breaking sports news and shorts from football, the NBA and more.",
+  applicationName: "The Vexia Sports",
+  openGraph: { siteName: "The Vexia Sports", type: "website", images: ["/logo-wordmark.png"] },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 export default function RootLayout({

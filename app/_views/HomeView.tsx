@@ -7,6 +7,23 @@ import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sp
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
+import { latestNews, newsPath } from '@/app/_lib/news';
+
+/* robotun lig anahtarı → ESPN yolu (logo için) */
+const LG_PATH: Record<string, string> = {
+  pl: 'soccer/eng.1', ucl: 'soccer/uefa.champions', uel: 'soccer/uefa.europa', uecl: 'soccer/uefa.europa.conf', la: 'soccer/esp.1', sa: 'soccer/ita.1',
+  bl: 'soccer/ger.1', l1: 'soccer/fra.1', po: 'soccer/por.1', ne: 'soccer/ned.1', nba: 'basketball/nba', nfl: 'football/nfl', f1: 'racing/f1',
+};
+/* sitenin kendi haberleri (robot yazar, detay sayfası sitede) — manşette önce bunlar gelir */
+async function ownNews(lang: Lang) {
+  const rows = await latestNews(lang, 40);
+  return Promise.all(
+    rows.filter((r) => r.image).map(async (r) => ({
+      title: r.title, desc: r.summary, img: r.image!, url: newsPath(lang, r.slug), league: tr(lang, r.league || 'Sports'), lg: r.lg || '',
+      date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? await leagueLogo(LG_PATH[r.lg!]) : undefined,
+    }))
+  );
+}
 
 // "Today's Matches" ve alttaki canlı skor bandı: ESPN'den gerçek maçlar
 const HOME_SCORES: [string, string][] = [
@@ -22,9 +39,10 @@ const homeScores = async (lang: Lang): Promise<ScoreItem[]> => {
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   const country = lang === 'tr' ? 'TR' : (await headers()).get('x-vercel-ip-country') || undefined;
-  const [shorts, news, tables, scores] = await Promise.all([
-    pageShorts('home'), lang === 'tr' ? trHomeNews(leagueLogo) : homeNews(country), homeTables(country), homeScores(lang),
+  const [shorts, ext, own, tables, scores] = await Promise.all([
+    pageShorts('home'), lang === 'tr' ? trHomeNews(leagueLogo) : homeNews(country), ownNews(lang), homeTables(country), homeScores(lang),
   ]);
+  const news = [...own, ...ext];
   return (
     <LangProvider lang={lang}>
       <HomeClient liveShorts={shorts} heroNews={news.slice(0, 15)} featNews={news.slice(15, 20)} listNews={news.slice(20, 24)} tables={tables} scores={scores} now={Date.now()} />

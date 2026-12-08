@@ -1,0 +1,34 @@
+# Vexia Sports haber robotu: saatte bir çalışır. Elle: GitHub > Actions > Sports news robot > Run workflow
+name: Sports news robot
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      per:
+        description: 'Her dilde kaç haber yazsın? (ilk doldurma için 15)'
+        required: false
+        default: '4'
+
+concurrency:
+  group: sports-robot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: robot
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Robotu çalıştır
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node robot/run.mjs --per=${{ github.event.inputs.per || '4' }} --minutes=${{ (github.event.inputs.per || '4') == '4' && '8' || '17' }}

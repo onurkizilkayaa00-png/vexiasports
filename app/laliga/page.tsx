@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'LaLiga News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest LaLiga news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/laliga' },
+  alternates: { canonical: '/laliga', languages: { en: '/laliga', tr: '/tr/laliga' } },
 };
 
 export default async function Page() {

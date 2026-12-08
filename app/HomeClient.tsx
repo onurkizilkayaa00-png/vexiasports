@@ -1728,6 +1728,21 @@ const FULL_TABLE: Record<string, string> = {
 };
 
 export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; now?: number }) {
+  // ana sayfadan tıklanan her bağlantı yeni sekmede açılır (sonradan eklenen bağlantılar dahil)
+  useEffect(() => {
+    const mark = (root: ParentNode) =>
+      root.querySelectorAll?.("a[href]").forEach((el) => {
+        const a = el as HTMLAnchorElement;
+        const h = a.getAttribute("href") || "";
+        if (!h || h.startsWith("#") || h.startsWith("javascript:") || h.startsWith("mailto:") || h.startsWith("tel:")) return;
+        a.target = "_blank";
+        if (!/noopener/.test(a.rel)) a.rel = (a.rel + " noopener").trim();
+      });
+    mark(document);
+    const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && (mark(n as Element), (n as Element).matches?.("a[href]") && mark((n as Element).parentNode || document)))));
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
   // canlı skor bandı: canlı maçlar + bitişinin üzerinden en fazla yarım saat geçmiş maçlar
   const dur = (lg: string) => (/NBA|NFL/.test(lg) ? 200 : /NHL/.test(lg) ? 165 : 115) * 60000;
   const fresh = (g: ScoreItem) => !now || Date.parse(g.date) + dur(g.lg) + 30 * 60000 > now;
