@@ -253,6 +253,7 @@ const CSS = String.raw`
 .sp-mq{flex:1;overflow:hidden}
 .sp-track{display:flex;gap:14px;width:max-content;animation:sprun 55s linear infinite}
 .sp-mq:hover .sp-track{animation-play-state:paused}
+.sp-track.still{animation:none;transform:none}
 @keyframes sprun{to{transform:translateX(-50%)}}
 .sp-lm{display:flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid #ffffff3a;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
 .sp-lm b{font-size:13px;margin:0 2px}
@@ -1747,6 +1748,22 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
   const dur = (lg: string) => (/NBA|NFL/.test(lg) ? 200 : /NHL/.test(lg) ? 165 : 115) * 60000;
   const fresh = (g: ScoreItem) => !now || Date.parse(g.date) + dur(g.lg) + 30 * 60000 > now;
   const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post' && fresh(g))].slice(0, 20);
+  // canlı skor bandı: maçlar banda sığıyorsa sabit durur, sığmıyorsa kayar
+  const mqRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    const mq = mqRef.current, tr = trackRef.current;
+    if (!mq || !tr) return;
+    const check = () => {
+      const one = still ? tr.scrollWidth : tr.scrollWidth / 2;
+      setStill(one <= mq.clientWidth);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(mq);
+    return () => ro.disconnect();
+  }, [still, tick.length]);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
@@ -2217,9 +2234,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       {tick.length > 0 && (
       <div className="sp-live">
         <div className="lb">{tick.some((g) => g.state === 'in') ? 'LIVE SCORES' : 'LATEST RESULTS'}</div>
-        <div className="sp-mq">
-          <div className="sp-track">
-            {[...tick, ...tick].map((g, i) => (
+        <div className="sp-mq" ref={mqRef}>
+          <div className={"sp-track" + (still ? " still" : "")} ref={trackRef}>
+            {(still ? tick : [...tick, ...tick]).map((g, i) => (
               <div key={i} className="sp-lm">
                 {g.teams![0].logo && <img className="sp-logo" src={g.teams![0].logo} alt="" width={22} height={22} />}<span>{g.teams![0].name}</span>
                 <b>{g.teams![0].score ?? ''} - {g.teams![1].score ?? ''}</b>
