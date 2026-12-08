@@ -3,13 +3,13 @@
 // Solda branşın/ligin logosu (yoksa adı), çizgi, VEXIA SPORTS; ortada alt kategoriler; sağda arama, tema, menü.
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
-import { MenuPanel, SearchOverlay, defaultMenu, useTheme, type MenuGroup } from '@/app/_components/SiteOverlays';
+import { LangFlag, MenuPanel, SearchOverlay, defaultMenu, useTheme, type MenuGroup } from '@/app/_components/SiteOverlays';
 import { useLang } from '@/app/_components/Lang';
 
-export type NavItem = { name: string; href: string; logo?: string; on?: boolean };
+export type NavItem = { name: string; href: string; logo?: string; logoLight?: string; on?: boolean };
 export type { MenuGroup };
 
-export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, menu }: { badge: string; badgeLogo?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[] }) {
+export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[] }) {
   const [open, setOpen] = useState(false);
   const [sOpen, setSOpen] = useState(false);
   const [dark, toggle] = useTheme();
@@ -32,21 +32,25 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
   const slide = (d: number) => navRef.current?.scrollBy({ left: d * 260, behavior: 'smooth' });
 
   return (
-    <header className="vxh">
+    <header className={'vxh' + (dark ? ' vxh-dk' : '')}>
       <style>{CSS}</style>
       <div className="vxh-bar">
-        <button className="vxh-mi" onClick={() => setOpen(true)} aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg></button>
+        <div className="vxh-ml">
+          <button className="vxh-mi" onClick={() => setOpen(true)} aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg></button>
+          <button className="vxh-ms" onClick={() => setSOpen(true)} aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+        </div>
         <div className="vxh-brand">
-          <a href={lp('/')} aria-label="Vexia Sports"><img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
+          <a href={lp('/')} aria-label="Vexia Sports"><img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" /><img className="vxh-word vxh-wl" src="/logo-wordmark.png" alt="" /></a>
           <span className="vxh-line" />
-          <a href={lp(badgeHref)} aria-label={t(badge)}>{badgeLogo ? <img className="vxh-blogo" src={badgeLogo} alt={t(badge)} /> : <span className="vxh-btxt">{t(badge)}</span>}</a>
+          <a href={lp(badgeHref)} aria-label={t(badge)}>{badgeLogo ? <><img className="vxh-blogo" src={badgeLogo} alt={t(badge)} /><img className="vxh-blogo vxh-bl" src={badgeLogoLight || badgeLogo} alt="" /></> : <span className="vxh-btxt">{t(badge)}</span>}</a>
         </div>
         <nav className="vxh-navw">
           <button className="vxh-arr" style={{ visibility: edge.l ? 'visible' : 'hidden' }} onClick={() => slide(-1)} aria-label="Scroll left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
           <div className="vxh-nav" ref={navRef} onScroll={sync}>
             {nav.map((n) => (
               <a key={n.href + n.name} href={lp(n.href)} className={n.on ? 'on' : ''}>
-                {n.logo && <img src={n.logo} alt="" />}
+                {n.logo && <img className="vxh-nd" src={n.logo} alt="" />}
+                {n.logo && <img className="vxh-nl" src={n.logoLight || n.logo} alt="" />}
                 {t(n.name)}
               </a>
             ))}
@@ -54,7 +58,8 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
           <button className="vxh-arr" style={{ visibility: edge.r ? 'visible' : 'hidden' }} onClick={() => slide(1)} aria-label="Scroll right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
         </nav>
         <div className="vxh-tools">
-          <button onClick={() => setSOpen(true)} aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+          <span className="vxh-lf"><LangFlag dark={dark} /></span>
+          <button className="vxh-ts" onClick={() => setSOpen(true)} aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
           <button onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
             {dark ? <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>}
           </button>
@@ -77,7 +82,7 @@ const CSS = `
 .vxh-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:24px;height:88px;padding:0 max(28px,calc((100% - 1360px)/2 + 28px));
   background:radial-gradient(60% 160% at 72% -30%,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 62%),conic-gradient(rgba(255,255,255,.03) 25%,transparent 0 50%,rgba(255,255,255,.03) 0 75%,transparent 0) 0 0/8px 8px,#0b0c10;box-shadow:0 4px 18px #0005}
 .vxh-bar>*{align-self:center;min-width:0;margin:0}
-.vxh-mi{display:none!important}
+.vxh-ml,.vxh-lf,.vxh-wl,.vxh-bl,.vxh-nl{display:none!important}
 .vxh-brand{display:flex;align-items:center;gap:0;height:64px;flex:none}
 .vxh-blogo{height:56px;width:auto;max-width:130px;object-fit:contain;display:block;filter:drop-shadow(0 0 1px #ffffffaa)}
 .vxh-btxt{font-family:var(--font-sport),Inter,sans-serif;font-size:28px;font-weight:700;font-style:italic;letter-spacing:.005em;text-transform:uppercase;line-height:1;display:block;white-space:nowrap;padding-right:2px}
@@ -108,4 +113,33 @@ const CSS = `
   .vxh-blogo{height:32px}.vxh-btxt{font-size:19px}.vxh-btxt.sm{font-size:14px;max-width:96px}.vxh-blogo+.vxh-btxt{margin-left:8px}
   .vxh-line{height:32px;margin:0 10px}.vxh-word{height:22px}
 }
+/* TELEFON: ana sayfadaki gibi beyaz başlık (karanlık modda siyah); solda menü + arama, ortada logolar, sağda bayrak + tema */
+@media(max-width:900px){
+  .vxh-bar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:0 16px 10px;row-gap:0;column-gap:10px}
+  .vxh-ml{display:flex!important;grid-column:1;grid-row:1;align-items:center;gap:14px;justify-self:start;height:68px}
+  .vxh-mi{display:grid!important}
+  .vxh-brand{grid-column:2;grid-row:1;justify-self:center;height:68px}
+  .vxh-tools{grid-column:3;grid-row:1;justify-self:end;gap:14px}
+  .vxh-ts,.vxh-mi2{display:none!important}
+  .vxh-lf{display:inline-flex!important}
+  .vxh svg{width:15px;height:15px}
+  .vxh-navw{grid-column:1/-1;grid-row:2}
+  .vxh-nav a{height:30px;font-size:11.5px;padding:0 11px 0 8px;gap:6px}
+  .vxh-nav img{width:16px;height:16px}
+  .vxh-word{height:26px}
+  .vxh-blogo{height:30px;max-width:90px}
+  .vxh-btxt{font-size:17px}
+  .vxh-line{height:28px;margin:0 10px}
+  .vxh:not(.vxh-dk) .vxh-bar{background:#fff;box-shadow:none;border-bottom:1px solid #e8eaee;color:#111}
+  .vxh:not(.vxh-dk){color:#111}
+  .vxh:not(.vxh-dk) svg{stroke:#111}
+  .vxh:not(.vxh-dk) button{color:#111}
+  .vxh:not(.vxh-dk) .vxh-line{background:#d9dce3}
+  .vxh:not(.vxh-dk) .vxh-word:not(.vxh-wl),.vxh:not(.vxh-dk) .vxh-blogo:not(.vxh-bl),.vxh:not(.vxh-dk) .vxh-nd{display:none!important}
+  .vxh:not(.vxh-dk) .vxh-wl,.vxh:not(.vxh-dk) .vxh-bl,.vxh:not(.vxh-dk) .vxh-nl{display:block!important;filter:none}
+  .vxh:not(.vxh-dk) .vxh-nav a{color:#111;background:#f1f3f6}
+  .vxh:not(.vxh-dk) .vxh-nav a.on{background:#0b0c10;color:#fff}
+  .vxh:not(.vxh-dk) .vxh-nav a.on .vxh-nl{filter:drop-shadow(0 0 1px #fff)}
+}
+
 `;

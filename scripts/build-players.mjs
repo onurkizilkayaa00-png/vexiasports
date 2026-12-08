@@ -39,6 +39,16 @@ const tm = tmAll.filter((p) => comps.has(p.current_club_domestic_competition_id)
 console.log('TM players', tm.length, 'season', maxSeason);
 const byName = new Map();
 for (const p of tm) { const k = norm(p.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
+// doğum tarihine göre (transfer olmuş / adı farklı yazılan oyuncular için): son 3 sezonda oynamış tüm oyuncular
+const byDob = new Map();
+for (const p of tmAll) {
+  if (+p.last_season < maxSeason - 2 || !p.date_of_birth) continue;
+  const k = p.date_of_birth.slice(0, 10);
+  if (!byDob.has(k)) byDob.set(k, []);
+  byDob.get(k).push(p);
+}
+const toks = (s) => new Set(norm(s).split(' ').filter((t) => t.length > 2));
+const shareTok = (a, b) => { const B = toks(b); for (const t of toks(a)) if (B.has(t)) return true; return false; };
 const byLast = new Map();
 for (const p of tm) { const k = norm(p.last_name || p.name.split(' ').pop()); if (!byLast.has(k)) byLast.set(k, []); byLast.get(k).push(p); }
 
@@ -52,7 +62,7 @@ console.log('ESPN teams', teams.length);
 const players = [];
 await pool(teams, 6, async (t) => {
   const r = await getJson(`${ESPN}/${t.code}/teams/${t.id}/roster`);
-  for (const a of r?.athletes || []) players.push({ id: String(a.id), name: a.displayName || a.fullName, first: a.firstName, last: a.lastName, team: t });
+  for (const a of r?.athletes || []) players.push({ id: String(a.id), name: a.displayName || a.fullName, full: a.fullName, first: a.firstName, last: a.lastName, dob: (a.dateOfBirth || '').slice(0, 10), team: t });
 });
 console.log('ESPN players', players.length);
 
@@ -65,6 +75,12 @@ for (const p of players) {
   if (!c.length) {
     const ln = byLast.get(norm(p.last || p.name.split(' ').pop())) || [];
     c = ln.filter((x) => sameClub(x.current_club_name, p.team.name) && norm(x.first_name || x.name)[0] === norm(p.first || p.name)[0]);
+  }
+  // doğum tarihi + ad eşleşmesi: tek aday kalırsa kesin kabul edilir (önceki eşleşmeden de önce gelir)
+  if (p.dob) {
+    let d = (byDob.get(p.dob) || []).filter((x) => shareTok(x.name, `${p.name} ${p.full || ''}`));
+    if (d.length > 1) d = d.filter((x) => sameClub(x.current_club_name, p.team.name));
+    if (d.length === 1) c = d;
   }
   const m = c.length === 1 ? c[0] : null;
   const v = m ? +m.market_value_in_eur || 0 : 0;

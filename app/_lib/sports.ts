@@ -418,7 +418,7 @@ export async function scoresFor(paths: string[], max = 24): Promise<ScoreItem[]>
           name: two ? undefined : e.name || e.shortName,
           tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0],
           teams: two
-            ? [...c.competitors].sort((x: any) => (x.homeAway === 'away' ? -1 : 1)).map((x: any) => ({
+            ? [...c.competitors].sort((x: any) => (x.homeAway === 'home' ? -1 : 1)).map((x: any) => ({
                 name: x.team?.shortDisplayName || x.team?.displayName || x.athlete?.displayName || '',
                 abbr: x.team?.abbreviation || '',
                 logo: x.team?.logo || x.team?.logos?.[0]?.href || x.athlete?.flag?.href,
@@ -656,4 +656,11 @@ export async function leagueLogo(path?: string): Promise<string | undefined> {
   const L = d?.leagues?.[0];
   const dark = (L?.logos || []).find((l: any) => l.rel?.includes('dark'))?.href;
   return dark || L?.logos?.[0]?.href;
+}
+/* açık zeminde (telefonda beyaz başlık) kullanılacak normal logo */
+export async function leagueLogoLight(path?: string): Promise<string | undefined> {
+  if (!path) return undefined;
+  const d = await getJson(`${SITE}/${path}/scoreboard`, 86400);
+  const logos: any[] = d?.leagues?.[0]?.logos || [];
+  return (logos.find((l: any) => !(l.rel || []).includes('dark')) || logos[0])?.href;
 }

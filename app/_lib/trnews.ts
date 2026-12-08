@@ -197,7 +197,7 @@ export async function trHomeNews(logoOf: (path: string) => Promise<string | unde
       lg: hit ? hit[0] : '', logo: hit ? logos[hit[0]] : undefined,
     };
   });
-  const short = out.filter((x) => x.title.length <= 70);
-  const long = out.filter((x) => x.title.length > 70);
+  const short = out.filter((x) => x.title.length <= 60);
+  const long = out.filter((x) => x.title.length > 60);
   return [...short.slice(0, 15), ...long, ...short.slice(15)];
 }

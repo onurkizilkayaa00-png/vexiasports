@@ -9,15 +9,45 @@ import type { Short } from '@/app/_lib/sports';
 export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]; title?: string }) {
   const { t } = useLang();
   const [open, setOpen] = useState<number | null>(null);
-  /* telefonlarda tarayıcılar sesli otomatik oynatmaya izin vermez: video sessiz başlar, ilk dokunuşta ses açılır ve
-     sonraki videolar sesli devam eder */
+  /* telefonda video sesli ve kendiliğinden başlar (karta dokunmak izin sayılır). Tarayıcı sesli başlatmaya yine de izin
+     vermezse video sessiz başlar ve "Ses için dokun" düğmesi çıkar. Videoya dokununca durur/devam eder, yukarı
+     kaydırınca sonraki, aşağı kaydırınca önceki video açılır (YouTube Shorts gibi). */
   const [touch, setTouch] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const mutedRef = useRef(true);
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  const playing = useRef(false);
+  const paused = useRef(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => { setTouch(typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window)); }, []);
   const cmd = (func: string) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
   const unmute = () => { cmd('unMute'); cmd('playVideo'); setMuted(false); mutedRef.current = false; };
+  // oynatıcının durumunu dinle (1 = oynuyor)
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (typeof e.data !== 'string' || !/youtube(-nocookie)?\.com$/.test(String(e.origin))) return;
+      try {
+        const m = JSON.parse(e.data);
+        const st = m?.info?.playerState ?? (m?.event === 'onStateChange' ? m.info : undefined);
+        if (st === 1) playing.current = true;
+      } catch {}
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, []);
+  const onFrameLoad = () => {
+    if (!touch) return;
+    playing.current = false;
+    paused.current = false;
+    frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'vs' }), '*');
+    if (!mutedRef.current) cmd('unMute');
+    cmd('playVideo');
+    // sesli başlamadıysa: sessiz başlat, ses düğmesini göster
+    setTimeout(() => {
+      if (!playing.current) { cmd('mute'); cmd('playVideo'); setMuted(true); mutedRef.current = true; }
+    }, 1600);
+  };
+  const tapRef = useRef<{ y: number; t: number } | null>(null);
+  const togglePlay = () => { paused.current = !paused.current; cmd(paused.current ? 'pauseVideo' : 'playVideo'); };
   const railRef = useRef<HTMLDivElement>(null);
   const lock = useRef(0);
   const touchY = useRef<number | null>(null);
@@ -78,9 +108,22 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
           <button className="x" onClick={() => setOpen(null)} aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           <div className="stage" onClick={(e) => e.stopPropagation()}>
             <div className="pv">
-              <iframe ref={frameRef} key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${touch ? '&mute=1' : ''}`} title={v.title}
+              <iframe ref={frameRef} key={v.id} src={`https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1${touch ? `&controls=0&loop=1&playlist=${v.id}&mute=${mutedRef.current ? 1 : 0}` : ''}`} title={v.title}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
-                onLoad={() => { if (touch && !mutedRef.current) setTimeout(unmute, 400); }} />
+                onLoad={onFrameLoad} />
+              {touch && (
+                <div className="tp"
+                  onClick={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => { e.stopPropagation(); tapRef.current = { y: e.touches[0].clientY, t: Date.now() }; }}
+                  onTouchEnd={(e) => {
+                    e.stopPropagation();
+                    const s0 = tapRef.current; tapRef.current = null;
+                    if (!s0) return;
+                    const d = s0.y - e.changedTouches[0].clientY;
+                    if (Math.abs(d) > 50) go(d > 0 ? 1 : -1);
+                    else if (Date.now() - s0.t < 400) togglePlay();
+                  }} />
+              )}
               {touch && muted && (
                 <button className="snd" onClick={(e) => { e.stopPropagation(); unmute(); }} aria-label="Turn sound on">
                   <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6" /></svg>{t('Tap for sound')}
@@ -145,6 +188,9 @@ html.vs-open body>*:not(.vs-ov){filter:blur(14px);transition:filter .2s}
   .vs-ov .stage{width:100%;height:100%;position:relative}
   .vs-ov .pv{height:100%;width:100%;aspect-ratio:auto;border-radius:0}
   .vs-ov .nv{position:absolute;right:8px;top:50%;transform:translateY(-50%)}.vs-ov .nv button{width:36px;height:56px;border-radius:18px;background:#ffffff14}
-  .vs-ov .x{top:12px;right:12px}
+  .vs-ov .x{top:12px;right:12px;z-index:5;width:40px;height:40px;background:#0007}
+  .vs-ov .tp{position:absolute;inset:0;z-index:2;touch-action:none}
+  .vs-ov .snd{z-index:4}
+  .vs-ov .nv{z-index:4}
 }
 `;

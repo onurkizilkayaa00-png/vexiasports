@@ -27,7 +27,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   ]);
   return (
     <LangProvider lang={lang}>
-      <HomeClient liveShorts={shorts} heroNews={news.slice(0, 15)} featNews={news.slice(15, 20)} listNews={news.slice(20, 24)} tables={tables} scores={scores} />
+      <HomeClient liveShorts={shorts} heroNews={news.slice(0, 15)} featNews={news.slice(15, 20)} listNews={news.slice(20, 24)} tables={tables} scores={scores} now={Date.now()} />
     </LangProvider>
   );
 }

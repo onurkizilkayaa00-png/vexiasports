@@ -94,6 +94,40 @@ const LANGS = [
 ];
 
 /* tema: sayfa kökündeki "dk" sınıfı + ana sayfayla aynı anahtar */
+/* telefon başlığında bayrak: dokununca İngilizce / Türkçe seçimi */
+export function LangFlag({ dark = false }: { dark?: boolean }) {
+  const { lang } = useLang();
+  const [open, setOpen] = useState(false);
+  const cur = LANGS.find((l) => l.k === lang) || LANGS[0];
+  const go = (k: string) => {
+    setOpen(false);
+    try { localStorage.setItem('vx-lang', k); document.cookie = `vx-lang=${k};path=/;max-age=31536000`; } catch {}
+    if (k !== lang) window.location.href = swapLang(window.location.pathname, k as 'en' | 'tr') + window.location.search;
+  };
+  return (
+    <span className={'vxlf' + (dark ? ' dk' : '')}>
+      <style>{LF_CSS}</style>
+      <button type="button" className="vxlf-b" aria-label="Language" onClick={() => setOpen((o) => !o)}>{cur.flag}</button>
+      {open && (
+        <span className="vxlf-m">
+          {LANGS.map((l) => (
+            <button key={l.k} type="button" className={l.k === lang ? 'on' : ''} onClick={() => go(l.k)}>{l.flag}<span>{l.name}</span></button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+const LF_CSS = `
+.vxlf{position:relative;display:inline-flex;align-items:center}
+.vxlf-b{background:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center}
+.vxlf .flg{width:22px;height:15px;border-radius:3px;display:block;box-shadow:0 0 0 1px #0002;stroke:none!important}
+.vxlf-m{position:absolute;top:calc(100% + 10px);right:-6px;z-index:90;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 10px 30px #0003;min-width:130px}
+.vxlf-m button{display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#111;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.vxlf-m button.on{background:#f1f3f6}
+.vxlf.dk .vxlf-m{background:#1a1d24}.vxlf.dk .vxlf-m button{color:#fff}.vxlf.dk .vxlf-m button.on{background:#2a2e38}
+`;
+
 export function useTheme(rootSel = '[data-vx-root]') {
   const [dark, setDark] = useState(false);
   useEffect(() => {

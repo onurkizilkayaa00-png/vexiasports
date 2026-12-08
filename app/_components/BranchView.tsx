@@ -9,10 +9,11 @@ import AutoFill from '@/app/_components/AutoFill';
 import MatchBox from '@/app/_components/MatchBox';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import { LangProvider } from '@/app/_components/Lang';
+import HeroSlider from '@/app/_components/HeroSlider';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
 import { TR_BRANCH, TR_LEAGUE, trNews } from '@/app/_lib/trnews';
 import {
-  ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, scoresFor, tableFor,
+  ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor,
   type Branch, type Comp, type Story, type Table,
 } from '@/app/_lib/sports';
 
@@ -68,7 +69,8 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const extra = (b.extraTables || []).map(([bs, cs]) => { const bb = branchBySlug(bs); return bb && compOf(bb, cs); }).filter(Boolean) as Comp[];
   /* alt kategori sayfasında yalnızca kendi tablosu (başka ligin tablosu gösterilmez) */
   const tableComps = c ? (c.table ? [c] : []) : [...comps.filter((x) => x.table), ...extra];
-  const [news, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw] = await Promise.all([
+  const lgPath = c ? c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined) : undefined;
+  const [news, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
     lang === 'tr' ? trCompNews(b, c) : c ? compNews(b, c) : branchNews(b),
     c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
@@ -76,6 +78,8 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
     c ? leagueLogo(c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined)) : Promise.resolve(undefined),
     Promise.all(comps.map((x) => leagueLogo(x.espn))),
     Promise.all(tableComps.slice(0, c ? 1 : 8).map(leadersFor)),
+    leagueLogoLight(lgPath),
+    Promise.all(comps.map((x) => leagueLogoLight(x.espn))),
   ]);
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
@@ -95,8 +99,8 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const tail: Story[] = [];
 
   const nav: NavItem[] = [
-    { name: c ? (lang === 'tr' ? `Tüm ${t(b.short)}` : `All ${b.short}`) : b.short, href: branchHref(b), on: !c },
-    ...comps.map((x, i) => ({ name: x.name, href: compHref(b, x), logo: navLogos[i], on: c?.slug === x.slug })),
+    ...(c ? [{ name: lang === 'tr' ? `Tüm ${t(b.short)}` : `All ${b.short}`, href: branchHref(b) }] : []),
+    ...comps.map((x, i) => ({ name: x.name, href: compHref(b, x), logo: navLogos[i], logoLight: navLight[i], on: c?.slug === x.slug })),
   ];
   const menu: MenuGroup[] = [
     ...(comps.length ? [{ title: b.name, items: comps.map((x) => ({ name: x.name, href: compHref(b, x), on: c?.slug === x.slug })) }] : []),
@@ -109,7 +113,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
     <div className="vsp" data-vx-root style={{ ['--bc' as string]: b.color }}>
       <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       <style>{CSS}</style>
-      <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
+      <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeLogoLight={badgeLight} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
 
       {scores.length > 0 && (
         <div className="w mbw"><MatchBox games={scores} /></div>
@@ -120,6 +124,8 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
           <div className="lf">
             {lead ? (
               <>
+                {/* telefonda: ana sayfadaki gibi manşet slider'ı (5 haber) */}
+                <div className="hsm"><HeroSlider items={[lead, ...top.filter((x) => x.img)].slice(0, 5).map((x) => ({ title: x.title, url: x.url, img: x.img, tag: label }))} /></div>
                 <Card s={lead} big color={b.color} label={label} lang={lang} />
                 <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</div>
                 {fill.length > 0 && (
@@ -273,4 +279,6 @@ const CSS = `
 @media(max-width:1100px){.vsp .mg{grid-template-columns:1fr;display:flex;flex-direction:column;align-items:stretch;gap:22px}.vsp .mg>*,.vsp .lf>*{min-width:0;width:100%}.vsp .lf{display:contents}.vsp .lf>.cd.big{order:1}.vsp .rt{order:2;position:static}.vsp .lf>.ng2{display:none}.vsp .lf>.empty{order:1}.vsp .ng{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.vsp .blk{grid-template-columns:1fr}.vsp .blk.rev .bg{order:0}.vsp .ng2{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .ng{grid-template-columns:repeat(2,minmax(0,1fr))}.vsp .cd.big .im{aspect-ratio:4/3}}
 @media(max-width:640px){.vsp .w{padding:0 14px}.vsp .ng,.vsp .ng2{grid-template-columns:1fr}.vsp .scb{flex-direction:column}.vsp .cd.big .ov{left:16px;right:16px;bottom:16px}}
+.vsp .hsm{display:none}
+@media(max-width:768px){.vsp .lf>.hsm{display:block;order:1}.vsp .lf>.cd.big{display:none!important}}
 `;

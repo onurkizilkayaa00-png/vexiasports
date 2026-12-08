@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
 import type { EuroTable, Leader, LiveLeague, News, TeamExtra } from "@/app/_lib/espn";
-import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
+import { LangFlag, MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
 import { money } from "@/app/_lib/money";
 import ShortsRail from "@/app/_components/ShortsRail";
 import type { Short } from "@/app/_lib/sports";
@@ -1517,6 +1517,37 @@ const CSS = String.raw`
   .sp .nb-si .nm{min-width:0}
   .sp .nb-si .nm>a:first-child,.sp .nb-rest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .sp .nb-rest a{min-width:0}
+}
+
+/* başlık: masaüstünde eskisi gibi; telefona özel parçalar gizli */
+.sp .sp-msr,.sp .sp-mlf,.sp .sp-header .sp-bvexl{display:none!important}
+/* TELEFON: ana sayfadaki gibi beyaz başlık (karanlık modda siyah), solda menü + arama, sağda bayrak + tema; ikonlar ana sayfa boyutunda */
+@media(max-width:900px){
+  .sp .sp-hb .sp-mi{display:flex!important;align-items:center;gap:14px}
+  .sp .sp-hb .sp-msr{display:block!important}
+  .sp .sp-hb .sp-tsr{display:none!important}
+  .sp .sp-hb .sp-mlf{display:inline-flex!important}
+  .sp .sp-hb .sp-tools{gap:14px!important}
+  .sp .sp-hb svg,.sp .sp-hb .sp-theme svg{width:15px!important;height:15px!important}
+  .sp .sp-hb{height:68px!important}
+  .sp .sp-header .sp-bvex{height:26px!important}
+  .sp .sp-header .sp-bvl{height:28px!important;margin:0 10px!important}
+  .sp .sp-header .sp-clchip img,.sp .sp-header .sp-clchip .sp-badge{width:34px!important;height:34px!important}
+  .sp .sp-nav a{font-size:11.5px!important;height:30px!important;gap:6px!important}
+  .sp .sp-nav a img{width:16px!important;height:16px!important}
+  .sp:not(.dk) .sp-header,.sp:not(.dk) .sp-header .sp-hb,.sp:not(.dk) .sp-header .sp-navw{background:#fff!important;background-image:none!important;box-shadow:none!important;color:#111!important}
+  .sp:not(.dk) .sp-header{border-bottom:1px solid #e8eaee}
+  .sp:not(.dk) .sp-header::before{display:none!important}
+  .sp:not(.dk) .sp-header svg{stroke:#111!important}
+  .sp:not(.dk) .sp-header .sp-bvl{background:#d9dce3!important}
+  .sp:not(.dk) .sp-header .sp-bvex:not(.sp-bvexl){display:none!important}
+  .sp:not(.dk) .sp-header .sp-bvexl{display:block!important;filter:none!important}
+  .sp:not(.dk) .sp-header .lgl{display:inline-block!important}
+  .sp:not(.dk) .sp-header .lgd{display:none!important}
+  .sp:not(.dk) .sp-header img.sp-logo{filter:none!important}
+  .sp:not(.dk) .sp-header .sp-nav a{color:#111!important;background:#f1f3f6}
+  .sp:not(.dk) .sp-header .sp-nav a.on{background:#0b0c10!important;color:#fff!important}
+  .sp:not(.dk) .sp-header .sp-narr{background:#f1f3f6!important}
 }
 
 `;
@@ -4328,16 +4359,19 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       {/* HEADER – lacivert/camgöbeği/mor ışıklı menü: Champions League | VEXIA SPORTS, takımlar, ikonlar */}
       <header className="sp-header">
         <div className="sp-hb">
-          <div className="sp-mi" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          <div className="sp-mi">
+            <svg viewBox="0 0 24 24" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <svg className="sp-msr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </div>
           <a className="sp-brand" href="/" aria-label={`${TM.n} – Vexia Sports`}>
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
+            <img className="sp-bvex sp-bvexl" src="/logo-wordmark.png" alt="" />
             <span className="sp-bvl" />
             <span className="sp-clchip"><Logo item={TM} size={56} /></span>
           </a>
           <div className="sp-tools">
-            <svg viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span className="sp-mlf"><LangFlag dark={dark} /></span>
             <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
               {dark ? (
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>

@@ -9,7 +9,7 @@ import MatchBox from "@/app/_components/MatchBox";
 import type { ScoreItem } from "@/app/_lib/sports";
 import type { HomeStory } from "@/app/_lib/home";
 import type { Table } from "@/app/_lib/sports";
-import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
+import { LangFlag, MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
 import type { Short } from "@/app/_lib/sports";
 
 const CSS = String.raw`
@@ -36,7 +36,7 @@ const CSS = String.raw`
 .sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px;column-gap:40px}
 .sp-hb{display:contents}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000;order:1}
-.sp-logo-img{height:46px;width:auto;max-width:none}
+.sp-logo-img{height:41px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
 .sp-navw{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
 .sp-nav{flex:1 1 560px;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -438,7 +438,7 @@ const CSS = String.raw`
 @media(max-width:1100px){
   .sp .sp-bar{flex-wrap:wrap}
   .sp .sp-logo-t,.sp .sp-tools{height:76px}
-  .sp .sp-logo-img{height:40px}
+  .sp .sp-logo-img{height:36px}
   .sp .sp-navw{order:5;flex:0 0 100%;margin:0;padding:0 0 10px}
   .sp .sp-tmcard{flex-basis:50%}
 }
@@ -565,7 +565,7 @@ const CSS = String.raw`
   .sp .sp-bar{display:contents}
   .sp .sp-hb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:sticky;top:0;z-index:60;height:68px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
   .sp .sp-hb .sp-logo-t{grid-column:2;grid-row:1;order:0;justify-self:center;height:auto}
-  .sp .sp-hb .sp-logo-img{height:38px}
+  .sp .sp-hb .sp-logo-img{height:34px}
   .sp .sp-hb .sp-tools:not(.sp-mi){grid-column:3;grid-row:1;order:0;justify-self:end;height:auto;gap:10px}
   .sp .sp-hb .sp-mi{grid-column:1;grid-row:1;order:0;justify-self:start;height:auto;margin:0}
   .sp .sp-hb .sp-tools svg{width:15px;height:15px}
@@ -658,6 +658,33 @@ a.sp-fs{display:block;color:inherit}
 @media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
+
+/* telefona özel başlık parçaları (masaüstünde gizli) */
+.sp .sp-msr,.sp .sp-mlf{display:none!important}
+/* masaüstü manşet: fotoğraf kesilmesin; ortadaki fotoğraf manşet yüksekliğinde tam 16:9, yanları aynalı */
+@media(min-width:901px){
+  .sp .sp-hp{--fw:712px}
+  .sp .sp-hstage{left:calc(50% + 200px)}
+}
+/* masaüstü ikinci manşet: başlık en fazla 2 satır, slider çizgilerine yakın */
+.sp .sp-feat .cap{bottom:28px}
+.sp .sp-feat h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0;line-height:1.14;padding-bottom:.06em}
+@media(max-width:768px){
+  /* başlık: solda menü + arama, sağda bayrak + tema */
+  .sp .sp-hb .sp-mi{display:flex!important;align-items:center;gap:14px}
+  .sp .sp-hb .sp-msr{display:block!important}
+  .sp .sp-hb .sp-tsr{display:none!important}
+  .sp .sp-hb .sp-mlf{display:inline-flex!important}
+  /* telefonda manşet: başlık çizgilerin hemen üstünde, hepsi aynı boyda, en fazla 2 satır */
+  .sp .sp-in{padding:0 16px 30px!important}
+  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:2!important;max-width:100%!important}
+  .sp .sp-slide .sp-tag{margin-bottom:8px}
+  /* puan durumu: kaydırma yok, ilk 7 sıra */
+  .sp .sp-st-live .tsc{max-height:none!important;overflow:visible!important}
+  .sp .sp-st-live tbody tr:nth-child(n+8){display:none!important}
+  /* canlı skor bandı: yazı yok, sadece yanıp sönen kırmızı nokta */
+  .sp .sp-live .lb{font-size:0!important;padding:0 12px!important;gap:0!important}
+}
 
 `;
 
@@ -1678,8 +1705,11 @@ const FULL_TABLE: Record<string, string> = {
   nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
 };
 
-export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [] }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[] }) {
-  const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post')].slice(0, 20);
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; now?: number }) {
+  // canlı skor bandı: canlı maçlar + bitişinin üzerinden en fazla yarım saat geçmiş maçlar
+  const dur = (lg: string) => (/NBA|NFL/.test(lg) ? 200 : /NHL/.test(lg) ? 165 : 115) * 60000;
+  const fresh = (g: ScoreItem) => !now || Date.parse(g.date) + dur(g.lg) + 30 * 60000 > now;
+  const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post' && fresh(g))].slice(0, 20);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
@@ -1942,7 +1972,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
-              <svg viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <span className="sp-mlf"><LangFlag dark={dark} /></span>
               <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
                 {dark ? (
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -1951,8 +1982,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
                 )}
               </button>
             </div>
-            <div className="sp-tools sp-mi" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu">
-              <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <div className="sp-tools sp-mi">
+              <svg viewBox="0 0 24 24" onClick={() => setMOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Open menu"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+              <svg className="sp-msr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             </div>
           </div>
           <nav className="sp-navw">
