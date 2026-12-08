@@ -2,6 +2,7 @@ name: probe
 on:
   push:
     branches: [claude/espn-probe]
+    paths-ignore: [data/**]
 permissions:
   contents: write
 jobs:
