@@ -514,12 +514,14 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
     }] : [];
     /* kariyer: kulüp bazında, sezon sezon tüm turnuvaların toplamı (milli takımlar hariç) + genel toplam */
     let career: PlayerPage['career'];
+    let curExtra: { labels: string[]; rows: { label: string; values: string[] }[] } | undefined;
+    const seenSn = new Set<string>(((s as any)?.splits || []).map((x: any) => String(x.displayName)));
     try {
       const base = L.sport === 'soccer' ? `${WEB}/soccer/athletes/${id}/stats` : `${WEB}/basketball/nba/athletes/${id}/stats`;
       const first = await get<any>(base, 21600);
       const cat0 = first?.categories?.[0];
       if (cat0?.labels) {
-        type R = { season: string; comp: string; team: string; teamId?: string; v: string[] };
+        type R = { season: string; comp: string; team: string; teamId?: string; v: string[]; sn?: string };
         const raw: R[] = [];
         const teamName: Record<string, string> = {};
         const nat = (n: string) => /\bU\d{2}\b|olympic/i.test(n) || [a.citizenship, a.flag?.alt, a.citizenshipCountry?.name].filter(Boolean).some((c: string) => n.startsWith(c));
@@ -529,7 +531,12 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
           if (!c || c.labels?.join() !== cat0.labels.join()) return;
           for (const r of c.statistics || []) {
             const sn = r.season?.displayName || '';
-            raw.push({ season: r.season?.abbreviation || sn.slice(0, 7), comp: sn.replace(/^\d{4}(-\d{2})?\s*/, ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
+            if (/friendly/i.test(sn)) continue; // hazırlık maçları kariyere girmez
+            // sezon: önce turnuva adındaki "2026-27" (ESPN'in kısa etiketi ön eleme gibi yaz maçlarında yanlış yılı gösterebiliyor)
+            const ym = sn.match(/\b(\d{4})[-/](\d{2}|\d{4})\b/);
+            const ab = r.season?.abbreviation || '';
+            const season = ym ? `${ym[1]}-${ym[2].slice(-2)}` : /^\d{4}-\d{2}$/.test(ab) ? ab : ab || sn.slice(0, 7);
+            raw.push({ season, sn, comp: sn.replace(/^\d{4}(-\d{2})?\s*/, ''), team: teamName[String(r.teamId)] || r.teamSlug || '', teamId: r.teamId ? String(r.teamId) : undefined, v: (r.stats || []).map(String) });
           }
         };
         take(first);
@@ -569,6 +576,11 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
           return nums.length === rows.length ? String(nums.reduce((n, x) => n + Number(x), 0)) : '';
         };
         const total = L.sport === 'basketball' && cat0.totals ? cat0.totals.map(String) : cat0.labels.map((_: string, i: number) => sumCol(i));
+        // bu sezonun, ESPN özetinde olmayan maçları (ör. Şampiyonlar Ligi ön elemesi) sezon tablosuna da eklenir
+        if (L.sport === 'soccer' && rows.length) {
+          const top = rows[0].season;
+          curExtra = { labels: cat0.labels, rows: raw.filter((r) => r.season === top && r.sn && !nat(r.team) && !seenSn.has(r.sn)).filter((r, i, arr) => arr.findIndex((q) => q.sn === r.sn && q.teamId === r.teamId) === i).map((r) => ({ label: r.sn!, values: r.v })) };
+        }
         if (rows.length) career = { labels: cat0.labels, names: cat0.displayNames || cat0.names || cat0.labels, rows, total };
       }
     } catch {}
@@ -660,7 +672,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         debut: a.debutYear,
       },
       stats: s?.labels
-        ? { labels: s.labels, names: s.displayNames || s.names || s.labels, rows: (s.splits || []).map((x: any) => ({ label: x.displayName, values: x.stats })) }
+        ? { labels: s.labels, names: s.displayNames || s.names || s.labels, rows: [...(s.splits || []).map((x: any) => ({ label: x.displayName, values: x.stats })), ...(curExtra && curExtra.labels.join() === s.labels.join() ? curExtra.rows : [])] }
         : undefined,
       news: mapNews((ov?.news || []).slice(0, 12)),
     };
