@@ -1,9 +1,16 @@
-import { stripTags } from './robot/lib/util.mjs';
-const d = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?limit=4').then((r) => r.json());
-for (const a of d.articles) {
-  const api = a.links?.api?.self?.href;
-  if (!api) { console.log('R noapi', a.headline); continue; }
-  const j = await fetch(api).then((r) => r.json()).catch((e) => ({ e: e.message }));
-  const h = j.headlines?.[0] || {};
-  console.log('R', a.headline.slice(0, 50), api.slice(0, 70), stripTags(h.story || '').length, (h.images || []).length, j.e || '');
-}
+const sb = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206').then((r) => r.json());
+const e = sb.events.find((x) => x.status.type.state === 'post');
+console.log('EV', e.id, e.name, JSON.stringify(e.links?.map((l) => l.href)).slice(0, 200));
+const s = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=${e.id}`).then((r) => r.json());
+console.log('KEYS', Object.keys(s).join(','));
+console.log('KE', JSON.stringify((s.keyEvents || []).slice(0, 4)).slice(0, 1500));
+console.log('VEN', JSON.stringify(s.gameInfo?.venue).slice(0, 500));
+console.log('ART', JSON.stringify(s.article ? { h: s.article.headline, imgs: (s.article.images || []).map((i) => [i.url, i.width, i.height]) } : null).slice(0, 600));
+console.log('NEWS', JSON.stringify((s.news?.articles || []).slice(0, 3).map((a) => [a.headline, (a.images || []).map((i) => i.url)])).slice(0, 800));
+console.log('BOX', JSON.stringify((s.boxscore?.teams || []).map((t) => [t.team?.displayName, (t.statistics || []).map((x) => x.name + '=' + x.displayValue).join(';')])).slice(0, 900));
+console.log('HDR', JSON.stringify(s.header?.competitions?.[0]?.competitors?.map((c) => [c.team.displayName, c.score, c.homeAway, c.winner])).slice(0, 400));
+const nba = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207').then((r) => r.json());
+const n = nba.events[0];
+const ns = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${n.id}`).then((r) => r.json());
+console.log('NBAKEYS', Object.keys(ns).join(','), JSON.stringify(ns.article ? { h: ns.article.headline, imgs: (ns.article.images || []).length } : null));
+console.log('NBALEAD', JSON.stringify((ns.leaders || []).slice(0, 1)).slice(0, 600));
