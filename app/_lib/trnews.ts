@@ -20,14 +20,26 @@ const ent = (s: string) =>
   s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
 const raw = (x: string, t: string) => x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1] || '';
-const tag = (x: string, t: string) => ent(raw(x, t));
+// iki kez: bazı akışlar (Sporx) açıklamadaki HTML'i kaçışlı yazıyor (&lt;table&gt;...)
+const tag = (x: string, t: string) => ent(ent(raw(x, t)));
 
 async function getText(url: string, revalidate = 900): Promise<string | null> {
   try {
     const r = await fetch(url, { next: { revalidate }, headers: { 'user-agent': UA, 'accept-language': 'tr-TR,tr;q=0.9' } });
-    return r.ok ? await r.text() : null;
+    return r.ok ? decodeBody(await r.arrayBuffer(), r.headers.get('content-type') || '') : null;
   } catch {
     return null;
+  }
+}
+
+/* akışın karakter kümesine göre çöz (Sporx windows-1254 kullanıyor; yanlış çözülünce Türkçe harfler bozuk çıkıyor) */
+function decodeBody(buf: ArrayBuffer, ctype: string): string {
+  const head = new TextDecoder('latin1').decode(buf.slice(0, 300));
+  const cs = (ctype.match(/charset=([\w-]+)/i)?.[1] || head.match(/encoding=["']([\w-]+)["']/i)?.[1] || 'utf-8').toLowerCase();
+  try {
+    return new TextDecoder(cs === 'iso-8859-9' ? 'windows-1254' : cs).decode(buf);
+  } catch {
+    return new TextDecoder('utf-8').decode(buf);
   }
 }
 

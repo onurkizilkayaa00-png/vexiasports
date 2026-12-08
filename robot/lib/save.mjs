@@ -7,7 +7,7 @@ export function makeRow({ lang, title, summary, body, image, heroOk = true, flas
   const t = String(title).trim();
   return {
     lang,
-    slug: `${slugify(t, 70)}-${Date.now().toString(36).slice(-5)}`,
+    slug: slugify(t, 70),
     title: t,
     summary: String(summary).trim(),
     body: (Array.isArray(body) ? body : [body]).map((p) => String(p).trim()).filter(Boolean).join('\n\n'),
@@ -25,8 +25,19 @@ export function makeRow({ lang, title, summary, body, image, heroOk = true, flas
 
 let noExtraCols = false;
 let noSources = false;
+// adres yalnızca başlıktan; aynı adres varsa sonuna -2, -3 ... eklenir
+async function freeSlug(lang, slug) {
+  const rows = await db.select(`sport_news?select=slug&lang=eq.${lang}&slug=like.${encodeURIComponent(slug)}*&limit=200`).catch(() => []);
+  const used = new Set(rows.map((r) => r.slug));
+  if (!used.has(slug)) return slug;
+  for (let i = 2; ; i++) if (!used.has(`${slug}-${i}`)) return `${slug}-${i}`;
+}
+
 export async function save(row) {
-  const r = noExtraCols ? (({ hero_ok, flash, sources, ...rest }) => rest)(row) : noSources ? (({ sources, ...rest }) => rest)(row) : row;
+  if (!row._slugChecked) row = { ...row, slug: await freeSlug(row.lang, row.slug), _slugChecked: true };
+  const { _slugChecked, ...clean } = row;
+  const r0 = clean;
+  const r = noExtraCols ? (({ hero_ok, flash, sources, ...rest }) => rest)(r0) : noSources ? (({ sources, ...rest }) => rest)(r0) : r0;
   try {
     await db.insert('sport_news', r, { returning: false, upsertOn: 'source_url', ignoreDuplicates: true });
   } catch (e) {

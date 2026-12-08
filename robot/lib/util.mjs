@@ -13,7 +13,15 @@ export async function fetchText(url, { timeout = 12000, headers = {} } = {}) {
       headers: { 'user-agent': UA, accept: '*/*', ...headers },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
+    // karakter kümesine göre çöz (Sporx gibi windows-1254 kullanan siteler)
+    const buf = await res.arrayBuffer();
+    const head = new TextDecoder('latin1').decode(buf.slice(0, 1500));
+    const cs = ((res.headers.get('content-type') || '').match(/charset=([\w-]+)/i)?.[1] || head.match(/encoding=["']([\w-]+)["']/i)?.[1] || head.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] || 'utf-8').toLowerCase();
+    try {
+      return new TextDecoder(cs === 'iso-8859-9' ? 'windows-1254' : cs).decode(buf);
+    } catch {
+      return new TextDecoder('utf-8').decode(buf);
+    }
   } finally {
     clearTimeout(t);
   }
