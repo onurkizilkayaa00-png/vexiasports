@@ -11,7 +11,7 @@ import { ESPN_LEAGUES, getPlayer, getTeamExtra, money, playerIdOf, playersUpdate
 import { BRANCHES } from '@/app/_lib/sports';
 import { LangProvider } from '@/app/_components/Lang';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
-import { trNews, trTeamNews } from '@/app/_lib/trnews';
+import { nameRe, ownNewsFor } from '@/app/_lib/news';
 
 export async function playerMeta(slug: string, lang: Lang): Promise<Metadata> {
   const d = playerIdOf(slug) ? await getPlayer(slug) : null;
@@ -91,9 +91,10 @@ export default async function PlayerView({ slug, query, lang }: { slug: string; 
   ).filter(([, v]) => v !== null && v !== undefined && v !== '');
 
   // Türkçede haberler Türk spor sitelerinden (önce oyuncunun adı geçenler, sonra takımın haberleri)
-  const trn = lang === 'tr' ? await Promise.all([trNews(new RegExp(p.name.split(' ').pop()!.replace(/[.*+?^${}()|[\]\\]/g, ''), 'i'), p.name, 20), d.team ? trTeamNews(d.team.name) : Promise.resolve([])]) : null;
-  const own: News[] = trn ? trn[0] : d.news;
-  const tms: News[] = trn ? trn[1] : d.teamNews;
+  // haberler: sitenin kendi haberleri (önce oyuncunun adı geçenler, sonra takımın haberleri); başka sitelere bağlantı yok
+  const trn = await Promise.all([ownNewsFor(lang, { re: nameRe(p.name) }, 20), d.team ? ownNewsFor(lang, { re: nameRe(d.team.name) }, 20) : Promise.resolve([])]);
+  const own: News[] = trn[0];
+  const tms: News[] = trn[1];
   const news: News[] = [...own, ...tms.filter((n) => !own.some((m) => m.url === n.url))].slice(0, 22);
   /* haber blokları: 1 büyük + 4 küçük, ikinci blokta yer değiştirir (ana sayfadaki gibi) */
   /* Season Overview yanında oyuncuyla ilgili 2 dikey haber (önce adı geçenler) */

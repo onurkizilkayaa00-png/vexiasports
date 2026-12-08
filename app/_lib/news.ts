@@ -89,3 +89,20 @@ export function heroWorthy(x: HeroCand, lang: Lang): boolean {
 export const heroBucket = (x: HeroCand) =>
   BIG4.test(x.title) && !['nba', 'f1', 'atp', 'nfl'].includes(x.lg) ? 'big4' : ['ucl', 'uel', 'uecl'].includes(x.lg) ? 'uefa' : x.lg === 'nba' ? 'nba' : x.lg === 'el' ? 'el' : ['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg) ? 'leagues' : 'other';
 export const big4Team = (t: string) => (t.match(BIG4)?.[0] || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ş/g, 's');
+
+/* sitenin kendi haberleri, başka sayfalardaki haber listeleri için (bütün haberler sitenin kendi sayfasında açılır) */
+export type OwnItem = { title: string; desc: string; url: string; img?: string; date?: string };
+export async function ownNewsFor(lang: Lang, opt: { lgs?: string[]; re?: RegExp } = {}, n = 30): Promise<OwnItem[]> {
+  const rows = await latestNews(lang, 300);
+  return rows
+    .filter((r) => (!opt.lgs || opt.lgs.includes(r.lg || '')) && (!opt.re || opt.re.test(`${r.title} ${r.summary}`)))
+    .slice(0, n)
+    .map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at }));
+}
+/* ad → arama ifadesi (tam ad ya da uzun kelimeleri) */
+export function nameRe(name: string): RegExp | undefined {
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '');
+  const words = esc.split(/\s+/).filter((w) => w.length > 3);
+  if (!esc) return undefined;
+  return new RegExp(words.length > 1 ? `${esc}|${words[words.length - 1]}` : esc, 'i');
+}

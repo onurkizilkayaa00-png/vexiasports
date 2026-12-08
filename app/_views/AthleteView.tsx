@@ -10,7 +10,7 @@ import { THEME_BOOT } from '@/app/_lib/theme';
 import { ALL_BRANCHES, BRANCHES, branchHref, compHref } from '@/app/_lib/sports';
 import { LangProvider } from '@/app/_components/Lang';
 import { tr, type Lang } from '@/app/_lib/i18n';
-import { trNews } from '@/app/_lib/trnews';
+import { nameRe, ownNewsFor } from '@/app/_lib/news';
 
 type Props = { params: Promise<{ sport: string; league: string; slug: string }> };
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports';
@@ -93,16 +93,11 @@ export default async function AthleteView({ params }: Props, lang: Lang = 'en') 
   ] as [string, string][]).filter(([, v]) => v);
   const summary: { l: string; v: string }[] = (a.statsSummary?.statistics || []).map((s: any) => ({ l: s.displayName || s.name, v: String(s.displayValue) }));
   const st = ov?.statistics;
-  const news = (ov?.news || []).slice(0, 12).map((n: any) => ({ title: n.headline, url: n.links?.web?.href, img: n.images?.[0]?.url, date: n.published })).filter((n: any) => n.url);
+  // haberler: sitenin kendi haberleri (başka sitelere bağlantı yok)
+  const news: { title: string; url: string; img?: string; date?: string }[] = await ownNewsFor(lang, { re: nameRe(String(a.displayName || '')) }, 12);
   const record = a.displayRecord || ov?.statistics?.splits?.[0]?.displayName;
   const salary = a.contract?.salary;
 
-  // Türkçede haberler Türk spor sitelerinden (yoksa ESPN)
-  if (lang === 'tr') {
-    const sur = String(a.displayName || '').split(' ').pop() || '';
-    const tn = sur.length > 2 ? await trNews(new RegExp(sur.replace(/[.*+?^${}()|[\]\\]/g, ''), 'i'), a.displayName, 12) : [];
-    if (tn.length >= 3) news.splice(0, news.length, ...tn);
-  }
   return (
     <LangProvider lang={lang}>
     <div className="pp" data-vx-root>

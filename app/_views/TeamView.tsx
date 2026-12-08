@@ -7,7 +7,7 @@ import { resolve } from '@/app/team/[slug]/resolve';
 import { LangProvider } from '@/app/_components/Lang';
 import { ESPN_LEAGUES, euroFor, getLeagueLive, getTeamExtra } from '@/app/_lib/espn';
 import { pageShorts } from '@/app/_lib/sports';
-import { trTeamNews } from '@/app/_lib/trnews';
+import { nameRe, ownNewsFor } from '@/app/_lib/news';
 import type { Lang } from '@/app/_lib/i18n';
 
 export async function teamMeta(slug: string, lang: Lang): Promise<Metadata> {
@@ -35,10 +35,11 @@ export default async function TeamView({ slug, lang }: { slug: string; lang: Lan
   const [live, extra0, shorts, euro, trn] = r.lg
     ? await Promise.all([
         getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(r.lg, kw),
-        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), lang === 'tr' && nm ? trTeamNews(nm) : Promise.resolve(null),
+        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? ownNewsFor(lang, { re: nameRe(nm) }, 24) : Promise.resolve([]),
       ])
     : [null, null, [], null, null];
-  const extra = extra0 && trn ? { ...extra0, news: trn } : extra0;
+  // takım haberleri: sitenin kendi haberleri (başka sitelere bağlantı yok)
+  const extra = extra0 ? { ...extra0, news: trn || [] } : extra0;
   return (
     <LangProvider lang={lang}>
       <TeamClient liveData={live} extra={extra} loc={r.lg ? { lg: r.lg, key: r.key } : null} liveShorts={shorts} euro={euro} />

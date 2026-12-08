@@ -71,9 +71,10 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   /* alt kategori sayfasında yalnızca kendi tablosu (başka ligin tablosu gösterilmez) */
   const tableComps = c ? (c.table ? [c] : []) : [...comps.filter((x) => x.table), ...extra];
   const lgPath = c ? c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined) : undefined;
-  const ownLgs = c ? undefined : BRANCH_LGS[b.slug];
+  const PATH_LG: Record<string, string> = { 'soccer/eng.1': 'pl', 'soccer/esp.1': 'la', 'soccer/ita.1': 'sa', 'soccer/ger.1': 'bl', 'soccer/fra.1': 'l1', 'soccer/tur.1': 'sl', 'soccer/por.1': 'po', 'soccer/ned.1': 'ne', 'soccer/uefa.champions': 'ucl', 'soccer/uefa.europa': 'uel', 'soccer/uefa.europa.conf': 'uecl', 'basketball/nba': 'nba', 'football/nfl': 'nfl', 'racing/f1': 'f1', 'tennis/atp': 'atp', 'baseball/mlb': 'mlb', 'hockey/nhl': 'nhl', 'mma/ufc': 'mma' };
+  const ownLgs = c ? (c.espn && PATH_LG[c.espn] ? [PATH_LG[c.espn]] : BRANCH_LGS[b.slug]) : BRANCH_LGS[b.slug];
   const [extNews, own, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
-    lang === 'tr' ? trCompNews(b, c) : c ? compNews(b, c) : branchNews(b),
+    Promise.resolve([] as { title: string; desc: string; url: string; img?: string; date?: string; source: string }[]),
     ownLgs ? latestNews(lang, 30, ownLgs) : Promise.resolve([]),
     c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
@@ -87,7 +88,9 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   // sitenin kendi haberleri (robot) önce; dış kaynaklılardan aynı olayı anlatanlar çıkarılır
   const ownStories = own.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
   const seenT = ownStories.map((x) => titleTokens(x.title));
-  const news = [...ownStories, ...extNews.filter((x) => !seenT.some((t) => sameStory(t, titleTokens(x.title))))];
+  // yalnızca sitenin kendi haberleri (başka sitelere bağlantı yok)
+  void seenT; void extNews; void sameStory;
+  const news = ownStories;
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
   const trn = (x: string) => (lang === 'tr' ? TR_BRANCH[b.slug]?.n && x === b.name ? TR_BRANCH[b.slug].n : t(x) : x);
