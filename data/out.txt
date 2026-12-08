@@ -1,6 +1,3 @@
-GS 432 [["https://a.espncdn.com/i/teamlogos/soccer/500/432.png",["full","default"]],["https://a.espncdn.com/i/teamlogos/soccer/500-dark/432.png",["full","dark"]]]
-commons ["File:Galatasaray Star Logo.png","File:Galatasaray SK football logo.png","File:Galatasaray 4 Sterne Logo.svg"]
-wiki [{"source":"https://upload.wikimedia.org/wikipedia/commons/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original","width":1905,"height":2366}]
-wikitr [{"source":"https://upload.wikimedia.org/wikipedia/commons/4/49/Galatasaray_SK_football_logo.png?utm_source=tr.wikipedia.org&utm_campaign=api&utm_content=original","width":1500,"height":1905}]
-en 200 https://upload.wikimedia.org/wikipedia/commons/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-tr 200 https://upload.wikimedia.org/wikipedia/commons/4/49/Galatasaray_SK_football_logo.png?utm_source=tr.wikipedia.org&utm_campaign=api&utm_content=original
+Q  18 2026-12-10T17:45Z TSG @ AND | 2026-12-10T17:45Z NEC @ ARA | 2026-12-10T17:45Z STG @ AZ | 2026-12-10T17:45Z JUV @ HBE 2026-12-10
+Q ?dates=20261208 0  undefined
+Q ?dates=20261207-20261209&limit=300 0  undefined
