@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node data/check.mjs > data/out.txt 2>&1 || true
+      - run: node data/$(head -1 data/run.txt) > data/out.txt 2>&1 || true
       - run: cat data/out.txt
       - run: |
           git pull -q --rebase || true
