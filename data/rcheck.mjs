@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
-execSync('npm i --no-save --prefix /tmp/sh sharp', { stdio: 'ignore' });
-const sharp = (await import('/tmp/sh/node_modules/sharp/lib/index.js')).default;
+import { createRequire } from 'node:module';
+console.log('I npm', execSync('mkdir -p /tmp/sh && cd /tmp/sh && npm init -y >/dev/null && npm i sharp 2>&1 | tail -2').toString());
+const sharp = createRequire('/tmp/sh/index.js')('sharp');
 const imgs = new Set();
 for (const u of ['https://www.vexiasports.com/tr', 'https://www.vexiasports.com/']) {
   const h = await fetch(u).then((r) => r.text());
