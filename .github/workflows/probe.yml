@@ -21,7 +21,7 @@ jobs:
           mkdir -p shots
           google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=4000 --window-size=1440,900 --screenshot=shots/d_hero.png "http://localhost:3000/" 2>/dev/null
           google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=4000 --window-size=1920,900 --screenshot=shots/d_hero1920.png "http://localhost:3000/" 2>/dev/null
-          for u in "/football"; do
+          for u in "/" "/football" "/premier-league" "/nba" "/turkish-super-league" "/team/galatasaray"; do
             n=$(echo "$u" | tr '/' '_'); [ "$n" = "_" ] && n="_home"
             curl -s -o /dev/null -w "$u %{http_code} %{time_total}\n" "http://localhost:3000$u"
             google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=15000 --window-size=1440,2400 --screenshot=shots/d$n.png "http://localhost:3000$u" 2>/dev/null
