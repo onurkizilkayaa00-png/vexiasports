@@ -7,6 +7,7 @@ import { LangProvider } from '@/app/_components/Lang';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import { BRANCHES, branchHref, leagueLogo, leagueLogoLight, scoresFor } from '@/app/_lib/sports';
 import { tr, type Lang } from '@/app/_lib/i18n';
+import { headers } from 'next/headers';
 
 /* [ESPN yolu, görünen ad, branş] – yalnızca sitede sayfası olan ligler */
 const PATHS: [string, string, string][] = [
@@ -29,7 +30,10 @@ export default async function LiveView({ lang, date }: { lang: Lang; date?: stri
     Promise.all(PATHS.map(([p]) => leagueLogoLight(p))),
     Promise.all(PATHS.map(([p]) => leagueLogo(p))),
   ]);
-  const groups: LiveGroup[] = PATHS.map(([, label, branch], i) => ({ label: t(label), branch: t(branch), logo: logos[i], logoDark: logosDark[i], items: lists[i] })).filter((g) => g.items.length);
+  // yayın kanalı: ücretsiz ve maç bazında doğru veri yalnızca ABD için var (ESPN). Ziyaretçi ABD'den değilse kanal gösterilmez.
+  const country = (await headers()).get('x-vercel-ip-country') || '';
+  const us = country === 'US';
+  const groups: LiveGroup[] = PATHS.map(([, label, branch], i) => ({ label: t(label), branch: t(branch), logo: logos[i], logoDark: logosDark[i], items: lists[i].map((m) => (us ? m : { ...m, tv: undefined })) })).filter((g) => g.items.length);
   const nav = BRANCHES.filter((b) => !b.group).slice(0, 12).map((b) => ({ name: b.short, href: branchHref(b) }));
   return (
     <LangProvider lang={lang}>

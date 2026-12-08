@@ -85,6 +85,7 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
                   ) : (
                     <span className="ev">{m.name}<small>{m.state === 'pre' ? '' : m.detail}</small></span>
                   )}
+                  <span className="tv">{m.tv ? `📺 ${m.tv}` : ''}</span>
                 </div>
               ))}
             </div>
@@ -119,7 +120,7 @@ const CSS = `
 .vlb .ch{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;font-weight:800;background:#f7f8fa;border-bottom:1px solid #eceef2}
 .vlb .ch img{width:20px;height:20px;object-fit:contain}
 .vlb .ch .ld{display:none}
-.vlb .row{display:grid;grid-template-columns:48px 44px minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-top:1px solid #f0f1f4}
+.vlb .row{display:grid;grid-template-columns:48px 40px minmax(0,230px) 60px minmax(0,230px) minmax(0,1fr);align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-top:1px solid #f0f1f4}
 .vlb .row:first-of-type{border-top:0}
 .vlb .row:nth-child(odd){background:#fafbfc}
 .vlb .tm{color:#6b7280;font-style:italic;font-size:12.5px}
@@ -132,7 +133,8 @@ const CSS = `
 .vlb .win span{font-weight:800}
 .vlb .sc{text-align:center;font-weight:800;font-size:14px}
 .vlb .row.live .sc{color:#e5182a}
-.vlb .ev{grid-column:3/-1;display:flex;flex-direction:column;font-weight:600}.vlb .ev small{color:#6b7280;font-weight:500}
+.vlb .tv{text-align:right;font-size:11.5px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlb .ev{grid-column:3/6;display:flex;flex-direction:column;font-weight:600}.vlb .ev small{color:#6b7280;font-weight:500}
 .dk .vlb .top{background:#14161b;border:1px solid #262a33}
 .dk .vlb .card,.dk .vlb .empty{background:#14161b;border-color:#262a33}
 .dk .vlb .ch{background:#181b21;border-color:#262a33}
@@ -148,6 +150,8 @@ const CSS = `
   .vlb .tm em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#6b7280}
   .vlb .tm em.lv{color:#e5182a}
   .vlb .ev{grid-column:2/-1}
+  .vlb .tv{grid-column:2/-1;text-align:center;font-size:10.5px}
+  .vlb .tv:empty{display:none}
   .vlb .h img,.vlb .a img{width:16px;height:16px}
   .vlb .tm{font-size:11.5px}
   .vlb .sc{font-size:13px}
