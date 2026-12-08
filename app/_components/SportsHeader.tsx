@@ -9,7 +9,7 @@ import { useLang } from '@/app/_components/Lang';
 export type NavItem = { name: string; href: string; logo?: string; logoLight?: string; on?: boolean };
 export type { MenuGroup };
 
-export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu, hideNavMobile = false, alwaysDark = true }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[]; hideNavMobile?: boolean; alwaysDark?: boolean }) {
+export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu, hideNavMobile = false, alwaysDark = false }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[]; hideNavMobile?: boolean; alwaysDark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [sOpen, setSOpen] = useState(false);
   const [dark, toggle] = useTheme();

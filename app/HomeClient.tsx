@@ -246,29 +246,16 @@ const CSS = String.raw`
 .sp-fbar{border-top:1px solid #ffffff1a;padding:20px 0 76px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#6b7280}
 
 /* ---------- live ticker ---------- */
-.sp-live{position:fixed;left:0;right:0;bottom:0;z-index:50;height:56px;background:#0b0c10;color:#fff;display:flex;align-items:center;border-top:1px solid #ffffff26}
-.sp-live .lb{flex:none;height:100%;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#0b0c10;position:relative;z-index:2;box-shadow:12px 0 16px #0b0c10}
+.sp-live{position:fixed;left:0;right:0;bottom:0;z-index:50;height:56px;background:#1d2029;color:#fff;display:flex;align-items:center;border-top:1px solid #ffffff26}
+.sp-live .lb{flex:none;height:100%;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#1d2029;position:relative;z-index:2;box-shadow:12px 0 16px #1d2029}
 .sp-live .lb::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:spblink 1.2s infinite}
 @keyframes spblink{50%{opacity:.25}}
 .sp-mq{flex:1;overflow:hidden}
 .sp-track{display:flex;gap:14px;width:max-content;animation:sprun 55s linear infinite}
 .sp-mq:hover .sp-track{animation-play-state:paused}
 .sp-track.still{animation:none;transform:none;margin:0 auto}
-/* TELEFON: üst kısım (logo çubuğu + menü şeridi) açık modda da siyah */
-.sp-logo-img.dkm{display:none}
-@media(max-width:900px){
-  .sp .sp-hb,.sp .sp-navw,.sp .sp-header{background:#0b0d12!important;border-color:#1f232b!important}
-  .sp .sp-hb .sp-logo-img.lt{display:none!important}
-  .sp .sp-hb .sp-logo-img.dkm{display:block!important}
-  .sp .sp-hb svg,.sp .sp-narr svg{stroke:#fff!important}
-  .sp .sp-hb button{color:#fff}
-  .sp .sp-navw .sp-nav a{color:#c4c9d4!important;background:transparent!important}
-  .sp .sp-navw .sp-nav a.sp-livelink{color:#ff4d5d!important}
-  .sp .sp-narr{background:#1c2029!important;color:#fff!important}
-  .sp .sp-navw .hl-l{display:none!important}
-  .sp .sp-navw .hl-d{display:inline-block!important}
-}
 a.sp-live{text-decoration:none;cursor:pointer}
+.sp a.sp-live,.sp a.sp-live .lb,.sp a.sp-live .sp-lm span,.sp a.sp-live .sp-lm b{color:#fff!important}
 @keyframes sprun{to{transform:translateX(-50%)}}
 .sp-lm{display:flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid #ffffff3a;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
 .sp-lm b{font-size:13px;margin:0 2px}
@@ -2042,8 +2029,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         <div className="sp-wrap sp-bar">
           <div className="sp-hb">
             <a className="sp-logo-t" href="/" data-same-tab>
-              <img className="sp-logo-img lt" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
-              <img className="sp-logo-img dkm" src={DARK_LOGO} alt="" aria-hidden="true" />
+              <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
               <span className="sp-mlf"><LangFlag dark={dark} /></span>

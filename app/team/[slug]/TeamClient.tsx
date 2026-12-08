@@ -1536,6 +1536,19 @@ const CSS = String.raw`
   .sp .sp-header .sp-clchip img,.sp .sp-header .sp-clchip .sp-badge{width:34px!important;height:34px!important}
   .sp .sp-nav a{font-size:11.5px!important;height:30px!important;gap:6px!important}
   .sp .sp-nav a img{width:16px!important;height:16px!important}
+  .sp:not(.dk) .sp-header,.sp:not(.dk) .sp-header .sp-hb,.sp:not(.dk) .sp-header .sp-navw{background:#fff!important;background-image:none!important;box-shadow:none!important;color:#111!important}
+  .sp:not(.dk) .sp-header{border-bottom:1px solid #e8eaee}
+  .sp:not(.dk) .sp-header::before{display:none!important}
+  .sp:not(.dk) .sp-header .sp-hb svg,.sp:not(.dk) .sp-header .sp-navw svg{stroke:#111!important}
+  .sp:not(.dk) .sp-header .sp-bvl{background:#d9dce3!important}
+  .sp:not(.dk) .sp-header .sp-bvex:not(.sp-bvexl){display:none!important}
+  .sp:not(.dk) .sp-header .sp-bvexl{display:block!important;filter:none!important}
+  .sp:not(.dk) .sp-header .lgl{display:inline-block!important}
+  .sp:not(.dk) .sp-header .lgd{display:none!important}
+  .sp:not(.dk) .sp-header img.sp-logo{filter:none!important}
+  .sp:not(.dk) .sp-header .sp-nav a{color:#111!important;background:#f1f3f6}
+  .sp:not(.dk) .sp-header .sp-nav a.on{background:#0b0c10!important;color:#fff!important}
+  .sp:not(.dk) .sp-header .sp-narr{background:#f1f3f6!important}
 }
 
 /* karanlık modda başlık da siyah kalır (masaüstü ve telefon) */
@@ -1652,20 +1665,6 @@ const CSS = String.raw`
   .sp .sp-header .sp-navw.lgnav{max-width:470px!important;width:470px;justify-self:center!important;margin:0 auto!important}
   .sp .sp-header .sp-navw.lgnav .sp-nav a{font-size:11.5px!important;height:30px!important;padding:0 10px 0 7px!important;gap:6px!important}
   .sp .sp-header .sp-navw.lgnav .sp-nav a img{width:16px!important;height:16px!important}
-}
-
-/* TELEFON: başlık açık modda da siyah (karanlık moddaki gibi) */
-@media(max-width:900px){
-  .sp .sp-header,.sp .sp-hb,.sp .sp-header .sp-navw{background:#0b0c10!important;background-image:none!important;border-bottom-color:#272c37!important;box-shadow:none!important;color:#fff!important}
-  .sp .sp-header .sp-hb svg,.sp .sp-header .sp-navw svg{stroke:#fff!important}
-  .sp .sp-header .sp-bvl{background:#ffffff40!important}
-  .sp .sp-header .sp-bvexl{display:none!important}
-  .sp .sp-header .sp-bvex:not(.sp-bvexl){display:block!important}
-  .sp .sp-header .lgl{display:none!important}
-  .sp .sp-header .lgd{display:inline-block!important}
-  .sp .sp-header .sp-nav a{color:#c4c9d4!important;background:transparent!important}
-  .sp .sp-header .sp-nav a.on{color:#0b0c10!important;background:#fff!important}
-  .sp .sp-header .sp-narr{background:#1c2029!important}
 }
 
 `;
