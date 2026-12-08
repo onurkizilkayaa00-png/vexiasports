@@ -1,4 +1,4 @@
-// Manşet görseli seçimi: yakın çekim (yüzün kadrajı doldurduğu) fotoğrafları tespit eder.
+// Manşet görseli seçimi: yakın çekim (yüzün kadrajı doldurduğu), küçük ya da bulanık fotoğrafları tespit eder.
 // Yöntem: görsel 64x36'ya küçültülür, ten rengi piksellerin oranına bakılır. Yakın çekim portrelerde
 // bu oran yüksek (yüz kadrajın büyük kısmı), maç / saha / sevinç fotoğraflarında düşüktür.
 // sharp yoksa (ör. GitHub'da paket kurulmadıysa) kontrol atlanır, görsel olduğu gibi kullanılır.
@@ -31,6 +31,10 @@ export async function closeUp(url) {
     const buf = Buffer.from(await (await fetch(url, { signal: ctrl.signal })).arrayBuffer());
     clearTimeout(t);
     // manşet kutusu geniş ve alçak: görselin ortadaki yatay şeridi (kutuda görünen kısım) ölçülür
+    // netlik: küçük ya da bulanık (büyütülmüş, grafik) görseller manşete uygun değil
+    const meta = await sharp(buf).metadata();
+    const lap = await sharp(buf).resize(800, 450, { fit: 'cover' }).greyscale().convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] }).stats();
+    const sharpness = lap.channels[0].stdev;
     const { data, info } = await sharp(buf).resize(64, 36, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let skin = 0, mid = 0, midN = 0;
     for (let y = 0; y < info.height; y++)
@@ -42,7 +46,8 @@ export async function closeUp(url) {
       }
     const ratio = skin / (info.width * info.height);
     const midRatio = mid / midN;
-    return { close: ratio > 0.17 || midRatio > 0.22, ratio: Math.round(ratio * 100) / 100 };
+    const weak = (meta.width || 0) < 800 || sharpness < 40;
+    return { close: ratio > 0.17 || midRatio > 0.22 || weak, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width };
   } catch {
     return null;
   }

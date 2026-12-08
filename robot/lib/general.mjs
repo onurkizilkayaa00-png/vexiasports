@@ -57,12 +57,18 @@ export function candidates(all, lang, recentRows) {
     .filter((it) => !done.has(it.key))
     .sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
   const groups = {};
-  for (const it of pool) {
-    const tk = tokens(it.title);
-    if (seenTok.some((t) => similarity(t, tk) >= 0.55)) continue;
+  const toks = pool.map((it) => tokens(it.title));
+  pool.forEach((it, i) => {
+    const tk = toks[i];
+    if (seenTok.some((t) => similarity(t, tk) >= 0.55)) return;
     seenTok.push(tk);
-    (groups[BUCKET(it)] ||= []).push(it);
-  }
+    // aynı olayı anlatan diğer kaynaklar (thevexia'daki gibi haber birden fazla kaynaktan derlenir)
+    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5);
+    const bySrc = [...new Map(others.map((o) => [o.source, o])).values()].slice(0, 2);
+    (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
+  });
+  // grup içinde: daha çok kaynağın yazdığı (önemli) haberler önce, sonra en yeniler
+  for (const g of Object.values(groups)) g.sort((a, b) => b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
   // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
   const order = ['uefa', 'local', 'nba', 'leagues', 'rss', 'other'].map((k) => groups[k] || []);
   const out = [];
@@ -82,10 +88,10 @@ function articleImages(html) {
 function prompt(it, text) {
   const keys = Object.entries(LEAGUES).map(([k, v]) => `${k} (${v})`).join(', ');
   const L = it.lang === 'tr' ? 'Turkish' : 'English';
-  return `Source: ${it.source}
+  return `Source: ${it.source}${(it.others || []).length ? ` (+ ${it.others.map((o) => o.source).join(', ')})` : ''}
 Original headline: ${it.title}
 Summary from feed: ${it.description}
-Article text:
+Article text${/\[Source 2/.test(text) ? 's (several outlets report the same story: combine them into ONE story, use facts from all of them, and where they differ say so)' : ''}:
 ${text}
 
 Write the story in ${L}. Answer as JSON:
@@ -100,7 +106,7 @@ Write for readers in ${it.lang === 'tr' ? 'Turkey (use team and competition name
 If the article text is not a real news story (an advert, a list of links, a video page with no text, a live blog with no story), answer {"ok": false}.`;
 }
 
-export async function writeGeneral(it, deadline, log) {
+async function sourceText(it) {
   let text = '';
   let imgs = [];
   try {
@@ -118,13 +124,26 @@ export async function writeGeneral(it, deadline, log) {
   } catch {
     /* sayfa açılmadı */
   }
-  if (text.length < 500) return log.skipped++, null;
-  const { image, heroOk } = await pickImage([...imgs, it.image]);
+  return { text, imgs };
+}
+
+export async function writeGeneral(it, deadline, log) {
+  const main = await sourceText(it);
+  if (main.text.length < 500) return log.skipped++, null;
+  // aynı olayı anlatan diğer kaynakların metinleri de eklenir; haber hepsinden derlenip yeniden yazılır
+  const extra = (await Promise.all((it.others || []).map(async (o) => ({ o, ...(await sourceText(o)) })))).filter((x) => x.text.length >= 300);
+  const text =
+    extra.length === 0
+      ? main.text
+      : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
+  const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
+  const { image, heroOk } = await pickImage(imgs);
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
   if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.key || it.url });
+  const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;

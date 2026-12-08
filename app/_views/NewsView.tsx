@@ -48,6 +48,8 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
   if (!s) notFound();
   const T = lang === 'tr';
   const more = (await latestNews(lang, 9)).filter((x) => x.id !== s.id).slice(0, 6);
+  // haberin derlendiği kaynaklar (eski kayıtlarda tek kaynak)
+  const srcs = s.sources?.length ? s.sources : [{ name: s.source_name || new URL(s.source_url).hostname, url: s.source_url.split('#')[0] }];
   const body = s.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const nav = BRANCHES.filter((b) => !b.group).slice(0, 12).map((b) => ({ name: b.short, href: branchHref(b) }));
   const date = new Date(s.published_at);
@@ -60,7 +62,7 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
       articleSection: leagueName(lang, s), articleBody: [s.summary, ...body].join('\n\n'),
       author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-wordmark.png` } },
-      isBasedOn: s.source_url,
+      isBasedOn: (s.sources?.length ? s.sources.map((x) => x.url) : [s.source_url.split('#')[0]]),
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -109,8 +111,12 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
               <p className="vna-sum">“{s.summary}”</p>
               <ReadMore body={body} label={T ? 'Haberin tamamını oku' : 'Read full story'} />
               <div className="vna-src">
-                <p className="vna-lbl sm">{T ? 'Kaynak' : 'Source'}</p>
-                <a href={s.source_url} target="_blank" rel="noopener nofollow">{s.source_name || new URL(s.source_url).hostname} ↗</a>
+                <p className="vna-lbl sm">{srcs.length > 1 ? (T ? 'Kaynaklar' : 'Sources') : T ? 'Kaynak' : 'Source'}</p>
+                <div className="ch">
+                  {srcs.map((x) => (
+                    <a key={x.url} href={x.url} target="_blank" rel="noopener nofollow">{x.name} ↗</a>
+                  ))}
+                </div>
               </div>
             </article>
           </div>
@@ -187,6 +193,7 @@ const CSS = `
 .vna.dk .vna-body p.dc span{color:#fff}
 .vna-src{border-top:1px solid #e5e7eb;margin-top:32px;padding-top:20px}
 .vna.dk .vna-src{border-color:#262626}
+.vna-src .ch{display:flex;flex-wrap:wrap;gap:8px}
 .vna-src a{display:inline-block;font:600 13px/1 ${SANS};color:#1f2937;text-decoration:none;border:1px solid #d1d5db;border-radius:999px;padding:8px 12px;transition:.2s}
 .vna-src a:hover{border-color:#000;color:#000}
 .vna.dk .vna-src a{color:#e5e5e5;border-color:#404040}.vna.dk .vna-src a:hover{border-color:#fff;color:#fff}

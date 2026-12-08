@@ -7,7 +7,7 @@ import { recent } from './lib/save.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
-const GENERAL_PER_DAY = 220;
+const GENERAL_PER_DAY = 170; // çok kaynaklı haberler daha fazla token harcıyor
 
 const trMinutes = () => {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':');

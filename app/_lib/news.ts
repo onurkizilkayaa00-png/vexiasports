@@ -7,7 +7,7 @@ const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
 export type SportNews = {
   id: number; lang: Lang; slug: string; title: string; summary: string; body: string; image?: string;
   lg?: string; league?: string; source_name?: string; source_url: string; published_at: string;
-  hero_ok?: boolean; flash?: boolean;
+  hero_ok?: boolean; flash?: boolean; sources?: { name: string; url: string }[];
 };
 
 

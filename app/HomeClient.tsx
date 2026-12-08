@@ -253,7 +253,8 @@ const CSS = String.raw`
 .sp-mq{flex:1;overflow:hidden}
 .sp-track{display:flex;gap:14px;width:max-content;animation:sprun 55s linear infinite}
 .sp-mq:hover .sp-track{animation-play-state:paused}
-.sp-track.still{animation:none;transform:none}
+.sp-track.still{animation:none;transform:none;margin:0 auto}
+a.sp-live{text-decoration:none;cursor:pointer}
 @keyframes sprun{to{transform:translateX(-50%)}}
 .sp-lm{display:flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid #ffffff3a;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
 .sp-lm b{font-size:13px;margin:0 2px}
@@ -1216,6 +1217,8 @@ const MENU: [string, string][] = [
 ];
 /* Menünün devamı (kaydırınca görünen diğer branş ve ligler) */
 const MORE_MENU = ["esports", "mlb", "nhl", "cricket", "volleyball", "wnba", "ufc", "rugby", "pga", "boxing", "athletics", "badminton", "tabletennis", "nascar", "mls", "swimming", "motogp"];
+/* manşette sağda logosu gösterilebilecek ligler (sitede header'ı olanlar) */
+const HEADER_LOGO_KEYS = ["pl", "la", "sa", "bl", "l1", "ucl", "uel", "uecl", "nba", "sl", "po", "ne"];
 const NAV_ORDER = ["nba", "pl", "la", "sa", "bl", "l1", "ucl"];
 const NAV_ITEMS: [string, string][] = [
   ...NAV_ORDER.map((k) => MENU.find(([mk]) => mk === k)!),
@@ -1757,7 +1760,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
     if (!mq || !tr) return;
     const check = () => {
       const one = still ? tr.scrollWidth : tr.scrollWidth / 2;
-      setStill(one <= mq.clientWidth);
+      // telefonda birden fazla maç varsa her zaman kayar
+      setStill(innerWidth <= 900 ? tick.length <= 1 : one <= mq.clientWidth);
     };
     check();
     const ro = new ResizeObserver(check);
@@ -2068,7 +2072,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
             <HeroPhoto src={s.src} kind={s.kind} seed={i} />
             <div className="sp-wrap sp-in">
               <div>
-                <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: "noopener nofollow" } : {})}>
+                <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
                   <h1>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
                   <p className="d">{s.desc}</p>
@@ -2077,9 +2081,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <div className="sp-hlogo">
                 {s.lg === "atp" ? null : s.logo && s.logo !== "ONUR" ? (
                   <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : s.lg === "sl" ? 170 : 120, height: s.lg === "la" ? 84 : s.lg === "sl" ? 68 : 120, objectFit: "contain" }} />
-                ) : L[s.lg] ? (
+                ) : L[s.lg] && HEADER_LOGO_KEYS.includes(s.lg) ? (
                   <Logo item={L[s.lg]} size={120} />
-                ) : null}
+                ) : null /* ligi header'larımızda olmayan haberlerde logo yok */}
               </div>
             </div>
           </div>
@@ -2232,7 +2236,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
 
       {/* LIVE SCORES TICKER – canlı ve biten maçlar */}
       {tick.length > 0 && (
-      <div className="sp-live">
+      <a className="sp-live" href="/live" aria-label="Live scores">
         <div className="lb">{tick.some((g) => g.state === 'in') ? 'LIVE SCORES' : 'LATEST RESULTS'}</div>
         <div className="sp-mq" ref={mqRef}>
           <div className={"sp-track" + (still ? " still" : "")} ref={trackRef}>
@@ -2246,7 +2250,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
             ))}
           </div>
         </div>
-      </div>
+      </a>
       )}
     </div>
   );
