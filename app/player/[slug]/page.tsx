@@ -454,6 +454,7 @@ const CSS = `
   .pp .pmb div{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:12px;background:#f3f5f9;border:1px solid var(--line)}
   .pp .pmb b{font-family:var(--font-sport),Inter,sans-serif;font-size:18px;line-height:1.1}
   .pp .pmb small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .pp table{font-size:10.5px}.pp th,.pp td{padding:7px 2px}.pp td:first-child,.pp th:first-child{min-width:84px;max-width:104px;padding-left:8px}
   .pp .tmm{display:block;font-weight:500;font-size:10px;color:var(--muted);margin-top:2px}
   .pp td.l,.pp th.l{display:none}
   .pp.dk .pm{background:#14161b;border-color:#262a33}.pp.dk .pmb div{background:#1a1d24;border-color:#262a33}.pp.dk .pmc b{color:#6ea8ff}
