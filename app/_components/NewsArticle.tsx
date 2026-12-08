@@ -5,15 +5,26 @@ import { useEffect, useRef, useState } from 'react';
 
 export function ReadMore({ body, label }: { body: string[]; label: string }) {
   const [open, setOpen] = useState(false);
+  const [first, ...rest] = body;
   return (
     <>
       {!open && (
-        <button type="button" className="vna-more" onClick={() => setOpen(true)}>
-          {label}
-        </button>
+        <div className="vna-prev">
+          {/* thevexia'daki gibi: metnin ilk satırları soluk görünür, tıklayınca tamamı açılır */}
+          <p onClick={() => setOpen(true)}>{first}</p>
+          <button type="button" className="vna-more" onClick={() => setOpen(true)}>
+            {label}
+          </button>
+        </div>
       )}
       <div className="vna-body" hidden={!open}>
-        {body.map((p, i) => (
+        {first && (
+          <p className="dc">
+            <span>{first.charAt(0)}</span>
+            {first.slice(1)}
+          </p>
+        )}
+        {rest.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
       </div>
@@ -47,16 +58,19 @@ export function Share({ title, label }: { title: string; label: string }) {
   );
 }
 
-/** sayfanın sağında, okundukça uzayan siyah çizgi (ucunda nokta) */
+/** sağdaki dikey okuma çubuğu (thevexia ile aynı: haber alanı boyunca, ekrana yapışık) */
 export function Progress() {
   const [p, setP] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   useEffect(() => {
     const on = () => {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
-        const h = document.documentElement.scrollHeight - innerHeight;
-        setP(h > 0 ? Math.min(1, scrollY / h) : 0);
+        const box = ref.current?.parentElement?.getBoundingClientRect();
+        if (!box) return;
+        const total = box.height - innerHeight * 0.6;
+        setP(total > 0 ? Math.min(1, Math.max(0, -box.top / total)) : 0);
       });
     };
     on();
@@ -68,8 +82,12 @@ export function Progress() {
     };
   }, []);
   return (
-    <div className="vna-prog" aria-hidden>
-      <i style={{ height: `${p * 100}%` }} />
+    <div className="vna-bar" ref={ref} aria-hidden>
+      <div className="in">
+        <div className="tr">
+          <i style={{ height: `${p * 100}%` }} />
+        </div>
+      </div>
     </div>
   );
 }
