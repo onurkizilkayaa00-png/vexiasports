@@ -187,7 +187,7 @@ export type TrHomeStory = { title: string; desc: string; img: string; url: strin
 export async function trHomeNews(logoOf: (path: string) => Promise<string | undefined>): Promise<TrHomeStory[]> {
   const pool = (await trPool()).filter((s) => s.img);
   const logos: Record<string, string | undefined> = {};
-  await Promise.all(HOME_KEYS.map(async ([k, p]) => { logos[k] = await logoOf(p); }));
+  await Promise.all(HOME_KEYS.map(async ([k, p]) => { logos[k] = k === 'sl' ? '/logos/superlig-hero.png' : await logoOf(p); }));
   const out = pool.map((s) => {
     const text = `${s.title} ${s.desc}`;
     const hit = HOME_KEYS.find(([, p]) => TR_LEAGUE[p].re.test(text));

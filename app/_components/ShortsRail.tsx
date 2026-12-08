@@ -63,8 +63,6 @@ const CSS = `
 .vs-sh .tx b{font-size:13.5px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vs-sh .tx small{font-size:11px;opacity:.8}
 html.vs-open body>*:not(.vs-ov){filter:blur(14px);transition:filter .2s}
-/* masaüstü: thevexia.com'daki kart boyutu (240 x 380) */
-@media(min-width:1001px){.vs-sh .rl{grid-auto-columns:240px;gap:16px}.vs-sh .cd{aspect-ratio:auto;height:380px}}
 @media(max-width:1000px){.vs-sh .rl{grid-auto-columns:calc((100% - 24px)/3)}}
 @media(max-width:640px){
   .vs-sh .rl{grid-auto-columns:calc((100% - 12px)/2.2)}

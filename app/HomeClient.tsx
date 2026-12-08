@@ -2044,7 +2044,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               </div>
               <div className="sp-hlogo">
                 {s.lg === "atp" ? null : s.logo && s.logo !== "ONUR" ? (
-                  <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : 120, height: s.lg === "la" ? 84 : 120, objectFit: "contain" }} />
+                  <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : s.lg === "sl" ? 170 : 120, height: s.lg === "la" ? 84 : s.lg === "sl" ? 68 : 120, objectFit: "contain" }} />
                 ) : L[s.lg] ? (
                   <Logo item={L[s.lg]} size={120} />
                 ) : null}

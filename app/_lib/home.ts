@@ -19,7 +19,7 @@ export const COUNTRY_LG: Record<string, string> = { TR: 'sl', GB: 'pl', IE: 'pl'
 async function news(key: string): Promise<HomeStory[]> {
   try {
     // ligin güncel resmî logosu (ESPN, koyu zemin sürümü)
-    const [r, logo] = await Promise.all([fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } }), leagueLogo(SRC[key][0])]);
+    const [r, logo] = await Promise.all([fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } }), key === 'sl' ? Promise.resolve('/logos/superlig-hero.png') : leagueLogo(SRC[key][0])]);
     const d = r.ok ? await r.json() : null;
     return (d?.articles || [])
       .map((a: any) => ({ title: fixCaps(a.headline || ''), desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo: key === 'atp' ? undefined : logo }))
