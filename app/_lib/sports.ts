@@ -404,7 +404,7 @@ export type ScoreItem = {
   id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string; tv?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
-export async function scoresFor(paths: string[]): Promise<ScoreItem[]> {
+export async function scoresFor(paths: string[], max = 24): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
       const d = await getJson(`${SITE}/${p}/scoreboard`, 300);
@@ -431,7 +431,7 @@ export async function scoresFor(paths: string[]): Promise<ScoreItem[]> {
     })
   );
   const order = { in: 0, pre: 1, post: 2 } as const;
-  return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, 24);
+  return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, max);
 }
 export const branchScores = (b: Branch) =>
   scoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));

@@ -51,6 +51,12 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, [open, onClose]);
+  const [lang, setLang] = useState('en');
+  useEffect(() => { try { setLang(localStorage.getItem('vx-lang') || 'en'); } catch {} }, []);
+  const pickLang = (k: string) => {
+    setLang(k);
+    try { localStorage.setItem('vx-lang', k); document.cookie = `vx-lang=${k};path=/;max-age=31536000`; } catch {}
+  };
   if (!open) return null;
   return (
     <div className="vmn" onClick={onClose}>
@@ -59,6 +65,14 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
         <div className="phd">
           <a href="/"><img src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
           <button onClick={onClose} aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div className="grp lng">
+          <h6>Language</h6>
+          <div>
+            {LANGS.map((l) => (
+              <button key={l.k} className={lang === l.k ? 'on' : ''} onClick={() => pickLang(l.k)}>{l.flag}<span>{l.name}</span></button>
+            ))}
+          </div>
         </div>
         {groups.map((g) => (
           <div key={g.title} className="grp">
@@ -70,6 +84,12 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
     </div>
   );
 }
+
+/* dil seçimi (bayraklı) */
+const LANGS = [
+  { k: 'en', name: 'English', flag: <svg className="flg" viewBox="0 0 60 30"><clipPath id="vxuk"><path d="M0 0v30h60V0z" /></clipPath><g clipPath="url(#vxuk)"><path d="M0 0v30h60V0z" fill="#012169" /><path d="M0 0l60 30m0-30L0 30" stroke="#fff" strokeWidth="6" /><path d="M0 0l60 30m0-30L0 30" stroke="#C8102E" strokeWidth="2.4" /><path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" /><path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" /></g></svg> },
+  { k: 'tr', name: 'Türkçe', flag: <svg className="flg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17" /><circle cx="11.25" cy="10" r="5" fill="#fff" /><circle cx="12.5" cy="10" r="4" fill="#E30A17" /><path fill="#fff" d="M16.6 10l4.1-1.33-2.53 3.49V7.84l2.53 3.49z" /></svg> },
+];
 
 /* tema: sayfa kökündeki "dk" sınıfı + ana sayfayla aynı anahtar */
 export function useTheme(rootSel = '[data-vx-root]') {
@@ -105,6 +125,10 @@ const CSS = `
 .vmn .grp{margin-bottom:22px}
 .vmn h6{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af;margin:0 0 10px;font-weight:700}
 .vmn .grp div{display:flex;flex-wrap:wrap;gap:6px}
+.vmn .lng div{flex-wrap:nowrap}
+.vmn .lng button{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 9px;border:1px solid #ffffff26;border-radius:999px;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.vmn .lng button.on{background:#fff;color:#0b0c10;border-color:#fff}
+.vmn .lng .flg{width:24px;height:16px;border-radius:3px;stroke:none;display:block;flex:none}
 .vmn .grp a{padding:7px 12px;border:1px solid #ffffff26;border-radius:999px;font-size:13px;font-weight:600;color:#fff;text-decoration:none}
 .vmn .grp a:hover,.vmn .grp a.on{background:#fff;color:#0b0c10}
 `;

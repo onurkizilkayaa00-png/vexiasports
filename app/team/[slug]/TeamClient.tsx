@@ -1507,6 +1507,17 @@ const CSS = String.raw`
 /* telefonda puan durumundan sonra haber kutuları yok; doğrudan kadro gelir */
 @media(max-width:1100px){.sp .nb-main>.nb-fill{display:none!important}}
 
+/* telefonda STATS liderleri: iki sütun ekrana sığar */
+@media(max-width:600px){
+  .sp .nb-sg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 12px!important}
+  .sp .nb-si .bd{gap:8px!important;min-width:0}
+  .sp .nb-si .nb-ring{width:46px!important;height:46px!important}
+  .sp .nb-si .nbx{min-width:0;flex:1}
+  .sp .nb-si .nm{min-width:0}
+  .sp .nb-si .nm>a:first-child,.sp .nb-rest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .sp .nb-rest a{min-width:0}
+}
+
 `;
 
 /* =========================================================
@@ -4317,9 +4328,9 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
           </div>
           <a className="sp-brand" href="/" aria-label={`${TM.n} – Vexia Sports`}>
-            <span className="sp-clchip"><Logo item={TM} size={56} /></span>
-            <span className="sp-bvl" />
             <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
+            <span className="sp-bvl" />
+            <span className="sp-clchip"><Logo item={TM} size={56} /></span>
           </a>
           <div className="sp-tools">
             <svg viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

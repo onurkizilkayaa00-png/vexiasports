@@ -34,12 +34,11 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
       <style>{CSS}</style>
       <div className="vxh-bar">
         <button className="vxh-mi" onClick={() => setOpen(true)} aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg></button>
-        <a className="vxh-brand" href={badgeHref}>
-          {badgeLogo && <img className="vxh-blogo" src={badgeLogo} alt="" />}
-          <span className={'vxh-btxt' + (badgeLogo ? ' sm' : '')}>{badge}</span>
+        <div className="vxh-brand">
+          <a href="/" aria-label="Vexia Sports home"><img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
           <span className="vxh-line" />
-          <img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" />
-        </a>
+          <a href={badgeHref} aria-label={badge}>{badgeLogo ? <img className="vxh-blogo" src={badgeLogo} alt={badge} /> : <span className="vxh-btxt">{badge}</span>}</a>
+        </div>
         <nav className="vxh-navw">
           <button className="vxh-arr" style={{ visibility: edge.l ? 'visible' : 'hidden' }} onClick={() => slide(-1)} aria-label="Scroll left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
           <div className="vxh-nav" ref={navRef} onScroll={sync}>

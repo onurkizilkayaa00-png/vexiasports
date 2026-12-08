@@ -5,6 +5,8 @@ import Link from "next/link";
 import { chipHref, keyHref, nameHref } from "@/app/_lib/links";
 import ShortsRail from "@/app/_components/ShortsRail";
 import StandingsBox from "@/app/_components/StandingsBox";
+import MatchBox from "@/app/_components/MatchBox";
+import type { ScoreItem } from "@/app/_lib/sports";
 import type { HomeStory } from "@/app/_lib/home";
 import type { Table } from "@/app/_lib/sports";
 import { MenuPanel, SearchOverlay, defaultMenu } from "@/app/_components/SiteOverlays";
@@ -649,6 +651,13 @@ a.sp-fs{display:block;color:inherit}
 /* manşet başlığı en fazla 2 satır */
 .sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:440px;line-height:1.16;padding-bottom:.06em}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
+.sp .sp-feat h3{max-width:440px}
+/* ana manşet: fotoğraf biraz sağda, yüz başlığın altına denk gelmesin */
+@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
+/* telefonda ana manşette sadece büyük başlık */
+@media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
 `;
 
@@ -1669,7 +1678,8 @@ const FULL_TABLE: Record<string, string> = {
   nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
 };
 
-export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[] }) {
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [] }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[] }) {
+  const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post')].slice(0, 20);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
@@ -2000,53 +2010,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         </div>
       </section>
 
-      {/* TODAY'S MATCHES */}
-      <section className="sp-tmwrap">
-        <div className="sp-wrap">
-          <div className="sp-tmbox">
-            <div className="sp-tmh" ref={tmhRef}>
-              <div className="sp-tmt">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-                Today&apos;s Matches
-              </div>
-              <button className="sp-parr" style={{ visibility: pEdge.l ? "visible" : "hidden" }} onClick={() => slidePills(-1)} aria-label="Previous categories">
-                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
-              </button>
-              <div className="sp-pills" ref={pillsRef} onScroll={syncPills}>
-                {[...TM_VISIBLE, ...TM_MORE].map((k) => (
-                  <button key={k} className={k === mk ? "on" : ""} onClick={() => setMk(k)}>
-                    {tmLabel(k)}
-                  </button>
-                ))}
-              </div>
-              <button className="sp-parr" style={{ visibility: pEdge.r ? "visible" : "hidden" }} onClick={() => slidePills(1)} aria-label="More categories">
-                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
-              </button>
-            </div>
-            <div className="sp-tmrow">
-              <div className="sp-tmpad">
-                <button className="sp-tmarr" style={{ visibility: tmEdge.l ? "visible" : "hidden" }} onClick={() => slideTm(-1)} aria-label="Previous matches">
-                  <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
-                </button>
-              </div>
-              <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
-                {tmRows.map((m, i) => (
-                  <div key={mk + i} className="sp-tmcard">
-                    <TeamLink k={m[1]} className="side"><Logo item={T[m[1]]} size={34} /><span>{T[m[1]].n}</span></TeamLink>
-                    <div className="time"><span className="tv" title={m[3]}><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg><span>{m[3]}</span></span><b>{m[0]}</b></div>
-                    <TeamLink k={m[2]} className="side"><Logo item={T[m[2]]} size={34} /><span>{T[m[2]].n}</span></TeamLink>
-                  </div>
-                ))}
-              </div>
-              <div className="sp-tmpad">
-                <button className="sp-tmarr" style={{ visibility: tmEdge.r ? "visible" : "hidden" }} onClick={() => slideTm(1)} aria-label="Next matches">
-                  <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* TODAY'S MATCHES – ESPN'den gerçek maçlar */}
+      {scores.length > 0 && <div className="sp-wrap sp-hmb"><MatchBox games={scores} /></div>}
 
       <main className="sp-wrap">
         {/* TOP STORIES */}
@@ -2058,7 +2023,6 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
                 <div className="cap">
                   <div className="sp-tag" ref={i === 0 ? featTagRef : undefined}>{f.tag}</div>
                   <h3>{f.title}</h3>
-                  <p>{f.desc}</p>
                 </div>
               </a>
             ))}
@@ -2088,7 +2052,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
           </div>
 
           {tables && tables.length > 0 ? (
-            <aside className="sp-st sp-st-live"><StandingsBox tables={tables} title="Standings" limit={6} links={FULL_TABLE} /></aside>
+            <aside className="sp-st sp-st-live"><StandingsBox tables={tables} bare limit={8} links={FULL_TABLE} /></aside>
           ) : (
           <aside className="sp-st">
             <div className="sp-tabwrap">
@@ -2179,22 +2143,24 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         </div>
       </footer>
 
-      {/* LIVE SCORES TICKER */}
+      {/* LIVE SCORES TICKER – canlı ve biten maçlar */}
+      {tick.length > 0 && (
       <div className="sp-live">
-        <div className="lb">LIVE SCORES</div>
+        <div className="lb">{tick.some((g) => g.state === 'in') ? 'LIVE SCORES' : 'LATEST RESULTS'}</div>
         <div className="sp-mq">
           <div className="sp-track">
-            {[...TICKER, ...TICKER].map((m, i) => (
+            {[...tick, ...tick].map((g, i) => (
               <div key={i} className="sp-lm">
-                <Logo item={T[m.h]} size={22} /><TeamLink k={m.h}>{T[m.h].n}</TeamLink>
-                <b>{m.s}</b>
-                <TeamLink k={m.a}>{T[m.a].n}</TeamLink><Logo item={T[m.a]} size={22} />
-                <s>{m.m}</s>
+                {g.teams![0].logo && <img className="sp-logo" src={g.teams![0].logo} alt="" width={22} height={22} />}<span>{g.teams![0].name}</span>
+                <b>{g.teams![0].score ?? ''} - {g.teams![1].score ?? ''}</b>
+                <span>{g.teams![1].name}</span>{g.teams![1].logo && <img className="sp-logo" src={g.teams![1].logo} alt="" width={22} height={22} />}
+                <s>{g.state === 'in' ? g.detail : 'FT'}</s>
               </div>
             ))}
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

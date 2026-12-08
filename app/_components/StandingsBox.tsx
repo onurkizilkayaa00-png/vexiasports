@@ -29,7 +29,7 @@ function LeaderBox({ t }: { t: Table }) {
   );
 }
 
-export default function StandingsBox({ tables, title = 'Standings', leaders = [], limit, links = {} }: { tables: Table[]; title?: string; leaders?: Table[]; limit?: number; links?: Record<string, string> }) {
+export default function StandingsBox({ tables, title = 'Standings', leaders = [], limit, links = {}, bare = false }: { tables: Table[]; title?: string; bare?: boolean; leaders?: Table[]; limit?: number; links?: Record<string, string> }) {
   const [ti, setTi] = useState(0);
   const [gi, setGi] = useState(0);
   const tbRef = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
     <>
     <div className="sbx">
       <style>{CSS}</style>
-      <h3>{title}</h3>
+      {!bare && <h3>{title}</h3>}
       {tables.length > 1 && (
         <div className="tw0">
           <button className="ar" disabled={ti === 0 && !edge.l} onClick={() => slide(-1)} aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
@@ -74,7 +74,7 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
       {t.groups.length > 1 && (
         <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{x.name}</button>)}</div>
       )}
-      {t.groups.length === 1 && <div className="gn">{g.name}</div>}
+      {t.groups.length === 1 && !bare && <div className="gn">{g.name}</div>}
       <div className={'tsc' + (g.rows.length > 25 ? ' long' : '')}>
       <table>
         <thead><tr><th>#</th><th className="n">{t.title}</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
