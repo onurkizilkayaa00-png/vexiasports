@@ -646,13 +646,9 @@ a.sp-fs{display:block;color:inherit}
 /* telefonda manşetin altındaki 4'lü haber listesi yok; puan durumu hemen gelir */
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
-/* manşet: canlı haber fotoğrafları */
-.sp-hlive .bgb{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.45)}
-.sp-hlive .fg{position:absolute;top:0;right:max(0px,calc((100% - 1360px)/2));height:100%;width:auto;max-width:none;aspect-ratio:16/9;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
 /* manşet başlığı en fazla 2 satır */
 .sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:720px}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:900px){.sp-hlive .fg{right:0;left:0;width:100%;height:100%;-webkit-mask-image:none;mask-image:none}}
 
 `;
 
@@ -1972,16 +1968,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       <section className="sp-hero" ref={heroRef} style={harrY !== null ? ({ "--harr-y": harrY + "px" } as CSSProperties) : undefined} {...swipeHero}>
         {heroItems.map((s, i) => (
           <div key={i} className={"sp-slide" + (i === cur ? " on" : "")}>
-            {s.url && s.src ? (
-              /* canlı haber: fotoğraf kesilmeden sağda tam görünür, arkası aynı fotoğrafın bulanık hali */
-              <div className="sp-hp sp-hlive">
-                <img className="bgb" src={s.src} alt="" aria-hidden="true" />
-                <img className="fg" src={s.src} alt="" loading={i < 2 ? "eager" : "lazy"} />
-                <div className="sp-hshade" />
-              </div>
-            ) : (
-              <HeroPhoto src={s.src} kind={s.kind} seed={i} />
-            )}
+            <HeroPhoto src={s.src} kind={s.kind} seed={i} />
             <div className="sp-wrap sp-in">
               <div>
                 <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: "noopener nofollow" } : {})}>
