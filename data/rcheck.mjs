@@ -1,16 +1,19 @@
-const sb = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206').then((r) => r.json());
-const e = sb.events.find((x) => x.status.type.state === 'post');
-console.log('EV', e.id, e.name, JSON.stringify(e.links?.map((l) => l.href)).slice(0, 200));
-const s = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=${e.id}`).then((r) => r.json());
-console.log('KEYS', Object.keys(s).join(','));
-console.log('KE', JSON.stringify((s.keyEvents || []).slice(0, 4)).slice(0, 1500));
-console.log('VEN', JSON.stringify(s.gameInfo?.venue).slice(0, 500));
-console.log('ART', JSON.stringify(s.article ? { h: s.article.headline, imgs: (s.article.images || []).map((i) => [i.url, i.width, i.height]) } : null).slice(0, 600));
-console.log('NEWS', JSON.stringify((s.news?.articles || []).slice(0, 3).map((a) => [a.headline, (a.images || []).map((i) => i.url)])).slice(0, 800));
-console.log('BOX', JSON.stringify((s.boxscore?.teams || []).map((t) => [t.team?.displayName, (t.statistics || []).map((x) => x.name + '=' + x.displayValue).join(';')])).slice(0, 900));
-console.log('HDR', JSON.stringify(s.header?.competitions?.[0]?.competitors?.map((c) => [c.team.displayName, c.score, c.homeAway, c.winner])).slice(0, 400));
-const nba = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207').then((r) => r.json());
-const n = nba.events[0];
-const ns = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${n.id}`).then((r) => r.json());
-console.log('NBAKEYS', Object.keys(ns).join(','), JSON.stringify(ns.article ? { h: ns.article.headline, imgs: (ns.article.images || []).length } : null));
-console.log('NBALEAD', JSON.stringify((ns.leaders || []).slice(0, 1)).slice(0, 600));
+import { execSync } from 'node:child_process';
+execSync('npm i --no-save --prefix /tmp/sh sharp', { stdio: 'ignore' });
+const sharp = (await import('/tmp/sh/node_modules/sharp/lib/index.js')).default;
+const imgs = new Set();
+for (const u of ['https://www.vexiasports.com/tr', 'https://www.vexiasports.com/']) {
+  const h = await fetch(u).then((r) => r.text());
+  for (const m of h.matchAll(/"src":"(https:[^"]+?\.(?:jpe?g|png|webp)[^"]*)"/g)) imgs.add(m[1].replace(/\\u0026/g, '&'));
+  for (const m of h.matchAll(/<img[^>]+src="(https:[^"]+)"/g)) imgs.add(m[1].replace(/&amp;/g, '&'));
+}
+for (const u of [...imgs].filter((x) => !/logo|teamlogos|leaguelogos|flag|\.svg/i.test(x)).slice(0, 40)) {
+  try {
+    const buf = Buffer.from(await (await fetch(u)).arrayBuffer());
+    const meta = await sharp(buf).metadata();
+    const g = sharp(buf).resize(800, 450, { fit: 'cover' }).greyscale();
+    const lap = await g.convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] }).stats();
+    const st = await sharp(buf).resize(200, 112, { fit: 'cover' }).stats();
+    console.log('I', meta.width + 'x' + meta.height, 'sharp=' + lap.channels[0].stdev.toFixed(1), 'ent=' + st.entropy.toFixed(2), u.slice(0, 120));
+  } catch (e) { console.log('I ERR', u.slice(0, 100), e.message); }
+}
