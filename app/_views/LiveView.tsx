@@ -31,7 +31,7 @@ export default async function LiveView({ lang }: { lang: Lang }) {
       <div className="vsp" data-vx-root>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <style>{CSS}</style>
-        <SportsHeader badge="Live Scores" badgeHref="/live" nav={nav} />
+        <SportsHeader badge="Live" badgeHref="/live" nav={nav} />
         <main className="w">
           <LiveBoard groups={groups} now={Date.now()} />
         </main>
