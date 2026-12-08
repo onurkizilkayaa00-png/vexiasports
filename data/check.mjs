@@ -21,13 +21,13 @@ for(const lg of LGS){
       const g=new Map(), seen=new Set();
       for(const d of docs){for(const row of d?.categories?.[0]?.statistics||[]){
         const sn=row.season?.displayName||''; if(/friendly/i.test(sn))continue;
-        const team=name[row.teamId]||row.teamSlug||''; if(nat(team))continue;
+        const team=name[row.teamId]||row.teamSlug||''; if(nat(team)||/^[a-z]{3}(\.(w|u\d{2}))?$/.test(row.teamSlug||''))continue;
         const ym=sn.match(/\b(\d{4})[-/](\d{2}|\d{4})\b/); const ab=row.season?.abbreviation||'';
         const season=seasonOf(ym?`${ym[1]}-${ym[2].slice(-2)}`:/^\d{4}-\d{2}$/.test(ab)?ab:ab);
         const sig=season+sn+row.teamId; if(seen.has(sig))continue; seen.add(sig);
         const k=season+'|'+team; if(!g.has(k))g.set(k,[]); g.get(k).push(sn);}}
       // şüpheli: bir sezon-kulüp grubunda lig maçı yok (sadece kupa/ön eleme)
-      const sus=[...g].filter(([k,c])=>!c.some(x=>!/cup|copa|coppa|pokal|coupe|qualif|champions|europa|conference|super|trophy|playoff|shield|taça|beker|kupa/i.test(x)));
+      const sus=[...g].filter(([k,c])=>!c.some(x=>!/\bcup\b|copa|coppa|pokal|coupe|qualif|champions league|europa league|conference league|super ?cup|supercopa|trophy|playoff|shield|taça|beker/i.test(x)));
       if(sus.length){bad++;console.log(`${a.displayName} (${tm.displayName}):`,sus.map(([k,c])=>k+' => '+c.join(' / ')).join(' || '));}
     }
   }
