@@ -1,58 +1,17 @@
-Adam Smith (AFC Bournemouth): 2012-13|Tottenham Hotspur => 2012-13 English Capital One Cup
-James Hill (AFC Bournemouth): 2021-22|AFC Bournemouth => 2021-22 English FA Cup
-Ezri Konsa (Arsenal): 2015-16|Charlton Athletic => 2015-16 English FA Cup
-Ben White (Arsenal): 2016-17|Brighton & Hove Albion => 2016-17 English Football League Cup / 2016-17 English FA Cup
-William Saliba (Arsenal): 2020-21|Arsenal => 2020-21 English Carabao Cup / 2020 English FA Community Shield
-Sepp van den Berg (Brentford): 2020-21|Liverpool => 2020-21 English Carabao Cup || 2019-20|Liverpool => 2019-20 English Carabao Cup / 2019-20 English FA Cup
-Olivier Boscagli (Brighton & Hove Albion): 2018-19|PSV Eindhoven => 2019 Dutch Super Cup (Johan Cruyff Shield)
-Maxence Lacroix (Chelsea): 2024-25|VfL Wolfsburg => 2024-25 German Cup
-Ville Koski (Alavés): 2023-24|FC Honka => 2023-24 UEFA Europa Conference League Qualifying
-Cristian Romero (Atlético Madrid): 2015-16|Belgrano (Córdoba) => 2016 Copa Sudamericana
-Dávid Hancko (Atlético Madrid): 2021-22|Sparta Prague => 2021-22 UEFA Europa League / 2021-22 UEFA Champions League Qualifying / 2021-22 UEFA Europa Conference League || 2020-21|Sparta Prague => 2020-21 UEFA Europa League || 2022-23|Sparta Prague => 2022-23 UEFA Europa Conference League Qualifying
-Eric García (Barcelona): 2018-19|Manchester City => 2018-19 English Carabao Cup / 2018-19 English FA Cup
-Ximo Navarro (Deportivo): 2023-24|Deportivo => 2023-24 Spanish Copa del Rey
-Angeliño (Deportivo): 2016-17|Manchester City => 2016-17 English Football League Cup / 2016-17 UEFA Champions League || 2017-18|PSV Eindhoven => 2018 Dutch Super Cup (Johan Cruyff Shield)
-Miguel Loureiro (Deportivo): 2019-20|FC Andorra => 2019-20 Spanish Copa del Rey || 2021-22|Racing Ferrol => 2021-22 Spanish Copa del Rey
-Pervis Estupiñán (AC Milan): 2015-16|Liga de Quito => 2016 Copa Libertadores
-Strahinja Pavlovic (AC Milan): 2019-20|Partizan Belgrade => 2019-20 UEFA Europa League
-Nahuel Molina (AS Roma): 2015-16|Boca Juniors => 2016 Copa Libertadores
-Thomas Kristensen (Atalanta): 2013-14|F.C. København => 2013-14 UEFA Champions League || 2012-13|F.C. København => 2012/13 UEFA Europa League
-Sead Kolasinac (Atalanta): 2016-17|Arsenal => 2017 Emirates Cup
-Christopher Trimmel (1. FC Union Berlin): 2013-14|Rapid Vienna => 2013/14 UEFA Europa League
-Josip Juranovic (1. FC Union Berlin): 2021-22|Legia Warsaw => 2021-22 UEFA Europa League Qualifying / 2021-22 UEFA Champions League Qualifying
-Felix Uduokhai (1. FC Union Berlin): 2026-27|Besiktas => 2026-27 UEFA Europa League Qualifying || 2024-25|FC Augsburg => 2024-25 German Cup
-Kim Min-Jae (Bayern Munich): 2017-18|Jeonbuk Hyundai Motors => 2018 AFC Champions League
-Jonathan Tah (Bayern Munich): 2024-25|Bayern München => 2025 FIFA Club World Cup
-Kevin Diks (Borussia Mönchengladbach): 2016-17|Feyenoord Rotterdam => 2017 Dutch Super Cup (Johann Cruyff Shield)
-Daiki Hashioka (Borussia Mönchengladbach): 2025-26|Slavia Prague => 2025-26 UEFA Champions League
-Mohamed Coulibaly (AJ Auxerre): 2016-17|Racing Santander => 2016-17 Spanish Copa del Rey
-Axel Tuanzebe (AJ Auxerre): 2021-22|Napoli => 2021-22 Coppa Italia
-Jordan Teze (AS Monaco): 2017-18|PSV Eindhoven => 2018 Dutch Super Cup (Johan Cruyff Shield)
-Jordan Lefort (Angers): 2014-15|SC Amiens => 2014/15 French Coupe de France
-Ahmed Touba (Le Havre AC): 2024-25|Istanbul Basaksehir => 2024-25 UEFA Conference League Qualifying || 2026-27|Panathinaikos => 2026-27 UEFA Conference League Qualifying
-Samuel Yohou (Le Mans): 2024-25|Le Mans => 2024-25 Coupe de France
-Lucas Buades (Le Mans): 2024-25|Valenciennes => 2024-25 Coupe de France
-Yasser Larouci (Le Mans): 2019-20|Liverpool => 2019-20 English FA Cup
-Fidan Aliti (Alanyaspor): 2017-18|Skenderbeu Korce => 2017-18 UEFA Europa League
-David Bates (Amed SFK): 2016-17|Raith Rovers => 2016/17 Scottish Communities League Cup
-Attila Mocsi (Caykur Rizespor): 2023-24|Zalaegerszegi TE => 2023-24 UEFA Europa Conference League Qualifying
-Khusniddin Alikulov (Caykur Rizespor): 2022-23|FC Nasaf => 2022 AFC Champions League
-Mustafa Yumlu (Erzurum BB): 2014-15|Trabzonspor => 2014/15 UEFA Europa League || 2011-12|Trabzonspor => 2011/12 UEFA Europa League
-Nihad Mujakic (Erzurum BB): 2024-25|Partizan Belgrade => 2024-25 UEFA Conference League Qualifying / 2024-25 UEFA Champions League Qualifying / 2024-25 UEFA Europa League Qualifying
-Hugo Gambor (Académico de Viseu): 2022-23|Dunkerque => 2022-23 Coupe de France
-Julián Martinez (Alverca): 2024-25|Club Deportivo Olimpia => 2025 Concacaf Central American Cup
-Steven Baseya (Alverca): 2023-24|Strasbourg => 2023-24 Coupe de France
-Javi Sánchez (Arouca): 2013-14|Atlante => 2014 Copa MX || 2019-20|Mérida => 2019-20 Spanish Copa del Rey || 2024-25|Real Jaen CF => 2024-25 Spanish Copa del Rey || 2023-24|Real Jaen CF => 2023-24 Spanish Copa del Rey || 2023-24|Villanovense => 2023-24 Spanish Copa del Rey || 2020-21|Villanovense => 2020-21 Spanish Copa del Rey || 2018-19|Villanovense => 2018-19 Spanish Copa del Rey || 2015-16|Villanovense => 2015-16 Spanish Copa del Rey
-Alexander Bah (Benfica): 2020-21|Slavia Prague => 2020-21 UEFA Europa League || 2021-22|Slavia Prague => 2021-22 UEFA Champions League Qualifying / 2021-22 UEFA Europa Conference League / 2021-22 UEFA Europa League Qualifying
-Samuel Dahl (Benfica): 2024-25|Djurgården => 2024-25 UEFA Conference League Qualifying
-Bright Arrey-Mbi (Braga): 2020-21|Bayern München => 2020-21 UEFA Champions League || 2019-20|Bayern München => 2019-20 UEFA Champions League
-Sergio Barcia (Braga): 2024-25|Legia Warsaw => 2024-25 UEFA Conference League / 2024-25 UEFA Conference League Qualifying
-Léo Santos (C.D. Nacional): 2021-22|Aguilas => 2021-22 Spanish Copa del Rey
-Wesley Gasolina (C.D. Nacional): 2020-21|Juventus => 2020-21 Coppa Italia
-Sékou Sylla (ADO Den Haag): 2019-20|Excelsior Maassluis => 2019-20 Dutch Cup || 2018-19|Excelsior Maassluis => 2018-19 Dutch Cup
-Pascal Mulder (ADO Den Haag): 2023-24|HHC Hardenberg => 2023-24 Dutch KNVB Beker || 2022-23|HHC Hardenberg => 2022-23 Dutch KNVB Beker || 2021-22|VV Staphorst => 2021-22 Dutch KNVB Beker
-Caio Henrique (Ajax Amsterdam): 2016-17|Atlético de Madrid => 2016-17 Spanish Copa del Rey
-Márk Csinger (FC Groningen): 2024-25|Dunajska Streda => 2024-25 UEFA Conference League Qualifying || 2026-27|Györi ETO FC => 2026-27 UEFA Champions League Qualifying || 2025-26|Györi ETO FC => 2025-26 UEFA Conference League Qualifying
-Stav Lemkin (FC Twente): 2024-25|Maccabi Tel-Aviv => 2024-25 UEFA Europa League || 2023-24|Shakhtar Donetsk => 2023-24 UEFA Champions League
-
-checked 192 players, flagged 56
+trthaber 200 items: 60 | img: https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2394000/turkiye-milli-takimi-formasi-turk-bayragi-aa-2395191 | A Milli Futbol Takımı'nın EURO 2028 Elemeleri fikstürü belli oldu
+aa 200 items: 30 | img: https://cdnuploads.aa.com.tr/uploads/Contents/2026/12/07/thumbs_b_c_31368c04904640e1b45fa9ab9b0290f8.jpg | Galatasaray Teknik Direktörü Okan Buruk: Zor bir atmosfer olacak
+ntvspor 200 items: 0 | img: - | 
+ntvspor2 404 items: 0 | img: - | 
+fotomac 200 items: 50 | img: https://iaftm.tmgrup.com.tr/590bc8/1200/675/0/33/559/348?u=https://iftm.tmgrup.com.tr/2025/05/31/fenerbahcede- | Fenerbahçe'de Dzeko ve Tadic için neden veda töreni düzenlenmedi? İşte o flaş ge
+fanatik 404 items: 0 | img: - | 
+sabahspor 200 items: 10 | img: https://iasbh.tmgrup.com.tr/ab3cc6/1200/675/0/17/800/467?u=https://isbh.tmgrup.com.tr/sbh/2026/12/07/kasimpasa | Kasımpaşa ile Göztepe puanları paylaştı!
+hurriyet 200 items: 84 | img: https://image.hurimg.com/i/hurriyet/90/620x350/6b1722e52e3f29d06ac15931.jpg | Stanimir Stoilov: 'Oyuna hâkim olan taraftık!'
+milliyet 404 items: 0 | img: - | 
+sozcu 200 items: 50 | img: https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/13203937jpg-Q9Usv60xAU6irVwqLyE7iA.jpg | Alperen Şengün&#x27;e NBA&#x27;de haftanın oyuncusu ödülü
+cnnturk 200 items: 35 | img: https://image.cnnturk.com/i/cnnturk/75/720x490/6b16a2904f03f81c0c438534.jpg | MİLLİ TAKIM EURO 2028 ELEMELERİ FİKSTÜRÜ: A Milli Takım EURO 2028 Elemelerinde H
+ensonhaber 403 items: 0 | img: - | 
+bbcturkce 200 items: 16 | img: https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2549/live/f8a42d70-f284-11f1-8165-b54a730d8d42.jpg | Bütçe görüşmelerinin ilk gününde neler yaşandı, hangi mesajlar öne çıktı?
+trtspor 404 items: 0 | img: - | 
+bing_gs 200 items: 12 | img: http://www.bing.com/th?id=ONUT.POvNUfeaYnl4jv9sl8JwZQ&amp;pid=News | Galatasaray AEK ma&#231;ı kadrosu: Sakatlar, cezalılar ve muhtemel 11'ler
+bing_pl 200 items: 11 | img: http://www.bing.com/th?id=ONUT.3_ErhxrCtoVJ_f4hdGNONQ&amp;pid=News | Ali Ko&#231; Everton'ı satın alıyor mu, ka&#231; milyon sterlin &#246;deyecek? P
+gnews_tr 200 items: 100 | img: - | Maça Doğru | AEK - Galatasaray - GALATASARAY.ORG
