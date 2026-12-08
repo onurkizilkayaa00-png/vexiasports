@@ -580,7 +580,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
         // bu sezonun, ESPN özetinde olmayan maçları (ör. Şampiyonlar Ligi ön elemesi) sezon tablosuna da eklenir
         if (L.sport === 'soccer' && rows.length) {
           const top = rows[0].season;
-          curExtra = { labels: cat0.labels, rows: raw.filter((r) => r.season === top && r.sn && !r.nt && !nat(r.team) && !seenSn.has(r.sn)).filter((r, i, arr) => arr.findIndex((q) => q.sn === r.sn && q.teamId === r.teamId) === i).map((r) => ({ label: r.sn!, values: r.v })) };
+          curExtra = { labels: cat0.labels, rows: raw.filter((r) => r.season === top && r.sn && /qualif|play-?off/i.test(r.sn) && !r.nt && !nat(r.team) && !seenSn.has(r.sn)).filter((r, i, arr) => arr.findIndex((q) => q.sn === r.sn && q.teamId === r.teamId) === i).map((r) => ({ label: r.sn!, values: r.v })) };
         }
         if (rows.length) career = { labels: cat0.labels, names: cat0.displayNames || cat0.names || cat0.labels, rows, total };
       }

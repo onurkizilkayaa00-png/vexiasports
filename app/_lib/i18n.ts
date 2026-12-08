@@ -18,7 +18,7 @@ export const TR: Record<string, string> = {
   // ana sayfa / branş
   "Today's Matches": 'Bugünün Maçları', 'Today’s Matches': 'Bugünün Maçları', 'Live Now': 'Şu An Canlı', 'Latest Results': 'Son Sonuçlar',
   'Upcoming Matches': 'Yaklaşan Maçlar', 'LIVE SCORES': 'CANLI SKORLAR', 'LATEST RESULTS': 'SON SONUÇLAR', 'LIVE': 'CANLI', 'FT': 'MS',
-  'TBA': 'Belli değil', 'Standings': 'Puan Durumu', 'Stats Leaders': 'İstatistik Liderleri', 'Shorts': 'Kısa Videolar', 'Tap for sound': 'Ses için dokun',
+  'TBA': 'Belirsiz', 'Standings': 'Puan Durumu', 'Stats Leaders': 'İstatistik Liderleri', 'Shorts': 'Kısa Videolar', 'Tap for sound': 'Ses için dokun',
   'Top Stories': 'Öne Çıkanlar', 'More News': 'Diğer Haberler', 'Latest News': 'Son Haberler', 'News': 'Haberler', 'Rankings': 'Sıralama',
   'Football': 'Futbol', 'Basketball': 'Basketbol', 'American Football': 'Amerikan Futbolu', 'Baseball': 'Beyzbol', 'Tennis': 'Tenis',
   'Boxing': 'Boks', 'Cricket': 'Kriket', 'Rugby': 'Ragbi', 'Golf': 'Golf', 'Athletics': 'Atletizm', 'Badminton': 'Badminton',
@@ -35,6 +35,15 @@ export const TR: Record<string, string> = {
   'Turkish Super League': 'Süper Lig', 'Champions League': 'Şampiyonlar Ligi', 'UEFA Champions League': 'UEFA Şampiyonlar Ligi',
   'Europa League': 'Avrupa Ligi', 'Conference League': 'Konferans Ligi', 'World Cup': 'Dünya Kupası', 'Premier League': 'Premier Lig',
   'Primeira Liga': 'Portekiz Ligi',
+  'Turkish Super Lig': 'Süper Lig', 'English Premier League': 'Premier Lig', 'Spanish LALIGA': 'LaLiga', 'Spanish LaLiga': 'LaLiga', 'LALIGA': 'LaLiga',
+  'Italian Serie A': 'Serie A', 'German Bundesliga': 'Bundesliga', 'French Ligue 1': 'Ligue 1', 'Portuguese Primeira Liga': 'Portekiz Ligi',
+  'Dutch Eredivisie': 'Eredivisie', 'UEFA Europa League': 'UEFA Avrupa Ligi', 'UEFA Conference League': 'UEFA Konferans Ligi',
+  'UEFA Champions League Qualifying': 'UEFA Şampiyonlar Ligi Ön Eleme', 'UEFA Europa League Qualifying': 'UEFA Avrupa Ligi Ön Eleme',
+  'UEFA Conference League Qualifying': 'UEFA Konferans Ligi Ön Eleme', 'Turkish Cup': 'Türkiye Kupası', 'Turkish Super Cup': 'Süper Kupa',
+  'Africa Cup of Nations': 'Afrika Uluslar Kupası', 'FIFA World Cup': 'FIFA Dünya Kupası', 'FIFA Club World Cup': 'FIFA Kulüpler Dünya Kupası',
+  'European Championship': 'Avrupa Şampiyonası', 'UEFA Nations League': 'UEFA Uluslar Ligi', 'Coppa Italia': 'İtalya Kupası', 'Coupe de France': 'Fransa Kupası',
+  'Spanish Copa del Rey': 'İspanya Kral Kupası', 'German DFB Pokal': 'Almanya Kupası', 'English FA Cup': 'İngiltere FA Cup', 'English Carabao Cup': 'İngiltere Lig Kupası',
+  'Europa / Conference League': 'Avrupa / Konferans Ligi', 'Champions League qualifying': 'Şampiyonlar Ligi ön eleme', 'Relegation playoff': 'Küme düşme play-off',
   // puan tablosu
   'Club': 'Kulüp', 'Team': 'Takım', 'Player': 'Oyuncu', 'Pts': 'P', 'PTS': 'P', 'MP': 'O', 'P': 'O', 'W': 'G', 'D': 'B', 'L': 'M', 'GD': 'AV',
   'GF': 'AG', 'GA': 'YG', 'Full Table': 'Tüm Tablo', 'Featured Clubs': 'Öne Çıkan Kulüpler', 'Other Clubs': 'Diğer Kulüpler', 'Clubs': 'Kulüpler',
@@ -80,6 +89,9 @@ export const TR: Record<string, string> = {
 
 /* "Market value · Updated 7 Dec 2026" gibi kalıplar */
 const PATTERNS: [RegExp, (...m: string[]) => string][] = [
+  [/^(\d{4}(?:[-/]\d{2,4})?) (.+)$/, (_, y, x) => `${y} ${x}`],
+  [/^(.+) · (\d+) clubs$/i, (_, x, n) => `${x} · ${n} kulüp`],
+  [/^([\d–-]+) · (.+)$/, (_, a, x) => `${a} · ${x}`],
   [/^(\d+)m ago$/, (_, n) => `${n} dk önce`],
   [/^(\d+)h ago$/, (_, n) => `${n} sa önce`],
   [/^(\d+)d ago$/, (_, n) => `${n} gün önce`],
@@ -104,6 +116,12 @@ export function tr(lang: Lang, s: string): string {
       const inner = m.slice(1).map((x) => TR[x] ?? x);
       return s.replace(k, f(m[0], ...inner));
     }
+  }
+  // "#19 · Goalkeeper · Türkiye" gibi parçalı metinler: her parça ayrı çevrilir
+  if (k.includes(' · ')) {
+    const parts = k.split(' · ');
+    const out = parts.map((x) => TR[x] ?? x);
+    if (out.some((x, i) => x !== parts[i])) return s.replace(k, out.join(' · '));
   }
   return s;
 }
