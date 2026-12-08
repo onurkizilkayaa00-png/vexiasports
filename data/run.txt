@@ -1,1 +1,5 @@
-"Mason Greenwood" "Victor Osimhen" "Kylian Mbappe" "Leroy Sane" "Marco Asensio" "Jhon Duran"
+Mason Greenwood
+Marco Asensio
+Leroy Sane
+Jhon Duran
+Milan Skriniar
