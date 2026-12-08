@@ -13,7 +13,10 @@ const TV = <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13"
 
 export default function MatchBox({ games }: { games: ScoreItem[] }) {
   const { t } = useLang();
-  const lgs = [...new Set(games.map((g) => g.lg))];
+  // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
+  const all = [...new Set(games.map((g) => g.lg))];
+  const ucl = all.filter((x) => /champions league|şampiyonlar ligi|^ucl$/i.test(x) && !/conference|konferans/i.test(x));
+  const lgs = [...ucl, ...all.filter((x) => !ucl.includes(x))];
   const [lg, setLg] = useState(lgs[0]);
   const [ready, setReady] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);

@@ -1,3 +1,4 @@
+import { fixCaps } from './text';
 // Branş sayfaları (/sport/<slug>) için veri: haberler (ESPN, BBC Sport, Google News), skorlar (ESPN) ve Shorts (YouTube).
 // Hepsi ücretsiz ve anahtarsız kaynaklardır; sunucuda alınır ve önbelleğe konur. Bir kaynak çalışmazsa diğerleriyle devam edilir.
 
@@ -313,7 +314,7 @@ async function espnNews(path: string): Promise<Story[]> {
   const d = await getJson(`${SITE}/${path}/news?limit=20`, 1800);
   return (d?.articles || [])
     .map((a: any) => ({
-      title: a.headline || '', desc: a.description || '', url: a.links?.web?.href || '',
+      title: fixCaps(a.headline || ''), desc: a.description || '', url: a.links?.web?.href || '',
       img: a.images?.find((i: any) => i.width >= 500)?.url || a.images?.[0]?.url, date: a.published, source: 'ESPN',
     }))
     .filter((s: Story) => s.title && s.url);
@@ -322,7 +323,7 @@ async function bbcNews(section: string): Promise<Story[]> {
   const x = await getText(`https://feeds.bbci.co.uk/sport/${section}/rss.xml`, 1800);
   if (!x) return [];
   return (x.match(/<item>[\s\S]*?<\/item>/g) || []).map((it) => ({
-    title: tag(it, 'title'), desc: tag(it, 'description'), url: tag(it, 'link'),
+    title: fixCaps(tag(it, 'title')), desc: tag(it, 'description'), url: tag(it, 'link'),
     img: it.match(/media:thumbnail[^>]*url="([^"]+)"/)?.[1]?.replace(/\/standard\/\d+\//, '/standard/976/'),
     date: tag(it, 'pubDate'), source: 'BBC Sport',
   })).filter((s) => s.title && s.url);
@@ -333,7 +334,7 @@ async function googleNews(q: string): Promise<Story[]> {
   return (x.match(/<item>[\s\S]*?<\/item>/g) || []).map((it) => {
     const src = tag(it, 'source');
     const t = tag(it, 'title');
-    return { title: src && t.endsWith(` - ${src}`) ? t.slice(0, -(src.length + 3)) : t, desc: '', url: tag(it, 'link'), date: tag(it, 'pubDate'), source: src || 'News' };
+    return { title: fixCaps(src && t.endsWith(` - ${src}`) ? t.slice(0, -(src.length + 3)) : t), desc: '', url: tag(it, 'link'), date: tag(it, 'pubDate'), source: src || 'News' };
   }).filter((s) => s.title && s.url);
 }
 
@@ -344,7 +345,7 @@ async function bingNews(q: string): Promise<Story[]> {
     const link = tag(it, 'link');
     const real = decodeURIComponent(link.match(/[?&]url=([^&]+)/)?.[1] || '') || link;
     const img = it.match(/<News:Image>([^<]+)/)?.[1];
-    return { title: tag(it, 'title'), desc: tag(it, 'description'), url: real, img: img ? ent(img).replace(/^http:/, 'https:') + '&w=800&h=450&c=14' : undefined, date: tag(it, 'pubDate'), source: tag(it, 'News:Source') || 'News' };
+    return { title: fixCaps(tag(it, 'title')), desc: tag(it, 'description'), url: real, img: img ? ent(img).replace(/^http:/, 'https:') + '&w=800&h=450&c=14' : undefined, date: tag(it, 'pubDate'), source: tag(it, 'News:Source') || 'News' };
   }).filter((s) => s.title && s.url);
 }
 /* Google News sonuç vermezse Bing News */
@@ -650,8 +651,11 @@ export async function leadersFor(c: Comp): Promise<Table | null> {
 }
 
 /* ligin ESPN logosu (koyu zemin için beyaz sürüm) */
+// Süper Lig'in güncel logosu (Trendyol Süper Lig) ESPN'de yok: sitenin kendi dosyası
+const OWN_LOGO: Record<string, [string, string]> = { 'soccer/tur.1': ['/logos/superlig.png', '/logos/superlig-dark.png'] };
 export async function leagueLogo(path?: string): Promise<string | undefined> {
   if (!path) return undefined;
+  if (OWN_LOGO[path]) return OWN_LOGO[path][1];
   const d = await getJson(`${SITE}/${path}/scoreboard`, 86400);
   const L = d?.leagues?.[0];
   const dark = (L?.logos || []).find((l: any) => l.rel?.includes('dark'))?.href;
@@ -660,6 +664,7 @@ export async function leagueLogo(path?: string): Promise<string | undefined> {
 /* açık zeminde (telefonda beyaz başlık) kullanılacak normal logo */
 export async function leagueLogoLight(path?: string): Promise<string | undefined> {
   if (!path) return undefined;
+  if (OWN_LOGO[path]) return OWN_LOGO[path][0];
   const d = await getJson(`${SITE}/${path}/scoreboard`, 86400);
   const logos: any[] = d?.leagues?.[0]?.logos || [];
   return (logos.find((l: any) => !(l.rel || []).includes('dark')) || logos[0])?.href;

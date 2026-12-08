@@ -1,3 +1,4 @@
+import { fixCaps } from './text';
 // Ana sayfa verisi: manşet haberleri (en önemli ligler + ziyaretçinin ülkesinin ligi) ve canlı puan durumları.
 import { branchBySlug, compOf, leagueLogo, tableFor, type Table } from '@/app/_lib/sports';
 
@@ -21,7 +22,7 @@ async function news(key: string): Promise<HomeStory[]> {
     const [r, logo] = await Promise.all([fetch(`${SITE}/${SRC[key][0]}/news?limit=15`, { next: { revalidate: 900 } }), leagueLogo(SRC[key][0])]);
     const d = r.ok ? await r.json() : null;
     return (d?.articles || [])
-      .map((a: any) => ({ title: a.headline || '', desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo: key === 'atp' ? undefined : logo }))
+      .map((a: any) => ({ title: fixCaps(a.headline || ''), desc: a.description || '', img: a.images?.find((i: any) => (i.width || 0) >= 600)?.url || a.images?.[0]?.url || '', url: a.links?.web?.href || '', league: SRC[key][1], lg: key, date: a.published, logo: key === 'atp' ? undefined : logo }))
       .filter((s: HomeStory) => s.title && s.url && s.img);
   } catch {
     return [];
@@ -43,8 +44,9 @@ export async function homeNews(country?: string): Promise<HomeStory[]> {
     });
   }
   // manşete uzun başlıklar gelmesin: kısa başlıklılar öne
-  const short = out.filter((x) => x.title.length <= 60);
-  const long = out.filter((x) => x.title.length > 60);
+  // manşet: telefonda tam 2 satıra oturan uzunlukta başlıklar öne (40–60 karakter)
+  const short = out.filter((x) => x.title.length >= 40 && x.title.length <= 60);
+  const long = out.filter((x) => x.title.length < 40 || x.title.length > 60);
   return [...short.slice(0, 15), ...long, ...short.slice(15)];
 }
 

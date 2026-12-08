@@ -3,7 +3,7 @@
 import type { Metadata } from 'next';
 import TeamClient from '@/app/team/[slug]/TeamClient';
 import { getLeagueLeaders, getLeagueLive, getLeagueNews } from '@/app/_lib/espn';
-import { leagueLogo, pageShorts } from '@/app/_lib/sports';
+import { leagueLogo, leagueLogoLight, pageShorts } from '@/app/_lib/sports';
 
 export const revalidate = 600;
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [live, news, leaders, logo, shorts] = await Promise.all([
-    getLeagueLive('nba'), getLeagueNews('nba'), getLeagueLeaders('nba'), leagueLogo('basketball/nba'), pageShorts('nba'),
+  const [live, news, leaders, logo, shorts, logoLight] = await Promise.all([
+    getLeagueLive('nba'), getLeagueNews('nba'), getLeagueLeaders('nba'), leagueLogo('basketball/nba'), pageShorts('nba'), leagueLogoLight('basketball/nba'),
   ]);
-  return <TeamClient liveData={live} liveShorts={shorts} league={{ lg: 'nba', name: 'NBA', logo, news, leaders }} />;
+  return <TeamClient liveData={live} liveShorts={shorts} league={{ lg: 'nba', name: 'NBA', logo, logoLight, news, leaders }} />;
 }

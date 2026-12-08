@@ -1520,7 +1520,8 @@ const CSS = String.raw`
 }
 
 /* başlık: masaüstünde eskisi gibi; telefona özel parçalar gizli */
-.sp .sp-msr,.sp .sp-mlf,.sp .sp-header .sp-bvexl{display:none!important}
+.sp .sp-msr,.sp .sp-header .sp-bvexl{display:none!important}
+.sp .sp-mlf{display:inline-flex;align-items:center}
 /* TELEFON: ana sayfadaki gibi beyaz başlık (karanlık modda siyah), solda menü + arama, sağda bayrak + tema; ikonlar ana sayfa boyutunda */
 @media(max-width:900px){
   .sp .sp-hb .sp-mi{display:flex!important;align-items:center;gap:14px}
@@ -1538,7 +1539,7 @@ const CSS = String.raw`
   .sp:not(.dk) .sp-header,.sp:not(.dk) .sp-header .sp-hb,.sp:not(.dk) .sp-header .sp-navw{background:#fff!important;background-image:none!important;box-shadow:none!important;color:#111!important}
   .sp:not(.dk) .sp-header{border-bottom:1px solid #e8eaee}
   .sp:not(.dk) .sp-header::before{display:none!important}
-  .sp:not(.dk) .sp-header svg{stroke:#111!important}
+  .sp:not(.dk) .sp-header .sp-hb svg,.sp:not(.dk) .sp-header .sp-navw svg{stroke:#111!important}
   .sp:not(.dk) .sp-header .sp-bvl{background:#d9dce3!important}
   .sp:not(.dk) .sp-header .sp-bvex:not(.sp-bvexl){display:none!important}
   .sp:not(.dk) .sp-header .sp-bvexl{display:block!important;filter:none!important}
@@ -1549,6 +1550,42 @@ const CSS = String.raw`
   .sp:not(.dk) .sp-header .sp-nav a.on{background:#0b0c10!important;color:#fff!important}
   .sp:not(.dk) .sp-header .sp-narr{background:#f1f3f6!important}
 }
+
+/* karanlık modda başlık da siyah kalır (masaüstü ve telefon) */
+.sp.dk .sp-header,.sp.dk .sp-hb,.sp.dk .sp-header .sp-navw{background:#0b0c10!important;border-bottom-color:#272c37!important;box-shadow:none}
+.sp.dk .sp-header .sp-bvl{background:#ffffff40!important}
+.sp.dk .sp-header .sp-nav a{color:#c4c9d4!important;background:transparent}
+.sp.dk .sp-header .sp-nav a:hover{color:#fff!important;background:#1c2029!important}
+.sp.dk .sp-header .sp-nav a.on{color:#0b0c10!important;background:#fff!important}
+.sp.dk .sp-header .sp-narr{background:#1c2029!important}
+.sp.dk .sp-header .sp-narr svg,.sp.dk .sp-header .sp-tools svg,.sp.dk .sp-header .sp-mi svg{stroke:#fff!important}
+.sp.dk .sp-header .sp-theme{color:#fff}
+
+/* maç programı: masaüstünde manşetin altında (haberlerin üstünde), telefonda manşetin hemen altında */
+.sp .nb-tmm{display:none}
+.sp .nb-tmd .sp-tmbox,.sp .nb-tmm .sp-tmbox{margin:0}
+@media(max-width:1100px){
+  .sp .nb-main{grid-template-areas:"slider" "tm" "panel" "news"!important}
+  .sp .nb-tmm{display:block;grid-area:tm;min-width:0}
+}
+
+/* lig sayfası başlığı: lig logosu site logosundan büyük olmasın */
+.sp .sp-header .sp-clchip.lgc img,.sp .sp-header .sp-clchip.lgc .sp-badge{width:38px!important;height:38px!important}
+@media(max-width:900px){
+  .sp .sp-header .sp-clchip.lgc img,.sp .sp-header .sp-clchip.lgc .sp-badge{width:28px!important;height:28px!important}
+  .sp .sp-header .sp-clchip.lgn{margin-left:-7px}
+  .sp .sp-header .sp-bvl{margin:0 8px!important}
+}
+
+/* sağ panel taşmasın (masaüstü): sekmeler sığmazsa kayar, istatistik kutuları sütuna sığar */
+.sp .nb-panel{min-width:0;max-width:100%;overflow-x:clip}
+.sp .nbp-tabs{overflow-x:auto;scrollbar-width:none;gap:16px!important}
+.sp .nbp-tabs::-webkit-scrollbar{display:none}
+.sp .nbp-tabs button{font-size:17px!important}
+.sp .nb-sg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.sp .nb-si,.sp .nb-si .bd,.sp .nb-si .nbx,.sp .nb-si .nm{min-width:0}
+.sp .nb-si .nm>a:first-child,.sp .nb-rest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(min-width:1101px){.sp .nb-main{column-gap:28px!important}}
 
 `;
 
@@ -3989,7 +4026,7 @@ const dayLabel = (off: number) => {
   return d.toLocaleDateString(LOC, { weekday: "short", month: "short", day: "numeric" });
 };
 
-export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league, euro }: { euro?: EuroTable | null; league?: { lg: string; name: string; logo?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
+export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league, euro }: { euro?: EuroTable | null; league?: { lg: string; name: string; logo?: string; logoLight?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
   const { lang, t: T } = useLang();
   LOC = lang === "tr" ? "tr-TR" : "en-US";
   /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
@@ -4010,7 +4047,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   const LG = liveData && liveData.lg === loc.lg ? withLive(LEAGUES[loc.lg], liveData) : LEAGUES[loc.lg];
   const ME = loc.key; /* ligin içindeki anahtar (puan tablosunda işaretlenen satır) */
   const TM: ClTeam = league
-    ? ({ n: league.name, s: league.name.slice(0, 3).toUpperCase(), c: "#0b0d12", u: league.logo } as ClTeam)
+    ? ({ n: league.name, s: league.name.slice(0, 3).toUpperCase(), c: "#0b0d12", u: league.logoLight || league.logo, ud: league.logo } as ClTeam)
     : LG.NT[ME] || OT[slug] || LEAGUES[loc.lg].NT[ME];
   if (!TM) notFound();
   const NT = LG.NT;
@@ -4226,6 +4263,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   /* manşet altında 6'lı kutu sabit; sağ panel daha uzunsa kalan boşluğa 2 dikey haber kutusu */
   /* Sağ panel uzadığında grid satırı manşeti aşağı itmesin: sol haber alanına panel boyunda en az yükseklik verilir;
      6'lı kutunun altında kalan yer 2 dikey haber kutusuyla dolar. */
+  const hasTm = SCHED.some((d) => d.length > 0);
   const [fillMin, setFillMin] = useState(0);
   const [xRows, setXRows] = useState(0);
   const fitNews = () => {
@@ -4235,7 +4273,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
     if (p && n && sl && window.innerWidth > 1100) {
       const grid = n.querySelector(".nb-news") as HTMLElement | null;
       need = Math.max(0, Math.round(p.getBoundingClientRect().bottom - sl.getBoundingClientRect().bottom - 18));
-      const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 14;
+      const tmd = n.querySelector(".nb-tmd") as HTMLElement | null;
+      const left = need - (grid ? grid.getBoundingClientRect().height : 0) - 14 - (tmd ? tmd.getBoundingClientRect().height + 14 : 0);
       const rowH = ((n.clientWidth - 28) / 3) * 0.625 + 84;
       if (left >= 340) {
         ph = 1; /* dikey kutular kalan yeri tamamen kaplar (esnek yükseklik) */
@@ -4364,14 +4403,14 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             <svg className="sp-msr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </div>
           <a className="sp-brand" href="/" aria-label={`${TM.n} – Vexia Sports`}>
-            <img className="sp-bvex" src={dark ? SITE_LOGO : DARK_LOGO} alt="Vexia Sports" />
+            <img className="sp-bvex" src={DARK_LOGO} alt="Vexia Sports" />
             <img className="sp-bvex sp-bvexl" src="/logo-wordmark.png" alt="" />
             <span className="sp-bvl" />
-            <span className="sp-clchip"><Logo item={TM} size={56} /></span>
+            <span className={"sp-clchip" + (league ? " lgc" + (league.lg === "nba" ? " lgn" : "") : "")}><Logo item={TM} size={56} /></span>
           </a>
           <div className="sp-tools">
-            <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <span className="sp-mlf"><LangFlag dark={dark} /></span>
+            <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
               {dark ? (
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -4381,7 +4420,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             </button>
           </div>
         </div>
-        <nav className="sp-navw">
+        <nav className="sp-navw" style={league ? { display: "none" } : undefined}>
           <button className="sp-narr" style={{ visibility: nEdge.l ? "visible" : "hidden" }} onClick={() => slideNav(-1)} aria-label="Scroll teams left">
             <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -4399,10 +4438,10 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
         </nav>
       </header>
 
-      {/* TODAY'S MATCHES – sadece Champions League, bugün / yarın */}
-      {SCHED.some((d) => d.length > 0) && (
-      <section className="sp-tmwrap">
-        <div className="sp-wrap">
+      <main className="sp-wrap">
+        <div className="nb-main">
+          {/* telefonda: maç programı manşetin hemen altında */}
+          {hasTm && <div className="nb-tmm">
           <div className="sp-tmbox">
             <div className="sp-tmh">
               <div className="sp-tmt">
@@ -4426,7 +4465,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                     <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
                   </button>
                 </div>
-                <div className="sp-tmtrack" ref={tmRef} onScroll={syncTm}>
+                <div className="sp-tmtrack" ref={(el) => { if (el && el.offsetParent !== null) tmRef.current = el; }} onScroll={syncTm}>
                   {tmRows.map((m, i) => (
                     <a key={tmDay + "-" + i} className="sp-tmcard" href={teamLink(m[1])}>
                       <div className="side"><Logo item={NT[m[1]]} size={34} /><span>{NT[m[1]].n}</span></div>
@@ -4443,12 +4482,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
               </div>
             )}
           </div>
-        </div>
-      </section>
-      )}
-
-      <main className="sp-wrap">
-        <div className="nb-main">
+          </div>}
           {/* manşet slider (790 x 430) */}
           <div
             className="nb-slider"
@@ -4496,6 +4530,49 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
 
           {/* slider altı alan: normal haber satırları / 2 büyük kutu + DİKEY (shorts tarzı) kartlar – boşluk kalmaz */}
           <div className="nb-fill" ref={newsRef} style={fillMin ? { minHeight: fillMin } : undefined}>
+            {/* masaüstü: maç programı manşetin altında, haberlerin üstünde */}
+            {hasTm && <div className="nb-tmd">
+          <div className="sp-tmbox">
+            <div className="sp-tmh">
+              <div className="sp-tmt">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
+                {T(days[0] === "Today" && tmDay === 0 ? "Today\u2019s Matches" : "Upcoming Matches")}
+              </div>
+              <div className="sp-pills">
+                {SCHED.slice(0, 3).map((day, d) => (day.length ? (
+                  <button key={d} className={d === tmDay ? "on" : ""} onClick={() => setTmDay(d)}>
+                    {T(days[d] || (d === 0 ? "Today" : "Tomorrow"))}
+                  </button>
+                ) : null))}
+              </div>
+            </div>
+            {tmRows.length === 0 ? (
+              <div className="nb-tmempty">No {LG.name} matches scheduled for this day.</div>
+            ) : (
+              <div className="sp-tmrow">
+                <div className="sp-tmpad">
+                  <button className="sp-tmarr" style={{ visibility: tmEdge.l ? "visible" : "hidden" }} onClick={() => slideTm(-1)} aria-label="Previous matches">
+                    <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                  </button>
+                </div>
+                <div className="sp-tmtrack" ref={(el) => { if (el && el.offsetParent !== null) tmRef.current = el; }} onScroll={syncTm}>
+                  {tmRows.map((m, i) => (
+                    <a key={tmDay + "-" + i} className="sp-tmcard" href={teamLink(m[1])}>
+                      <div className="side"><Logo item={NT[m[1]]} size={34} /><span>{NT[m[1]].n}</span></div>
+                      <div className="time"><span className="tv" title={m[3]}>{TV_ICON}<span>{m[3]}</span></span><b>{m[0]}</b></div>
+                      <div className="side"><Logo item={NT[m[2]]} size={34} /><span>{NT[m[2]].n}</span></div>
+                    </a>
+                  ))}
+                </div>
+                <div className="sp-tmpad">
+                  <button className="sp-tmarr" style={{ visibility: tmEdge.r ? "visible" : "hidden" }} onClick={() => slideTm(1)} aria-label="Next matches">
+                    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+            </div>}
             {newsFit.big && (
               <div className="nb-bigs" style={newsFit.bigH > 0 ? { flex: "none", height: newsFit.bigH } : newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
                 {C.news.slice(0, 2).map((n, i) => (
@@ -4859,7 +4936,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                           <b>{p.name}</b>
                           <small>{[p.jersey ? `#${p.jersey}` : "", p.pos || "", p.nat || ""].filter(Boolean).join(" · ")}</small>
                         </span>
-                        {(p.value || p.salary) ? <em className="mv">{p.value ? money(p.value) : money(p.salary, "$")}{!p.value && <i>/yr</i>}</em> : null}
+                        {(p.value || p.salary) ? <em className="mv">{p.value ? money(p.value) : money(p.salary, "$")}{!p.value && <i>/yr</i>}</em> : !isNbaT ? <em className="mv">{money(500000)}</em> : null}
                       </a>
                     ))}
                   </div>

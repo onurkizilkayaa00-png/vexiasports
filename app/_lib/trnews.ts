@@ -1,6 +1,7 @@
 // Türkçe sürümün haberleri: Türk spor sitelerinin herkese açık RSS akışları + Bing Haberler (Türkiye).
 // Haberler.com ve Sondakika.com kullanılmaz. Haberin bağlantısı kaynağın kendi sayfasına gider.
 import type { News } from './espn';
+import { fixCaps } from './text';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const BLOCK = /haberler\.com|sondakika\.com/i;
@@ -50,7 +51,7 @@ async function feed(src: string, url: string): Promise<TrStory[]> {
   const x = await getText(url);
   if (!x) return [];
   return (x.match(/<item[\s>][\s\S]*?<\/item>/g) || []).map((it) => ({
-    title: tag(it, 'title'), desc: tag(it, 'description').slice(0, 260), url: tag(it, 'link') || tag(it, 'guid'),
+    title: fixCaps(tag(it, 'title')), desc: tag(it, 'description').slice(0, 260), url: tag(it, 'link') || tag(it, 'guid'),
     img: imgOf(it), date: tag(it, 'pubDate') || tag(it, 'dc:date'), source: src,
   })).filter((s) => s.title && s.url && !BLOCK.test(s.url));
 }
@@ -64,7 +65,7 @@ async function bingTR(q: string): Promise<TrStory[]> {
     const real = decodeURIComponent(link.match(/[?&]url=([^&]+)/)?.[1] || '') || link;
     const img = it.match(/<News:Image>([^<]+)/)?.[1];
     return {
-      title: tag(it, 'title'), desc: tag(it, 'description'), url: real,
+      title: fixCaps(tag(it, 'title')), desc: tag(it, 'description'), url: real,
       img: img ? ent(img).replace(/^http:/, 'https:') + '&w=800&h=450&c=14' : undefined,
       date: tag(it, 'pubDate'), source: tag(it, 'News:Source') || 'Haber',
     };
@@ -197,7 +198,8 @@ export async function trHomeNews(logoOf: (path: string) => Promise<string | unde
       lg: hit ? hit[0] : '', logo: hit ? logos[hit[0]] : undefined,
     };
   });
-  const short = out.filter((x) => x.title.length <= 60);
-  const long = out.filter((x) => x.title.length > 60);
+  // manşet: telefonda tam 2 satıra oturan uzunlukta başlıklar öne (40–60 karakter)
+  const short = out.filter((x) => x.title.length >= 40 && x.title.length <= 60);
+  const long = out.filter((x) => x.title.length < 40 || x.title.length > 60);
   return [...short.slice(0, 15), ...long, ...short.slice(15)];
 }

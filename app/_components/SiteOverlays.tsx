@@ -157,7 +157,8 @@ const CSS = `
 .vmn .phd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .vmn .phd img{height:26px;width:auto}
 .vmn .phd button{background:none;border:0;cursor:pointer;display:grid;place-items:center}
-.vmn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.vmn svg{width:22px!important;height:22px!important;stroke:#fff!important;fill:none;stroke-width:2;stroke-linecap:round}
+.vmn .phd button{width:40px;height:40px;margin-right:-8px}
 .vmn .grp{margin-bottom:22px}
 .vmn h6{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af;margin:0 0 10px;font-weight:700}
 .vmn .grp div{display:flex;flex-wrap:wrap;gap:6px}

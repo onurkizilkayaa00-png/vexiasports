@@ -36,7 +36,7 @@ const CSS = String.raw`
 .sp-bar{display:flex;align-items:center;justify-content:space-between;height:88px;column-gap:40px}
 .sp-hb{display:contents}
 .sp-logo-t{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#000;order:1}
-.sp-logo-img{height:41px;width:auto;max-width:none}
+.sp-logo-img{height:46px;width:auto;max-width:none}
 .sp-slash{width:2px;height:22px;background:#000;transform:rotate(22deg);display:block;border-radius:1px}
 .sp-navw{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0 auto;order:2}
 .sp-nav{flex:1 1 560px;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -438,7 +438,7 @@ const CSS = String.raw`
 @media(max-width:1100px){
   .sp .sp-bar{flex-wrap:wrap}
   .sp .sp-logo-t,.sp .sp-tools{height:76px}
-  .sp .sp-logo-img{height:36px}
+  .sp .sp-logo-img{height:40px}
   .sp .sp-navw{order:5;flex:0 0 100%;margin:0;padding:0 0 10px}
   .sp .sp-tmcard{flex-basis:50%}
 }
@@ -653,21 +653,25 @@ a.sp-fs{display:block;color:inherit}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
-.sp .sp-feat h3{max-width:440px}
+.sp .sp-feat h3{max-width:none}
 /* ana manşet: fotoğraf biraz sağda, yüz başlığın altına denk gelmesin */
 @media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
 /* telefona özel başlık parçaları (masaüstünde gizli) */
-.sp .sp-msr,.sp .sp-mlf{display:none!important}
-/* masaüstü manşet: fotoğraf kesilmesin; ortadaki fotoğraf manşet yüksekliğinde tam 16:9, yanları aynalı */
+.sp .sp-msr{display:none!important}
+.sp .sp-mlf{display:inline-flex;align-items:center}
+/* masaüstü manşet: oklar başlığın solunda ve lig logosunun sağında */
 @media(min-width:901px){
-  .sp .sp-hp{--fw:712px}
-  .sp .sp-hstage{left:calc(50% + 200px)}
+  /* fotoğraf biraz uzaklaştırıldı: daha az kırpılır, yüzler kesilmez */
+  .sp .sp-hp{--fw:min(100%,960px)}
+  .sp .sp-hmain img,.sp .sp-hmir img{object-position:center 40%}
+  .sp .sp-harr.l{left:max(6px,calc(max(28px,(100% - 1360px)/2 + 28px) - 54px))}
+  .sp .sp-harr.r{right:calc(max(28px,(100% - 1360px)/2 + 28px) + 2px)}
 }
 /* masaüstü ikinci manşet: başlık en fazla 2 satır, slider çizgilerine yakın */
-.sp .sp-feat .cap{bottom:28px}
+.sp .sp-feat .cap{bottom:28px;right:26px}
 .sp .sp-feat h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0;line-height:1.14;padding-bottom:.06em}
 @media(max-width:768px){
   /* başlık: solda menü + arama, sağda bayrak + tema */
@@ -685,6 +689,11 @@ a.sp-fs{display:block;color:inherit}
   /* canlı skor bandı: yazı yok, sadece yanıp sönen kırmızı nokta */
   .sp .sp-live .lb{font-size:0!important;padding:0 12px!important;gap:0!important}
 }
+
+/* lig logoları: açık zeminde normal, karanlık modda beyaz sürüm */
+.sp .hl-d{display:none!important}
+.sp.dk .hl-l{display:none!important}
+.sp.dk .hl-d{display:inline-block!important}
 
 `;
 
@@ -869,27 +878,27 @@ function TeamLink({ k, className, children }: { k: string; className?: string; c
 }
 
 
-type League = { n: string; s: string; c: string; u?: string; w?: string; flag?: string };
+type League = { n: string; s: string; c: string; u?: string; ud?: string; w?: string; flag?: string };
 const L: Record<string, League> = {
-  pl: { n: "Premier League", s: "PL", c: "#3d195b", u: fb("PL"), w: "Premier_League" },
-  la: { n: "LaLiga", s: "LL", c: "#e5182a", u: fb("PD"), w: "La_Liga" },
-  sa: { n: "Serie A", s: "SA", c: "#0a6cff", u: fb("SA"), w: "Serie_A" },
-  bl: { n: "Bundesliga", s: "BL", c: "#d20515", u: fb("BL1"), w: "Bundesliga" },
-  l1: { n: "Ligue 1", s: "L1", c: "#0b1d4d", u: fb("FL1"), w: "Ligue_1" },
-  ucl: { n: "Champions League", s: "UCL", c: "#0a2a6b", u: fb("CL"), w: "UEFA_Champions_League" },
-  sl: { n: "Super Lig", s: "SL", c: "#e5182a", w: "Süper_Lig" },
-  nba: { n: "NBA", s: "NBA", c: "#c8102e", u: "https://cdn.nba.com/logos/leagues/logo-nba.svg", w: "National_Basketball_Association" },
+  pl: { n: "Premier League", s: "PL", c: "#3d195b", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/23.png", w: "Premier_League" },
+  la: { n: "LaLiga", s: "LL", c: "#e5182a", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/15.png", w: "La_Liga" },
+  sa: { n: "Serie A", s: "SA", c: "#0a6cff", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/12.png", w: "Serie_A" },
+  bl: { n: "Bundesliga", s: "BL", c: "#d20515", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/10.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/10.png", w: "Bundesliga" },
+  l1: { n: "Ligue 1", s: "L1", c: "#0b1d4d", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/9.png", w: "Ligue_1" },
+  ucl: { n: "Champions League", s: "UCL", c: "#0a2a6b", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png", w: "UEFA_Champions_League" },
+  sl: { n: "Super Lig", s: "SL", c: "#e5182a", u: "/logos/superlig.png", ud: "/logos/superlig-dark.png", w: "Süper_Lig" },
+  nba: { n: "NBA", s: "NBA", c: "#c8102e", u: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png", w: "National_Basketball_Association" },
   el: { n: "EuroLeague", s: "EL", c: "#f26b21", w: "EuroLeague" },
   f1: { n: "Formula 1", s: "F1", c: "#e10600", w: "Formula_One" },
   atp: { n: "ATP Tour", s: "ATP", c: "#0b2a6b", w: "ATP_Tour" },
   wta: { n: "WTA", s: "WTA", c: "#8a2be2", w: "Women's_Tennis_Association" },
   motogp: { n: "MotoGP", s: "GP", c: "#111111", w: "Grand_Prix_motorcycle_racing" },
-  nfl: { n: "NFL", s: "NFL", c: "#013369", w: "National_Football_League" },
-  mlb: { n: "MLB", s: "MLB", c: "#041e42", w: "Major_League_Baseball" },
-  nhl: { n: "NHL", s: "NHL", c: "#111111", w: "National_Hockey_League" },
-  wnba: { n: "WNBA", s: "WNBA", c: "#e4572e", w: "Women's_National_Basketball_Association" },
+  nfl: { n: "NFL", s: "NFL", c: "#013369", u: "https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png", w: "National_Football_League" },
+  mlb: { n: "MLB", s: "MLB", c: "#041e42", u: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", w: "Major_League_Baseball" },
+  nhl: { n: "NHL", s: "NHL", c: "#111111", u: "https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png", ud: "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nhl.png", w: "National_Hockey_League" },
+  wnba: { n: "WNBA", s: "WNBA", c: "#e4572e", u: "https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png", w: "Women's_National_Basketball_Association" },
   ufc: { n: "UFC", s: "UFC", c: "#d20a0a", w: "Ultimate_Fighting_Championship" },
-  mls: { n: "MLS", s: "MLS", c: "#0a2a6b", w: "Major_League_Soccer" },
+  mls: { n: "MLS", s: "MLS", c: "#0a2a6b", u: "https://a.espncdn.com/i/leaguelogos/soccer/500/19.png", ud: "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/19.png", w: "Major_League_Soccer" },
   nascar: { n: "NASCAR", s: "NAS", c: "#d4a800", w: "NASCAR" },
   pga: { n: "PGA Tour", s: "PGA", c: "#0a2a6b", w: "PGA_Tour" },
   football: { n: "Football", s: "FB", c: "#0f5a3f", flag: "⚽" },
@@ -957,6 +966,15 @@ function Logo({ item, size = 20 }: { item: Team | League; size?: number }) {
       >
         {item.s.slice(0, 3)}
       </span>
+    );
+  // açık zemin / karanlık mod için ayrı logo (ör. Premier League mor / beyaz)
+  const ud = (item as League).ud;
+  if (ud && src === direct)
+    return (
+      <>
+        <img className="sp-logo hl-l" src={src} alt={item.n} width={size} height={size} style={{ width: size, height: size }} onError={fail} loading="lazy" />
+        <img className="sp-logo hl-d" src={ud} alt="" width={size} height={size} style={{ width: size, height: size }} loading="lazy" />
+      </>
     );
   return (
     <img
@@ -1972,8 +1990,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
-              <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <span className="sp-mlf"><LangFlag dark={dark} /></span>
+              <svg className="sp-tsr" viewBox="0 0 24 24" onClick={() => setSOpen(true)} style={{ cursor: "pointer" }} role="button" aria-label="Search"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <button className="sp-theme" onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} title={dark ? "Light mode" : "Dark mode"}>
                 {dark ? (
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>

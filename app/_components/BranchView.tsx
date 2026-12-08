@@ -115,9 +115,6 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
       <style>{CSS}</style>
       <SportsHeader badge={badge} badgeLogo={badgeLogo} badgeLogoLight={badgeLight} badgeHref={c ? compHref(b, c) : branchHref(b)} nav={nav} menu={menu} />
 
-      {scores.length > 0 && (
-        <div className="w mbw"><MatchBox games={scores} /></div>
-      )}
 
       <main className="w">
         <div className={'mg' + (tables.length || leaders.length ? '' : ' one')}>
@@ -127,13 +124,16 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
                 {/* telefonda: ana sayfadaki gibi manşet slider'ı (5 haber) */}
                 <div className="hsm"><HeroSlider items={[lead, ...top.filter((x) => x.img)].slice(0, 5).map((x) => ({ title: x.title, url: x.url, img: x.img, tag: label }))} /></div>
                 <Card s={lead} big color={b.color} label={label} lang={lang} />
+                {/* maç programı manşetin altında (ana sayfadaki gibi) */}
+                {scores.length > 0 && <div className="mbl"><MatchBox games={scores} /></div>}
                 <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</div>
                 {fill.length > 0 && (
                   <AutoFill target=".vsp .rt" className="ng2 fl">{fill.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</AutoFill>
                 )}
               </>
             ) : (
-              <div className="empty">{lang === 'tr' ? `Şu an ${label} haberi yok. Lütfen daha sonra tekrar bakın.` : `No ${label} stories right now. Please check back soon.`}</div>
+              <>{scores.length > 0 && <div className="mbl"><MatchBox games={scores} /></div>}
+              <div className="empty">{lang === 'tr' ? `Şu an ${label} haberi yok. Lütfen daha sonra tekrar bakın.` : `No ${label} stories right now. Please check back soon.`}</div></>
             )}
           </div>
           {(tables.length > 0 || leaders.length > 0) && (
@@ -281,4 +281,7 @@ const CSS = `
 @media(max-width:640px){.vsp .w{padding:0 14px}.vsp .ng,.vsp .ng2{grid-template-columns:1fr}.vsp .scb{flex-direction:column}.vsp .cd.big .ov{left:16px;right:16px;bottom:16px}}
 .vsp .hsm{display:none}
 @media(max-width:768px){.vsp .lf>.hsm{display:block;order:1}.vsp .lf>.cd.big{display:none!important}}
+.vsp .mbl{min-width:0}
+.vsp .mbl .sp-tmwrap{margin:0!important}
+@media(max-width:1100px){.vsp .lf>.mbl{order:1}}
 `;

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import TeamClient from '@/app/team/[slug]/TeamClient';
 import { LangProvider } from '@/app/_components/Lang';
 import { getLeagueLeaders, getLeagueLive } from '@/app/_lib/espn';
-import { leagueLogo, pageShorts } from '@/app/_lib/sports';
+import { leagueLogo, leagueLogoLight, pageShorts } from '@/app/_lib/sports';
 import { TR_LEAGUE, trNews } from '@/app/_lib/trnews';
 
 /* adres → [ESPN anahtarı, ESPN yolu, görünen ad] */
@@ -28,12 +28,12 @@ export function trLeagueMeta(page: string): Metadata {
 export default async function LeagueView({ page }: { page: string }) {
   const [lg, path, name] = LEAGUES[page];
   const L = TR_LEAGUE[path];
-  const [live, news, leaders, logo, shorts] = await Promise.all([
-    getLeagueLive(lg), trNews(L.re, L.q, 30), getLeagueLeaders(lg), leagueLogo(path), pageShorts(lg),
+  const [live, news, leaders, logo, shorts, logoLight] = await Promise.all([
+    getLeagueLive(lg), trNews(L.re, L.q, 30), getLeagueLeaders(lg), leagueLogo(path), pageShorts(lg), leagueLogoLight(path),
   ]);
   return (
     <LangProvider lang="tr">
-      <TeamClient liveData={live} liveShorts={shorts} league={{ lg, name, logo, news, leaders }} />
+      <TeamClient liveData={live} liveShorts={shorts} league={{ lg, name, logo, logoLight, news, leaders }} />
     </LangProvider>
   );
 }

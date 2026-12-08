@@ -15,8 +15,8 @@ const HOME_SCORES: [string, string][] = [
   ['soccer/uefa.europa.conf', 'Conference League'], ['basketball/nba', 'NBA'], ['football/nfl', 'NFL'], ['hockey/nhl', 'NHL'], ['soccer/usa.1', 'MLS'],
 ];
 const homeScores = async (lang: Lang): Promise<ScoreItem[]> => {
-  // Türkçede Süper Lig önce
-  const list = lang === 'tr' ? [HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 6)] : HOME_SCORES;
+  // Türkçede Süper Lig, Şampiyonlar Ligi'nden hemen sonra
+  const list = lang === 'tr' ? [HOME_SCORES[0], HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 0 && i !== 6)] : HOME_SCORES;
   return (await Promise.all(list.map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
 };
 
