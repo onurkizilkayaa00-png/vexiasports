@@ -1,3 +1,4 @@
+import { fixLogo, fixLogos } from './logos';
 import PDATA from '@/app/_data/players.json';
 
 // ESPN'in herkese açık veri adreslerinden lig, takım ve oyuncu verisi (yalnızca sunucuda).
@@ -33,7 +34,7 @@ async function get<T = any>(url: string, revalidate: number): Promise<T | null> 
   try {
     const res = await fetch(url, { next: { revalidate }, headers: { accept: 'application/json' } });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    return JSON.parse(fixLogos(await res.text())) as T;
   } catch {
     return null;
   }
@@ -92,7 +93,7 @@ export async function leagueTeams(lg: string): Promise<LiveTeam[]> {
     name: t.displayName,
     abbr: t.abbreviation,
     color: `#${t.color || '111111'}`,
-    logo: t.logos?.[0]?.href || `https://a.espncdn.com/i/teamlogos/${L.sport === 'soccer' ? 'soccer' : 'nba'}/500/${t.id}.png`,
+    logo: fixLogo(t.logos?.[0]?.href || `https://a.espncdn.com/i/teamlogos/${L.sport === 'soccer' ? 'soccer' : 'nba'}/500/${t.id}.png`),
     logoDark: t.logos?.find((l: any) => l.rel?.includes('dark') && !l.rel?.includes('scoreboard'))?.href,
   }));
 }

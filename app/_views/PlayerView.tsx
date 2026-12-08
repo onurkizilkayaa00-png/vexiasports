@@ -121,6 +121,7 @@ export default async function PlayerView({ slug, query, lang }: { slug: string; 
         badge={lgName || 'Vexia Sports'}
         badgeLogo={d.team?.logoDark || d.team?.logo}
         badgeLogoLight={d.team?.logo}
+        hideNavMobile
         badgeHref={d.team ? `/team/${d.team.slug}` : '/'}
         nav={Object.entries(LG_HREF).map(([k, h]) => ({ name: ESPN_LEAGUES[k].name, href: h, on: k === d.lg }))}
         menu={[{ title: 'Leagues', items: Object.entries(LG_HREF).map(([k, h]) => ({ name: ESPN_LEAGUES[k].name, href: h })) }, { title: 'Sports', items: BRANCHES.map((b) => ({ name: b.name, href: b.href || `/sport/${b.slug}` })) }]}

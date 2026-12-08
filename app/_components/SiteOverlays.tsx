@@ -90,7 +90,7 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
 /* dil seçimi (bayraklı) */
 const LANGS = [
   { k: 'en', name: 'English', flag: <svg className="flg" viewBox="0 0 60 30"><clipPath id="vxuk"><path d="M0 0v30h60V0z" /></clipPath><g clipPath="url(#vxuk)"><path d="M0 0v30h60V0z" fill="#012169" /><path d="M0 0l60 30m0-30L0 30" stroke="#fff" strokeWidth="6" /><path d="M0 0l60 30m0-30L0 30" stroke="#C8102E" strokeWidth="2.4" /><path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" /><path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" /></g></svg> },
-  { k: 'tr', name: 'Türkçe', flag: <svg className="flg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17" /><circle cx="11.25" cy="10" r="5" fill="#fff" /><circle cx="12.5" cy="10" r="4" fill="#E30A17" /><path fill="#fff" d="M16.6 10l4.1-1.33-2.53 3.49V7.84l2.53 3.49z" /></svg> },
+  { k: 'tr', name: 'Türkçe', flag: <svg className="flg" viewBox="0 -30000 90000 60000"><path fill="#e30a17" d="M0-30000h90000v60000H0z" /><path fill="#fff" d="M41750 0l13568-4408-8386 11541V-7133l8386 11541zm925 8021a15000 15000 0 1 1 0-16042 12000 12000 0 1 0 0 16042z" /></svg> },
 ];
 
 /* tema: sayfa kökündeki "dk" sınıfı + ana sayfayla aynı anahtar */
@@ -165,7 +165,7 @@ const CSS = `
 .vmn .lng div{flex-wrap:nowrap}
 .vmn .lng button{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 9px;border:1px solid #ffffff26;border-radius:999px;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .vmn .lng button.on{background:#fff;color:#0b0c10;border-color:#fff}
-.vmn .lng .flg{width:24px;height:16px;border-radius:3px;stroke:none;display:block;flex:none}
+.vmn .lng .flg{width:24px!important;height:16px!important;border-radius:3px;stroke:none!important;display:block;flex:none}
 .vmn .grp a{padding:7px 12px;border:1px solid #ffffff26;border-radius:999px;font-size:13px;font-weight:600;color:#fff;text-decoration:none}
 .vmn .grp a:hover,.vmn .grp a.on{background:#fff;color:#0b0c10}
 `;

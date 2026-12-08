@@ -1,3 +1,4 @@
+import { fixLogos } from './logos';
 import { fixCaps } from './text';
 // Branş sayfaları (/sport/<slug>) için veri: haberler (ESPN, BBC Sport, Google News), skorlar (ESPN) ve Shorts (YouTube).
 // Hepsi ücretsiz ve anahtarsız kaynaklardır; sunucuda alınır ve önbelleğe konur. Bir kaynak çalışmazsa diğerleriyle devam edilir.
@@ -301,7 +302,7 @@ async function getText(url: string, revalidate: number): Promise<string | null> 
 async function getJson(url: string, revalidate: number): Promise<any | null> {
   const t = await getText(url, revalidate);
   try {
-    return t ? JSON.parse(t) : null;
+    return t ? JSON.parse(fixLogos(t)) : null;
   } catch {
     return null;
   }
@@ -640,7 +641,7 @@ export async function leadersFor(c: Comp): Promise<Table | null> {
       const a = l.athlete?.$ref ? await getJson(https(l.athlete.$ref), 86400) : null;
       if (!a) return null;
       const tid = l.team?.$ref?.match(/teams\/(\d+)/)?.[1];
-      const logo = sport === 'soccer' && tid ? `https://a.espncdn.com/i/teamlogos/soccer/500/${tid}.png` : a.headshot?.href || a.flag?.href;
+      const logo = sport === 'soccer' && tid ? fixLogos(`https://a.espncdn.com/i/teamlogos/soccer/500/${tid}.png`) : a.headshot?.href || a.flag?.href;
       const v = l.displayValue && !/[:,]/.test(l.displayValue) ? l.displayValue : Number(l.value) % 1 ? Number(l.value).toFixed(1) : String(l.value);
       return { pos: String(i + 1), name: a.displayName || '', logo, href: athleteHref(path, a.id, a.displayName || ''), vals: [v] };
     }));
@@ -652,7 +653,7 @@ export async function leadersFor(c: Comp): Promise<Table | null> {
 
 /* ligin ESPN logosu (koyu zemin için beyaz sürüm) */
 // Süper Lig'in güncel logosu (Trendyol Süper Lig) ESPN'de yok: sitenin kendi dosyası
-const OWN_LOGO: Record<string, [string, string]> = { 'soccer/tur.1': ['/logos/superlig.png', '/logos/superlig-dark.png'] };
+const OWN_LOGO: Record<string, [string, string]> = { 'soccer/tur.1': ['/logos/superlig.png', '/logos/superlig-hero.png'] };
 export async function leagueLogo(path?: string): Promise<string | undefined> {
   if (!path) return undefined;
   if (OWN_LOGO[path]) return OWN_LOGO[path][1];

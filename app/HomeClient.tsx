@@ -694,6 +694,11 @@ a.sp-fs{display:block;color:inherit}
 .sp.dk .hl-l{display:none!important}
 .sp.dk .hl-d{display:inline-block!important}
 
+/* menü şeridinin başında: canlı skorlar (yanıp sönen kırmızı nokta) */
+.sp .sp-nav a.sp-livelink{color:#e5182a!important;font-weight:800}
+.sp .sp-livelink i{width:8px;height:8px;border-radius:50%;background:#e5182a;display:inline-block;flex:none;animation:spLive 1.2s infinite}
+@keyframes spLive{50%{opacity:.2}}
+
 `;
 
 /* =========================================================
@@ -2009,6 +2014,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <div className="sp-nav" ref={navRef} onScroll={syncNav}>
+              <a href="/live" className="sp-livelink"><i />Live Scores</a>
               {NAV_ITEMS.map(([k, label]) => (
                 <a key={k} href={keyHref(k)}>
                   <Logo item={L[k]} size={18} />

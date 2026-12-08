@@ -1571,8 +1571,10 @@ const CSS = String.raw`
 
 /* lig sayfası başlığı: lig logosu site logosundan büyük olmasın */
 .sp .sp-header .sp-clchip.lgc img,.sp .sp-header .sp-clchip.lgc .sp-badge{width:38px!important;height:38px!important}
+.sp .sp-header .sp-clchip.lgc img{width:auto!important;max-width:96px;object-fit:contain}
 @media(max-width:900px){
   .sp .sp-header .sp-clchip.lgc img,.sp .sp-header .sp-clchip.lgc .sp-badge{width:28px!important;height:28px!important}
+  .sp .sp-header .sp-clchip.lgc img{width:auto!important;max-width:74px}
   .sp .sp-header .sp-clchip.lgn{margin-left:-7px}
   .sp .sp-header .sp-bvl{margin:0 8px!important}
 }
@@ -1585,10 +1587,32 @@ const CSS = String.raw`
 .sp .nb-sg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 .sp .nb-si,.sp .nb-si .bd,.sp .nb-si .nbx,.sp .nb-si .nm{min-width:0}
 .sp .nb-si .nm>a:first-child,.sp .nb-rest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media(min-width:1101px){.sp .nb-main{column-gap:28px!important}}
+@media(min-width:1101px){
+  /* sağ panel soldaki boşluğu kullanır (daha soldan başlar, daha geniş) */
+  .sp .nb-main{grid-template-columns:minmax(0,790px) minmax(410px,1fr)!important;justify-content:normal!important;column-gap:32px!important}
+  /* istatistik fotoğrafları biraz küçük: kutular sütuna sığar */
+  .sp .nb-si .nb-ring{width:50px!important;height:50px!important;flex:none}
+  .sp .nb-si .bd{gap:10px!important}
+}
+/* telefon: oyuncu fotoğrafı adın hemen solunda (küçük), iki sütun arasında çizgi */
+@media(max-width:600px){
+  .sp .nb-sg{column-gap:0!important}
+  .sp .nb-si:nth-child(odd){padding-right:12px;border-right:1px solid var(--line,#e8eaee)}
+  .sp .nb-si:nth-child(even){padding-left:12px}
+  .sp .nb-si .bd{display:grid!important;grid-template-columns:28px minmax(0,1fr);column-gap:7px;row-gap:4px;align-items:center}
+  .sp .nb-si .nb-ring{width:28px!important;height:28px!important;grid-column:1;grid-row:1;border-width:1px}
+  .sp .nb-si .nbx{display:contents}
+  .sp .nb-si .nm{grid-column:2;grid-row:1}
+  .sp .nb-si .v,.sp .nb-si .nb-rest{grid-column:1/-1}
+}
 
 .sp .nb-tbl.bk .nb-tr>span{white-space:nowrap}
 .sp .nb-tbl.bk .nb-tr{grid-template-columns:18px minmax(0,1fr) 48px 38px 30px 36px 36px 36px 30px!important;column-gap:4px}
+
+/* telefonda takım/lig sayfası: başlığın altında takım şeridi yok, başlıktan sonra manşet gelir */
+@media(max-width:900px){.sp .sp-header .sp-navw{display:none!important}}
+
+@media(max-width:900px){.sp .sp-header .sp-brand{transform:translateX(10px)}}
 
 `;
 
@@ -4672,11 +4696,12 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             )}
             {LG.hasData && tab === "STANDINGS" && LG.table === "football" && (
               <>
-                <div className="nb-seg">
-                  <button className={view === "all" ? "on" : ""} onClick={() => setView("all")}>{LG.allLabel}</button>
-                  <button className={view === "feat" ? "on" : ""} onClick={() => setView("feat")}>Featured Clubs</button>
-                  {euro && <button className={view === ("euro" as typeof view) ? "on" : ""} onClick={() => setView("euro" as typeof view)}>{euro.name}</button>}
-                </div>
+                {euro && (
+                  <div className="nb-seg">
+                    <button className={view !== ("euro" as typeof view) ? "on" : ""} onClick={() => setView("all")}>{LG.allLabel}</button>
+                    <button className={view === ("euro" as typeof view) ? "on" : ""} onClick={() => setView("euro" as typeof view)}>{euro.name}</button>
+                  </div>
+                )}
                 {euro && view === ("euro" as typeof view) ? (
                   <div className="nb-scroll">
                     <div className="nb-tbl">

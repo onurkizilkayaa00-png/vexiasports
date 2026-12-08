@@ -67,6 +67,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
   const touchY = useRef<number | null>(null);
   const swipedRef = useRef(false);
   const autoMutedRef = useRef(false); // tarayıcı sesli başlatmaya izin vermediyse
+  const firstPlayRef = useRef(true); // her videonun ilk oynatılışında ses açılır
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
 
   const [ready, setReady] = useState(false);
@@ -154,11 +155,13 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
                 autoMutedRef.current = true;
                 p.playVideo();
               }
-            }, 1200);
+            }, 2600);
           },
           onStateChange: (e: any) => {
             const s = e.data;
             setPlayerState(s);
+            // oynamaya başladığında ses açık olsun (kullanıcı kendisi kapatmadıysa)
+            if (s === 1 && firstPlayRef.current) { firstPlayRef.current = false; if (!autoMutedRef.current && e.target.isMuted?.()) e.target.unMute(); }
             if (s === 0) {
               // video bitti: masaüstünde sonrakine geç, telefonda (YouTube Shorts gibi) baştan oynat
               const desktop = window.matchMedia('(min-width: 640px)').matches;
@@ -187,6 +190,7 @@ export default function ShortsModal({ videos, startIndex, onClose }: { videos: S
   // video değişince aynı oynatıcıda yükle (ses durumu korunur)
   useEffect(() => {
     const p = playerRef.current;
+    firstPlayRef.current = true;
     if (p && typeof p.loadVideoById === 'function') p.loadVideoById(cur.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur.id]);

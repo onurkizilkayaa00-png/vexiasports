@@ -9,7 +9,7 @@ import { useLang } from '@/app/_components/Lang';
 export type NavItem = { name: string; href: string; logo?: string; logoLight?: string; on?: boolean };
 export type { MenuGroup };
 
-export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[] }) {
+export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHref = '/', nav, menu, hideNavMobile = false }: { badge: string; badgeLogo?: string; badgeLogoLight?: string; badgeHref?: string; nav: NavItem[]; menu?: MenuGroup[]; hideNavMobile?: boolean }) {
   const [open, setOpen] = useState(false);
   const [sOpen, setSOpen] = useState(false);
   const [dark, toggle] = useTheme();
@@ -32,7 +32,7 @@ export default function SportsHeader({ badge, badgeLogo, badgeLogoLight, badgeHr
   const slide = (d: number) => navRef.current?.scrollBy({ left: d * 260, behavior: 'smooth' });
 
   return (
-    <header className={'vxh' + (dark ? ' vxh-dk' : '')}>
+    <header className={'vxh' + (dark ? ' vxh-dk' : '') + (hideNavMobile ? ' vxh-nonav' : '')}>
       <style>{CSS}</style>
       <div className="vxh-bar">
         <div className="vxh-ml">
@@ -144,6 +144,19 @@ const CSS = `
   :not(.dk)>.vxh:not(.vxh-dk) .vxh-nav a{color:#111;background:#f1f3f6}
   :not(.dk)>.vxh:not(.vxh-dk) .vxh-nav a.on{background:#0b0c10;color:#fff}
   :not(.dk)>.vxh:not(.vxh-dk) .vxh-nav a.on .vxh-nl{filter:drop-shadow(0 0 1px #fff)}
+}
+
+@media(max-width:900px){
+  /* oyuncu sayfası: başlığın altında lig şeridi yok */
+  .vxh-nonav .vxh-navw{display:none!important}
+  .vxh-nonav .vxh-bar{padding-bottom:0}
+  /* logolar biraz sağa (görsel olarak ortalı dursun) */
+  .vxh-brand{transform:translateX(10px)}
+  /* karanlık mod: Premier League sayfasındaki gibi düz siyah başlık */
+  .dk>.vxh .vxh-bar,.vxh.vxh-dk .vxh-bar{background:#0b0c10!important;box-shadow:none!important;border-bottom:1px solid #272c37}
+  .dk>.vxh .vxh-nav a,.vxh.vxh-dk .vxh-nav a{background:transparent;color:#c4c9d4}
+  .dk>.vxh .vxh-nav a.on,.vxh.vxh-dk .vxh-nav a.on{background:#fff;color:#0b0c10}
+  .dk>.vxh .vxh-line,.vxh.vxh-dk .vxh-line{background:#ffffff40}
 }
 
 `;
