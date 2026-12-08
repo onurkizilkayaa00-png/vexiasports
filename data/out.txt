@@ -1,43 +1,28 @@
-I npm 
-found 0 vulnerabilities
-
-I 1296x728 sharp=63.4 ent=7.56 https://a.espncdn.com/photo/2026/1207/r1756781_1296x729_16-9.jpg
-I 1280x720 sharp=34.5 ent=6.51 https://trthaberstatic.cdn.wp.trt.com.tr/resimler/2394000/turkiye-milli-takimi-formasi-turk-bayragi-aa-2395191.jpg
-I 750x422 sharp=31.8 ent=5.66 https://image.hurimg.com/i/hurriyet/90/0x0/6b18334b5b4c3821c6ce7e11.jpg
-I 1200x675 sharp=57.2 ent=6.88 https://image.cnnturk.com/i/cnnturk/75/1200x675/6b17a6defb5298330255654b.jpg
-I 864x486 sharp=46.0 ent=6.94 https://web-cdnprod.aa.com.tr/uploads/Contents/2026/12/08/thumbs_b_c_90747fb755dc633eed3e93031f6e1444.jpg
-I 864x486 sharp=55.2 ent=7.29 https://web-cdnprod.aa.com.tr/uploads/Contents/2026/12/08/thumbs_b_c_b283ceecbc90a19c424cd6931d2e2597.jpg
-I 1270x675 sharp=42.6 ent=6.83 https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/mactabuyukkaos13kirmizikartciktikarsilasmayaridakal
-I 1270x675 sharp=60.0 ent=7.51 https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/messidenemekliliksorusunacarpiciyanitkapak14f2356c6
-I 1200x675 sharp=67.0 ent=7.58 https://image.cnnturk.com/i/cnnturk/75/1200x675/6b1843fc4701a6ca2d5aa275.jpg
-I 1200x675 sharp=83.1 ent=7.63 https://image.cnnturk.com/i/cnnturk/75/1200x675/6b1832804701a6ca2d5aa265.jpg
-I 1200x675 sharp=77.4 ent=7.47 https://image.hurimg.com/i/hurriyet/90/1200x675/6b1845e09a7be0d9c9fa83f4.jpg
-I 1280x853 sharp=81.3 ent=7.75 https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/aa202612084330245543302443laskfenerbahcemacinadogru
-I 1200x675 sharp=78.7 ent=7.34 https://iasbh.tmgrup.com.tr/02f639/1200/675/0/0/800/449?u=https://isbh.tmgrup.com.tr/sbh/2026/12/08/ismail-yuksek-insall
-I 1200x675 sharp=92.1 ent=7.58 https://image.cnnturk.com/i/cnnturk/75/1200x675/6b180e2b9c55bf9d872a075c.jpg
-I 1200x675 sharp=76.4 ent=7.24 https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/artetadanmourinhoyanitimeseleonuyenmekdegilkapakf12
-I 1200x675 sharp=82.9 ent=7.21 https://image.hurimg.com/i/hurriyet/90/1200x675/6b1827e25b4c3821c6ce7ddb.jpg
-I 1080x1920 sharp=61.0 ent=7.18 https://i.ytimg.com/vi/DrB22lRHONo/oar2.jpg
-I 1080x1920 sharp=79.3 ent=5.97 https://i.ytimg.com/vi/QBUNmJ3DltY/oar2.jpg
-I 406x720 sharp=56.6 ent=7.12 https://i.ytimg.com/vi/xg1UYtl6ac4/oar2.jpg
-I 1080x1920 sharp=86.8 ent=7.50 https://i.ytimg.com/vi/XqNmvjUYJ_s/oar2.jpg
-I 1080x1920 sharp=52.6 ent=7.07 https://i.ytimg.com/vi/RHDg19zyYEg/oar2.jpg
-I 1080x1920 sharp=59.6 ent=7.46 https://i.ytimg.com/vi/xhd37YeMaVI/oar2.jpg
-I 1080x1920 sharp=58.6 ent=7.29 https://i.ytimg.com/vi/oZuhCQAJiVQ/oar2.jpg
-I 1080x1920 sharp=62.5 ent=7.65 https://i.ytimg.com/vi/ERyaCHoDM7Q/oar2.jpg
-I 1080x1920 sharp=49.5 ent=7.17 https://i.ytimg.com/vi/xvFJ6VaItB8/oar2.jpg
-I 1080x1920 sharp=82.1 ent=7.05 https://i.ytimg.com/vi/PJ-0UnvIyWE/oar2.jpg
-I 480x854 sharp=56.3 ent=7.26 https://i.ytimg.com/vi/e7CFYY1O1nw/oar2.jpg
-I 1080x1920 sharp=67.6 ent=6.27 https://i.ytimg.com/vi/MYh50ZqYR1A/oar2.jpg
-I 1080x1920 sharp=56.3 ent=7.45 https://i.ytimg.com/vi/L-4k2WHAbh0/oar2.jpg
-I 1080x1920 sharp=93.9 ent=7.00 https://i.ytimg.com/vi/B6jwXrXJVVE/oar2.jpg
-I 720x1280 sharp=48.8 ent=7.27 https://i.ytimg.com/vi/DN478i-W6BM/oar2.jpg
-I 1080x1920 sharp=48.5 ent=7.01 https://i.ytimg.com/vi/gx7agNPow7s/oar2.jpg
-I 1080x1920 sharp=68.5 ent=7.48 https://i.ytimg.com/vi/hYlaEcJ0bPg/oar2.jpg
-I 1080x1920 sharp=39.8 ent=7.06 https://i.ytimg.com/vi/B6hlz_kixb8/oar2.jpg
-I 1080x1920 sharp=55.8 ent=7.12 https://i.ytimg.com/vi/YNuhSoZi0iA/oar2.jpg
-I 1080x1920 sharp=81.3 ent=7.37 https://i.ytimg.com/vi/5D5OK_apaas/oar2.jpg
-I 540x960 sharp=63.6 ent=7.40 https://i.ytimg.com/vi/IqR4U-rnRtc/oar2.jpg
-I 1080x1920 sharp=72.6 ent=6.14 https://i.ytimg.com/vi/UN4XY6GbXKM/oar2.jpg
-I 1080x1350 sharp=55.5 ent=7.05 https://i.ytimg.com/vi/59jQB1oqKIA/oar2.jpg
-I 1080x1920 sharp=72.1 ent=7.50 https://i.ytimg.com/vi/5ZtBRuRxcWo/oar2.jpg
+F 404 0 -  https://www.fanatik.com.tr/rss/anasayfa.xml
+F 404 0 -  https://www.fanatik.com.tr/rss
+F 200 0 -  https://www.ntvspor.net/rss
+F 200 27 img 2026-12-08T21:24:40+03:00 https://www.ntvspor.net/rss/anasayfa
+F 404 0 -  https://www.trtspor.com.tr/rss/anasayfa.rss
+F 404 0 -  https://www.trtspor.com.tr/rss
+F 200 100 img Tue, 08 Dec 2026 21:06:06 https://www.aspor.com.tr/rss/anasayfa.xml
+F 200 40 - Tue, 08 Dec 2026 21:25:10 https://www.sporx.com/_xml/rss.php
+F 200 30 img Tue, 08 Dec 2026 21:21:22 https://www.ajansspor.com/rss
+F 200 50 img Sat, 31 May 2025 13:25:40 https://www.fotomac.com.tr/rss/anasayfa.xml
+F 200 50 img Sat, 31 May 2025 08:33:50 https://www.fotomac.com.tr/rss/futbol.xml
+F 404 0 -  https://beinsports.com.tr/rss
+F 404 0 -  https://www.fotospor.com/rss
+F 404 0 -  https://www.sporx.com/rss
+F 404 0 -  https://www.ntvspor.net/rss/futbol
+F 202 0 -  https://www.espn.com/espn/rss/news
+F 200 36 img 
+                         https://www.cbssports.com/rss/headlines/
+F 200 50 - Tue, 08 Dec 2026 18:23:56 https://sports.yahoo.com/rss/
+F 404 0 -  https://www.goal.com/feeds/en/news
+F 404 0 -  https://www.eurosport.com/rss.xml
+F 200 47 img Tue, 08 Dec 2026 18:09:58 https://www.football365.com/feed
+F 200 90 img Mon, 29 Sep 2025 08:55:00 https://www.90min.com/posts.rss
+F 404 0 -  https://bleacherreport.com/articles/feed
+F 200 20 img Tue, 08 Dec 2026 18:00:00 https://www.skysports.com/rss/12040
+F 200 66 img Tue, 08 Dec 2026 16:11:05 https://feeds.bbci.co.uk/sport/rss.xml
+F 200 36 img Tue, 08 Dec 2026 07:16:08 https://www.marca.com/en/rss/portada.xml
+F 403 0 -  https://www.nba.com/news/rss.xml
