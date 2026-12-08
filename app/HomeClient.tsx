@@ -664,14 +664,8 @@ a.sp-fs{display:block;color:inherit}
 .sp .sp-mlf{display:inline-flex;align-items:center}
 /* masaüstü manşet: oklar başlığın solunda ve lig logosunun sağında */
 @media(min-width:901px){
-  /* fotoğraf kırpılmadan, bütünüyle görünür (manşet yüksekliğinde 16:9); yanlarda kopya/bulanık görüntü yok,
-     fotoğrafın kenarları siyaha yumuşakça kararır */
-  .sp .sp-hp{--fw:min(100%,712px)}
-  .sp .sp-hmir{display:none!important}
-  .sp .sp-hmain img{object-fit:contain;object-position:center}
-  .sp .sp-hstage::before,.sp .sp-hstage::after{content:"";position:absolute;top:0;bottom:0;width:90px;z-index:2;pointer-events:none}
-  .sp .sp-hstage::before{left:0;background:linear-gradient(90deg,#000,#0000)}
-  .sp .sp-hstage::after{right:0;background:linear-gradient(270deg,#000,#0000)}
+  /* fotoğraf eski büyük boyutunda; kafalar üstte olduğu için üstten neredeyse hiç kesilmez, kırpma alttan yapılır */
+  .sp .sp-hmain img,.sp .sp-hmir img{object-position:center 15%}
   .sp .sp-harr.l{left:max(6px,calc(max(28px,(100% - 1360px)/2 + 28px) - 54px))}
   .sp .sp-harr.r{right:calc(max(28px,(100% - 1360px)/2 + 28px) + 2px)}
 }
