@@ -126,10 +126,12 @@ const CSS = `
   .vxh-navw{grid-column:1/-1;grid-row:2}
   .vxh-nav a{height:30px;font-size:11.5px;padding:0 11px 0 8px;gap:6px}
   .vxh-nav img{width:16px;height:16px}
-  .vxh-word{height:26px}
-  .vxh-blogo{height:30px;max-width:90px}
-  .vxh-btxt{font-size:17px}
-  .vxh-line{height:28px;margin:0 10px}
+  .vxh-bar{column-gap:6px}
+  .vxh-ml{gap:12px}.vxh-tools{gap:12px!important}
+  .vxh-word{height:20px}
+  .vxh-blogo{height:28px;max-width:80px}
+  .vxh-btxt{font-size:14px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+  .vxh-line{height:24px;margin:0 8px}
   .vxh:not(.vxh-dk) .vxh-bar{background:#fff;box-shadow:none;border-bottom:1px solid #e8eaee;color:#111}
   .vxh:not(.vxh-dk){color:#111}
   .vxh:not(.vxh-dk) svg{stroke:#111}
