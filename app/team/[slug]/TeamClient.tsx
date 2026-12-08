@@ -9,6 +9,7 @@ import { money } from "@/app/_lib/money";
 import ShortsRail from "@/app/_components/ShortsRail";
 import type { Short } from "@/app/_lib/sports";
 import { keyHref, nameHref } from "@/app/_lib/links";
+import { useLang } from "@/app/_components/Lang";
 
 const CSS = String.raw`
 /* kadro ve haber kutuları (canlı veri) */
@@ -3950,13 +3951,16 @@ function Face({ title, team }: { title: string; team: ClTeam }) {
 const TV_ICON = (
   <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>
 );
+let LOC = "en-US";
 const dayLabel = (off: number) => {
   const d = new Date();
   d.setDate(d.getDate() + off);
-  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return d.toLocaleDateString(LOC, { weekday: "short", month: "short", day: "numeric" });
 };
 
 export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liveShorts, league, euro }: { euro?: EuroTable | null; league?: { lg: string; name: string; logo?: string; news: News[]; leaders: Leader[] }; liveShorts?: Short[]; liveData?: LiveLeague | null; extra?: TeamExtra | null; loc?: { lg: string; key?: string } | null }) {
+  const { lang, t: T } = useLang();
+  LOC = lang === "tr" ? "tr-TR" : "en-US";
   /* ADRES: vexiasports.com/team/<slug> → slug'a göre takım (dosya: app/team/[slug]/page.tsx) */
   const params = useParams() as { slug?: string | string[] } | null;
   const rawSlug = Array.isArray(params?.slug) ? params!.slug[0] : params?.slug ?? "";
@@ -4013,7 +4017,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       setDays(SDAYS.map((iso) => {
         const d = new Date(iso + "T12:00:00");
         const diff = Math.round((+new Date(iso + "T00:00:00") - +t0) / 86400000);
-        return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString(LOC, { weekday: "short", month: "short", day: "numeric" });
       }));
     } else setDays([0, 1, 2, 3].map(dayLabel));
   }, [SDAYS?.join(",")]);
@@ -4025,7 +4029,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       [-3, -2, -1, 0, 1, 2, 3].map((off) => {
         const d = new Date();
         d.setDate(d.getDate() + off);
-        const t = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        const t = d.toLocaleDateString(LOC, { weekday: "short", month: "short", day: "numeric" });
         return { p: off === -1 ? "Yesterday" : off === 0 ? "Today" : off === 1 ? "Tomorrow" : t, h: t };
       })
     );
@@ -4271,7 +4275,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   ];
   const gDate = (iso: string) => {
     const d = new Date(iso);
-    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    return d.toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
   };
   const gTime = (iso: string) => {
     const d = new Date(iso);
@@ -4369,12 +4373,12 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             <div className="sp-tmh">
               <div className="sp-tmt">
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-                {days[0] === "Today" && tmDay === 0 ? "Today\u2019s Matches" : "Upcoming Matches"}
+                {T(days[0] === "Today" && tmDay === 0 ? "Today\u2019s Matches" : "Upcoming Matches")}
               </div>
               <div className="sp-pills">
                 {SCHED.slice(0, 3).map((day, d) => (day.length ? (
                   <button key={d} className={d === tmDay ? "on" : ""} onClick={() => setTmDay(d)}>
-                    {days[d] || (d === 0 ? "Today" : "Tomorrow")}
+                    {T(days[d] || (d === 0 ? "Today" : "Tomorrow"))}
                   </button>
                 ) : null))}
               </div>
@@ -4543,7 +4547,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             <div className="nbp-tabs" role="tablist">
               {TABS.map((t) => (
                 <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => pickTab(t)}>
-                  {t}
+                  {T(t)}
                 </button>
               ))}
             </div>
@@ -4687,7 +4691,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
               <>
                 {SCHED.map((day, di) => (
                   <div key={di} className="nb-sd">
-                    <div className="nb-day">{days[di] || (di === 0 ? "Today" : di === 1 ? "Tomorrow" : "Upcoming")}</div>
+                    <div className="nb-day">{T(days[di] || (di === 0 ? "Today" : di === 1 ? "Tomorrow" : "Upcoming"))}</div>
                     {day.length === 0 ? (
                       <div className="nb-empty">No games scheduled.</div>
                     ) : (
@@ -4799,7 +4803,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           <>
             <div className="sp-divider" />
             <div className="sq-hd">
-              <h2 className="sp-sec">{TM.n} Squad<span className="sq-n">{extra.roster.length} players</span></h2>
+              <h2 className="sp-sec">{lang === "tr" ? `${TM.n} Kadrosu` : `${TM.n} Squad`}<span className="sq-n">{lang === "tr" ? `${extra.roster.length} oyuncu` : `${extra.roster.length} players`}</span></h2>
               {(extra.teamValue || extra.payroll) ? (
                 <div className="sq-val">
                   <small>{extra.teamValue ? "Squad market value" : "Team payroll"}</small>

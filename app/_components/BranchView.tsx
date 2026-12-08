@@ -8,6 +8,9 @@ import StandingsBox from '@/app/_components/StandingsBox';
 import AutoFill from '@/app/_components/AutoFill';
 import MatchBox from '@/app/_components/MatchBox';
 import { THEME_BOOT } from '@/app/_lib/theme';
+import { LangProvider } from '@/app/_components/Lang';
+import { lp, tr, type Lang } from '@/app/_lib/i18n';
+import { TR_BRANCH, TR_LEAGUE, trNews } from '@/app/_lib/trnews';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, scoresFor, tableFor,
   type Branch, type Comp, type Story, type Table,
@@ -18,14 +21,24 @@ const LEAGUE_PAGES: NavItem[] = [
   { name: 'Ligue 1', href: '/ligue1' }, { name: 'Süper Lig', href: '/turkish-super-league' }, { name: 'Champions League', href: '/championsleague' }, { name: 'NBA', href: '/nba' },
 ];
 
-const ago = (d?: string) => {
+const ago = (d?: string, LANG: Lang = 'en') => {
   const t = d ? Date.parse(d) : NaN;
   if (!t) return '';
   const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+  if (LANG === 'tr') return m < 60 ? `${m} dk önce` : m < 1440 ? `${Math.round(m / 60)} sa önce` : `${Math.round(m / 1440)} gün önce`;
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
+/* Türkçe sayfada haberler Türk spor sitelerinden */
+function trCompNews(b: Branch, c?: Comp): Promise<Story[]> {
+  const L = c?.espn ? TR_LEAGUE[c.espn] : undefined;
+  if (L) return trNews(L.re, L.q);
+  const B = TR_BRANCH[b.slug] || TR_BRANCH.football;
+  if (!c) return trNews(B.re, B.q);
+  const esc = c.name.replace(/[.*+?^${}()|[\]\\]/g, '');
+  return trNews(new RegExp(esc, 'i'), `${c.name} ${B.n}`);
+}
 
-function Card({ s, big, color, label }: { s: Story; big?: boolean; color: string; label: string }) {
+function Card({ s, big, color, label, lang = 'en' }: { s: Story; big?: boolean; color: string; label: string; lang?: Lang }) {
   return (
     <a className={'cd' + (big ? ' big' : '')} href={s.url} target="_blank" rel="noopener nofollow">
       <span className="im" style={{ background: `linear-gradient(135deg, ${color}, #08090c)` }}>
@@ -40,7 +53,7 @@ function Card({ s, big, color, label }: { s: Story; big?: boolean; color: string
       </span>
       {!big && (
         <span className="tx">
-          <small>{s.source}{s.date ? ` · ${ago(s.date)}` : ''}</small>
+          <small>{s.source}{s.date ? ` · ${ago(s.date, lang)}` : ''}</small>
           <b>{s.title}</b>
         </span>
       )}
@@ -48,13 +61,15 @@ function Card({ s, big, color, label }: { s: Story; big?: boolean; color: string
   );
 }
 
-export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
+export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?: Comp; lang?: Lang }) {
+  const t = (x: string) => tr(lang, x);
+  const L = (h: string) => lp(lang, h);
   const comps = b.comps || [];
   const extra = (b.extraTables || []).map(([bs, cs]) => { const bb = branchBySlug(bs); return bb && compOf(bb, cs); }).filter(Boolean) as Comp[];
   /* alt kategori sayfasında yalnızca kendi tablosu (başka ligin tablosu gösterilmez) */
   const tableComps = c ? (c.table ? [c] : []) : [...comps.filter((x) => x.table), ...extra];
   const [news, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw] = await Promise.all([
-    c ? compNews(b, c) : branchNews(b),
+    lang === 'tr' ? trCompNews(b, c) : c ? compNews(b, c) : branchNews(b),
     c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
     Promise.all(tableComps.slice(0, 12).map(tableFor)),
@@ -64,7 +79,8 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   ]);
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
-  const label = c ? c.name : b.name;
+  const trn = (x: string) => (lang === 'tr' ? TR_BRANCH[b.slug]?.n && x === b.name ? TR_BRANCH[b.slug].n : t(x) : x);
+  const label = c ? t(c.name) : trn(b.name);
   const badge = c ? c.name : b.name.length > 14 ? b.short : b.name;
   const withImg = news.filter((n) => n.img);
   const lead = withImg[0] || news[0];
@@ -79,7 +95,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   const tail: Story[] = [];
 
   const nav: NavItem[] = [
-    { name: c ? `All ${b.short}` : b.short, href: branchHref(b), on: !c },
+    { name: c ? (lang === 'tr' ? `Tüm ${t(b.short)}` : `All ${b.short}`) : b.short, href: branchHref(b), on: !c },
     ...comps.map((x, i) => ({ name: x.name, href: compHref(b, x), logo: navLogos[i], on: c?.slug === x.slug })),
   ];
   const menu: MenuGroup[] = [
@@ -89,6 +105,7 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
   ];
 
   return (
+    <LangProvider lang={lang}>
     <div className="vsp" data-vx-root style={{ ['--bc' as string]: b.color }}>
       <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       <style>{CSS}</style>
@@ -103,14 +120,14 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
           <div className="lf">
             {lead ? (
               <>
-                <Card s={lead} big color={b.color} label={label} />
-                <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>
+                <Card s={lead} big color={b.color} label={label} lang={lang} />
+                <div className="ng2">{top.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</div>
                 {fill.length > 0 && (
-                  <AutoFill target=".vsp .rt" className="ng2 fl">{fill.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</AutoFill>
+                  <AutoFill target=".vsp .rt" className="ng2 fl">{fill.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</AutoFill>
                 )}
               </>
             ) : (
-              <div className="empty">No {label} stories right now. Please check back soon.</div>
+              <div className="empty">{lang === 'tr' ? `Şu an ${label} haberi yok. Lütfen daha sonra tekrar bakın.` : `No ${label} stories right now. Please check back soon.`}</div>
             )}
           </div>
           {(tables.length > 0 || leaders.length > 0) && (
@@ -121,18 +138,18 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
           )}
         </div>
 
-        <ShortsRail items={shorts} title={`${c ? c.name : b.short} Shorts`} />
+        <ShortsRail items={shorts} title={lang === 'tr' ? `${t(c ? c.name : b.short)} Kısa Videolar` : `${c ? c.name : b.short} Shorts`} />
 
         {blocks.length > 0 && (
           <section className="more">
-            <h2>More {label} News</h2>
+            <h2>{lang === 'tr' ? `Diğer ${label} Haberleri` : `More ${label} News`}</h2>
             {blocks.map((bk, i) => (
               <div key={i} className={'blk' + (i % 2 ? ' rev' : '')}>
                 <a className="bg" href={bk[0].url} target="_blank" rel="noopener nofollow">
                   <span className="im" style={{ background: `linear-gradient(135deg, ${b.color}, #08090c)` }}>{bk[0].img ? <img src={bk[0].img} alt="" loading="lazy" /> : <i>{label}</i>}</span>
                   <small>{bk[0].source}</small>
                   <b>{bk[0].title}</b>
-                  <span className="tm">{ago(bk[0].date)}</span>
+                  <span className="tm">{ago(bk[0].date, lang)}</span>
                 </a>
                 <div className="sm">
                   {bk.slice(1).map((s) => (
@@ -140,41 +157,42 @@ export default async function BranchView({ b, c }: { b: Branch; c?: Comp }) {
                       <span className="im" style={{ background: `linear-gradient(135deg, ${b.color}, #08090c)` }}>{s.img ? <img src={s.img} alt="" loading="lazy" /> : <i>{label}</i>}</span>
                       <small>{s.source}</small>
                       <b>{s.title}</b>
-                      <span className="tm">{ago(s.date)}</span>
+                      <span className="tm">{ago(s.date, lang)}</span>
                     </a>
                   ))}
                 </div>
               </div>
             ))}
-            {tail.length > 0 && <div className="ng">{tail.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>}
+            {tail.length > 0 && <div className="ng">{tail.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</div>}
           </section>
         )}
         {blocks.length === 0 && rest.length > 0 && (
           <section className="more">
-            <h2>More {label} News</h2>
-            <div className="ng">{rest.map((s) => <Card key={s.url} s={s} color={b.color} label={label} />)}</div>
+            <h2>{lang === 'tr' ? `Diğer ${label} Haberleri` : `More ${label} News`}</h2>
+            <div className="ng">{rest.map((s) => <Card key={s.url} s={s} color={b.color} label={label} lang={lang} />)}</div>
           </section>
         )}
 
         {comps.length > 0 && (
           <section className="vs-allb">
-            <h2>{b.group ? 'Sports' : `${b.name} Competitions`}</h2>
+            <h2>{b.group ? t('Sports') : lang === 'tr' ? `${trn(b.name)} Turnuvaları` : `${b.name} Competitions`}</h2>
             <div className="vs-chips">
-              {comps.map((x) => <a key={x.slug} href={compHref(b, x)} className={x.slug === c?.slug ? 'on' : ''}><span style={{ background: b.color }} />{x.name}</a>)}
+              {comps.map((x) => <a key={x.slug} href={L(compHref(b, x))} className={x.slug === c?.slug ? 'on' : ''}><span style={{ background: b.color }} />{t(x.name)}</a>)}
             </div>
           </section>
         )}
         <section className="vs-allb">
-          <h2>All Sports</h2>
+          <h2>{t('All Sports')}</h2>
           <div className="vs-chips">
             {ALL_BRANCHES.filter((x) => !x.group).map((x) => (
-              <a key={x.slug} href={branchHref(x)} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{x.name}</a>
+              <a key={x.slug} href={L(branchHref(x))} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{lang === 'tr' && TR_BRANCH[x.slug] ? TR_BRANCH[x.slug].n : x.name}</a>
             ))}
           </div>
         </section>
       </main>
-      <SportsFooter />
+      <SportsFooter lang={lang} />
     </div>
+    </LangProvider>
   );
 }
 

@@ -1,11 +1,13 @@
 'use client';
 // Shorts şeridi + tam ekran oynatıcı (yukarı/aşağı kaydırma, ok tuşları, fare tekerleği).
 /* eslint-disable @next/next/no-img-element */
+import { useLang } from '@/app/_components/Lang';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Short } from '@/app/_lib/sports';
 
 export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]; title?: string }) {
+  const { t } = useLang();
   const [open, setOpen] = useState<number | null>(null);
   /* telefonlarda tarayıcılar sesli otomatik oynatmaya izin vermez: video sessiz başlar, ilk dokunuşta ses açılır ve
      sonraki videolar sesli devam eder */
@@ -51,7 +53,7 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
   return (
     <section className="vs-sh">
       <style>{CSS}</style>
-      <div className="hd"><h2>{title}</h2></div>
+      <div className="hd"><h2>{t(title)}</h2></div>
       <div className="rw">
         <button className="sa l" onClick={() => slide(-1)} aria-label="Previous shorts"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
         <div className="rl" ref={railRef}>
@@ -81,7 +83,7 @@ export default function ShortsRail({ items, title = 'Shorts' }: { items: Short[]
                 onLoad={() => { if (touch && !mutedRef.current) setTimeout(unmute, 400); }} />
               {touch && muted && (
                 <button className="snd" onClick={(e) => { e.stopPropagation(); unmute(); }} aria-label="Turn sound on">
-                  <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6" /></svg>Tap for sound
+                  <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6" /></svg>{t('Tap for sound')}
                 </button>
               )}
             </div>

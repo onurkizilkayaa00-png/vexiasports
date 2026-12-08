@@ -4,6 +4,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
 import { MenuPanel, SearchOverlay, defaultMenu, useTheme, type MenuGroup } from '@/app/_components/SiteOverlays';
+import { useLang } from '@/app/_components/Lang';
 
 export type NavItem = { name: string; href: string; logo?: string; on?: boolean };
 export type { MenuGroup };
@@ -12,6 +13,7 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
   const [open, setOpen] = useState(false);
   const [sOpen, setSOpen] = useState(false);
   const [dark, toggle] = useTheme();
+  const { t, lp } = useLang();
   const navRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ l: false, r: false });
   const sync = () => {
@@ -35,17 +37,17 @@ export default function SportsHeader({ badge, badgeLogo, badgeHref = '/', nav, m
       <div className="vxh-bar">
         <button className="vxh-mi" onClick={() => setOpen(true)} aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg></button>
         <div className="vxh-brand">
-          <a href="/" aria-label="Vexia Sports home"><img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
+          <a href={lp('/')} aria-label="Vexia Sports"><img className="vxh-word" src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
           <span className="vxh-line" />
-          <a href={badgeHref} aria-label={badge}>{badgeLogo ? <img className="vxh-blogo" src={badgeLogo} alt={badge} /> : <span className="vxh-btxt">{badge}</span>}</a>
+          <a href={lp(badgeHref)} aria-label={t(badge)}>{badgeLogo ? <img className="vxh-blogo" src={badgeLogo} alt={t(badge)} /> : <span className="vxh-btxt">{t(badge)}</span>}</a>
         </div>
         <nav className="vxh-navw">
           <button className="vxh-arr" style={{ visibility: edge.l ? 'visible' : 'hidden' }} onClick={() => slide(-1)} aria-label="Scroll left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
           <div className="vxh-nav" ref={navRef} onScroll={sync}>
             {nav.map((n) => (
-              <a key={n.href + n.name} href={n.href} className={n.on ? 'on' : ''}>
+              <a key={n.href + n.name} href={lp(n.href)} className={n.on ? 'on' : ''}>
                 {n.logo && <img src={n.logo} alt="" />}
-                {n.name}
+                {t(n.name)}
               </a>
             ))}
           </div>

@@ -2,6 +2,7 @@
 // Puan durumu / sıralama kutusu: üstte lig seçimi (oklarla kaydırılır), altında (varsa) grup seçimi
 // (ör. AFC / NFC, Pilotlar / Takımlar). Tablo kesilmeden tam gösterilir.
 /* eslint-disable @next/next/no-img-element */
+import { useLang } from '@/app/_components/Lang';
 import { useEffect, useRef, useState } from 'react';
 import type { Table } from '@/app/_lib/sports';
 
@@ -9,12 +10,13 @@ import type { Table } from '@/app/_lib/sports';
 function LeaderBox({ t }: { t: Table }) {
   const [gi, setGi] = useState(0);
   const g = t.groups[Math.min(gi, t.groups.length - 1)];
+  const { t: tt } = useLang();
   return (
     <div className="sbx" style={{ marginTop: 18 }}>
-      <h3>Stats Leaders · {t.title}</h3>
-      <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{x.name}</button>)}</div>
+      <h3>{tt('Stats Leaders')} · {tt(t.title)}</h3>
+      <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{tt(x.name)}</button>)}</div>
       <table>
-        <thead><tr><th>#</th><th className="n">Player</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
+        <thead><tr><th>#</th><th className="n">{tt('Player')}</th>{g.cols.map((c, i) => <th key={i}>{tt(c)}</th>)}</tr></thead>
         <tbody>
           {g.rows.map((r, i) => (
             <tr key={i}>
@@ -30,6 +32,7 @@ function LeaderBox({ t }: { t: Table }) {
 }
 
 export default function StandingsBox({ tables, title = 'Standings', leaders = [], limit, links = {}, bare = false }: { tables: Table[]; title?: string; bare?: boolean; leaders?: Table[]; limit?: number; links?: Record<string, string> }) {
+  const { t: T, lp } = useLang();
   const [ti, setTi] = useState(0);
   const [gi, setGi] = useState(0);
   const tbRef = useRef<HTMLDivElement>(null);
@@ -61,23 +64,23 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
     <>
     <div className="sbx">
       <style>{CSS}</style>
-      {!bare && <h3>{title}</h3>}
+      {!bare && <h3>{T(title)}</h3>}
       {tables.length > 1 && (
         <div className="tw0">
           <button className="ar" disabled={ti === 0 && !edge.l} onClick={() => slide(-1)} aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
           <div className="tb" ref={tbRef} onScroll={sync}>
-            {tables.map((x, i) => <button key={x.key} className={i === ti ? 'on' : ''} onClick={() => pick(i)}>{x.title}</button>)}
+            {tables.map((x, i) => <button key={x.key} className={i === ti ? 'on' : ''} onClick={() => pick(i)}>{T(x.title)}</button>)}
           </div>
           <button className="ar" disabled={ti === tables.length - 1 && !edge.r} onClick={() => slide(1)} aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
         </div>
       )}
       {t.groups.length > 1 && (
-        <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{x.name}</button>)}</div>
+        <div className="gb">{t.groups.map((x, i) => <button key={x.name + i} className={i === gi ? 'on' : ''} onClick={() => setGi(i)}>{T(x.name)}</button>)}</div>
       )}
-      {t.groups.length === 1 && !bare && <div className="gn">{g.name}</div>}
+      {t.groups.length === 1 && !bare && <div className="gn">{T(g.name)}</div>}
       <div className={'tsc' + (g.rows.length > 25 ? ' long' : '')}>
       <table>
-        <thead><tr><th>#</th><th className="n">{t.title}</th>{g.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
+        <thead><tr><th>#</th><th className="n">{T(t.title)}</th>{g.cols.map((c, i) => <th key={i}>{T(c)}</th>)}</tr></thead>
         <tbody>
           {(limit ? g.rows.slice(0, limit) : g.rows).map((r, i) => (
             <tr key={i}>
@@ -94,7 +97,7 @@ export default function StandingsBox({ tables, title = 'Standings', leaders = []
         </tbody>
       </table>
       </div>
-      {limit && links[t.key] && <a className="full" href={links[t.key]}>View Full Table →</a>}
+      {limit && links[t.key] && <a className="full" href={lp(links[t.key])}>{T('View Full Table →')}</a>}
     </div>
     {lead && <LeaderBox key={lead.key} t={lead} />}
     </>

@@ -3,6 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
 import { BRANCHES } from '@/app/_lib/sports';
+import { swapLang } from '@/app/_lib/i18n';
+import { useLang } from '@/app/_components/Lang';
 
 export type MenuItem = { name: string; href: string; on?: boolean };
 export type MenuGroup = { title: string; items: MenuItem[] };
@@ -28,17 +30,18 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, [open, onClose]);
+  const { t, lp } = useLang();
   if (!open) return null;
   return (
     <div className="vso" onClick={onClose}>
       <style>{CSS}</style>
-      <form className="box" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (q.trim()) window.location.href = `/search?q=${encodeURIComponent(q.trim())}`; }}>
+      <form className="box" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (q.trim()) window.location.href = lp(`/search?q=${encodeURIComponent(q.trim())}`); }}>
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search teams, players, leagues, sports…" aria-label="Search" />
-        <button type="submit">Search</button>
+        <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search teams, players, leagues, sports…')} aria-label={t('Search')} />
+        <button type="submit">{t('Search')}</button>
       </form>
       <div className="hint" onClick={(e) => e.stopPropagation()}>
-        {['Galatasaray', 'Real Madrid', 'Arsenal', 'Lakers', 'Formula 1', 'Tennis', 'UFC'].map((x) => <a key={x} href={`/search?q=${encodeURIComponent(x)}`}>{x}</a>)}
+        {['Galatasaray', 'Real Madrid', 'Arsenal', 'Lakers', 'Formula 1', 'Tennis', 'UFC'].map((x) => <a key={x} href={lp(`/search?q=${encodeURIComponent(x)}`)}>{t(x)}</a>)}
       </div>
     </div>
   );
@@ -51,11 +54,10 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, [open, onClose]);
-  const [lang, setLang] = useState('en');
-  useEffect(() => { try { setLang(localStorage.getItem('vx-lang') || 'en'); } catch {} }, []);
-  const pickLang = (k: string) => {
-    setLang(k);
+  const { lang, t, lp } = useLang();
+  const pickLang = (k: 'en' | 'tr') => {
     try { localStorage.setItem('vx-lang', k); document.cookie = `vx-lang=${k};path=/;max-age=31536000`; } catch {}
+    if (k !== lang) window.location.href = swapLang(window.location.pathname, k) + window.location.search;
   };
   if (!open) return null;
   return (
@@ -63,21 +65,21 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
       <style>{CSS}</style>
       <div className="pnl" onClick={(e) => e.stopPropagation()}>
         <div className="phd">
-          <a href="/"><img src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
+          <a href={lp('/')}><img src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
           <button onClick={onClose} aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div className="grp lng">
-          <h6>Language</h6>
+          <h6>{t('Language')}</h6>
           <div>
             {LANGS.map((l) => (
-              <button key={l.k} className={lang === l.k ? 'on' : ''} onClick={() => pickLang(l.k)}>{l.flag}<span>{l.name}</span></button>
+              <button key={l.k} className={lang === l.k ? 'on' : ''} onClick={() => pickLang(l.k as 'en' | 'tr')}>{l.flag}<span>{l.name}</span></button>
             ))}
           </div>
         </div>
         {groups.map((g) => (
           <div key={g.title} className="grp">
-            <h6>{g.title}</h6>
-            <div>{g.items.map((i) => <a key={i.href + i.name} href={i.href} className={i.on ? 'on' : ''}>{i.name}</a>)}</div>
+            <h6>{t(g.title)}</h6>
+            <div>{g.items.map((i) => <a key={i.href + i.name} href={lp(i.href)} className={i.on ? 'on' : ''}>{t(i.name)}</a>)}</div>
           </div>
         ))}
       </div>

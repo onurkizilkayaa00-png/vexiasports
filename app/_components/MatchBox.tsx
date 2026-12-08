@@ -1,6 +1,7 @@
 'use client';
 // Branş sayfalarındaki maç kutusu: ana sayfadaki "Today's Matches" ile birebir aynı ölçüler (aynı sınıflar ve CSS).
 /* eslint-disable @next/next/no-img-element */
+import { useLang } from '@/app/_components/Lang';
 import { useEffect, useRef, useState } from 'react';
 import type { ScoreItem } from '@/app/_lib/sports';
 
@@ -11,6 +12,7 @@ const hm = (iso: string) => {
 const TV = <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>;
 
 export default function MatchBox({ games }: { games: ScoreItem[] }) {
+  const { t } = useLang();
   const lgs = [...new Set(games.map((g) => g.lg))];
   const [lg, setLg] = useState(lgs[0]);
   const [ready, setReady] = useState(false);
@@ -34,7 +36,7 @@ export default function MatchBox({ games }: { games: ScoreItem[] }) {
           <div className="sp-tmh">
             <div className="sp-tmt">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-              {live ? 'Live Now' : list.every((g) => g.state === 'post') ? 'Latest Results' : "Today’s Matches"}
+              {t(live ? 'Live Now' : list.every((g) => g.state === 'post') ? 'Latest Results' : "Today’s Matches")}
             </div>
             <div className="sp-pills">
               {lgs.map((x) => <button key={x} className={x === lg ? 'on' : ''} onClick={() => setLg(x)}>{x}</button>)}
@@ -49,9 +51,9 @@ export default function MatchBox({ games }: { games: ScoreItem[] }) {
                 <div key={g.id} className="sp-tmcard">
                   <div className="side">{g.teams[0].logo ? <img className="sp-logo" src={g.teams[0].logo} alt="" width={34} height={34} /> : <span className="nl" />}<span>{g.teams[0].name}</span></div>
                   <div className="time">
-                    <span className="tv" title={g.tv || 'TBA'}>{TV}<span>{g.tv || 'TBA'}</span></span>
+                    <span className="tv" title={g.tv || t('TBA')}>{TV}<span>{g.tv || t('TBA')}</span></span>
                     <b className={g.state === 'in' ? 'lv' : ''}>{g.state === 'pre' ? (ready ? hm(g.date) : '') : `${g.teams[0].score ?? ''} - ${g.teams[1].score ?? ''}`}</b>
-                    {g.state !== 'pre' && <small className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? g.detail : 'FT'}</small>}
+                    {g.state !== 'pre' && <small className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? g.detail : t('FT')}</small>}
                   </div>
                   <div className="side">{g.teams[1].logo ? <img className="sp-logo" src={g.teams[1].logo} alt="" width={34} height={34} /> : <span className="nl" />}<span>{g.teams[1].name}</span></div>
                 </div>

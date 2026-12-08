@@ -1,4 +1,6 @@
 // Ortak alt bilgi (yeni sayfalar için): her zaman siyah, bülten yok; kategoriler + ligler + şirket bağlantıları.
+import { lp, tr, type Lang } from '@/app/_lib/i18n';
+
 const SPORTS: string[] = ["Football / Soccer", "American Football", "Basketball", "Baseball", "Field Hockey / Ice Hockey", "Cricket", "Tennis", "Boxing", "Formula 1 / Motor Racing", "Volleyball", "Table Tennis", "Rugby", "Golf", "Athletics (Track and Field)", "Badminton", "Swimming", "Gymnastics", "Cycling", "Wrestling", "Mixed Martial Arts (MMA)", "Skiing", "Surfing", "Handball", "Equestrian / Horse Riding", "Skateboarding", "Bowling", "Judo", "Archery", "Weightlifting", "Snooker / Billiard"];
 const LEAGUES: [string, string][] = [["Premier League", "/premier-league"], ["LaLiga", "/laliga"], ["Serie A", "/seria"], ["Bundesliga", "/bundesliga"], ["Ligue 1", "/ligue1"], ["Turkish Super League", "/turkish-super-league"], ["Primeira Liga", "/primeira-liga"], ["Eredivisie", "/eredivisie"], ["Champions League", "/championsleague"], ["Europa League", "/europa-league"], ["Conference League", "/conference-league"], ["NBA", "/nba"]];
 const CO: [string, string][] = [["About Us", "https://thevexia.com/about"], ["Editorial Standards", "https://thevexia.com/editorial-standards"], ["Contact Us", "https://thevexia.com/contact"], ["Privacy Policy", "https://thevexia.com/privacy-policy"], ["Terms of Service", "https://thevexia.com/terms-of-service"]];
@@ -21,7 +23,8 @@ const CSS = `
 @media(max-width:640px){.vf{margin-top:40px;padding-top:40px}.vf .w{padding:0 16px}.vf .bar{flex-direction:column}}
 `;
 
-export default function SportsFooter() {
+export default function SportsFooter({ lang = 'en' }: { lang?: Lang }) {
+  const t = (x: string) => tr(lang, x);
   return (
     <footer className="vf">
       <style>{CSS}</style>
@@ -30,24 +33,24 @@ export default function SportsFooter() {
           <div className="ab">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="lg" src="/logo-white.png" alt="The Vexia Sports" />
-            <p>Live scores, standings, breaking stories and shorts from the world of sport, all in one place and updated around the clock.</p>
+            <p>{t('Live scores, standings, breaking stories and shorts from the world of sport, all in one place and updated around the clock.')}</p>
           </div>
           <div className="sp">
-            <h5>Sports</h5>
-            <ul className="two">{SPORTS.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul>
+            <h5>{t('Sports')}</h5>
+            <ul className="two">{SPORTS.map((x) => <li key={x}><a href="#">{t(x)}</a></li>)}</ul>
           </div>
           <div>
-            <h5>Leagues</h5>
-            <ul>{LEAGUES.map(([x, h]) => <li key={x}><a href={h}>{x}</a></li>)}</ul>
+            <h5>{t('Leagues')}</h5>
+            <ul>{LEAGUES.map(([x, h]) => <li key={x}><a href={lp(lang, h)}>{t(x)}</a></li>)}</ul>
           </div>
           <div>
-            <h5>Company</h5>
-            <ul>{CO.map(([x, h]) => <li key={x}><a href={h}>{x}</a></li>)}</ul>
+            <h5>{t('Company')}</h5>
+            <ul>{CO.map(([x, h]) => <li key={x}><a href={h}>{t(x)}</a></li>)}</ul>
           </div>
         </div>
         <div className="bar">
-          <span>© 2026 The Vexia Sports. All rights reserved.</span>
-          <span><a href="https://thevexia.com/privacy-policy">Privacy</a> · <a href="https://thevexia.com/terms-of-service">Terms</a> · <a href="https://thevexia.com/cookie-preferences">Cookies</a></span>
+          <span>{t('© 2026 The Vexia Sports. All rights reserved.')}</span>
+          <span><a href="https://thevexia.com/privacy-policy">{t('Privacy')}</a> · <a href="https://thevexia.com/terms-of-service">{t('Terms')}</a> · <a href="https://thevexia.com/cookie-preferences">{t('Cookies')}</a></span>
         </div>
       </div>
     </footer>
