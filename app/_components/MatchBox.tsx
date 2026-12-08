@@ -72,6 +72,7 @@ export default function MatchBox({ games }: { games: ScoreItem[] }) {
 }
 
 const CSS = String.raw`
+.sp.vx-mb{min-height:0!important;background:none!important;padding:0!important}
 .vx-mb{--line:#e8eaee;--red:#e5182a;--muted:#6b7280;--bg:#f6f7f9;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b0d12}
 .vx-mb button{border:0;cursor:pointer;font:inherit}
 .vx-mb img.sp-logo{width:34px;height:34px;object-fit:contain}
