@@ -1,10 +1,42 @@
-file:///home/runner/work/vexiasports/vexiasports/data/robot/lib/util.mjs:15
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                       ^
-
-Error: HTTP 403
-    at fetchText (file:///home/runner/work/vexiasports/vexiasports/data/robot/lib/util.mjs:15:24)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-    at async file:///home/runner/work/vexiasports/vexiasports/data/rcheck.mjs:11:24
-
-Node.js v22.23.5
+R ESPN-pl 0 noimg https://www.espn.com/soccer/story/_/id/50722349/arsenal-vinicius-junior-real-madrid-transf
+R ESPN-pl 0 noimg https://www.espn.com/soccer/story/_/id/50722129/giovanni-leoni-liverpool-italy-acl-injury-
+R ESPN-ucl 0 noimg https://www.espn.com/soccer/story/_/id/50714829/champions-league-live-updates-barcelona-ma
+R ESPN-ucl 0 noimg https://www.espn.com/video/clip/_/id/50722498/iraola-alisson-preview-emotional-jota-tribut
+R ESPN-la 0 noimg https://www.espn.com/soccer/story/_/id/50720518/transfer-rumors-news-vinicius-junior-real-
+R ESPN-la 0 noimg https://www.espn.com/soccer/story/_/id/50721192/real-madrid-florentino-perez-achilles
+F BBC Sport 79 img
+R BBC Sport 4000 img https://www.bbc.co.uk/sport/football/articles/c3ly7pge0e7go?at_medium=RSS&at_campaign=rss
+R BBC Sport 3388 img https://www.bbc.co.uk/sport/football/articles/cjg46pz317nro?at_medium=RSS&at_campaign=rss
+F BBC Sport 66 img
+R BBC Sport 4000 img https://www.bbc.co.uk/sport/football/articles/c3ly7pge0e7go?at_medium=RSS&at_campaign=rss
+R BBC Sport 4000 img https://www.bbc.co.uk/sport/football/articles/cwj3k78d4pepo?at_medium=RSS&at_campaign=rss
+F Sky Sports 20 img
+R Sky Sports 4000 img https://www.skysports.com/darts/news/12040/13621499/kaya-baysal-says-luke-littler-is-entit
+R Sky Sports 4000 img https://www.skysports.com/darts/news/12040/13621500/darts-2027-schedule-and-dates-premier-
+F The Guardian 58 img
+R The Guardian 4000 img https://www.theguardian.com/football/2026/dec/08/fa-cup-third-round-draw-football-daily-ne
+R The Guardian 1914 img https://www.theguardian.com/football/2026/dec/08/manchester-united-fan-group-rules-out-car
+F The Guardian 46 img
+R The Guardian 4000 img https://www.theguardian.com/sport/live/2026/dec/07/fury-v-joshua-put-your-questions-to-awa
+R The Guardian 412 img https://www.theguardian.com/football/picture/2026/dec/08/david-squires-on-protests-problem
+F TRT Haber 60 img
+R TRT Haber 4000 img https://www.trthaber.com/haber/spor/galatasaray-sampiyonlar-liginde-aek-deplasmaninda-9658
+R TRT Haber 1115 img https://www.trthaber.com/haber/spor/a-milli-futbol-takiminin-euro-2028-elemeleri-fiksturu-
+F Anadolu Ajansı 30 noimg
+R Anadolu Ajansı 4000 img https://www.aa.com.tr/tr/spor/turk-telekomlu-lambin-basketboluna-golden-state-etkisi/41515
+R Anadolu Ajansı 2167 img https://www.aa.com.tr/tr/spor/tffden-rivada-saldiri-aciklamasi/4151803
+F Fotomaç 50 img
+R Fotomaç 2099 img https://www.fotomac.com.tr/fenerbahce/2025/05/31/fenerbahcede-dzeko-ve-tadic-icin-neden-ve
+R Fotomaç 2862 img https://www.fotomac.com.tr/fenerbahce/2025/05/31/fenerbahce-haberi-dusan-tadic-istanbuldan
+F Sabah 10 img
+R Sabah 2391 img https://www.sabah.com.tr/spor/futbol/2026/12/08/dietmar-kuhbauer-galibiyet-icin-sahaya-cik
+R Sabah 560 img https://www.sabah.com.tr/spor/tum-sporlar/2026/12/08/fenerbahce-medicana-goztepeye-set-ver
+F Hürriyet 78 img
+R Hürriyet 1549 img https://www.hurriyet.com.tr/sporarena/fenerbahcede-arina-fedorovtseva-tarihe-gecti-4340689
+R Hürriyet 3317 img https://www.hurriyet.com.tr/sporarena/dietmar-kuhbauerden-mason-greenwood-aciklamasi-oyunu
+F Sözcü 50 img
+R Sözcü 1966 img https://www.sozcu.com.tr/messiden-emeklilik-sorusuna-carpici-yanit-p387911
+R Sözcü 3159 img https://www.sozcu.com.tr/macta-buyuk-kaos-13-kirmizi-kart-cikti-karsilasma-yarida-kaldi-p3
+F CNN Türk 35 noimg
+R CNN Türk 2812 img https://www.cnnturk.com/spor/futbol/dietmar-kuhbauer-fenerbahcenin-cok-iyi-futbolculari-va
+R CNN Türk 2742 img https://www.cnnturk.com/spor/futbol/galatasaray-aek-maci-canli-izle-trt-1-sifresiz-gs-samp
