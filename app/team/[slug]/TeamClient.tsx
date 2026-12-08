@@ -1587,6 +1587,9 @@ const CSS = String.raw`
 .sp .nb-si .nm>a:first-child,.sp .nb-rest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media(min-width:1101px){.sp .nb-main{column-gap:28px!important}}
 
+.sp .nb-tbl.bk .nb-tr>span{white-space:nowrap}
+.sp .nb-tbl.bk .nb-tr{grid-template-columns:18px minmax(0,1fr) 48px 38px 30px 36px 36px 36px 30px!important;column-gap:4px}
+
 `;
 
 /* =========================================================
