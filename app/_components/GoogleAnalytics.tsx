@@ -1,5 +1,5 @@
 'use client';
-// Google Analytics 4. Ölçüm kimliği (G-XXXXXXX) Vercel > Settings > Environment Variables bölümüne
+// Google Analytics 4. Google etiketi (GTM-XXXXXXX) ya da ölçüm kimliği (G-XXXXXXX) Vercel > Settings > Environment Variables bölümüne
 // NEXT_PUBLIC_GA_ID adıyla eklenir; eklenmezse bu bileşen hiçbir şey yapmaz. Reklam kişiselleştirmesi kapalı.
 import { useEffect } from 'react';
 
@@ -21,10 +21,12 @@ export default function GoogleAnalytics() {
       window.dataLayer!.push(arguments);
     };
     window.gtag('js', new Date());
-    window.gtag('config', GA_ID, { allow_ad_personalization_signals: false });
+    // Google etiketi iki biçimde gelebilir: GTM-XXXX (Google'ın verdiği yeni etiket) ya da G-XXXX (ölçüm kimliği)
+    const gtm = GA_ID.startsWith('GTM-');
+    if (!gtm) window.gtag('config', GA_ID, { allow_ad_personalization_signals: false });
     const s = document.createElement('script');
     s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
+    s.src = gtm ? `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GA_ID)}` : `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
     document.head.appendChild(s);
   }, []);
   return null;
