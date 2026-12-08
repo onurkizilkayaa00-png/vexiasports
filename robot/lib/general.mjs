@@ -1,0 +1,115 @@
+// Genel haberler: kaynakları oku -> yazılmamışları seç -> kaynak metniyle yapay zekâya yazdır.
+import { chatJSON } from './ai.mjs';
+import { parseFeed } from './rss.mjs';
+import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
+import { pickImage } from './image.mjs';
+import { makeRow, save } from './save.mjs';
+import { BLOCKED, ESPN, FEEDS, LEAGUES } from '../sources.mjs';
+
+export const SYSTEM = {
+  en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
+  tr: "Vexia Sports'ta çalışan bir spor muhabirisin. Sana verilen kaynak metinden kendi cümlelerinle özgün Türkçe haber yazarsın. Kaynaktan cümle kopyalama. Kaynakta olmayan bilgi, alıntı, skor ya da sayı uydurma. Sade, anlaşılır, tarafsız ve doğru Türkçe kullan.",
+};
+
+/* ---------------------------------------------------------------- toplama */
+export async function collect(langs, log) {
+  const out = [];
+  const jobs = [];
+  if (langs.includes('en'))
+    for (const [lg, path] of ESPN)
+      jobs.push(
+        fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`)
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+          .then((d) => {
+            for (const a of d.articles || []) {
+              const url = a.links?.web?.href;
+              if (!url || !a.headline || a.type === 'Media' || /\/video\/|live-updates|transfer-rumors/.test(url)) continue;
+              out.push({ lang: 'en', lg, source: 'ESPN', url, api: a.links?.api?.self?.href, title: a.headline, description: a.description || '', image: a.images?.find((i) => (i.width || 0) >= 600)?.url || '', published_at: a.published });
+            }
+          })
+          .catch((e) => log.failed.push(`ESPN ${lg}: ${e.message}`))
+      );
+  for (const [name, feed, lang] of FEEDS)
+    if (langs.includes(lang))
+      jobs.push(
+        fetchText(feed)
+          .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name }))))
+          .catch((e) => log.failed.push(`${name}: ${e.message}`))
+      );
+  await Promise.all(jobs);
+  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < 30));
+}
+
+/** yazılmamış, birbirinin kopyası olmayan adaylar (en yeniler önce) */
+export function candidates(all, lang, recentRows) {
+  const done = new Set(recentRows.map((r) => r.source_url));
+  const seenTok = recentRows.filter((r) => r.lang === lang).map((r) => tokens(r.title));
+  const pool = all.filter((it) => it.lang === lang && !done.has(it.url)).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+  const picked = [];
+  for (const it of pool) {
+    const tk = tokens(it.title);
+    if (seenTok.some((t) => similarity(t, tk) >= 0.55)) continue;
+    picked.push(it);
+    seenTok.push(tk);
+  }
+  return picked;
+}
+
+/* ---------------------------------------------------------------- yazım */
+function articleImages(html) {
+  const area = html.match(/<article[\s\S]*?<\/article>/i)?.[0] || html;
+  return [...area.matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+\.(?:jpe?g|webp|png)[^"']*)["']/gi)]
+    .map((m) => decodeEntities(m[1]))
+    .filter((u) => /^https?:/.test(u) && !/logo|icon|avatar|sprite|placeholder|1x1|pixel/i.test(u))
+    .slice(0, 6);
+}
+
+function prompt(it, text) {
+  const keys = Object.entries(LEAGUES).map(([k, v]) => `${k} (${v})`).join(', ');
+  const L = it.lang === 'tr' ? 'Turkish' : 'English';
+  return `Source: ${it.source}
+Original headline: ${it.title}
+Summary from feed: ${it.description}
+Article text:
+${text}
+
+Write the story in ${L}. Answer as JSON:
+{
+ "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
+ "summary": "2-3 sentences (220-380 characters) giving the key facts",
+ "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
+ "lg": "one key from this list that best fits the story: ${keys}",
+ "ok": true
+}
+If the article text is not a real news story (an advert, a list of links, a video page with no text, a live blog with no story), answer {"ok": false}.`;
+}
+
+export async function writeGeneral(it, deadline, log) {
+  let text = '';
+  let imgs = [];
+  try {
+    if (it.api) {
+      // ESPN haber sayfaları metni betikle yükler; metin ve fotoğraflar ESPN'in içerik API'sinden
+      const h = (await fetch(it.api).then((r) => r.json())).headlines?.[0] || {};
+      text = stripTags(h.story || '').slice(0, 4000);
+      imgs = (h.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url);
+    } else {
+      const html = await fetchText(it.url, { timeout: 12000 });
+      const p = extractArticle(html);
+      text = p.text;
+      imgs = [p.image, ...articleImages(html)];
+    }
+  } catch {
+    /* sayfa açılmadı */
+  }
+  if (text.length < 500) return log.skipped++, null;
+  const { image, heroOk } = await pickImage([...imgs, it.image]);
+  if (!image) return log.skipped++, null;
+  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
+  if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
+  const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.url });
+  await save(row);
+  log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
+  return row;
+}

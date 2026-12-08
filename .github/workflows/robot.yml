@@ -1,13 +1,12 @@
 # Vexia Sports haber robotu: saatte bir çalışır. Elle: GitHub > Actions > Sports news robot > Run workflow
 name: Sports news robot
 
+# Otomatik turlar sitenin /api/robot adresinden (cron-job.org) yapılır; bu iş yalnızca elle çalıştırılır.
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       per:
-        description: 'Her dilde kaç haber yazsın? (ilk doldurma için 15)'
+        description: 'Kaç genel haber yazsın? (iki dil toplamı)'
         required: false
         default: '4'
 

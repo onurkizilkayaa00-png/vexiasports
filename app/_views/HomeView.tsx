@@ -7,7 +7,7 @@ import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sp
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
-import { latestNews, newsPath } from '@/app/_lib/news';
+import { latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 
 /* robotun lig anahtarı → ESPN yolu (logo için) */
 const LG_PATH: Record<string, string> = {
@@ -16,9 +16,13 @@ const LG_PATH: Record<string, string> = {
 };
 /* sitenin kendi haberleri (robot yazar, detay sayfası sitede) — manşette önce bunlar gelir */
 async function ownNews(lang: Lang) {
-  const rows = await latestNews(lang, 40);
+  const rows = (await latestNews(lang, 60)).filter((r) => r.image);
+  // son 4 saatin flaş haberleri (maç sonucu, kırmızı kart, gol) en önde
+  const fresh = (r: (typeof rows)[number]) => r.flash && Date.now() - Date.parse(r.published_at) < 4 * 3600000;
+  rows.sort((a, b) => Number(!!fresh(b)) - Number(!!fresh(a)) || b.published_at.localeCompare(a.published_at));
   return Promise.all(
-    rows.filter((r) => r.image).map(async (r) => ({
+    rows.map(async (r) => ({
+      heroOk: r.hero_ok !== false,
       title: r.title, desc: r.summary, img: r.image!, url: newsPath(lang, r.slug), league: tr(lang, r.league || 'Sports'), lg: r.lg || '',
       date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? await leagueLogo(LG_PATH[r.lg!]) : undefined,
     }))
@@ -42,10 +46,19 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const [shorts, ext, own, tables, scores] = await Promise.all([
     pageShorts('home'), lang === 'tr' ? trHomeNews(leagueLogo) : homeNews(country), ownNews(lang), homeTables(country), homeScores(lang),
   ]);
-  const news = [...own, ...ext];
+  // aynı olayı anlatan haberler bir kez: önce kendi haberlerimiz, dış kaynaklılar yalnızca yeni bir olaysa
+  const seen: Set<string>[] = [];
+  const uniq = <T extends { title: string }>(list: T[]) => list.filter((x) => { const t = titleTokens(x.title); if (seen.some((s) => sameStory(s, t))) return false; seen.push(t); return true; });
+  const mine = uniq(own);
+  const others = uniq(ext);
+  // manşet: yakın çekim fotoğraflı haberler manşete girmez (aşağıdaki listelere iner); dış kaynaklılar yalnızca eksik kalırsa
+  const heroMine = mine.filter((x) => x.heroOk);
+  const hero = [...heroMine, ...(heroMine.length >= 8 ? [] : others)].slice(0, 15);
+  const used = new Set(hero.map((x) => x.url));
+  const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
   return (
     <LangProvider lang={lang}>
-      <HomeClient liveShorts={shorts} heroNews={news.slice(0, 15)} featNews={news.slice(15, 20)} listNews={news.slice(20, 24)} tables={tables} scores={scores} now={Date.now()} />
+      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest.slice(0, 5)} listNews={rest.slice(5, 9)} tables={tables} scores={scores} now={Date.now()} />
     </LangProvider>
   );
 }
