@@ -206,4 +206,10 @@ const CSS = String.raw`
 .dk .vx-mb .sp-pills button.on{background:#fff;color:#0b0d12}
 .dk .vx-mb .sp-tmcard{border-color:#262a33}
 .dk .vx-mb .sp-tmcard:hover{background:#1a1d24}
+
+/* seçili lig büyük, diğerleri küçük */
+@media(min-width:901px){
+  .sp .sp-pills{align-items:center}
+  .sp .sp-pills button:not(.on){padding:6px 12px;font-size:11.5px}
+}
 `;

@@ -254,6 +254,20 @@ const CSS = String.raw`
 .sp-track{display:flex;gap:14px;width:max-content;animation:sprun 55s linear infinite}
 .sp-mq:hover .sp-track{animation-play-state:paused}
 .sp-track.still{animation:none;transform:none;margin:0 auto}
+/* TELEFON: üst kısım (logo çubuğu + menü şeridi) açık modda da siyah */
+.sp-logo-img.dkm{display:none}
+@media(max-width:900px){
+  .sp .sp-hb,.sp .sp-navw,.sp .sp-header{background:#0b0d12!important;border-color:#1f232b!important}
+  .sp .sp-hb .sp-logo-img.lt{display:none!important}
+  .sp .sp-hb .sp-logo-img.dkm{display:block!important}
+  .sp .sp-hb svg,.sp .sp-narr svg{stroke:#fff!important}
+  .sp .sp-hb button{color:#fff}
+  .sp .sp-navw .sp-nav a{color:#c4c9d4!important;background:transparent!important}
+  .sp .sp-navw .sp-nav a.sp-livelink{color:#ff4d5d!important}
+  .sp .sp-narr{background:#1c2029!important;color:#fff!important}
+  .sp .sp-navw .hl-l{display:none!important}
+  .sp .sp-navw .hl-d{display:inline-block!important}
+}
 a.sp-live{text-decoration:none;cursor:pointer}
 @keyframes sprun{to{transform:translateX(-50%)}}
 .sp-lm{display:flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid #ffffff3a;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
@@ -2027,7 +2041,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         <div className="sp-wrap sp-bar">
           <div className="sp-hb">
             <a className="sp-logo-t" href="/" data-same-tab>
-              <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
+              <img className="sp-logo-img lt" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
+              <img className="sp-logo-img dkm" src={DARK_LOGO} alt="" aria-hidden="true" />
             </a>
             <div className="sp-tools">
               <span className="sp-mlf"><LangFlag dark={dark} /></span>
