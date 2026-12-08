@@ -1735,7 +1735,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       root.querySelectorAll?.("a[href]").forEach((el) => {
         const a = el as HTMLAnchorElement;
         const h = a.getAttribute("href") || "";
-        if (!h || h.startsWith("#") || h.startsWith("javascript:") || h.startsWith("mailto:") || h.startsWith("tel:")) return;
+        if (!h || h.startsWith("#") || h.startsWith("javascript:") || h.startsWith("mailto:") || h.startsWith("tel:") || a.hasAttribute("data-same-tab")) return;
         a.target = "_blank";
         if (!/noopener/.test(a.rel)) a.rel = (a.rel + " noopener").trim();
       });
@@ -2022,7 +2022,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       <header className="sp-header">
         <div className="sp-wrap sp-bar">
           <div className="sp-hb">
-            <a className="sp-logo-t" href="/">
+            <a className="sp-logo-t" href="/" data-same-tab>
               <img className="sp-logo-img" src={dark ? DARK_LOGO : SITE_LOGO} alt="Vexia Sports" />
             </a>
             <div className="sp-tools">
