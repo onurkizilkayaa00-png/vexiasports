@@ -2109,7 +2109,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         <div className="sp-ts">
           <div className="sp-feat" ref={featRef} style={arrY !== null ? ({ "--arr-y": arrY + "px" } as CSSProperties) : undefined} {...swipeFeat}>
             {FEAT.map((f, i) => (
-              <a key={i} href={f.url || "#"} {...(f.url ? { target: "_blank", rel: "noopener nofollow" } : {})} className={"sp-fs" + (i === feat ? " on" : "")}>
+              <a key={i} href={f.url || "#"} {...(f.url ? { target: "_blank", rel: /^https?:/.test(f.url) ? "noopener nofollow" : "noopener" } : {})} className={"sp-fs" + (i === feat ? " on" : "")}>
                 <Photo src={f.src} kind={f.kind} seed={f.seed} />
                 <div className="cap">
                   <div className="sp-tag" ref={i === 0 ? featTagRef : undefined}>{f.tag}</div>
@@ -2132,7 +2132,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
 
           <div className="sp-list">
             {LIST.map((n, i) => (
-              <a key={i} className="sp-li" href={n.url || nameHref(n.tag)} {...(n.url ? { target: "_blank", rel: "noopener nofollow" } : {})}>
+              <a key={i} className="sp-li" href={n.url || nameHref(n.tag)} {...(n.url ? { target: "_blank", rel: /^https?:/.test(n.url) ? "noopener nofollow" : "noopener" } : {})}>
                 <div className="th"><Photo src={n.src} kind={n.kind} seed={n.seed} /></div>
                 <div className="tx">
                   <small>{n.tag}</small>

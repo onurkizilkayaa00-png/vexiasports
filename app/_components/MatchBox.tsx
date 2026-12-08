@@ -11,8 +11,10 @@ const hm = (iso: string) => {
 };
 const TV = <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>;
 
-export default function MatchBox({ games }: { games: ScoreItem[] }) {
+export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
   const { t } = useLang();
+  // yalnızca başlamamış maçlar (başlayan ya da biten maçlar canlı skor bandında / canlı skorlar sayfasında)
+  const games = allGames.filter((g) => g.state === 'pre');
   // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
   const all = [...new Set(games.map((g) => g.lg))];
   const ucl = all.filter((x) => /champions league|şampiyonlar ligi|^ucl$/i.test(x) && !/conference|konferans/i.test(x));
@@ -30,7 +32,6 @@ export default function MatchBox({ games }: { games: ScoreItem[] }) {
   useEffect(() => { if (trackRef.current) trackRef.current.scrollLeft = 0; sync(); }, [lg]);
   if (!games.length) return null;
   const slide = (d: number) => trackRef.current?.scrollBy({ left: d * trackRef.current.clientWidth, behavior: 'smooth' });
-  const live = list.some((g) => g.state === 'in');
   return (
     <div className="sp vx-mb">
       <style>{CSS}</style>
@@ -39,7 +40,7 @@ export default function MatchBox({ games }: { games: ScoreItem[] }) {
           <div className="sp-tmh">
             <div className="sp-tmt">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-              {t(live ? 'Live Now' : list.every((g) => g.state === 'post') ? 'Latest Results' : "Today’s Matches")}
+              {t("Today’s Matches")}
             </div>
             <div className="sp-pills">
               {lgs.map((x) => <button key={x} className={x === lg ? 'on' : ''} onClick={() => setLg(x)}>{x}</button>)}
