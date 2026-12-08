@@ -120,7 +120,7 @@ const CSS = `
 .vlb .ch{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;font-weight:800;background:#f7f8fa;border-bottom:1px solid #eceef2}
 .vlb .ch img{width:20px;height:20px;object-fit:contain}
 .vlb .ch .ld{display:none}
-.vlb .row{display:grid;grid-template-columns:48px 40px minmax(0,230px) 60px minmax(0,230px) minmax(0,1fr);align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-top:1px solid #f0f1f4}
+.vlb .row{display:grid;grid-template-columns:48px 40px minmax(0,1fr) 60px minmax(0,1fr) 96px;align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-top:1px solid #f0f1f4}
 .vlb .row:first-of-type{border-top:0}
 .vlb .row:nth-child(odd){background:#fafbfc}
 .vlb .tm{color:#6b7280;font-style:italic;font-size:12.5px}

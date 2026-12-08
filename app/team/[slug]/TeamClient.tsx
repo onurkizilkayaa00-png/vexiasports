@@ -3837,7 +3837,12 @@ function withLive(base: LeagueCfg, live: LiveLeague): LeagueCfg {
         ] as StatItem[];
       })()
     : base.teamStats;
-  const keys = Object.keys(NT);
+  /* başlıktaki takım şeridi puan durumuna göre sıralı (NBA: iki konferans birlikte, galibiyet yüzdesine göre) */
+  const pct = (r: NRow) => Number(r[1]) / Math.max(1, Number(r[1]) + Number(r[2]));
+  const ranked = rows && rows.length
+    ? [...rows].sort((a, b) => a.pos - b.pos).map((r) => r.k)
+    : [...(east || []), ...(west || [])].sort((a, b) => pct(b) - pct(a)).map((r) => r[0]);
+  const keys = [...new Set([...ranked.filter((k) => NT[k]), ...Object.keys(NT)])];
   return {
     ...base,
     NT, navKeys: keys, rows, east, west,
