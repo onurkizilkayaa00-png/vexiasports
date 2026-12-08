@@ -9,7 +9,7 @@ export const BLOCKED = /haberler\.com|sondakika\.com/i;
 export const LEAGUES = {
   pl: 'Premier League', ucl: 'Champions League', uel: 'Europa League', uecl: 'Conference League', la: 'LaLiga', sa: 'Serie A',
   bl: 'Bundesliga', l1: 'Ligue 1', sl: 'Süper Lig', po: 'Primeira Liga', ne: 'Eredivisie', nba: 'NBA', nfl: 'NFL', f1: 'Formula 1',
-  atp: 'Tennis', football: 'Football', basketball: 'Basketball',
+  atp: 'Tennis', el: 'EuroLeague', football: 'Football', basketball: 'Basketball',
   // diğer branşlar (sitedeki branş sayfasının adresiyle aynı)
   volleyball: 'Volleyball', mlb: 'MLB', nhl: 'NHL', cricket: 'Cricket', golf: 'Golf', boxing: 'Boxing', mma: 'UFC & MMA',
   cycling: 'Cycling', athletics: 'Athletics', rugby: 'Rugby', snooker: 'Snooker', handball: 'Handball', swimming: 'Swimming',
@@ -18,8 +18,8 @@ export const LEAGUES = {
 
 /* manşete çıkabilecek popüler ligler / branşlar (diğerleri yalnızca kendi branş sayfasında) */
 export const POPULAR = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'basketball', 'nfl', 'f1', 'atp'],
-  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'basketball', 'volleyball', 'f1', 'atp'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp'],
+  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
 };
 /* Türkçe sürüm için İngilizce kaynaktan (ESPN) Türkçe yazılacak ligler: Türkiye dışı gündem de olsun */
 export const TR_FROM_EN = ['ucl', 'uel', 'uecl', 'nba', 'pl', 'la', 'sa', 'bl', 'l1', 'f1', 'atp'];
@@ -45,3 +45,8 @@ export const FEEDS = [
   ['Sporx', 'https://www.sporx.com/_xml/rss.php', 'tr'],
   ['Ajansspor', 'https://www.ajansspor.com/rss', 'tr'],
 ];
+
+/* büyük kulüpler / yıldızlar: bu haberler önce yazılır (manşet kuralıyla aynı) */
+export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
+export const BIG_CLUBS =
+  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z|Euroleague|EuroLeague|Anadolu Efes/i;

@@ -54,16 +54,38 @@ export function sameStory(a: Set<string>, b: Set<string>): boolean {
 
 /* manşete çıkabilecek popüler ligler / branşlar (robot/sources.mjs POPULAR ile aynı) */
 export const POPULAR: Record<Lang, string[]> = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'basketball', 'nfl', 'f1', 'atp'],
-  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'basketball', 'volleyball', 'f1', 'atp'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp'],
+  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
 };
 /* branş sayfası → o branşa ait robot anahtarları */
 export const BRANCH_LGS: Record<string, string[]> = {
   football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'],
-  basketball: ['nba', 'basketball'], 'american-football': ['nfl'], 'motor-racing': ['f1'], tennis: ['atp'], baseball: ['mlb'], hockey: ['nhl'],
+  basketball: ['nba', 'el', 'basketball'], 'american-football': ['nfl'], 'motor-racing': ['f1'], tennis: ['atp'], baseball: ['mlb'], hockey: ['nhl'],
   volleyball: ['volleyball'], cricket: ['cricket'], golf: ['golf'], boxing: ['boxing'], mma: ['mma'], cycling: ['cycling'], athletics: ['athletics'],
   rugby: ['rugby'], snooker: ['snooker'], handball: ['handball'], swimming: ['swimming'], skiing: ['skiing'], 'table-tennis': ['table-tennis'], wrestling: ['wrestling'],
 };
 /* haber grubu: manşette sırayla karıştırmak için */
 export const bucketOf = (lg = '') =>
   ['ucl', 'uel', 'uecl'].includes(lg) ? 'uefa' : lg === 'nba' || lg === 'basketball' ? 'basket' : ['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(lg) ? 'leagues' : ['sl', 'football'].includes(lg) ? 'local' : 'other';
+
+/* ---------------- manşet editörlüğü ----------------
+   Türkiye: yalnızca 4 büyük (GS, FB, BJK, TS); TFF / diğer kulüpler yalnızca çok önemli (flaş) bir gelişmede.
+   Büyük ligler ve Avrupa kupaları: büyük kulüpler. NBA, EuroLeague, F1, tenis, NFL: hepsi. */
+export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
+export const BIG_CLUBS =
+  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
+export type HeroCand = { title: string; lg: string; flash?: boolean; match?: boolean };
+export function heroWorthy(x: HeroCand, lang: Lang): boolean {
+  const t = x.title;
+  // çok önemli gelişme (ölüm, istifa, görevden alma, federasyon kararı vb. — robot işaretler)
+  if (x.flash && !x.match) return true;
+  if (['nba', 'el', 'f1', 'atp', 'nfl'].includes(x.lg)) return true;
+  if (BIG4.test(t)) return true;
+  if (['ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg)) return BIG_CLUBS.test(t);
+  // Türkiye'deki diğer haberler (Süper Lig'in diğer kulüpleri, TFF, voleybol...) manşete girmez
+  return lang === 'en' && x.lg === 'basketball';
+}
+/* manşet grubu */
+export const heroBucket = (x: HeroCand) =>
+  BIG4.test(x.title) && !['nba', 'f1', 'atp', 'nfl'].includes(x.lg) ? 'big4' : ['ucl', 'uel', 'uecl'].includes(x.lg) ? 'uefa' : x.lg === 'nba' ? 'nba' : x.lg === 'el' ? 'el' : ['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg) ? 'leagues' : 'other';
+export const big4Team = (t: string) => (t.match(BIG4)?.[0] || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ş/g, 's');

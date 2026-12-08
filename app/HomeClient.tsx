@@ -1232,7 +1232,7 @@ const MENU: [string, string][] = [
 /* Menünün devamı (kaydırınca görünen diğer branş ve ligler) */
 const MORE_MENU = ["esports", "mlb", "nhl", "cricket", "volleyball", "wnba", "ufc", "rugby", "pga", "boxing", "athletics", "badminton", "tabletennis", "nascar", "mls", "swimming", "motogp"];
 /* manşette sağda logosu gösterilebilecek ligler (sitede header'ı olanlar) */
-const HEADER_LOGO_KEYS = ["pl", "la", "sa", "bl", "l1", "ucl", "uel", "uecl", "nba", "sl", "po", "ne"];
+const HEADER_LOGO_KEYS = ["pl", "la", "sa", "bl", "l1", "ucl", "uel", "uecl", "nba", "sl", "po", "ne", "el"];
 const NAV_ORDER = ["nba", "pl", "la", "sa", "bl", "l1", "ucl"];
 const NAV_ITEMS: [string, string][] = [
   ...NAV_ORDER.map((k) => MENU.find(([mk]) => mk === k)!),
@@ -1817,7 +1817,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
   /* hero: masaustunde sadece SLIDES, mobilde SLIDES + FEATURED (tek slider) */
   const [slide, setSlide] = useState(0);
   const BASE_HERO: (typeof SLIDES[number] & { url?: string })[] = LIVE_HERO.length >= 5 ? LIVE_HERO : SLIDES;
-  const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile
+  // manşet masaüstünde ve telefonda aynı (15 haber); canlı haber yoksa eski örnek düzen
+  const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile && LIVE_HERO.length < 5
     ? [
         ...BASE_HERO,
         ...FEAT.map((f) => ({

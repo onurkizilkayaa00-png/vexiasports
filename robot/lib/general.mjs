@@ -4,7 +4,7 @@ import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
 import { pickImage } from './image.mjs';
 import { makeRow, save } from './save.mjs';
-import { BLOCKED, ESPN, FEEDS, LEAGUES, TR_FROM_EN } from '../sources.mjs';
+import { BIG4, BIG_CLUBS, BLOCKED, ESPN, FEEDS, LEAGUES, TR_FROM_EN } from '../sources.mjs';
 
 export const SYSTEM = {
   en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
@@ -44,7 +44,7 @@ export async function collect(langs, log) {
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
 const BUCKET = (it) =>
-  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? 'local' : 'rss';
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? (BIG4.test(it.title) || /euroleague|efes/i.test(it.title) ? 'local' : 'minor') : 'rss';
 
 /** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
 export function candidates(all, lang, recentRows) {
@@ -68,12 +68,15 @@ export function candidates(all, lang, recentRows) {
     (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
   });
   // grup içinde: daha çok kaynağın yazdığı (önemli) haberler önce, sonra en yeniler
-  for (const g of Object.values(groups)) g.sort((a, b) => b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
+  // grup içinde: büyük kulüp / yıldız haberleri ve daha çok kaynağın yazdığı haberler önce, sonra en yeniler
+  const big = (x) => (BIG4.test(x.title) || BIG_CLUBS.test(x.title) ? 1 : 0);
+  for (const g of Object.values(groups)) g.sort((a, b) => big(b) - big(a) || b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
   // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
+  // küçük kulüpler / TFF / alt ligler (minor) en sonda: yalnızca kota kalırsa yazılır
   const order = ['uefa', 'local', 'nba', 'leagues', 'rss', 'other'].map((k) => groups[k] || []);
   const out = [];
   while (order.some((g) => g.length)) for (const g of order) if (g.length) out.push(g.shift());
-  return out;
+  return [...out, ...(groups.minor || [])];
 }
 
 /* ---------------------------------------------------------------- yazım */
@@ -100,8 +103,10 @@ Write the story in ${L}. Answer as JSON:
  "summary": "2-3 sentences (220-380 characters) giving the key facts",
  "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
  "lg": "one key from this list that best fits the story: ${keys}",
+ "flash": false,
  "ok": true
 }
+Set "flash" to true ONLY for an extraordinary development: a death, a serious accident, a coach/president resigning or being sacked, a federation decision such as a tender, ban or points deduction, a record transfer. Ordinary news (previews, quotes, injuries, rumours, results) is false.
 Write for readers in ${it.lang === 'tr' ? 'Turkey (use team and competition names as Turkish media write them, e.g. "Şampiyonlar Ligi", "Bayern Münih")' : 'the UK and US'}.
 If the article text is not a real news story (an advert, a list of links, a video page with no text, a live blog with no story), answer {"ok": false}.`;
 }
@@ -143,7 +148,7 @@ export async function writeGeneral(it, deadline, log) {
   if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, lg, source: it.source, url: it.key || it.url, sources });
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;

@@ -7,7 +7,7 @@ import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sp
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
-import { POPULAR, bucketOf, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
+import { POPULAR, big4Team, heroBucket, heroWorthy, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 
 /* robotun lig anahtarı → ESPN yolu (logo için) */
 const LG_PATH: Record<string, string> = {
@@ -23,7 +23,7 @@ async function ownNews(lang: Lang) {
   rows.sort((a, b) => Number(!!fresh(b)) - Number(!!fresh(a)) || b.published_at.localeCompare(a.published_at));
   return Promise.all(
     rows.map(async (r) => ({
-      heroOk: r.hero_ok !== false, flash: !!r.flash,
+      heroOk: r.hero_ok !== false, flash: !!r.flash, match: /#(final|ev-)/.test(r.source_url),
       title: r.title, desc: r.summary, img: r.image!, url: newsPath(lang, r.slug), league: tr(lang, r.league || 'Sports'), lg: r.lg || '',
       date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? await leagueLogo(LG_PATH[r.lg!]) : undefined,
     }))
@@ -52,17 +52,30 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const uniq = <T extends { title: string }>(list: T[]) => list.filter((x) => { const t = titleTokens(x.title); if (seen.some((s) => sameStory(s, t))) return false; seen.push(t); return true; });
   const mine = uniq(own);
   const others = uniq(ext);
-  // manşet: yakın çekim fotoğraflı haberler manşete girmez (aşağıdaki listelere iner); dış kaynaklılar yalnızca eksik kalırsa
-  // manşet: önce son 4 saatin flaşları, sonra gruplar arasında sırayla (Avrupa kupaları, Türkiye/lig gündemi, basketbol, ...)
-  const ok = mine.filter((x) => x.heroOk);
-  const flashFirst = ok.filter((x) => x.flash && Date.now() - Date.parse(x.date || '') < 4 * 3600000);
-  const groups: Record<string, typeof ok> = {};
-  ok.filter((x) => !flashFirst.includes(x)).forEach((x) => (groups[bucketOf(x.lg)] ||= []).push(x));
-  const order = (lang === 'tr' ? ['uefa', 'local', 'basket', 'leagues', 'other'] : ['uefa', 'leagues', 'basket', 'local', 'other']).map((k) => groups[k] || []);
-  const mixed: typeof ok = [];
+  // MANŞET (15 haber, masaüstü ve telefonda aynı):
+  //  - yakın çekim / bulanık fotoğraflılar girmez (aşağıdaki listelere iner)
+  //  - editörlük kuralları: heroWorthy (Türkiye'de 4 büyük, büyük liglerde büyük kulüpler, NBA, EuroLeague ...)
+  //  - önce son 4 saatin flaşları, sonra gruplar sırayla; 4 büyükten her birinden en fazla bir haber, araya serpiştirilmiş
+  type H = (typeof mine)[number] | (typeof others)[number];
+  const worthy = (x: H) => heroWorthy({ title: x.title, lg: x.lg, flash: 'flash' in x ? x.flash : false, match: 'match' in x ? x.match : false }, lang);
+  const ownOk = mine.filter((x) => x.heroOk && worthy(x));
+  const flashFirst = ownOk.filter((x) => x.flash && Date.now() - Date.parse(x.date || '') < 4 * 3600000).slice(0, 4);
+  const pool: H[] = [...ownOk.filter((x) => !flashFirst.includes(x)), ...others.filter(worthy)];
+  const groups: Record<string, H[]> = {};
+  const teams = new Set(flashFirst.map((x) => big4Team(x.title)).filter(Boolean));
+  for (const x of pool) {
+    const b = heroBucket({ title: x.title, lg: x.lg });
+    if (b === 'big4') {
+      const tm = big4Team(x.title);
+      if (teams.has(tm)) continue; // her büyük takımdan bir haber
+      teams.add(tm);
+    }
+    (groups[b] ||= []).push(x);
+  }
+  const order = (lang === 'tr' ? ['uefa', 'nba', 'big4', 'leagues', 'el', 'other'] : ['uefa', 'leagues', 'nba', 'other', 'el', 'big4']).map((k) => groups[k] || []);
+  const mixed: H[] = [];
   while (order.some((g) => g.length)) for (const g of order) if (g.length) mixed.push(g.shift()!);
-  const heroMine = [...flashFirst, ...mixed];
-  const hero = [...heroMine, ...(heroMine.length >= 8 ? [] : others)].slice(0, 15);
+  const hero = [...flashFirst, ...mixed].slice(0, 15);
   const used = new Set(hero.map((x) => x.url));
   const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
   return (
