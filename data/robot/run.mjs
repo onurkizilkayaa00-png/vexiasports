@@ -28,7 +28,8 @@ async function espnItems() {
   await Promise.all(
     ESPN.map(async ([lg, path]) => {
       try {
-        const d = JSON.parse(await fetchText(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`));
+        // ESPN'in herkese açık API'si (sitenin de kullandığı) — robot kimliği yerine standart istek
+        const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
         for (const a of d.articles || []) {
           const url = a.links?.web?.href;
           if (!url || !a.headline || a.type === 'Media') continue;

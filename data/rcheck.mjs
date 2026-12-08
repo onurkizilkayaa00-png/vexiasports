@@ -8,7 +8,7 @@ const test = async (name, url) => {
   } catch (e) { console.log('R', name, 'ERR', e.message, url.slice(0, 90)); }
 };
 for (const [lg, path] of ESPN.slice(0, 3)) {
-  const d = JSON.parse(await fetchText(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=3`));
+  const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=3`).then((r) => r.json());
   for (const a of d.articles.slice(0, 2)) await test('ESPN-' + lg, a.links?.web?.href);
 }
 for (const [name, feed] of FEEDS) {
