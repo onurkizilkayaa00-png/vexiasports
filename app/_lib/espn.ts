@@ -531,7 +531,7 @@ export async function getPlayer(slug: string): Promise<PlayerPage | null> {
           if (!c || c.labels?.join() !== cat0.labels.join()) return;
           for (const r of c.statistics || []) {
             const sn = r.season?.displayName || '';
-            if (/friendly/i.test(sn)) continue; // hazırlık maçları kariyere girmez
+            if (/friendly|emirates cup|audi cup|champions cup|trofeo|amistoso/i.test(sn)) continue; // hazırlık maçları kariyere girmez
             // sezon: önce turnuva adındaki "2026-27" (ESPN'in kısa etiketi ön eleme gibi yaz maçlarında yanlış yılı gösterebiliyor)
             const ym = sn.match(/\b(\d{4})[-/](\d{2}|\d{4})\b/);
             const ab = r.season?.abbreviation || '';
