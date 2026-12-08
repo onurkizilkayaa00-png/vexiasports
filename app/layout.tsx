@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vexiasports.com"),
+  metadataBase: new URL("https://www.vexiasports.com"),
   title: "The Vexia Sports | Live Scores, Standings, News & Shorts",
   description: "Live scores, standings, team and player pages, breaking sports news and shorts from football, the NBA and more.",
   applicationName: "The Vexia Sports",

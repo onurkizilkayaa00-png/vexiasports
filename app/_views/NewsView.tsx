@@ -11,7 +11,7 @@ import { BRANCHES, branchHref } from '@/app/_lib/sports';
 import { latestNews, newsBySlug, newsPath, type SportNews } from '@/app/_lib/news';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
 
-export const SITE_URL = 'https://vexiasports.com';
+export const SITE_URL = 'https://www.vexiasports.com';
 const SITE_NAME = 'The Vexia Sports';
 
 /* lig anahtarı → sitedeki sayfası */

@@ -1,7 +1,7 @@
 // Ortak yardımcılar: zaman aşımlı fetch, HTML/metin temizleme, slug, benzerlik.
 
 export const UA =
-  'Mozilla/5.0 (compatible; VexiaSportsBot/1.0; +https://vexiasports.com)';
+  'Mozilla/5.0 (compatible; VexiaSportsBot/1.0; +https://www.vexiasports.com)';
 
 export async function fetchText(url, { timeout = 12000, headers = {} } = {}) {
   const ctrl = new AbortController();

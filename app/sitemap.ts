@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 import { BRANCHES, branchHref } from '@/app/_lib/sports';
 import { newsForSitemap, newsPath } from '@/app/_lib/news';
 
-const SITE = 'https://vexiasports.com';
+const SITE = 'https://www.vexiasports.com';
 export const revalidate = 900;
 
 const LEAGUES = ['/premier-league', '/laliga', '/seria', '/bundesliga', '/ligue1', '/turkish-super-league', '/primeira-liga', '/eredivisie', '/championsleague', '/europa-league', '/conference-league', '/nba'];
