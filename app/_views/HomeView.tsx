@@ -47,13 +47,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
   const [shorts, ext, own, tables, scores] = await Promise.all([
-    pageShorts('home'), lang === 'tr' ? trHomeNews(leagueLogo) : homeNews(country), ownNews(lang), homeTables(country), homeScores(lang),
+    pageShorts('home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang),
   ]);
   // aynı olayı anlatan haberler bir kez: önce kendi haberlerimiz, dış kaynaklılar yalnızca yeni bir olaysa
   const seen: Set<string>[] = [];
   const uniq = <T extends { title: string }>(list: T[]) => list.filter((x) => { const t = titleTokens(x.title); if (seen.some((s) => sameStory(s, t))) return false; seen.push(t); return true; });
   const mine = uniq(own);
-  const others = uniq(ext);
+  // dış kaynaklı haberler (başka sitelere giden) artık gösterilmez: bütün haberler sitenin kendi sayfasında açılır
+  void ext;
+  const others: typeof mine = [];
   // MANŞET (15 haber, masaüstü ve telefonda aynı):
   //  - yakın çekim / bulanık fotoğraflılar girmez (aşağıdaki listelere iner)
   //  - editörlük kuralları: heroWorthy (Türkiye'de 4 büyük, büyük liglerde büyük kulüpler, NBA, EuroLeague ...)
@@ -77,7 +79,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const order = (lang === 'tr' ? ['uefa', 'nba', 'big4', 'leagues', 'el', 'other'] : ['uefa', 'leagues', 'nba', 'other', 'el', 'big4']).map((k) => groups[k] || []);
   const mixed: H[] = [];
   while (order.some((g) => g.length)) for (const g of order) if (g.length) mixed.push(g.shift()!);
-  const hero = [...flashFirst, ...mixed].slice(0, 15);
+  // 15'i dolduracak kadar kurala uyan haber yoksa kendi haberlerimizin diğerleriyle tamamlanır (örnek içerik hiç gösterilmez)
+  const base = [...flashFirst, ...mixed];
+  const fill = [...mine.filter((x) => x.heroOk), ...mine].filter((x, i, a) => !base.includes(x) && a.indexOf(x) === i);
+  const hero = [...base, ...fill].slice(0, 15);
   const used = new Set(hero.map((x) => x.url));
   const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
   return (
