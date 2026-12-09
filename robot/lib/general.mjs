@@ -12,7 +12,7 @@ export const SYSTEM = {
 };
 
 /* ---------------------------------------------------------------- toplama */
-export async function collect(langs, log) {
+export async function collect(langs, log, maxHours = 30) {
   // Türkçe için de ESPN gerekir (Şampiyonlar Ligi, NBA vb. Türkçe yazılır)
   const needEspn = langs.includes('en') || langs.includes('tr');
   const out = [];
@@ -39,7 +39,7 @@ export async function collect(langs, log) {
           .catch((e) => log.failed.push(`${name}: ${e.message}`))
       );
   await Promise.all(jobs);
-  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < 30));
+  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < maxHours));
 }
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */

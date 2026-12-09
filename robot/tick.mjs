@@ -26,7 +26,8 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
     let writes = 0;
 
     if (fill > 0) {
-      const all = await collect(langs, log);
+      // az haber çıkan branşlar için son 7 günün haberleri de aday
+      const all = await collect(langs, log, 168);
       for (const lang of langs) {
         const q = candidates(all, lang, rows);
         for (const g of FILL_GROUPS) {
