@@ -145,12 +145,13 @@ export async function teamNews(lang: Lang, name: string, lgs: string[] = [], n =
     return [...top, ...ordered.filter((r) => !top.includes(r))];
   };
   let rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
-  if (rows.length < 12) rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(14)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
+  if (rows.length < 12) rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
   const toItem = (r: SportNews): OwnItem => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at });
   const out = rank(rows).slice(0, n).map(toItem);
-  if (out.length < 12 && lgs.length) {
+  // takımın kendi haberi çok azsa (6'dan az) ligin haberleriyle tamamlanır
+  if (out.length < 6 && lgs.length) {
     const more = (await latestNews(lang, 120, lgs)).filter((r) => r.image && !/#ev-/.test(r.source_url || '') && !LIVE_T.test(r.title || '') && !out.some((o) => o.title === r.title));
-    out.push(...more.slice(0, 12 - out.length).map(toItem));
+    out.push(...more.slice(0, 6 - out.length).map(toItem));
   }
   return out;
 }
