@@ -15,6 +15,6 @@
 15. Barcelona 2-1 Manchester City: Camp Nou'da Galibiyet -> /tr/news/barcelona-2-1-manchester-city-camp-nou-da-galibiyet
 16. Aston Villa - PSG: Villa Park'ta 1-1'lik beraberlik -> /tr/news/aston-villa-psg-villa-park-ta-1-1-lik-beraberlik
 17. Roma ve Sporting CP Olimpico'da 0-0 Berabere -> /tr/news/roma-ve-sporting-cp-olimpico-da-golsuz-berabere-kaldi
-18. Galatasaray, AEK deplasmanında iki değişiklikle sahaya çıktı -> /tr/news/galatasaray-aek-deplasmaninda-iki-degisiklikle-sahaya-cikti
-19. ESPN FC'nin Şampiyonlar Ligi için en beğendiği formalar -> /tr/news/espn-fc-nin-sampiyonlar-ligi-icin-en-begendigi-formalar
-20. Galatasaray'ın AEK'ya attığı gol VAR incelemesi sonrası ofsayt nedeniyle iptal edildi -> /tr/news/galatasaray-in-aek-karsisindaki-golu-var-incelemesiyle-ofsayt-nedeniyl
+18. ESPN FC'nin Şampiyonlar Ligi için en beğendiği formalar -> /tr/news/espn-fc-nin-sampiyonlar-ligi-icin-en-begendigi-formalar
+19. Galatasaray'ın AEK'ya attığı gol VAR incelemesi sonrası ofsayt nedeniyle iptal edildi -> /tr/news/galatasaray-in-aek-karsisindaki-golu-var-incelemesiyle-ofsayt-nedeniyl
+20. Declan Rice: Şampiyonlar Ligi'nde kaybedilen zafer hâlâ içimi acıtıyor -> /tr/news/declan-rice-arsenal-in-sampiyonlar-ligi-kaybi-hala-icimizi-acitiyor

@@ -1,6 +1,1 @@
-{"id":141,"title":"AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart","source_url":"https://www.espn.com/soccer/match/_/gameId/401915289/galatasaray-aek-athens#final-tr","image":"https://cdn.sporx.com/img/79/2026/baris-1796705726.jpg#fy=9","hero_ok":true,"created_at":"2026-12-08T22:05:17.315448+00:00"}
-   {"graphic":false,"close":false,"weak":false,"fy":9,"faces":1,"faceMax":0.3,"w":1200,"h":675,"ent":6.9,"flat":0,"sharpness":67}
-{"id":58,"title":"Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi","source_url":"https://ajansspor.com/haber/emre-belozoglu-lask-ile-fenerbahce-arasindaki-fark-bu-740308","image":"https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/12/geminigeneratedimageoktyi4oktyi4oktyjpeg-lf_Cxs0zoUKPHhiSLFCYfg.jpeg?w=1270&h=675&mode=crop&scale=both#fy=4","hero_ok":true,"created_at":"2026-12-08T19:10:33.437792+00:00"}
-   {"graphic":false,"close":false,"weak":false,"fy":4,"faces":3,"faceMax":0.23,"w":1270,"h":675,"ent":7.6,"flat":0.01,"sharpness":65}
-{"id":106,"title":"Chris Paul Lakers'a gitseydi NBA'de neler olurdu?","source_url":"https://www.espn.com/nba/story/_/id/50710083/chris-paul-lakers-trade-kobe-bryant#tr","image":"https://a.espncdn.com/photo/2026/1207/nba_cp3_lakers_alternate_history_cr_16x9_608x342.jpg#fy=0","hero_ok":false,"created_at":"2026-12-08T20:30:48.62606+00:00"}
-   {"graphic":false,"close":true,"weak":true,"fy":0,"faces":1,"faceMax":0.47,"w":608,"h":342,"ent":7.8,"flat":0,"sharpness":80}
+ok
