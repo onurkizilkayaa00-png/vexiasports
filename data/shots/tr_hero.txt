@@ -13,8 +13,4 @@
 13. Stuttgart, Lille maçıyla çıkış arıyor -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
 14. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
 15. Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu -> /tr/news/mourinho-mbappe-nin-durumu-olumlu-arsenal-maci-oncesi-umutlu
-16. Arteta, Vinicius'un geleceğine dair soruları yanıtsız bıraktı -> /tr/news/arteta-vinicius-un-gelecegi-sorularini-yanitsiz-birakti
-17. Beşiktaşlı Agbadou'nun sağ ayak bileğinde kırık tespit edildi -> /tr/news/besiktas-savunma-oyuncusu-agbadou-ev-kazasindan-sonra-bileginde-kirik-ya5us
-18. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
-19. Emma Raducanu, Avustralya Açık’ta Grand Slam’e geri dönüyor -> /tr/news/emma-raducanu-avustralya-acik-ta-grand-slam-e-geri-donuyor
-20. McLaren, Norris’in 5 saniyelik cezasının iptalini istiyor -> /tr/news/mclaren-lando-norris-un-bes-saniyelik-cezasini-geri-cekmek-icin-basvur
+16. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
