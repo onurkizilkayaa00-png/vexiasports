@@ -33,6 +33,8 @@ const noonAfter = (kickoff: number) => Date.parse(`${trDay(kickoff + 6 * H)}T12:
 
 const euroRank = (lg: string) => (/champions|şampiyonlar/i.test(lg) ? 0 : /europa league|avrupa ligi/i.test(lg) ? 1 : /conference|konferans/i.test(lg) ? 2 : 9);
 const sportOf = (lg: string) => (['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'].includes(lg) ? 'football' : lg === 'basketball' ? 'nba' : lg);
+// manşete ve alt manşete hiç girmeyen içerik: fantezi / bahis listeleri
+const JUNK = /fantasy|rankings|leaderboard|xFP|DFS|betting|odds|picks|predictions|mock draft|power rankings/i;
 const NBA_PREVIEW = /(aim to|aims to|host|hosts|visit|visits|seek|seeks|face|faces|look to|looks to|preview|showdown|ahead of|vs\.?|odds|prediction|pick)\b/i;
 const INTERVIEW = /röportaj|açıklama|konuştu|dedi|tepki|olay|kavga|kırmızı|sevinç|soyunma|basın toplantısı|interview|said|says|reacts|reaction|fight|red card|post-match/i;
 
@@ -47,7 +49,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const now = Date.now();
   const nowH = trNow().getUTCHours();
   const age = (s: HStory) => now - Date.parse(s.date || '');
-  const recent = all.filter((s) => s.img && age(s) < 48 * H);
+  const recent0 = all.filter((s) => s.img && age(s) < 48 * H && !JUNK.test(s.title));
   const worthy = (s: HStory) => heroWorthy({ title: s.title, lg: s.lg, flash: s.flash, match: s.match, preview: s.preview }, lang);
 
   const used = new Set<string>();
@@ -74,6 +76,10 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const post = euro.filter((g) => g.state === 'post' && now < noonAfter(Date.parse(g.date)) && now - Date.parse(g.date) < 36 * H);
   const todayGames = euro.filter((g) => g.state !== 'post' && trDay(Date.parse(g.date)) === trDay(now));
   const afternoon = nowH >= 12;
+  // süresi dolan Avrupa maçları (ertesi gün öğlen 12:00 geçti): bunların haberleri manşetten çıkar, alt manşete iner
+  const expired = euro.filter((g) => g.state === 'post' && now >= noonAfter(Date.parse(g.date)) && now - Date.parse(g.date) < 60 * H);
+  const isExpired = (s: HStory) => expired.some((g) => s.src.includes(`gameId/${g.id}`) || mentions(s, g));
+  const recent = recent0.filter((s) => !isExpired(s));
   const isTr = (g: ScoreItem) => BIG4.test((g.teams || []).map((t) => t.name).join(' '));
   const bigG = (g: ScoreItem) => BIG_CLUBS.test((g.teams || []).map((t) => t.name).join(' '));
   const order = (a: ScoreItem, b: ScoreItem) => euroRank(a.lg || '') - euroRank(b.lg || '') || Number(bigG(b)) - Number(bigG(a)) || a.date.localeCompare(b.date);
@@ -100,7 +106,8 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   };
 
   const trYesterday = post.filter(isTr).sort(order)[0];
-  const trTonight = todayGames.filter(isTr).sort(order)[0];
+  const trTonightAll = todayGames.filter(isTr).sort(order);
+  const trTonight = trTonightAll[0];
   const euroDay = post.length > 0 || todayGames.length > 0;
 
   if (lang === 'tr' && euroDay) {
@@ -111,14 +118,14 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
       const more = teamStories(trYesterday, Date.parse(trYesterday.date) - 3 * H).filter((s) => !used.has(s.url));
       pickGroup([...more.filter((s) => INTERVIEW.test(s.title)), ...more], 2);
     }
-    // 1b) öğlenden sonra: bu akşam oynayacak Türk takımı en üstte (3 haber)
-    if (trTonight && (afternoon || !trYesterday)) pickGroup([...gameStories(trTonight, 'preview'), ...teamStories(trTonight, now - 30 * H)], 3);
+    // 1b) öğlenden sonra: bu akşam oynayacak Türk takımları en üstte (ilki 3, diğerleri 2 haber)
+    if (trTonight && (afternoon || !trYesterday)) trTonightAll.forEach((g, i) => pickGroup([...gameStories(g, 'preview'), ...teamStories(g, now - 30 * H)], i === 0 ? 3 : 2));
     // 2) Avrupa'daki diğer maçların sonuçları (her maça bir manşet)
     for (const g of post.filter((g) => g !== trYesterday).sort(order)) pickGroup(gameStories(g, 'final').slice(0, 2), 1);
     // 2b) sabah: bu akşam oynayacak Türk takımının 2 haberi sonuçlardan sonra
-    if (trTonight && !afternoon && trYesterday) pickGroup([...gameStories(trTonight, 'preview'), ...teamStories(trTonight, now - 30 * H)], 2);
+    if (trTonight && !afternoon && trYesterday) trTonightAll.forEach((g) => pickGroup([...gameStories(g, 'preview'), ...teamStories(g, now - 30 * H)], 2));
     // 3) öğlenden sonra: akşamki maçların maç önü haberleri
-    if (afternoon) for (const g of todayGames.filter((g) => g !== trTonight).sort(order)) pickGroup(gameStories(g, 'preview').slice(0, 1), 1);
+    if (afternoon) for (const g of todayGames.filter((g) => !trTonightAll.includes(g)).sort(order)) pickGroup(gameStories(g, 'preview').slice(0, 1), 1);
     // 4) Avrupa'dan öne çıkan diğer haberler (olay, röportaj) — en fazla 3
     let ex = 0;
     for (const s of recent.filter((s) => ['ucl', 'uel', 'uecl'].includes(s.lg) && s.heroOk && worthy(s) && age(s) < 20 * H)) if (ex < 3 && add(s)) ex++;
@@ -180,7 +187,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   }
 
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
-  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !JUNK.test(s.title) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const dropped = rest.filter((s) => worthy(s) && age(s) < 48 * H);
   const sub = [...dropped, ...rest.filter((s) => !dropped.includes(s))].filter((s, i, a) => a.indexOf(s) === i && !imgs.has(imgKey(s))).slice(0, SUB_N);
   return { hero, sub };
