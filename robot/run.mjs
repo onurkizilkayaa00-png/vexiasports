@@ -12,6 +12,7 @@ const log = await tick({
   maxWrites: 200,
   generalPer: per,
   langs: args.lang ? [args.lang] : ['en', 'tr'],
+  fill: Number(args.fill || 0),
 });
 console.log(JSON.stringify(log, null, 2));
 if (log.errors.some((e) => e.startsWith('HATA'))) process.exitCode = 1;

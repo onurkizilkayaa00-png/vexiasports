@@ -9,6 +9,10 @@ on:
         description: 'Kaç genel haber yazsın? (iki dil toplamı)'
         required: false
         default: '4'
+      fill:
+        description: 'Branş doldurma: her branştan her dilde kaç haber olsun? (0 = kapalı)'
+        required: false
+        default: '0'
 
 concurrency:
   group: sports-robot
@@ -30,4 +34,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: node robot/run.mjs --per=${{ github.event.inputs.per || '4' }} --minutes=${{ (github.event.inputs.per || '4') == '4' && '8' || '17' }}
+        run: node robot/run.mjs --per=${{ github.event.inputs.per || '4' }} --fill=${{ github.event.inputs.fill || '0' }} --minutes=17

@@ -22,12 +22,16 @@ export const POPULAR = {
   tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
 };
 /* Türkçe sürüm için İngilizce kaynaktan (ESPN) Türkçe yazılacak ligler: Türkiye dışı gündem de olsun */
-export const TR_FROM_EN = ['ucl', 'uel', 'uecl', 'nba', 'pl', 'la', 'sa', 'bl', 'l1', 'f1', 'atp'];
+export const TR_FROM_EN = ['ucl', 'uel', 'uecl', 'nba', 'pl', 'la', 'sa', 'bl', 'l1', 'f1', 'atp',
+  // diğer branşlar da Türkçe yazılsın (branş bölümleri boş kalmasın)
+  'mlb', 'nhl', 'golf', 'mma', 'basketball', 'cricket', 'boxing', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'nfl'];
 
 /* ESPN haber API'si: lig belli */
 export const ESPN = [
   ['pl', 'soccer/eng.1'], ['ucl', 'soccer/uefa.champions'], ['la', 'soccer/esp.1'], ['sa', 'soccer/ita.1'], ['bl', 'soccer/ger.1'],
   ['l1', 'soccer/fra.1'], ['uel', 'soccer/uefa.europa'], ['nba', 'basketball/nba'], ['nfl', 'football/nfl'], ['f1', 'racing/f1'], ['atp', 'tennis/atp'],
+  // diğer branşlar
+  ['mlb', 'baseball/mlb'], ['nhl', 'hockey/nhl'], ['golf', 'golf/pga'], ['mma', 'mma/ufc'], ['basketball', 'basketball/wnba'],
 ];
 
 /* RSS: [ad, adres, dil] — yalnızca spor siteleri; lig yapay zekâ tarafından belirlenir */
@@ -39,6 +43,18 @@ export const FEEDS = [
   ['Yahoo Sports', 'https://sports.yahoo.com/rss/', 'en'],
   ['Football365', 'https://www.football365.com/feed', 'en'],
   ['Marca', 'https://www.marca.com/en/rss/portada.xml', 'en'],
+  // BBC Sport branş akışları: [ad, adres, dil, lig anahtarı]
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/cricket/rss.xml', 'en', 'cricket'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/tennis/rss.xml', 'en', 'atp'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/golf/rss.xml', 'en', 'golf'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/boxing/rss.xml', 'en', 'boxing'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/rugby-union/rss.xml', 'en', 'rugby'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/athletics/rss.xml', 'en', 'athletics'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/cycling/rss.xml', 'en', 'cycling'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/snooker/rss.xml', 'en', 'snooker'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/swimming/rss.xml', 'en', 'swimming'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/formula1/rss.xml', 'en', 'f1'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/winter-sports/rss.xml', 'en', 'skiing'],
 
   ['NTV Spor', 'https://www.ntvspor.net/rss/anasayfa', 'tr'],
   ['A Spor', 'https://www.aspor.com.tr/rss/anasayfa.xml', 'tr'],

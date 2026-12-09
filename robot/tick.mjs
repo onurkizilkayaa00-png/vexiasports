@@ -14,13 +14,37 @@ const trMinutes = () => {
   return +p[0] * 60 + +p[1];
 };
 
-export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'] } = {}) {
+/* branş doldurma (elle): her branştan her dilde en fazla N haber — ana sayfadaki branş bölümleri boş kalmasın */
+const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling', 'skiing'], ['mma'], ['basketball']];
+
+export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'], fill = 0 } = {}) {
   const log = { failed: [], written: [], skipped: 0, errors: [] };
   try {
     await initModels();
-    const rows = await recent(800);
+    const rows = await recent(1500);
     const done = new Set(rows.map((r) => r.source_url));
     let writes = 0;
+
+    if (fill > 0) {
+      const all = await collect(langs, log);
+      for (const lang of langs) {
+        const q = candidates(all, lang, rows);
+        for (const g of FILL_GROUPS) {
+          const have = rows.filter((r) => r.lang === lang && g.includes(r.lg)).length;
+          let need = Math.max(0, fill - have);
+          for (const it of q.filter((x) => g.includes(x.lg))) {
+            if (need <= 0 || Date.now() > deadline - 30000) break;
+            try {
+              if (await writeGeneral(it, deadline, log)) need--;
+            } catch (e) {
+              log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
+              if (/zaman doldu|tüm modeller/.test(e.message)) return log;
+            }
+          }
+        }
+      }
+      return log;
+    }
 
     // 1–2) maç haberleri
     for (const job of await matchJobs(done, log)) {

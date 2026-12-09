@@ -106,7 +106,7 @@ ${recap ? `ESPN match report (use only as background, write in your own words):\
   const user = `${facts}
 
 ${task} Use only the facts above; do not invent quotes, players or numbers. Write in ${L}${job.lang === 'tr' ? ' (team names as commonly written in Turkish media, e.g. "Bayern Münih", "Galatasaray")' : ''}. Answer as JSON:
-{"title": "headline in ${L}, 45-75 characters, include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "2-3 sentences (200-360 characters)", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
+{"title": "headline in ${L}, 45-75 characters, include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
   // görsel: maç raporunun fotoğrafı → maçla ilgili haberlerin fotoğrafları → stadyum
   const cands = [

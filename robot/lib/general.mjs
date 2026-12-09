@@ -31,11 +31,11 @@ export async function collect(langs, log) {
           })
           .catch((e) => log.failed.push(`ESPN ${lg}: ${e.message}`))
       );
-  for (const [name, feed, lang] of FEEDS)
-    if (langs.includes(lang))
+  for (const [name, feed, lang, lg] of FEEDS)
+    if (langs.includes(lang) || (lg && langs.includes('tr')))
       jobs.push(
         fetchText(feed)
-          .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name }))))
+          .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name, ...(lg ? { lg } : {}) }))))
           .catch((e) => log.failed.push(`${name}: ${e.message}`))
       );
   await Promise.all(jobs);
@@ -52,7 +52,7 @@ export function candidates(all, lang, recentRows) {
   const seenTok = recentRows.filter((r) => r.lang === lang).map((r) => tokens(r.title));
   const pool = all
     .flatMap((it) =>
-      it.lang === lang ? [{ ...it, key: it.url }] : lang === 'tr' && it.lang === 'en' && it.source === 'ESPN' && TR_FROM_EN.includes(it.lg) ? [{ ...it, lang: 'tr', fromEn: true, key: `${it.url}#tr` }] : []
+      it.lang === lang ? [{ ...it, key: it.url }] : lang === 'tr' && it.lang === 'en' && it.lg && TR_FROM_EN.includes(it.lg) ? [{ ...it, lang: 'tr', fromEn: true, key: `${it.url}#tr` }] : []
     )
     .filter((it) => !done.has(it.key))
     .sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
@@ -102,7 +102,7 @@ ${text}
 Write the story in ${L}. Answer as JSON:
 {
  "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
- "summary": "2-3 sentences (220-380 characters) giving the key facts",
+ "summary": "3 or 4 sentences, 60-90 words, the key facts first",
  "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
  "lg": "one key from this list that best fits the story: ${keys}",
  "flash": false,
