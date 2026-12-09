@@ -95,5 +95,5 @@ export async function faces(gray, w, h) {
     out.push({ y: r / n, x: c / n, size: s / n, score: q });
   }
   // zayıf tespitler atılır (yanlış yüz)
-  return out.filter((f) => f.score > 20);
+  return out.filter((f) => f.score > Number(process.env.FACE_MIN || 20));
 }
