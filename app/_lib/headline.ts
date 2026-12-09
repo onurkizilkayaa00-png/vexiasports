@@ -51,6 +51,16 @@ const mentionsTeam = (s: HStory, name: string) => {
 };
 const mentions = (s: HStory, g: ScoreItem) => (g.teams || []).length > 0 && (g.teams || []).every((tm) => tm.name && mentionsTeam(s, tm.name));
 
+// aynı konu: iki başlıkta da geçen uzun, özel bir kelime (ör. "sandpapergate")
+const LONG_STOP = new Set(['champions', 'conference', 'tournament', 'australian', 'semifinal', 'semifinals', 'quarterfinal', 'championship', 'interview', 'preseason', 'sampiyonlar', 'sampiyonluk', 'galibiyet', 'deplasmaninda', 'deplasman', 'maglubiyet', 'hazirliklarini', 'aciklamalarini', 'basketball', 'football', 'tennis', 'premier', 'european', 'conference']);
+const longToks = (t: string) => fold(t).split(/[^a-z0-9]+/).filter((w) => w.length >= 9 && !LONG_STOP.has(w));
+// kulüp anahtarı (aynı kulüpten manşete tek haber, grup haberleri hariç)
+const clubKey = (t: string) => {
+  const m = t.match(BIG_CLUBS)?.[0] || '';
+  const f = fold(m);
+  return /^man (city)/.test(f) ? 'manchester city' : /^man (utd|united)/.test(f) ? 'manchester united' : /^bar[cç]a$/.test(f) ? 'barcelona' : /^paris/.test(f) ? 'psg' : f;
+};
+
 export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { hero: HStory[]; sub: HStory[] } {
   const now = Date.now();
   const nowH = trNow().getUTCHours();
@@ -64,6 +74,8 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const hero: HStory[] = [];
   const imgKey = (s: HStory) => (s.img || '').split(/[?#]/)[0];
   const toks: Set<string>[] = [];
+  const longs = new Set<string>();
+  const clubs = new Set<string>();
   // add: manşete ekler (görsel / konu tekrarı yoksa). group=true: aynı maç / takım grubu (konu tekrarına izin verilir)
   const add = (s: HStory | undefined, group = false) => {
     if (!s || hero.length >= HERO_N || used.has(s.url)) return false;
@@ -73,7 +85,13 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (!group && sj.some((w) => subj.has(w))) return false;
     const tk = titleTokens(s.title);
     if (!group && toks.some((t) => sameStory(t, tk))) return false;
+    const lt = longToks(s.title);
+    if (!group && lt.some((w) => longs.has(w))) return false;
+    const ck = sportOf(s.lg) === 'football' ? clubKey(s.title) : '';
+    if (!group && ck && clubs.has(ck)) return false;
     toks.push(tk);
+    lt.forEach((w) => longs.add(w));
+    if (ck) clubs.add(ck);
     hero.push(s);
     used.add(s.url);
     imgs.add(k);
@@ -205,6 +223,15 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if ((perSport[sp] || 0) >= capOf(sp) + 1) continue;
     const { last, run } = tail();
     if (sp === last && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
+    if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
+  }
+  // son çare: fotoğrafı manşet kalitesinde olmasa da kurala uyan haberler (manşet 20'yi bulsun)
+  for (const s of recent.filter((s) => !used.has(s.url) && !s.heroOk && worthy(s) && age(s) < 30 * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
+    if (hero.length >= HERO_N) break;
+    const sp = sportOf(s.lg);
+    if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
+    const { last, run } = tail();
+    if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
     if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
