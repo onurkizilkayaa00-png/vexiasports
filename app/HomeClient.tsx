@@ -73,7 +73,7 @@ const CSS = String.raw`
 .sp-score .m{font-size:11px;color:#ffffffbb;margin-top:12px;padding-left:76px;line-height:1.7}
 /* ---- hero photo: sharp centre + mirrored, softened sides ---- */
 .sp-hp{position:absolute;inset:0;overflow:hidden;background:#000;--fw:min(100%,1150px)}
-.sp-hstage{position:absolute;top:0;bottom:0;left:0;width:100%}
+.sp-hstage{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%)}
 .sp-hmain,.sp-hmir{position:absolute;top:0;height:100%;width:100%}
 .sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
@@ -659,7 +659,8 @@ a.sp-fs{display:block;color:inherit}
 
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
 .sp .sp-feat h3{max-width:none}
-/* ana manşet: fotoğraf ortalı, tam genişlik (aynalı yan dolgu yok) */
+/* ana manşet: fotoğraf eski boyutunda, biraz sağda; yanlar siyah (aynalı dolgu yok) */
+@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
