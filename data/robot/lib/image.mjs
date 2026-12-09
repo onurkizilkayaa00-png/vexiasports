@@ -20,7 +20,7 @@ export const HERO_W = 1290;
 export const HERO_H = 385;
 
 // logo / yer tutucu / grafik adresleri: hiç kullanılmaz
-export const LOGO_URL = /collage|composite|split[-_]?image|predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|logo[-_.]|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback|flag|bayrak|amblem|crest|badge|arma[-_.]/i;
+export const LOGO_URL = /gemini|generated|ai-?image|midjourney|dall-?e|collage|composite|split[-_]?image|predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|logo[-_.]|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback|flag|bayrak|amblem|crest|badge|arma[-_.]/i;
 // stok fotoğraf siteleri (filigranlı)
 const STOCK = /gettyimages\.|alamy\.|shutterstock\.|istockphoto\.|dreamstime\.|depositphotos\.|123rf\./i;
 
@@ -107,7 +107,7 @@ export async function closeUp(url) {
       top = Math.max(0, Math.min(maxTop, headTop - 0.04));
       // kelle: en büyük yüz pencere yüksekliğinin üçte birinden büyükse
       faceMax = big / FH / winFrac;
-      close = faceMax > 0.33;
+      close = faceMax > 0.2; // yüz kutusu baştan küçüktür: 0.2 ≈ kafa pencerenin üçte biri
     } else {
       // yüz yok / model yok: ten rengiyle tahmin (yoksa üstten az, alttan çok kesilir)
       const GW = 160, GH = Math.max(20, Math.round((GW * Hh) / W));
@@ -125,6 +125,7 @@ export async function closeUp(url) {
     const fy = winFrac < 1 && maxTop > 0 ? Math.round((top / maxTop) * 100) : 50;
     const weak = W < 800 || sharpness < 40;
     if (W / Hh < 1.3) close = true; // dikey / kare fotoğraf manşette çok kırpılır
+    if (nFaces >= 8) close = true; // tribün / kalabalık fotoğrafı: manşette asıl kişi kaybolur
     return { graphic, close, weak, fy, faces: nFaces, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
   } catch {
     return { failed: true };
@@ -136,7 +137,14 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
 /** aday fotoğraflardan manşete uygun ilkini seçer → { image, heroOk }
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
 export async function pickImage(cands, max = 8, { needFace = false } = {}) {
-  const list = [...new Set(cands.filter(Boolean).map(clean).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
+  // BBC: logolu (branded_sport) yerine logosuz sürüm
+  // Guardian: logolu kaplama parametreleri (overlay-*) çıkarılır
+  const variants = (u) => {
+    if (/ichef\.bbci\.co\.uk\/ace\/branded_sport\//.test(u)) return [u.replace(/\/ace\/branded_sport\/\d+\//, '/ace/standard/1024/')];
+    if (/i\.guim\.co\.uk/.test(u) && /overlay-/.test(u)) return [u.replace(/([?&])overlay-[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/&&+/g, '&').replace(/\?&/, '?')];
+    return [u];
+  };
+  const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
   for (const [k, u] of list.entries()) {
@@ -207,9 +215,11 @@ export async function teamPhoto(words, names, { opponent = '', oppWords = [], la
   const tries = [];
   if (opponent && oppWords.length) for (const n of names) tries.push([`${n} ${opponent}`, [words, oppWords], null]);
   for (const n of names) tries.push([n, [words], deny], [lang === 'tr' ? `${n} maç` : `${n} match`, [words], deny]);
-  for (const [q, must, dn] of tries) {
-    const alt = await pickImage(await findPhotos(q, lang, 6, must, dn), 8, { needFace: true });
-    if (alt.heroOk) return alt;
-  }
+  const langs = lang === 'tr' ? ['tr', 'en'] : ['en', 'tr'];
+  for (const L of langs)
+    for (const [q, must, dn] of tries) {
+      const alt = await pickImage(await findPhotos(q, L, 6, must, dn), 8, { needFace: true });
+      if (alt.heroOk) return alt;
+    }
   return { image: '', heroOk: false };
 }
