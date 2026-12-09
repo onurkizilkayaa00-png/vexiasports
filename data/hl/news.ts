@@ -37,7 +37,7 @@ export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Pr
   return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')).map((r) => (r.image && LOGO_IMG.test(r.image) ? { ...r, image: undefined } : r));
 }
 export const JUNK_NEWS = /fantasy|fantezi|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|mock draft|power rankings|\bH2H\b|\bRoto\b|bahis|iddaa/i;
-export const LOGO_IMG = /teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
+export const LOGO_IMG = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
 
 /** site haritası için: adres ve tarih */
 export async function newsForSitemap(): Promise<Pick<SportNews, 'lang' | 'slug' | 'published_at'>[]> {

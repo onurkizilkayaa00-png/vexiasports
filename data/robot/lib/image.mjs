@@ -8,7 +8,7 @@ import { parseFeed } from './rss.mjs';
 import { BLOCKED } from '../sources.mjs';
 
 // logo / yer tutucu görseller (takım logoları yan yana, CBS Sports logosu, site logoları): hiç kullanılmaz
-export const LOGO_URL = /teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
+export const LOGO_URL = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
 
 let sharpMod;
 async function getSharp() {
@@ -66,7 +66,7 @@ export async function closeUp(url) {
     // az renkli (düz renk) ya da çok az farklı renk içeren görsel: logo / grafik
     const colors = new Set();
     for (let i = 0; i < data.length; i += 3) colors.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
-    const graphic = ent < 5.6 || colors.size < 120;
+    const graphic = ent < 4.2; // ölçüm: logo / yer tutucu görsellerde 0.4–3.6, fotoğraflarda 5.8–7.9
     return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
   } catch (e) {
     return e?.name === 'AbortError' ? { failed: true } : null;
@@ -98,7 +98,20 @@ export async function findPhotos(query, lang = 'en', n = 5) {
       .map((it) => decodeURIComponent((it.url || '').match(/[?&]url=([^&]+)/)?.[1] || '') || it.url)
       .filter((u) => u && !BLOCKED.test(u) && PHOTO_HOST.test(u))
       .slice(0, n);
-    const imgs = await Promise.all(urls.map((u) => fetchText(u, { timeout: 9000 }).then((h) => extractArticle(h).image).catch(() => '')));
+    // sayfa başlığında aranan isimlerden en az biri geçmeli (ilgisiz fotoğraf gelmesin)
+    const fold = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    const keys = fold(query).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(football|soccer|says|with|from|after|over|into|their|will|this|that|have)$/.test(w));
+    const imgs = await Promise.all(
+      urls.map((u) =>
+        fetchText(u, { timeout: 9000 })
+          .then((h) => {
+            const title = fold((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '') + ' ' + (h.match(/property=["']og:title["'][^>]*content=["']([^"']+)/i)?.[1] || ''));
+            const hits = keys.filter((k) => title.includes(k)).length;
+            return hits >= Math.min(2, keys.length) ? extractArticle(h).image : '';
+          })
+          .catch(() => '')
+      )
+    );
     return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u));
   } catch {
     return [];

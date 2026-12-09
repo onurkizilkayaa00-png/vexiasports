@@ -34,11 +34,11 @@ for (const lang of ['tr', 'en']) {
 }
 console.log('\n===== image checks');
 for (const lang of ['en']) {
-  const rows = await fetch(`${U}/rest/v1/sport_news?select=title,image,lg&lang=eq.en&lg=in.(nba,nhl,nfl,boxing,mlb)&order=published_at.desc&limit=40`, { headers: { apikey: K, Authorization: `Bearer ${K}` } }).then((r) => r.json());
+  const rows = await fetch(`${U}/rest/v1/sport_news?select=title,image,lg&lang=eq.en&lg=in.(nba,nhl)&order=published_at.desc&limit=6`, { headers: { apikey: K, Authorization: `Bearer ${K}` } }).then((r) => r.json());
   for (const r of rows) { const c = await closeUp((r.image || '').split('#')[0]); console.log(JSON.stringify({ t: r.title.slice(0, 50), lg: r.lg, img: r.image, ...c })); }
 }
 console.log('\n===== findPhotos');
-for (const q of ['Real Betis Como', 'Slovan Bratislava Shakhtar Donetsk', 'Nets Pelicans']) { const f = await findPhotos(q, 'en'); console.log(q, f); console.log(JSON.stringify(await bestImage([], [q], 'en'))); }
+for (const q of ['Real Betis Como', 'Slovan Bratislava Shakhtar Donetsk', 'Brooklyn Nets New Orleans Pelicans', 'Denver Nuggets Golden State Warriors', 'Kyrgios to return from doping ban at Melbourne Premier League']) { const f = await findPhotos(q, 'en'); console.log(q, f); console.log(JSON.stringify(await bestImage([], [q], 'en'))); }
 const t0 = await fetch(`${SITE}/soccer/uefa.champions/teams/244/news?limit=10`).then((r) => r.json()).catch((e) => ({ e: e.message }));
 console.log('team news sample', JSON.stringify(t0).slice(0, 1500));
 console.log('\n===== team images');

@@ -281,7 +281,10 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   }
 
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
-  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  // oynanmış maçların maç önü haberleri alt manşete de girmez
+  const finished = euro.filter((g) => g.state === 'post' && now - kick(g) < 72 * H);
+  const preOld = (s: HStory) => finished.some((g) => Date.parse(s.date || '') < kick(g) && (s.src.includes(`gameId/${g.id}`) || mentions(s, g)));
+  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !preOld(s) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   // önce manşetten düşen dünkü Avrupa maçları, sonra diğer önemli haberler, sonra en yeniler
   const droppedEuro = rest.filter((s) => isExpired(s) || oldEuro(s) || (['ucl', 'uel', 'uecl'].includes(s.lg) && age(s) < 48 * H));
   const dropped = [...droppedEuro, ...rest.filter((s) => !droppedEuro.includes(s) && worthy(s) && age(s) < 48 * H)];
