@@ -1,0 +1,93 @@
+// Robotun tek turu. Siteden (/api/robot) birkaç dakikada bir çağrılır; GitHub'dan elle de çalıştırılabilir.
+// Öncelik: 1) maç içi flaş anlar  2) biten maçların sonuçları  3) genel haberler (günlük kota gün boyuna yayılır)
+import { initModels, usage } from './lib/ai.mjs';
+import { collect, candidates, writeGeneral } from './lib/general.mjs';
+import { matchJobs, writeMatch } from './lib/matches.mjs';
+import { recent } from './lib/save.mjs';
+
+// Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
+// Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
+const GENERAL_PER_DAY = 170; // çok kaynaklı haberler daha fazla token harcıyor
+
+const trMinutes = () => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':');
+  return +p[0] * 60 + +p[1];
+};
+
+/* branş doldurma (elle): her branştan her dilde en fazla N haber — ana sayfadaki branş bölümleri boş kalmasın */
+// her branş bölümünde 5 haber var (1 büyük + 4 küçük)
+const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling', 'skiing'], ['mma'], ['basketball']];
+
+export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'], fill = 0 } = {}) {
+  const log = { failed: [], written: [], skipped: 0, errors: [] };
+  try {
+    await initModels();
+    const rows = await recent(1500);
+    const done = new Set(rows.map((r) => r.source_url));
+    let writes = 0;
+
+    if (fill > 0) {
+      // az haber çıkan branşlar için son 7 günün haberleri de aday
+      const all = await collect(langs, log, 168);
+      for (const lang of langs) {
+        const q = candidates(all, lang, rows);
+        for (const g of FILL_GROUPS) {
+          const have = rows.filter((r) => r.lang === lang && g.includes(r.lg)).length;
+          let need = Math.max(0, fill - have);
+          for (const it of q.filter((x) => g.includes(x.lg))) {
+            if (need <= 0 || Date.now() > deadline - 30000) break;
+            try {
+              if (await writeGeneral(it, deadline, log)) need--;
+            } catch (e) {
+              log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
+              if (/zaman doldu|tüm modeller/.test(e.message)) return log;
+            }
+          }
+        }
+      }
+      return log;
+    }
+
+    // 1–2) maç haberleri
+    for (const job of await matchJobs(done, log)) {
+      if (writes >= maxWrites || Date.now() > deadline - 15000) break;
+      if (!langs.includes(job.lang)) continue;
+      try {
+        if (await writeMatch(job, deadline, log)) writes++;
+      } catch (e) {
+        log.errors.push(`maç ${job.id}: ${e.message.slice(0, 140)}`);
+        if (/zaman doldu|tüm modeller/.test(e.message)) return log;
+      }
+    }
+
+    // 3) genel haberler: bugün (TR saati) yazılan genel haber sayısı gün içindeki paya göre
+    if (general && writes < maxWrites && Date.now() < deadline - 20000) {
+      const midnight = Date.now() - trMinutes() * 60000;
+      const today = rows.filter((r) => Date.parse(r.created_at) >= midnight && !/#(final|ev-)/.test(r.source_url)).length;
+      const allowed = generalPer ?? Math.max(0, Math.ceil(GENERAL_PER_DAY * (trMinutes() + 30) / 1440) - today);
+      log.general = { today, allowed };
+      if (allowed > 0) {
+        const all = await collect(langs, log);
+        const queues = langs.map((l) => candidates(all, l, rows));
+        let left = Math.min(allowed, maxWrites - writes + (generalPer ? 99 : 0));
+        // diller sırayla: en, tr, en, tr ...
+        for (let i = 0; left > 0 && queues.some((q) => q.length); i++) {
+          const q = queues[i % queues.length];
+          const it = q.shift();
+          if (!it) continue;
+          if (Date.now() > deadline - 20000) break;
+          try {
+            if (await writeGeneral(it, deadline, log)) left--;
+          } catch (e) {
+            log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
+            if (/zaman doldu|tüm modeller/.test(e.message)) break;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    log.errors.push(`HATA: ${e.message}`);
+  }
+  log.ai = { calls: usage.calls, tokens: usage.tokens, byModel: usage.byModel, errors: usage.errors.slice(0, 4).map((x) => x.slice(0, 160)) };
+  return log;
+}

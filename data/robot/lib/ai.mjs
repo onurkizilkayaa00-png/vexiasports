@@ -6,7 +6,7 @@ const KEY = process.env.GROQ_API_KEY || '';
 const BASE = 'https://api.groq.com/openai/v1';
 
 // Tercih sırası. Hesapta açık olmayanlar başlangıçta elenir.
-const PREFERRED = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'openai/gpt-oss-20b', 'qwen/qwen3-32b', 'moonshotai/kimi-k2-instruct'];
+const PREFERRED = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
 
 let models = [];
 const blockedUntil = new Map(); // model -> zaman (ms)

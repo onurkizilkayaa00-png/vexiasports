@@ -1,11 +1,13 @@
-const hs = ['beINSPORTSTurkiye','beinsportsturkiye','trtspor','TRTSpor','asporcomtr','aspor','Galatasaray','GalatasaraySK','Fenerbahce','FenerbahceSK','Besiktas','BJK','BesiktasJK','Trabzonspor','exxenspor','ExxenSpor','SSportTR','ssporttr','TFF','tff','ntvspor','NTVSpor','sporxtv','BeINSPORTSTR','TivibuSpor','tabiispor','TabiiSpor','GalatasarayTV','FBTV','fenerbahcetv','BJKTV','NBAonTNT','nbaontnt','NBATV','bleacherreport','ESPNNBA','espnnba','NBAonPrime'];
-for (const h of hs) {
+import { parseFeed } from './robot/lib/rss.mjs';
+import { extractArticle, fetchText } from './robot/lib/util.mjs';
+const qs = [['en','volleyball'],['en','table tennis WTT'],['en','badminton BWF'],['en','swimming'],['en','alpine skiing World Cup'],['tr','voleybol'],['tr','masa tenisi'],['tr','badminton'],['tr','yüzme'],['tr','kayak']];
+for (const [l, q] of qs) {
+  const mk = l === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB';
   try {
-    const r = await fetch(`https://www.youtube.com/@${h}`, { headers: { 'accept-language': 'en' } });
-    const x = await r.text();
-    const id = x.match(/"externalId":"(UC[\w-]{22})"/)?.[1] || x.match(/channel\/(UC[\w-]{22})/)?.[1];
-    const name = x.match(/<meta property="og:title" content="([^"]+)"/)?.[1];
-    const subs = x.match(/"subscriberCountText":\{"accessibility":\{"accessibilityData":\{"label":"([^"]+)"/)?.[1] || x.match(/([\d.,]+[KMB]?) subscribers/)?.[1];
-    console.log('Y', r.status, h, id, name, subs);
-  } catch (e) { console.log('Y ERR', h, e.message); }
+    const x = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss${mk}`);
+    const items = parseFeed(x);
+    console.log('B', l, q, items.length, items.slice(0, 3).map((i) => (i.url || '').slice(0, 70) + ' | ' + (i.published_at || '').slice(0, 10)).join(' || '));
+    const it = items.find((i) => !/haberler\.com|sondakika\.com/.test(i.url));
+    if (it) { try { const p = extractArticle(await fetchText(it.url, { timeout: 12000 })); console.log('  A', p.text.length, p.image ? 'img' : 'noimg', it.url.slice(0, 80)); } catch (e) { console.log('  A ERR', e.message); } }
+  } catch (e) { console.log('B ERR', l, q, e.message); }
 }

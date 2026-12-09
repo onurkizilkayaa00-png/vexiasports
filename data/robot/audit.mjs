@@ -1,0 +1,134 @@
+// Yazılmış haberlerin denetimi (elle: GitHub > Actions > Sports news robot > audit = true)
+//  1) Maç sonucu haberleri: başlık sonuçla çelişiyorsa (berabere maça "yendi" gibi) ESPN'deki kesin sonuçla düzeltilir
+//  2) Türkçe başlıklar: İngilizce kelime kalmış / bozuk görünenler yeniden yazılır
+//  3) Haber sayılmayan içerik (köşe yazarı derlemeleri, basın özetleri) kaldırılır
+//  4) Aynı haberin kopyaları kaldırılır (yenisi silinir)
+import { db } from './lib/db.mjs';
+import { initModels } from './lib/ai.mjs';
+import { fixTrTitle } from './lib/general.mjs';
+import { similarity, tokens } from './lib/util.mjs';
+import { NOT_NEWS } from './sources.mjs';
+import { MATCH_LEAGUES } from './lib/matches.mjs';
+
+const log = { finalsChecked: 0, finalsFixed: [], titlesFixed: [], removed: [], errors: [] };
+const since = new Date(Date.now() - 4 * 86400000).toISOString();
+const rows = await db.select(`sport_news?select=id,lang,title,summary,lg,source_url,created_at&created_at=gte.${since}&order=created_at.asc&limit=3000`);
+await initModels().catch(() => {});
+const deadline = Date.now() + 15 * 60000;
+
+// tek seferlik: önceki denetimde yanlışlıkla değişen maç öncesi haberin başlığını geri al ("routine" kelimesi "rout" sanılmıştı)
+for (const r of rows.filter((x) => x.title === 'Manchester United and RB Leipzig draw 1-1' && !/#final/.test(x.source_url) && /routine|pre-?match/i.test(x.summary || ''))) {
+  await db.update(`sport_news?id=eq.${r.id}`, { title: 'Pochettino says United will keep pre-match routine ahead of Leipzig clash' }).catch(() => {});
+  r.title = 'Pochettino says United will keep pre-match routine ahead of Leipzig clash';
+  log.finalsFixed.push('geri alındı: Pochettino / United maç öncesi haberi');
+}
+
+// 1) maç sonuçları
+const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
+const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;
+for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
+  const id = r.source_url.match(/gameId\/(\d+)/)?.[1];
+  const path = MATCH_LEAGUES.find(([, lg]) => lg === r.lg)?.[0];
+  if (!id || !path) continue;
+  try {
+    const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${id}`).then((x) => x.json());
+    const t = [...(sum.header?.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
+    if (t.length !== 2) continue;
+    log.finalsChecked++;
+    const s1 = Number(t[0].score), s2 = Number(t[1].score), hn = t[0].team.displayName, an = t[1].team.displayName;
+    const draw = s1 === s2, winner = s1 > s2 ? hn : an, loser = s1 > s2 ? an : hn;
+    const bad = draw ? WIN.test(r.title) && !DRAWW.test(r.title) : DRAWW.test(r.title) && !WIN.test(r.title);
+    if (!bad) continue;
+    const title = r.lang === 'tr'
+      ? draw ? `${hn} ile ${an} ${s1}-${s2} berabere kaldı` : `${winner}, ${loser} karşısında ${Math.max(s1, s2)}-${Math.min(s1, s2)} kazandı`
+      : draw ? `${hn} and ${an} draw ${s1}-${s2}` : `${winner} beat ${loser} ${Math.max(s1, s2)}-${Math.min(s1, s2)}`;
+    await db.update(`sport_news?id=eq.${r.id}`, { title });
+    log.finalsFixed.push(`${r.title}  →  ${title}`);
+    r.title = title;
+  } catch (e) {
+    log.errors.push(`final ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+
+// 1b) maç sonucundan söz eden diğer haberler: başlıkta iki takım geçiyorsa sonuçla çelişme kontrolü
+{
+  const ymd = (k) => new Date(Date.now() + 3 * 3600000 + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+  const games = [];
+  for (const [path] of MATCH_LEAGUES.filter(([p]) => p.startsWith('soccer/')))
+    for (const k of [-2, -1, 0]) {
+      try {
+        const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd(k)}`).then((x) => x.json());
+        for (const e of d.events || []) {
+          if (e.status?.type?.state !== 'post') continue;
+          const c = [...(e.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
+          if (c.length !== 2) continue;
+          const names = (x) => [x.team?.displayName, x.team?.shortDisplayName, x.team?.abbreviation?.length >= 3 ? x.team.abbreviation : '', ...(x.team?.displayName || '').split(/\s+/).filter((w) => w.length >= 5)].filter(Boolean).map((n) => n.toLowerCase());
+          games.push({ date: e.date, h: c[0].team.displayName, a: c[1].team.displayName, s1: Number(c[0].score), s2: Number(c[1].score), hn: names(c[0]), an: names(c[1]) });
+        }
+      } catch {
+        /* */
+      }
+    }
+  for (const r of rows.filter((x) => !/#final/.test(x.source_url))) {
+    const t = r.title.toLowerCase();
+    // yalnızca maç başladıktan sonra yazılmış haberler (maç öncesi haberler "yenmek istiyor" gibi ifadeler içerebilir)
+    const g = games.find((g) => Date.parse(r.created_at) > Date.parse(g.date) + 90 * 60000 && g.hn.some((n) => t.includes(n)) && g.an.some((n) => t.includes(n)));
+    if (!g) continue;
+    const draw = g.s1 === g.s2;
+    const bad = draw ? WIN.test(r.title) && !DRAWW.test(r.title) : DRAWW.test(r.title) && !WIN.test(r.title);
+    if (!bad) continue;
+    const winner = g.s1 > g.s2 ? g.h : g.a, loser = g.s1 > g.s2 ? g.a : g.h;
+    const title = r.lang === 'tr'
+      ? draw ? `${g.h} ile ${g.a} ${g.s1}-${g.s2} berabere kaldı` : `${winner}, ${loser} karşısında ${Math.max(g.s1, g.s2)}-${Math.min(g.s1, g.s2)} kazandı`
+      : draw ? `${g.h} and ${g.a} draw ${g.s1}-${g.s2}` : `${winner} beat ${loser} ${Math.max(g.s1, g.s2)}-${Math.min(g.s1, g.s2)}`;
+    try {
+      await db.update(`sport_news?id=eq.${r.id}`, { title });
+      log.finalsFixed.push(`${r.title}  →  ${title}`);
+      r.title = title;
+    } catch (e) {
+      log.errors.push(`fix ${r.id}: ${e.message.slice(0, 120)}`);
+    }
+  }
+}
+
+// 3) haber sayılmayan içerik
+for (const r of rows.filter((x) => NOT_NEWS.test(x.title))) {
+  try {
+    await db.remove(`sport_news?id=eq.${r.id}`);
+    log.removed.push(`haber değil: ${r.title}`);
+    r.gone = true;
+  } catch (e) {
+    log.errors.push(`remove ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+
+// 4) kopyalar (aynı dilde, 2 gün içinde, çok benzer başlık; maç haberleri hariç)
+const kept = [];
+for (const r of rows.filter((x) => !x.gone && !/#(final|ev-|preview)/.test(x.source_url))) {
+  const tk = tokens(r.title);
+  const dup = kept.find((k) => k.lang === r.lang && Math.abs(Date.parse(k.created_at) - Date.parse(r.created_at)) < 2 * 86400000 && similarity(k.tk, tk) >= 0.8);
+  if (dup) {
+    try {
+      await db.remove(`sport_news?id=eq.${r.id}`);
+      log.removed.push(`kopya: ${r.title}  (= ${dup.title})`);
+      r.gone = true;
+    } catch (e) {
+      log.errors.push(`dup ${r.id}: ${e.message.slice(0, 120)}`);
+    }
+  } else kept.push({ ...r, tk });
+}
+
+// 2) Türkçe başlıklar
+for (const r of rows.filter((x) => !x.gone && x.lang === 'tr')) {
+  if (Date.now() > deadline) break;
+  try {
+    const t = await fixTrTitle(r.title, r.summary, deadline, {});
+    if (t !== r.title) {
+      await db.update(`sport_news?id=eq.${r.id}`, { title: t });
+      log.titlesFixed.push(`${r.title}  →  ${t}`);
+    }
+  } catch (e) {
+    log.errors.push(`title ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+console.log(JSON.stringify(log, null, 2));

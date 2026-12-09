@@ -1,0 +1,183 @@
+// Genel haberler: kaynakları oku -> yazılmamışları seç -> kaynak metniyle yapay zekâya yazdır.
+import { chatJSON } from './ai.mjs';
+import { parseFeed } from './rss.mjs';
+import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
+import { pickImage } from './image.mjs';
+import { makeRow, save } from './save.mjs';
+import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
+
+export const SYSTEM = {
+  en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
+  tr: "Vexia Sports'ta çalışan bir spor muhabirisin. Sana verilen kaynak metinden kendi cümlelerinle özgün Türkçe haber yazarsın. Kaynaktan cümle kopyalama. Kaynakta olmayan bilgi, alıntı, skor ya da sayı uydurma. Sade, anlaşılır, tarafsız ve doğru Türkçe kullan.",
+};
+
+/* ---------------------------------------------------------------- toplama */
+export async function collect(langs, log, maxHours = 30) {
+  // Türkçe için de ESPN gerekir (Şampiyonlar Ligi, NBA vb. Türkçe yazılır)
+  const needEspn = langs.includes('en') || langs.includes('tr');
+  const out = [];
+  const jobs = [];
+  if (needEspn)
+    for (const [lg, path] of ESPN)
+      jobs.push(
+        fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=12`)
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+          .then((d) => {
+            for (const a of d.articles || []) {
+              const url = a.links?.web?.href;
+              if (!url || !a.headline || a.type === 'Media' || /\/video\/|live-updates|transfer-rumors/.test(url)) continue;
+              out.push({ lang: 'en', lg, source: 'ESPN', url, api: a.links?.api?.self?.href, title: a.headline, description: a.description || '', image: a.images?.find((i) => (i.width || 0) >= 600)?.url || '', published_at: a.published });
+            }
+          })
+          .catch((e) => log.failed.push(`ESPN ${lg}: ${e.message}`))
+      );
+  for (const [name, feed, lang, lg] of FEEDS)
+    if (langs.includes(lang) || (lg && langs.includes('tr')))
+      jobs.push(
+        fetchText(feed)
+          .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name, ...(lg ? { lg } : {}) }))))
+          .catch((e) => log.failed.push(`${name}: ${e.message}`))
+      );
+  await Promise.all(jobs);
+  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < maxHours));
+}
+
+/* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
+const BUCKET = (it) =>
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? (BIG4.test(it.title) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
+
+/** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
+export function candidates(all, lang, recentRows) {
+  const done = new Set(recentRows.map((r) => r.source_url));
+  const seenTok = recentRows.filter((r) => r.lang === lang).map((r) => tokens(r.title));
+  const pool = all
+    .flatMap((it) =>
+      it.lang === lang ? [{ ...it, key: it.url }] : lang === 'tr' && it.lang === 'en' && it.lg && TR_FROM_EN.includes(it.lg) ? [{ ...it, lang: 'tr', fromEn: true, key: `${it.url}#tr` }] : []
+    )
+    .filter((it) => !done.has(it.key) && !NOT_NEWS.test(it.title))
+    .sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+  const groups = {};
+  const toks = pool.map((it) => tokens(it.title));
+  pool.forEach((it, i) => {
+    const tk = toks[i];
+    if (seenTok.some((t) => similarity(t, tk) >= 0.55)) return;
+    seenTok.push(tk);
+    // aynı olayı anlatan diğer kaynaklar (thevexia'daki gibi haber birden fazla kaynaktan derlenir)
+    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5);
+    const bySrc = [...new Map(others.map((o) => [o.source, o])).values()].slice(0, 2);
+    (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
+  });
+  // grup içinde: daha çok kaynağın yazdığı (önemli) haberler önce, sonra en yeniler
+  // grup içinde: büyük kulüp / yıldız haberleri ve daha çok kaynağın yazdığı haberler önce, sonra en yeniler
+  const big = (x) => (BIG4.test(x.title) || BIG_CLUBS.test(x.title) ? 1 : 0);
+  for (const g of Object.values(groups)) g.sort((a, b) => big(b) - big(a) || b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
+  // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
+  // küçük kulüpler / TFF / alt ligler (minor) en sonda: yalnızca kota kalırsa yazılır
+  // Türkçede 4 büyüğün (GS, FB, BJK, TS) haberleri her turda iki kez sıra alır: maç günü ve sonrasında röportaj,
+  // maç sonu, açıklama gibi haberler bol yazılsın
+  const order = (lang === 'tr' ? ['local', 'uefa', 'local', 'nba', 'leagues', 'rss', 'other'] : ['uefa', 'local', 'nba', 'leagues', 'rss', 'other']).map((k) => groups[k] || []);
+  const out = [];
+  while (order.some((g) => g.length)) for (const g of order) if (g.length) out.push(g.shift());
+  return [...out, ...(groups.minor || [])];
+}
+
+/* ---------------------------------------------------------------- yazım */
+function articleImages(html) {
+  const area = html.match(/<article[\s\S]*?<\/article>/i)?.[0] || html;
+  return [...area.matchAll(/<img[^>]+(?:data-src|src)=["']([^"']+\.(?:jpe?g|webp|png)[^"']*)["']/gi)]
+    .map((m) => decodeEntities(m[1]))
+    .filter((u) => /^https?:/.test(u) && !/logo|icon|avatar|sprite|placeholder|1x1|pixel/i.test(u))
+    .slice(0, 6);
+}
+
+function prompt(it, text) {
+  const keys = Object.entries(LEAGUES).map(([k, v]) => `${k} (${v})`).join(', ');
+  const L = it.lang === 'tr' ? 'Turkish' : 'English';
+  return `Source: ${it.source}${(it.others || []).length ? ` (+ ${it.others.map((o) => o.source).join(', ')})` : ''}
+Original headline: ${it.title}
+Summary from feed: ${it.description}
+Article text${/\[Source 2/.test(text) ? 's (several outlets report the same story: combine them into ONE story, use facts from all of them, and where they differ say so)' : ''}:
+${text}
+
+Write the story in ${L}. Answer as JSON:
+{
+ "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
+ "summary": "3 or 4 sentences, 60-90 words, the key facts first",
+ "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
+ "lg": "one key from this list that best fits the story: ${keys}",
+ "flash": false,
+ "ok": true
+}
+Set "flash" to true ONLY for an extraordinary development: a death, a serious accident, a coach/president resigning or being sacked, a federation decision such as a tender, ban or points deduction, a record transfer. Ordinary news (previews, quotes, injuries, rumours, results) is false.
+For Turkish: write natural, fluent Turkish as a Turkish sports journalist would; never leave English words (e.g. "retire" → "emekliye ayrıldı").
+Write for readers in ${it.lang === 'tr' ? 'Turkey (use team and competition names as Turkish media write them, e.g. "Şampiyonlar Ligi", "Bayern Münih")' : 'the UK and US'}.
+If the article text is not a real news story (an advert, a list of links, a video page with no text, a live blog with no story), answer {"ok": false}.`;
+}
+
+async function sourceText(it) {
+  let text = '';
+  let imgs = [];
+  try {
+    if (it.api) {
+      // ESPN haber sayfaları metni betikle yükler; metin ve fotoğraflar ESPN'in içerik API'sinden
+      const h = (await fetch(it.api).then((r) => r.json())).headlines?.[0] || {};
+      text = stripTags(h.story || '').slice(0, 4000);
+      imgs = (h.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url);
+    } else {
+      const html = await fetchText(it.url, { timeout: 12000 });
+      const p = extractArticle(html);
+      text = p.text;
+      imgs = [p.image, ...articleImages(html)];
+    }
+  } catch {
+    /* sayfa açılmadı */
+  }
+  return { text, imgs };
+}
+
+/* Türkçe başlık kontrolü: İngilizce kelime kalmış ya da yarım/bozuk görünüyorsa başlık yeniden yazılır */
+// Türkçe harfler (ş, ı, ğ...) JavaScript'te \b sınırı sayılmadığı için harf sınırı Unicode ile kontrol edilir
+const EN_WORDS = /(?<!\p{L})(retire[sd]?|retre|signs?|deal|confirm(s|ed)?|beats?|wins?|loses?|vs|update|injury|breaking|the|and|of|with|after)(?!\p{L})/iu;
+export async function fixTrTitle(title, summary, deadline, log) {
+  const t = String(title || '').trim();
+  const bad = EN_WORDS.test(t) || /(?<!\p{L})[a-z]{3,}['’]s(?!\p{L})/u.test(t) || t.length < 25 || /[-–:,]$/.test(t);
+  if (!bad) return t;
+  try {
+    const o = await chatJSON({
+      system: 'Sen deneyimli bir Türk spor editörüsün. Doğal, akıcı ve doğru Türkçe başlık yazarsın.',
+      user: `Bu haber başlığını doğal Türkçeyle yeniden yaz (45-75 karakter). İngilizce kelime bırakma, anlamı değiştirme, abartma.\nBaşlık: ${t}\nÖzet: ${summary}\nJSON: {"title": "..."}`,
+      maxTokens: 200,
+      deadline,
+    });
+    if (o?.title && String(o.title).length >= 20) {
+      log.fixed = (log.fixed || 0) + 1;
+      return String(o.title).trim();
+    }
+  } catch {
+    /* olduğu gibi kalsın */
+  }
+  return t;
+}
+
+export async function writeGeneral(it, deadline, log) {
+  const main = await sourceText(it);
+  if (main.text.length < 500) return log.skipped++, null;
+  // aynı olayı anlatan diğer kaynakların metinleri de eklenir; haber hepsinden derlenip yeniden yazılır
+  const extra = (await Promise.all((it.others || []).map(async (o) => ({ o, ...(await sourceText(o)) })))).filter((x) => x.text.length >= 300);
+  const text =
+    extra.length === 0
+      ? main.text
+      : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
+  const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
+  const { image, heroOk } = await pickImage(imgs);
+  if (!image) return log.skipped++, null;
+  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
+  if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
+  if (it.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log);
+  const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
+  const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
+  await save(row);
+  log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
+  return row;
+}
