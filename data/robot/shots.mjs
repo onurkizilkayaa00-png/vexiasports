@@ -8,6 +8,8 @@ await page.setViewport({ width: 1440, height: 900 });
 const v = Date.now();
 for (const [lang, url] of [['tr', `https://www.vexiasports.com/tr?v=${v}`], ['en', `https://www.vexiasports.com/?v=${v}`]]) {
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+  await new Promise((r) => setTimeout(r, 20000));
+  await page.goto(url + '&w=2', { waitUntil: 'networkidle2', timeout: 60000 });
   await new Promise((r) => setTimeout(r, 3000));
   for (const [sel, tag] of [['.sp-hero .sp-slide', 'hero'], ['.sp-feat .sp-fs', 'sub']]) {
     const n = await page.$$eval(sel, (els) => els.length);
@@ -25,6 +27,8 @@ for (const [lang, url] of [['tr', `https://www.vexiasports.com/tr?v=${v}`], ['en
 }
 for (const t of ['galatasaray', 'fenerbahce', 'besiktas']) {
   await page.goto(`https://www.vexiasports.com/tr/team/${t}?v=${v}`, { waitUntil: 'networkidle2', timeout: 60000 });
+  await new Promise((r) => setTimeout(r, 15000));
+  await page.goto(`https://www.vexiasports.com/tr/team/${t}?v=${v}&w=2`, { waitUntil: 'networkidle2', timeout: 60000 });
   await new Promise((r) => setTimeout(r, 2500));
   await page.screenshot({ path: `data/shots/team_${t}.jpg`, type: 'jpeg', quality: 50, fullPage: true });
 }
