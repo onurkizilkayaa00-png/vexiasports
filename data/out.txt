@@ -1,24 +1,21 @@
-Liverpool - FC Porto {"image":"https://static.standard.co.uk/2026/10/13/11/29/LiverpoolXIpredicted2627.png?trim=0,0,40,0&auto=webp&quality=75&width=1200#fy=30","heroOk":true}
-updated en Liverpool host FC Porto in crucial Champions League showdown at Anfield
-PSV Eindhoven - Atlético Madrid {"image":"https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHIYTK===/GettyImages-2308588098.jpg#fy=25","heroOk":true}
-updated tr PSV Eindhoven - Atlético Madrid: Şampiyonlar Ligi'nde koz paylaşacaklar
-updated en PSV Eindhoven Host Atlético Madrid in Champions League Clash
-Real Betis - Como {"image":"https://www.repstatic.it/content/nazionale/img/2026/12/08/201642893-e164ad37-4552-48ff-a150-d0e21e525be5.jpg#fy=29","heroOk":true}
-updated en Real Betis Host Como in Champions League Group D Clash
-Slovan Bratislava - Shakhtar Donetsk {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/d8/74/d8743688d4d4007a7a0039c854167923.jpg#fy=20","heroOk":true}
-updated tr Slovan Bratislava - Shakhtar Donetsk: Şampiyonlar Ligi'nde kritik maç
-updated tr Real Betis-Como: Şampiyonlar Ligi'nde kritik eşleşme
-Arsenal - Real Madrid {"image":"https://www.telegraph.co.uk/content/dam/football/2026/12/08/TELEMMGLPICT000514460781_17967382957110_trans_NvBQzQNjv4Bq-IWLY18X4-CzgyIcjLEAj0k9u7HhRJvuo-ZLenGRumA.jpeg?impolicy=OG-Standard#fy=28","heroOk":true}
-updated tr Arsenal – Real Madrid: Liderlik ve İkincilik İçin Kritik Mücadele
-LASK Linz - Fenerbahce {"image":"https://www.sportsmole.co.uk/thumbor/KTB5RBcBT3BvW2A2hloO5vpUZAY=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F08%2Fkuhbauer-6a8acc75d58a6823638929.jpg#fy=36","heroOk":true}
-updated tr LASK Linz – Fenerbahçe Maçında Üçüncülük Mücadelesi
-Lens - Bodo/Glimt {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/02/11/021130c538b38493e2bf07779418de8d.jpg#fy=12","heroOk":true}
-updated tr Lens, Şampiyonlar Ligi'nde Bodø/Glimt'i Ağırlıyor
-Borussia Dortmund - Internazionale {"image":"https://s.yimg.com/lo/mysterio/api/dfd621111fdd88979d1b1447ba723e29587c554f2f0fd2f12235237152ff9063/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Ffootball_italia_articles_132%2F805920d21bcee95bbb2c2724a7a17624.jpg_up.jpg#fy=38","heroOk":true}
-updated tr Borussia Dortmund, evinde Inter'i ağırlıyor
-updated en Lens Host Bodo/Glimt in Champions League Clash
-updated tr Liverpool ve Porto, Şampiyonlar Ligi'nde Anfield'de buluşuyor
-updated en Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown
-updated en LASK Linz vs Fenerbahce: Champions League Clash Preview
-updated en Dortmund Host Inter in UEFA Champions League Clash
-updated en Arsenal Host Real Madrid in Champions League Clash
+PSV Eindhoven - Atlético Madrid {"image":"https://www.sportsmole.co.uk/thumbor/_iNtMrIBFBdszffcijVCvTUkEW4=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F12%2Fsimeone-atletico-6b11882ac0acb149381150.jpg#fy=24","heroOk":false}
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/runner/work/vexiasports/vexiasports/data/robot/node_modules/sharp/lib/index.js' imported from /home/runner/work/vexiasports/vexiasports/data/fixprev.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:989:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:36)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+    at ModuleLoader.import (node:internal/modules/esm/loader:679:21)
+    at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/runner/work/vexiasports/vexiasports/data/robot/node_modules/sharp/lib/index.js'
+}
+
+Node.js v22.23.5
