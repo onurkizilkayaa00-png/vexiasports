@@ -40,7 +40,7 @@ export default async function TeamView({ slug, lang }: { slug: string; lang: Lan
   const soccer = r.lg && ESPN_LEAGUES[r.lg]?.sport === 'soccer' && !['ucl', 'uel', 'uecl'].includes(r.lg);
   const [live, extra0, shorts, euro, trn] = r.lg
     ? await Promise.all([
-        getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(r.lg, kw),
+        getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(lang === 'tr' && r.lg === 'sl' ? 'home_tr' : r.lg, kw),
         soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? teamStories(lang, nm) : Promise.resolve([]),
       ])
     : [null, null, [], null, null];
