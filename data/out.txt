@@ -1,4 +1,4 @@
-(node:2672) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/vexiasports/vexiasports/data/hl/headline.ts is not specified and it doesn't parse as CommonJS.
+(node:2297) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/vexiasports/vexiasports/data/hl/headline.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/vexiasports/vexiasports/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -92,13 +92,13 @@ C pre 2026-12-10T20:00Z Sint-Truidense-Ajax Amsterdam
 11. [ucl] Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu
 12. [ucl] Galatasaray, AEK deplasmanında galibiyet serisini sürdürmek istiyor
 13. [ucl] Declan Rice: Şampiyonlar Ligi'nde kaybedilen zafer hâlâ içimi acıtıyor
-14. [ucl] Manchester United, Leipzig maçı öncesi hazırlıklarını taraftar protestoları nedeniyle değiştirdi
-15. [ucl] Fenerbahçe, LASK deplasmanına hazırlıklarını tamamladı
-16. [uel] Beşiktaş'ın Leverkusen Maçında Vincenzo Italiano'nun 11'i Açıklandı
-17. [ucl] Galatasaray, AEK deplasmanında Şampiyonlar Ligi 6. hafta maçına çıkıyor
-18. [ucl] Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi
-19. [ucl] Enzo Maresca: Manchester City yönetimine güvenim tam
-20. [ucl] Pochettino: RB Leipzig maçı için planlarımızı değiştirmeyeceğiz
+14. [ucl] Fenerbahçe, LASK deplasmanına hazırlıklarını tamamladı
+15. [uel] Beşiktaş'ın Leverkusen Maçında Vincenzo Italiano'nun 11'i Açıklandı
+16. [ucl] Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi
+17. [ucl] Arteta: Real Madrid maçında Mourinho'yu değil, tarihi bir galibiyet istiyorum
+18. [ucl] Arteta, Real Madrid maçında Mourinho'ye hayranlık duyduğunu belirtti
+19. [volleyball] Galatasaray, Panathinaikos'u 3-0 Yenerek Şampiyonlar Ligi'nde Başladı
+20. [atp] Kyrgios, Pat Cash'in taciz iddialarını reddetti
 
 ===== tr 19:00 hero 20
 1. [ucl] Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor
@@ -230,46 +230,12 @@ C pre 2026-12-10T20:00Z Sint-Truidense-Ajax Amsterdam
 20. [ucl] Aston Villa and Paris Saint-Germain draw 1-1
 
 ===== image checks
-{"t":"Fury confident he’ll know strategy after one round","lg":"boxing","img":"https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/e294/live/d5649e80-f315-11f1-88b9-059a8c8889e3.jpg","close":true,"graphic":false,"ent":7.6,"colors":334,"ratio":0.2,"sharpness":70,"width":1200,"fy":11}
 {"t":"Sharks to face Kings after overtime win","lg":"nhl","img":"https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892893.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.3,"colors":103,"ratio":0,"sharpness":44,"width":628,"fy":54}
-{"t":"MLB winter meetings canceled due to ongoing lockou","lg":"mlb","img":"https://a.espncdn.com/photo/2026/1204/r1755583_608x342_16-9.jpg","close":true,"graphic":false,"ent":7.2,"colors":340,"ratio":0.13,"sharpness":72,"width":608,"fy":27}
-{"t":"Croft twins set for Cardiff fight night before Fur","lg":"boxing","img":"https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/85a6/live/1a0181e0-f283-11f1-99b6-a35a62fa4264.jpg","close":true,"graphic":false,"ent":7.3,"colors":237,"ratio":0.46,"sharpness":83,"width":1200,"fy":27}
-{"t":"Anthony Joshua talks mindset and fight week in Car","lg":"boxing","img":"https://ichef.bbci.co.uk/images/ic/1024x576/p0mhqycn.jpg","close":false,"graphic":false,"ent":6.1,"colors":216,"ratio":0,"sharpness":71,"width":1024,"fy":73}
-{"t":"Frank Warren on Tyson Fury’s comeback and the buil","lg":"boxing","img":"https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/c942/live/afacd150-e729-11f1-914b-6d226d813a52.jpg","close":true,"graphic":false,"ent":7.6,"colors":318,"ratio":0.37,"sharpness":86,"width":1200,"fy":23}
-{"t":"IBA unveils $1m bare-knuckle Champions League plan","lg":"boxing","img":"https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/6a22/live/8d6aacb0-f314-11f1-88b9-059a8c8889e3.jpg","close":true,"graphic":false,"ent":5.8,"colors":249,"ratio":0.29,"sharpness":91,"width":1200,"fy":36}
 {"t":"Backlund’s three‑point night lifts Flames to 6-5 w","lg":"nhl","img":"https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892888.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.2,"colors":126,"ratio":0.02,"sharpness":33,"width":628,"fy":43}
 {"t":"Sharks rally from 3‑goal deficit to beat Kraken 5‑","lg":"nhl","img":"https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892890.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.3,"colors":141,"ratio":0,"sharpness":34,"width":628,"fy":54}
 {"t":"Oilers dominate Wild, McDavid leads the charge","lg":"nhl","img":"https://a.espncdn.com/photo/2026/1209/r1757602_600x600_1-1.jpg","close":true,"graphic":false,"ent":7.2,"colors":439,"ratio":0.12,"sharpness":76,"width":600,"fy":23}
-{"t":"Arozarena, Lowe eyed by MLB teams as free‑agency w","lg":"mlb","img":"https://a.espncdn.com/photo/2026/1207/r1756948_608x342_16-9.jpg","close":true,"graphic":false,"ent":7.5,"colors":295,"ratio":0.1,"sharpness":60,"width":608,"fy":21}
-{"t":"Late baseball writer Scott Miller wins BBWAA Caree","lg":"mlb","img":"https://a.espncdn.com/photo/2015/0802/mlb_baseball_b1_600x400.jpg","close":true,"graphic":false,"ent":7.2,"colors":177,"ratio":0.07,"sharpness":40,"width":600,"fy":24}
-{"t":"MLB lockout: Key lessons from the 99-day stoppage ","lg":"mlb","img":"https://a.espncdn.com/photo/2022/0405/r995767_608x342_16-9.jpg","failed":true}
-{"t":"MLB and Players Union to Resume Bargaining After F","lg":"mlb","img":"https://a.espncdn.com/photo/2026/1208/r1757501_600x600_1-1.jpg","close":true,"graphic":false,"ent":7.2,"colors":128,"ratio":0.36,"sharpness":40,"width":600,"fy":28}
 {"t":"Timberwolves aim to extend road streak against str","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937116.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.8,"colors":153,"ratio":0,"sharpness":58,"width":628,"fy":null}
 {"t":"Pacers aim to extend three-game win streak against","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937109.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.5,"colors":162,"ratio":0.02,"sharpness":109,"width":628,"fy":22}
-{"t":"Thunder host Suns in Western Conference showdown T","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937113.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.1,"colors":162,"ratio":0.02,"sharpness":63,"width":628,"fy":40}
-{"t":"Curry's 47 points fuels Warriors as they face Nugg","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937114.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.7,"colors":162,"ratio":0.04,"sharpness":118,"width":628,"fy":27}
-{"t":"Brooklyn Nets aim to end four-game home losing str","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937110.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.1,"colors":69,"ratio":0.01,"sharpness":67,"width":628,"fy":47}
-{"t":"Knicks aim to end five-game losing streak against ","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937107.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.5,"colors":165,"ratio":0.03,"sharpness":58,"width":628,"fy":39}
-{"t":"Clippers seek to end home skid against top-seeded ","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937117.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.2,"colors":66,"ratio":0,"sharpness":96,"width":628,"fy":null}
-{"t":"Raptors visit Bucks after Barnes' 54-point season-","lg":"nba","img":"https://s.espncdn.com/stitcher/sports/basketball/nba/events/401937112.png?templateId=espn.all.awayhome.16x9.2","close":true,"graphic":true,"ent":2.2,"colors":78,"ratio":0.04,"sharpness":111,"width":628,"fy":26}
-{"t":"Wembanyama, Tatum lead Spurs, Celtics to NBA Cup f","lg":"nba","img":"https://s.yimg.com/lo/mysterio/api/7d970d05654cc02abbd3d518187ec729fe40c77f373a804c711244aa59600b57/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fafp.com%2F99372d17f11f0909cecd63c56569851e.jpg_up.jpg","close":false,"graphic":false,"ent":7.2,"colors":231,"ratio":0.12,"sharpness":65,"width":1200,"fy":29}
-{"t":"Spurs guard Dylan Harper ruled out of NBA Cup semi","lg":"nba","img":"https://s.yimg.com/lo/mysterio/api/73c8491175b3c10023fb085f1bbd7d232d76d45987d139930b054c29ebaccbf2/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fthe_big_lead_articles_114%2F3d98388e98f8575b91246fb40ef0baf4.jpg","close":true,"graphic":false,"ent":6.4,"colors":199,"ratio":0.21,"sharpness":74,"width":1200,"fy":32}
-{"t":"Spurs dominate Grizzlies 109-91 at FedExForum","lg":"nba","img":"https://a.espncdn.com/i/venues/nba/day/1392.jpg#fy=33","close":false,"graphic":false,"ent":7.3,"colors":191,"ratio":0.12,"sharpness":76,"width":1296,"fy":33}
-{"t":"Utah Mammoth goalies unveil new Winter Classic pad","lg":"nhl","img":"https://s.yimg.com/lo/mysterio/api/e577bbc83ad1f064fa8a3c11f18495b132a170783de1f51a74692a63185b1026/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fdeseret_news_992%2F1a9b5db7f52f6b68d2312f8591d571f0.jpg_up.jpg","close":true,"graphic":true,"ent":3.6,"colors":54,"ratio":0,"sharpness":28,"width":1200,"fy":null}
-{"t":"Kawhi Leonard says missing games with Raptors is f","lg":"nba","img":"https://a.espncdn.com/photo/2026/1209/r1757574_600x400_3-2.jpg","close":true,"graphic":false,"ent":7.3,"colors":242,"ratio":0.51,"sharpness":78,"width":600,"fy":17}
-{"t":"Celtics defeat Hawks to reach NBA Cup final in Ind","lg":"nba","img":"https://sportshub.cbsistatic.com/i/r/2026/12/08/eb3282f4-6372-4d03-bad2-b741419dccb3/thumbnail/1200x675/171cc50223fa8996ea676c92428e475b/jayson-tatum-boston-celtics-imagn-images.jpg","close":false,"graphic":false,"ent":6.8,"colors":258,"ratio":0.14,"sharpness":74,"width":1200,"fy":35}
-{"t":"Celtics rout Hawks 111-97 at State Farm Arena","lg":"nba","img":"https://a.espncdn.com/i/venues/nba/day/1827.jpg","close":true,"graphic":false,"ent":7,"colors":312,"ratio":0.2,"sharpness":70,"width":1296,"fy":29}
-{"t":"Jazz forwards Jackson Jr. and Markkanen progress i","lg":"nba","img":"https://s.yimg.com/lo/mysterio/api/a9a64e49a36f92233ca23f658ebfee743c4945b028f8178728b6585ab42d9bcb/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fclutchpoints_articles_939%2F542fa8c99f62c4ad7a8305236aa5517d.jpg","close":false,"graphic":true,"ent":4.7,"colors":149,"ratio":0.1,"sharpness":50,"width":1200,"fy":33}
-{"t":"2026 WR xFP leaderboard: Opportunity-focused fanta","lg":"nfl","img":"https://a.espncdn.com/photo/2026/0910/r1714178_1296x729_16-9.jpg","close":false,"graphic":false,"ent":7.4,"colors":371,"ratio":0.08,"sharpness":50,"width":1296,"fy":10}
-{"t":"2026 Tight End xFP Leaderboard Released","lg":"nfl","img":"https://sportsfly.cbsistatic.com/fly-926/bundles/sportsmediacss/images/fantasy/default-article-image-large.png","close":false,"graphic":true,"ent":0.4,"colors":32,"ratio":0,"sharpness":59,"width":1200,"fy":null}
-{"t":"Defensive rankings by expected fantasy points reve","lg":"nfl","img":"https://sportsfly.cbsistatic.com/fly-926/bundles/sportsmediacss/images/fantasy/default-article-image-large.png","close":false,"graphic":true,"ent":0.4,"colors":32,"ratio":0,"sharpness":59,"width":1200,"fy":null}
-{"t":"Spurs favored over Grizzlies in NBA Cup semifinal","lg":"nba","img":"https://sportshub.cbsistatic.com/i/r/2026/11/27/ca297b74-9680-4d4f-b291-c1a909734ed7/thumbnail/1200x675/0fe1289b98f85c2d458725fab270dddb/victor-wembanyama-spurs-2.jpg","close":true,"graphic":false,"ent":7.7,"colors":392,"ratio":0.2,"sharpness":81,"width":1200,"fy":24}
-{"t":"Spurs rookie Tarris Reed Jr. set to play as Luke K","lg":"nba","img":"https://s.yimg.com/lo/mysterio/api/05284d17d5f52581e86bf50e98b56c7f62c361b9af3030e962d53225aafcc5a0/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fsan_antonio_express_news_hearst_574%2F8358661aa9b91bc44c69aa96d9047bb7.jpg","close":true,"graphic":true,"ent":4.9,"colors":156,"ratio":0.19,"sharpness":90,"width":1200,"fy":29}
-{"t":"Brock Purdy leads MVP odds as Shanahan tops Coach ","lg":"nfl","img":"https://a.espncdn.com/photo/2026/1124/r1750666_2_608x342_16-9.jpg","close":true,"graphic":false,"ent":7.3,"colors":345,"ratio":0.24,"sharpness":60,"width":608,"fy":25}
-{"t":"Chiefs win lifts them to fourth in Super Bowl odds","lg":"nfl","img":"https://a.espncdn.com/photo/2026/0202/r1609489_608x342_16-9.jpg","close":true,"graphic":false,"ent":7.9,"colors":353,"ratio":0.27,"sharpness":67,"width":608,"fy":25}
-{"t":"Fantasy football consistency ratings updated throu","lg":"nfl","img":"https://a.espncdn.com/photo/2026/0923/r1720966_1296x729_16-9.jpg","close":false,"graphic":false,"ent":7.4,"colors":254,"ratio":0.07,"sharpness":51,"width":1296,"fy":34}
-{"t":"Judge Grants Continuance in Jeanie Buss Lawsuit Ov","lg":"nba","img":"https://a.espncdn.com/photo/2026/1016/r1731443_600x400_3-2.jpg","close":true,"graphic":false,"ent":7.5,"colors":265,"ratio":0.32,"sharpness":61,"width":600,"fy":21}
-{"t":"Draymond Green says he still feels hurt over 2022 ","lg":"nba","img":"https://a.espncdn.com/photo/2026/1208/r1757161_600x400_3-2.jpg","close":true,"graphic":false,"ent":7.5,"colors":339,"ratio":0.24,"sharpness":69,"width":600,"fy":25}
 
 ===== findPhotos
 Real Betis Como [
@@ -286,12 +252,23 @@ Slovan Bratislava Shakhtar Donetsk [
   'https://editorial.uefa.com/resources/02ac-223a932eeaa8-457b2bc3b4e4-1000/sk_slovan_bratislava_v_real_betis_balompie_-_uefa_champions_league_2026_27_league_phase_md5.jpeg',
   'https://assets.goal.com/images/v3/qS6yL95lpJ0sGN8S2xC5H_DESKTOP/image.jpg'
 ]
-{"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/d8/74/d8743688d4d4007a7a0039c854167923.jpg#fy=20","heroOk":true}
-Nets Pelicans [
-  'https://s.yimg.com/lo/mysterio/api/605978bd731f6098bca0bd3eeb8d3a8aa39969524a7b9a289ec03173e45e0b67/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fcollege_football_network_979%2Fc154f225b0924f709fcb417fc04af07a.png',
-  'https://s.yimg.com/lo/mysterio/api/8dec855fa593855e112e63c35232d3ce4b9e5ed6fdcda30d2c35524a40e57663/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fap.org%2F3362da2e7d52a288c5d10c20e636a302'
+{"image":"","heroOk":false}
+Brooklyn Nets New Orleans Pelicans [
+  'https://gsp-image-cdn.wmsports.io/cms/prod/bleacher-report/getty_images/2026-11/2304678875_large_cropped.jpg?w=1120&h=630',
+  'https://s.yimg.com/lo/mysterio/api/393b6b4fc6960539b9b3e2b89b0d2ad365c8da74345f4d24f74ad2f1ed23eafc/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fsb_nation_articles_115%2F568a6cf8512ae8a719e7c33698c616a7.jpg'
 ]
-{"image":"https://s.yimg.com/lo/mysterio/api/605978bd731f6098bca0bd3eeb8d3a8aa39969524a7b9a289ec03173e45e0b67/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fcollege_football_network_979%2Fc154f225b0924f709fcb417fc04af07a.png#fy=39","heroOk":true}
+{"image":"https://gsp-image-cdn.wmsports.io/cms/prod/bleacher-report/getty_images/2026-11/2304678875_large_cropped.jpg?w=1120&h=630#fy=26","heroOk":true}
+Denver Nuggets Golden State Warriors [
+  'https://heavy.com/wp-content/uploads/2026/12/denver-nuggets-v-philadelphia-76ers-philadelphia-pennsylvania-december-02-jamal-murray-4.jpg?quality=65&strip=all',
+  'https://assets.goal.com/images/v3/getty-2243544653/crop/MM5DIMBVHE5DEMRYGM5G433XMU5DAORSGEYQ====/GettyImages-2243544653.jpg',
+  'https://www.sportsmole.co.uk/thumbor/yYbDi4a4pqtWrFnljBwwhcovWkE=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2F24%2F42%2Fluka-doncic.jpg'
+]
+{"image":"","heroOk":false}
+Kyrgios to return from doping ban at Melbourne Premier League [
+  'https://live-production.wcms.abc-cdn.net.au/27095392eb30a1fb24c414f8c3806180?impolicy=wcms_watermark_news&cropH=2813&cropW=5000&xPos=0&yPos=164&width=862&height=485&imformat=generic',
+  'https://cdn4.focus.bg/fakti/photos/fb/421/nik-kiryos-se-zavrashta-na-korta-sled-doping-sankcia-1.webp'
+]
+{"image":"https://live-production.wcms.abc-cdn.net.au/27095392eb30a1fb24c414f8c3806180?impolicy=wcms_watermark_news&cropH=2813&cropW=5000&xPos=0&yPos=164&width=862&height=485&imformat=generic#fy=40","heroOk":false}
 team news sample {}
 
 ===== team images
