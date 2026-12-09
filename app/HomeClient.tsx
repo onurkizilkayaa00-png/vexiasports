@@ -1175,10 +1175,6 @@ function Photo({ src, kind, seed = 0, alts, top }: { src?: string; kind: Kind; s
   );
 }
 
-const focus = (src?: string): CSSProperties | undefined => {
-  const m = src?.match(/#fy=(\d+)/);
-  return m ? { objectPosition: `center ${Math.max(0, Math.min(100, Number(m[1]) - 8))}%` } : undefined;
-};
 function HeroPhoto({ src, kind, seed = 0 }: { src?: string; kind: Kind; seed?: number }) {
   const [ok, setOk] = useState(Boolean(src) && src !== "ONUR");
   const has = Boolean(src) && ok;
@@ -1187,8 +1183,7 @@ function HeroPhoto({ src, kind, seed = 0 }: { src?: string; kind: Kind; seed?: n
       {has ? (
         <div className="sp-hstage">
           <div className="sp-hmir l"><img src={src} alt="" aria-hidden="true" /></div>
-          {/* robot fotoğraftaki yüzlerin yüksekliğini adresin sonuna yazar (#fy=..): kırpma kafaları kesmeyecek şekilde yapılır */}
-          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} style={focus(src)} /></div>
+          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} /></div>
           <div className="sp-hmir r"><img src={src} alt="" aria-hidden="true" /></div>
         </div>
       ) : (
