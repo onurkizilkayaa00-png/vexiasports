@@ -49,6 +49,19 @@ export async function closeUp(url) {
     const sharpness = lap.channels[0].stdev;
     // grafik / logo tespiti: fotoğraflarda renk çeşitliliği (entropi) yüksek, düz renkli logo görsellerinde düşüktür
     const ent = (await sharp(buf).resize(320, 180, { fit: 'cover' }).stats()).entropy;
+    // düz renkli alan oranı: 10x10 bloklardan tamamen düz (sapma < 1.5) ve karanlık olmayanların payı
+    // (çizim / forma grafiği / logo arka planı: ~0.2+, fotoğraflar: ≤ 0.05)
+    const g = await sharp(buf).resize(320, 180, { fit: 'cover' }).greyscale().raw().toBuffer();
+    let flat = 0, blocks = 0;
+    for (let by = 0; by < 180; by += 10)
+      for (let bx = 0; bx < 320; bx += 10) {
+        let sum = 0, sq = 0;
+        for (let y = by; y < by + 10; y++) for (let x = bx; x < bx + 10; x++) { const v = g[y * 320 + x]; sum += v; sq += v * v; }
+        const mean = sum / 100, sd = Math.sqrt(Math.max(0, sq / 100 - mean * mean));
+        blocks++;
+        if (sd < 1.5 && mean > 40) flat++;
+      }
+    const flatShare = flat / blocks;
     const { data, info } = await sharp(buf).resize(64, 36, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let skin = 0, mid = 0, midN = 0, ySum = 0, topSkin = -1;
     for (let y = 0; y < info.height; y++)
@@ -66,8 +79,8 @@ export async function closeUp(url) {
     // az renkli (düz renk) ya da çok az farklı renk içeren görsel: logo / grafik
     const colors = new Set();
     for (let i = 0; i < data.length; i += 3) colors.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
-    const graphic = ent < 4.2; // ölçüm: logo / yer tutucu görsellerde 0.4–3.6, fotoğraflarda 5.8–7.9
-    return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
+    const graphic = ent < 4.2 || flatShare > 0.12; // ölçüm: logo / yer tutucu entropi 0.4–3.6 (fotoğraf 5.8–7.9); grafik düz alan 0.22 (fotoğraf ≤ 0.05)
+    return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, flat: Math.round(flatShare * 100) / 100, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
   } catch (e) {
     return e?.name === 'AbortError' ? { failed: true } : null;
   }
