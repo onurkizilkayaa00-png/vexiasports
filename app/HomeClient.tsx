@@ -1672,6 +1672,53 @@ function useBlockImages(sp: Sport, enabled: boolean): string[][] {
   return res;
 }
 
+type BlockStory = { title: string; url: string; img: string; league: string; date: string };
+const ago = (iso: string) => {
+  const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 60 ? `${m} minutes ago` : m < 1440 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`;
+};
+/* branş bölümü: robotun yazdığı haberler (1 büyük + en fazla 4 küçük) */
+function RealBlock({ sp, bi, items }: { sp: Sport; bi: number; items: BlockStory[] }) {
+  const [first, ...rest] = items;
+  const bigRight = bi % 2 === 1;
+  const big = (
+    <a key="big" className="sp-bigt" href={first.url}>
+      <div className="im"><img src={first.img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>
+      <div className="tx">
+        <small className="sp-lbl">{first.league}</small>
+        <h3>{first.title}</h3>
+        <span suppressHydrationWarning>🕑 {ago(first.date)}</span>
+      </div>
+    </a>
+  );
+  const grid = rest.length ? (
+    <div key="grid" className="sp-mg">
+      {rest.map((n) => (
+        <a key={n.url} className="sp-mt" href={n.url}>
+          <div className="im"><img src={n.img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>
+          <small>{n.league}</small>
+          <h4>{n.title}</h4>
+          <span suppressHydrationWarning>{ago(n.date)}</span>
+        </a>
+      ))}
+    </div>
+  ) : null;
+  return (
+    <section className="sp-blk">
+      <div className="sp-bh">
+        <h2><a href={nameHref(sp.name)}>{sp.name}</a></h2>
+        <a href={nameHref(sp.name)}>See all →</a>
+      </div>
+      <div className="sp-chips">
+        {sp.chips.map((c) => (
+          <a key={c} href={chipHref(sp.name, c)}>{c}</a>
+        ))}
+      </div>
+      <div className="sp-bg">{bigRight ? [grid, big] : [big, grid]}</div>
+    </section>
+  );
+}
+
 function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
   const secRef = useRef<HTMLElement>(null);
   const seen = useInView(secRef);
@@ -1735,7 +1782,7 @@ const FULL_TABLE: Record<string, string> = {
   nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
 };
 
-export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], today = [], now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; today?: ScoreItem[]; now?: number }) {
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], today = [], blocks = {}, now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; today?: ScoreItem[]; blocks?: Record<string, BlockStory[]>; now?: number }) {
   // ana sayfadan tıklanan her bağlantı yeni sekmede açılır (sonradan eklenen bağlantılar dahil)
   useEffect(() => {
     const mark = (root: ParentNode) =>
@@ -2203,8 +2250,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
 
         {/* SPORTS BLOCKS */}
         <div className="sp-blks">
-          {SPORTS.map((sp, bi) => (
-            <SportBlock key={sp.k} sp={sp} bi={bi} />
+          {/* yalnızca robotun yazdığı gerçek haberler; haberi olmayan branş gösterilmez (örnek içerik yok) */}
+          {SPORTS.filter((sp) => (blocks[sp.k] || []).length > 0).map((sp, bi) => (
+            <RealBlock key={sp.k} sp={sp} bi={bi} items={blocks[sp.k]} />
           ))}
         </div>
       </main>

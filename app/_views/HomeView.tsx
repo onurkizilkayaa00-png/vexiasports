@@ -9,6 +9,13 @@ import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
 import { POPULAR, big4Team, heroBucket, heroWorthy, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 
+/* sayfanın altındaki branş bölümleri → robotun lig / branş anahtarları */
+const BLOCK_LGS: Record<string, string[]> = {
+  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'], nfl: ['nfl'], nba: ['nba', 'el', 'basketball'], mlb: ['mlb'], hockey: ['nhl'],
+  cricket: ['cricket'], atp: ['atp'], boxing: ['boxing'], f1: ['f1'], volleyball: ['volleyball'], tabletennis: ['table-tennis'], rugby: ['rugby'], pga: ['golf'],
+  athletics: ['athletics'], swimming: ['swimming'], indoor: ['snooker'], action: ['cycling', 'skiing'], combat: ['mma', 'wrestling'],
+};
+
 /* robotun lig anahtarı → ESPN yolu (logo için) */
 const LG_PATH: Record<string, string> = {
   pl: 'soccer/eng.1', ucl: 'soccer/uefa.champions', uel: 'soccer/uefa.europa', uecl: 'soccer/uefa.europa.conf', la: 'soccer/esp.1', sa: 'soccer/ita.1',
@@ -51,6 +58,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
   const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
+  const blockRows = await latestNews(lang, 300);
+  const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
+  for (const [k, lgs] of Object.entries(BLOCK_LGS))
+    blocks[k] = blockRows.filter((r) => r.image && lgs.includes(r.lg || '')).slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   const [shorts, ext, own, tables, scores, today] = await Promise.all([
     pageShorts('home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
   ]);
@@ -70,29 +81,43 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const ownOk = mine.filter((x) => x.heroOk && worthy(x));
   const flashFirst = ownOk.filter((x) => x.flash && Date.now() - Date.parse(x.date || '') < 4 * 3600000).slice(0, 4);
   const pool: H[] = [...ownOk.filter((x) => !flashFirst.includes(x)), ...others.filter(worthy)];
+  // 4 büyüğün maç günleri: maçı biten takım (son 30 saat) manşette 5 haber, bugün maçı olan takım 2 haber, diğer günler 1 haber
+  const quota: Record<string, number> = {};
+  for (const g of today) {
+    const names = (g.teams || []).map((t) => t.name).join(' ');
+    const tm = big4Team(names);
+    if (!tm) continue;
+    const age = Date.now() - Date.parse(g.date);
+    const q = g.state === 'post' && age < 30 * 3600000 ? 5 : g.state !== 'post' && age > -20 * 3600000 ? 2 : 1;
+    quota[tm] = Math.max(quota[tm] || 1, q);
+  }
   const groups: Record<string, H[]> = {};
-  const teams = new Set(flashFirst.map((x) => big4Team(x.title)).filter(Boolean));
+  const cnt: Record<string, number> = {};
+  flashFirst.forEach((x) => { const tm = big4Team(x.title); if (tm) cnt[tm] = (cnt[tm] || 0) + 1; });
   for (const x of pool) {
-    const b = heroBucket({ title: x.title, lg: x.lg });
+    let b = heroBucket({ title: x.title, lg: x.lg });
     if (b === 'big4') {
       const tm = big4Team(x.title);
-      if (teams.has(tm)) continue; // her büyük takımdan bir haber
-      teams.add(tm);
+      if ((cnt[tm] || 0) >= (quota[tm] || 1)) continue;
+      cnt[tm] = (cnt[tm] || 0) + 1;
+      if ((quota[tm] || 1) > 1) b = 'matchday'; // maç günü haberleri öne ve araya serpiştirilir
     }
     (groups[b] ||= []).push(x);
   }
-  const order = (lang === 'tr' ? ['uefa', 'nba', 'big4', 'leagues', 'el', 'other'] : ['uefa', 'leagues', 'nba', 'other', 'el', 'big4']).map((k) => groups[k] || []);
+  const order = (lang === 'tr' ? ['matchday', 'uefa', 'matchday', 'nba', 'big4', 'leagues', 'el', 'other'] : ['uefa', 'leagues', 'nba', 'matchday', 'other', 'el', 'big4']).map((k) => groups[k] || []);
   const mixed: H[] = [];
   while (order.some((g) => g.length)) for (const g of order) if (g.length) mixed.push(g.shift()!);
   // 15'i dolduracak kadar kurala uyan haber yoksa kendi haberlerimizin diğerleriyle tamamlanır (örnek içerik hiç gösterilmez)
   const base = [...flashFirst, ...mixed];
   const fill = [...mine.filter((x) => x.heroOk), ...mine].filter((x, i, a) => !base.includes(x) && a.indexOf(x) === i);
-  const hero = [...base, ...fill].slice(0, 15);
+  // aynı fotoğraf iki haberde kullanılmaz
+  const imgs = new Set<string>();
+  const hero = [...base, ...fill].filter((x) => { const k = (x.img || '').split('?')[0]; if (!k || imgs.has(k)) return false; imgs.add(k); return true; }).slice(0, 15);
   const used = new Set(hero.map((x) => x.url));
   const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
   return (
     <LangProvider lang={lang}>
-      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest.slice(0, 5)} listNews={rest.slice(5, 9)} tables={tables} scores={scores} today={today} now={Date.now()} />
+      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest.slice(0, 5)} listNews={rest.slice(5, 9)} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} />
     </LangProvider>
   );
 }
