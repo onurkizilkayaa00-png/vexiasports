@@ -196,7 +196,7 @@ for (const r of [...rows].reverse().filter((x) => !x.gone)) {
       }
     } else if (process.env.SUBJECT === '1' && Date.now() - Date.parse(r.created_at) < 40 * 3600000) {
       // haberin öznesinin (başlıktaki kişi / takım) fotoğrafı: Raphinha haberinde Raphinha
-      best = await subjectPhoto(r.title, r.lang);
+      best = await subjectPhoto(r.title, r.lang, r.lg);
       if (!best.heroOk && !good) {
         const page = extractArticle(await fetchText(r.source_url.split('#')[0], { timeout: 12000 }).catch(() => ''));
         best = await bestImage([page.image], [r.title], r.lang);

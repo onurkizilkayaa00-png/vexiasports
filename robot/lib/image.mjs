@@ -99,6 +99,7 @@ export async function closeUp(url) {
     const gray = await sharp(buf).resize(FW, FH, { fit: 'fill' }).greyscale().raw().toBuffer();
     const fs = await findFaces(gray, FW, FH).catch(() => null);
     let top, close, nFaces = fs ? fs.length : -1, faceMax = 0;
+    const strong = fs ? fs.filter((f) => f.score > 35).length : -1; // güçlü (kesin) yüz sayısı: arma / logo gibi yanlış yüzler elenir
     if (fs && fs.length) {
       // kafalar kesilmesin: en üstteki yüzün saç payı dahil üstünden başla (en büyük yüzler öncelikli)
       const big = Math.max(...fs.map((f) => f.size));
@@ -142,7 +143,7 @@ export async function closeUp(url) {
     const weak = W < 560 || sharpness < 28;
     if (W / Hh < 1.3) close = true; // dikey / kare fotoğraf manşette çok kırpılır
     if (nFaces >= 8) close = true; // tribün / kalabalık fotoğrafı: manşette asıl kişi kaybolur
-    return { graphic: graphic2, close, weak, fy, faces: nFaces, lowDetail: Math.round(lowDetail * 100) / 100, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
+    return { graphic: graphic2, close, weak, fy, faces: nFaces, strong, lowDetail: Math.round(lowDetail * 100) / 100, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
   } catch {
     return { failed: true };
   }
@@ -167,13 +168,13 @@ export async function pickImage(cands, max = 8, { needFace = false, preferGroup 
   if (preferGroup)
     for (const [k, u] of list.entries()) {
       const c = checks[k];
-      if (c && !c.failed && !c.graphic && !c.close && !c.weak && c.faces >= 2 && c.faces <= 8) return { image: `${u}#fy=${c.fy}`, heroOk: true };
+      if (c && !c.failed && !c.graphic && !c.close && !c.weak && c.strong >= 2 && c.faces <= 8) return { image: `${u}#fy=${c.fy}`, heroOk: true };
     }
   for (const [k, u] of list.entries()) {
     const c = checks[k];
     if (!c || c.failed || c.graphic) continue;
     // aramadan gelen fotoğrafta insan (yüz) olmalı: logo / arma / stadyum çizimi gelmesin
-    if (needFace && c.faces === 0) continue;
+    if (needFace && (c.faces === 0 || c.strong === 0)) continue;
     const img = `${u}#fy=${c.fy}`;
     if (!c.close && !c.weak) return { image: img, heroOk: true };
     if (!fallback) fallback = img;
@@ -234,9 +235,10 @@ export async function bestImage(cands, queries = [], lang = 'en', must = null) {
 /** Bir takımın güncel fotoğrafı: önce bu maçın haberleri (başlıkta iki takım da geçer), sonra takımın son haberleri
  *  (başlıkta takım geçer, başka büyük kulüp geçmez). Türk takımlarında Türk spor siteleri (tr arama). Fotoğrafta insan olmalı. */
 export async function teamPhoto(words, names, { opponent = '', oppWords = [], lang = 'en', deny = null } = {}) {
+  // önce yalnızca öznenin haberleri (başka büyük kulüp geçmeyen başlıklar): fotoğraf kesin o takımın; sonra bu maçın haberleri
   const tries = [];
-  if (opponent && oppWords.length) for (const n of names) tries.push([`${n} ${opponent}`, [words, oppWords], null]);
   for (const n of names) tries.push([n, [words], deny], [lang === 'tr' ? `${n} maç` : `${n} match`, [words], deny]);
+  if (opponent && oppWords.length) for (const n of names) tries.push([`${n} ${opponent}`, [words, oppWords], null]);
   const langs = lang === 'tr' ? ['tr', 'en'] : ['en', 'tr'];
   for (const L of langs)
     for (const [q, must, dn] of tries) {
@@ -261,7 +263,8 @@ export function titleSubject(title = '') {
   }
   return ws.slice(0, 3).join(' ');
 }
-export async function subjectPhoto(title, lang = 'en') {
+const SPORT_WORD = { boxing: 'boxing', mma: 'UFC', nba: 'NBA', basketball: 'basketball', nfl: 'NFL', f1: 'F1', atp: 'tennis', cricket: 'cricket', el: 'basketball', golf: 'golf' };
+export async function subjectPhoto(title, lang = 'en', lg = '') {
   const subj = titleSubject(title);
   if (!subj || subj.length < 3) return { image: '', heroOk: false };
   const words = fold(subj).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
@@ -269,7 +272,9 @@ export async function subjectPhoto(title, lang = 'en') {
   // soyadı (son kelime) başlıkta geçmeli
   const must = [[words[words.length - 1]]];
   for (const L of lang === 'tr' ? ['tr', 'en'] : ['en', 'tr']) {
-    const alt = await pickImage(await findPhotos(subj, L, 6, must), 8, { needFace: true });
+    // tek kelimelik özne (ör. "Fury") başka anlama gelebilir: branş adıyla aranır
+    const q = subj.includes(' ') ? subj : `${subj} ${SPORT_WORD[lg] || (L === 'tr' ? 'futbol' : 'football')}`;
+    const alt = await pickImage(await findPhotos(q, L, 6, must), 8, { needFace: true });
     if (alt.heroOk) return alt;
   }
   return { image: '', heroOk: false };

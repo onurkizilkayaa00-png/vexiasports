@@ -190,7 +190,7 @@ export async function writeGeneral(it, deadline, log) {
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
   // logo / kafa / bulanık görsel yerine konunun gerçek fotoğrafı aranır
   // önce haberin öznesinin (başlıktaki kişi / takım) güncel fotoğrafı; bulunamazsa kaynak haberlerin fotoğrafları, o da uygun değilse arama
-  let { image, heroOk } = await subjectPhoto(it.title, it.lang === 'tr' ? 'tr' : 'en');
+  let { image, heroOk } = await subjectPhoto(it.title, it.lang === 'tr' ? 'tr' : 'en', it.lg || '');
   if (!heroOk) ({ image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en'));
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
