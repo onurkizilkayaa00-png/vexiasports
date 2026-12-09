@@ -1,20 +1,238 @@
-B en volleyball 10 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-08
-  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4a4a70b61e0
-B en table tennis WTT 10 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-12-02 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-01-05
-  A ERR HTTP 403
-B en badminton BWF 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-09
-  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8d4950a9681
-B en swimming 8 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2026-12-02 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2023-06-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2025-11-16
-  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4f4d8586707
-B en alpine skiing World Cup 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-05 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-07
-  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4ac404fadaa9
-B tr voleybol 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-08
-  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0ec456c84602
-B tr masa tenisi 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-03
-  A ERR HTTP 403
-B tr badminton 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2026-12-04 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2021-04-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2026-12-02
-  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1c4b1882bed
-B tr yüzme 9 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-09 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-06 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-08
-  A 3336 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bbf44c98687a
-B tr kayak 11 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-05
-  A ERR HTTP 403
+(node:2183) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/vexiasports/vexiasports/data/hl/headline.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/vexiasports/vexiasports/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+games 54 C post 2026-12-08T17:45Z Viking FK-Feyenoord Rotterdam
+C post 2026-12-08T17:45Z Villarreal-Sabah FK
+C post 2026-12-08T20:00Z AEK Athens-Galatasaray
+C post 2026-12-08T20:00Z AS Roma-Sporting CP
+C post 2026-12-08T20:00Z Aston Villa-Paris Saint-Germain
+C post 2026-12-08T20:00Z Barcelona-Manchester City
+C post 2026-12-08T20:00Z Bayern Munich-Slavia Prague
+C post 2026-12-08T20:00Z Manchester United-RB Leipzig
+C post 2026-12-08T20:00Z Napoli-Club Brugge
+C pre 2026-12-09T17:45Z Real Betis-Como
+C pre 2026-12-09T17:45Z Slovan Bratislava-Shakhtar Donetsk
+C pre 2026-12-09T20:00Z Arsenal-Real Madrid
+C pre 2026-12-09T20:00Z Borussia Dortmund-Internazionale
+C pre 2026-12-09T20:00Z LASK Linz-Fenerbahce
+C pre 2026-12-09T20:00Z Lens-Bodo/Glimt
+C pre 2026-12-09T20:00Z Liverpool-FC Porto
+C pre 2026-12-09T20:00Z PSV Eindhoven-Atlético Madrid
+C pre 2026-12-09T20:00Z VfB Stuttgart-Lille
+E pre 2026-12-10T17:45Z Anderlecht-TSG Hoffenheim
+E pre 2026-12-10T17:45Z Ararat-Armenia-NEC Nijmegen
+E pre 2026-12-10T17:45Z AZ Alkmaar-SK Sturm Graz
+E pre 2026-12-10T17:45Z Hapoel Be'er-Juventus
+E pre 2026-12-10T17:45Z Jagiellonia Bialystok-Crystal Palace
+E pre 2026-12-10T17:45Z Marseille-Celta Vigo
+E pre 2026-12-10T17:45Z NK Celje-Olympiacos
+E pre 2026-12-10T17:45Z Omonia Nicosia-Celtic
+E pre 2026-12-10T17:45Z Stade Rennais-Dinamo Zagreb
+E pre 2026-12-10T20:00Z AC Milan-Sunderland
+E pre 2026-12-10T20:00Z AFC Bournemouth-Viktoria Plzen
+E pre 2026-12-10T20:00Z Bayer Leverkusen-Besiktas
+E pre 2026-12-10T20:00Z Benfica-OFI Crete
+E pre 2026-12-10T20:00Z Lech Poznan-Ferencvaros
+E pre 2026-12-10T20:00Z Levski Sofia-Lillestrom
+E pre 2026-12-10T20:00Z Lyon-Union St.-Gilloise
+E pre 2026-12-10T20:00Z RB Salzburg-Sparta Prague
+E pre 2026-12-10T20:00Z Real Sociedad-Torreense
+C pre 2026-12-10T15:30Z Kairat Almaty-Universitatea Craiova
+C pre 2026-12-10T17:45Z F.C. København-FC Lugano
+C pre 2026-12-10T17:45Z Getafe-Inter D'Escaldes
+C pre 2026-12-10T17:45Z Iberia 1999-Red Star Belgrade
+C pre 2026-12-10T17:45Z KuPS Kuopio-CSKA Sofia
+C pre 2026-12-10T17:45Z Lincoln Red Imps-FC Midtjylland
+C pre 2026-12-10T17:45Z Riga FC-Atalanta
+C pre 2026-12-10T17:45Z SC Freiburg-Panathinaikos
+C pre 2026-12-10T17:45Z SK Brann-Braga
+C pre 2026-12-10T17:45Z Trabzonspor-Jablonec
+C pre 2026-12-10T20:00Z AGF-FC Twente
+C pre 2026-12-10T20:00Z Brighton & Hove Albion-AS Monaco
+C pre 2026-12-10T20:00Z Egnatia-Kauno Zalgiris
+C pre 2026-12-10T20:00Z FC Thun-KAA Gent
+C pre 2026-12-10T20:00Z Hajduk Split-FC Nordsjælland
+C pre 2026-12-10T20:00Z Heart of Midlothian-Borac Banja Luka
+C pre 2026-12-10T20:00Z Mjällby AIF-Pafos
+C pre 2026-12-10T20:00Z Sint-Truidense-Ajax Amsterdam
+
+===== tr NOW hero 20
+1. [ucl F] AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart
+2. [ucl] AEK-Galatasaray maçında kavga: Okan Buruk yere düştü
+3. [ucl] AEK-Galatasaray maçında saha karıştı, iki isim kırmızı kart gördü
+4. [ucl] Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor
+5. [ucl] Fenerbahçe, LASK Linz Maçının Kadrosunu Açıkladı
+6. [ucl F] Roma ve Sporting CP Olimpico'da 0-0 Berabere
+7. [ucl F] Aston Villa - PSG: Villa Park'ta 1-1'lik beraberlik
+8. [ucl F x] Barcelona 2-1 Manchester City: Camp Nou'da Galibiyet
+9. [ucl] Slavia Prag, Bayern Münih'i Allianz Arena'da 5-3 yendi
+10. [ucl F] Manchester United 1-1 RB Leipzig: İlk yarı önde, ikinci yarıda eşitlik
+11. [ucl] Højlund'un Allegri'ye jesti: 'Bu hareket eğitmenine değildi'
+12. [ucl F] Viking FK, Feyenoord'u 3-2 yenerek Şampiyonlar Ligi'nde ev sahibi avantajını kullandı
+13. [basketball] Breanna Stewart ve Marta Xargay yeni çocuklarını dünyaya getirdi
+14. [f1] Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor
+15. [boxing] Hearn: Joshua ve Fury asla arkadaş olamayacak
+16. [atp] Emma Raducanu, Avustralya Açık’ta Grand Slam’e geri dönüyor
+17. [basketball] Indiana Fever, Becky Bonner'ı genel menajer olarak duyurdu
+18. [atp] Kyrgios, doping yasağı sonrası 12 Aralık'ta ilk maçına çıkacak
+19. [f1] 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor
+20. [ucl] Slovan Bratislava - Shakhtar Donetsk: Şampiyonlar Ligi'nde kritik maç
+--- sub 20
+1. [ucl] Galatasaray, AEK deplasmanında 3-3 berabere kaldı
+2. [ucl] Şampiyonlar Ligi'nde tüm zamanların gol ve asist liderleri
+3. [ucl] Maresca: Anderson'ı kırmızı kart korkusuyla çıkardım
+4. [ucl] Rodri: Eski takımıma karşı galibiyet duygusal
+5. [ucl] Emery: Aston Villa’nın form dalgalanması beni şaşırtıyor
+6. [ucl] Pochettino: Şampiyonlar Ligi'nden çok ligde kalma öncelikli
+7. [ucl] Bayern Münih 3-5 Slavia Prag: Allianz Arena'da Şok Mağlubiyet
+8. [ucl] Galatasaray, AEK Atina’yı 3-2’ye Geride Bırakmadan Maçta Öne Geçti
+9. [ucl] Galatasaray, AEK deplasmanında iki değişiklikle sahaya çıktı
+10. [ucl] ESPN FC'nin Şampiyonlar Ligi için en beğendiği formalar
+11. [ucl] Galatasaray'ın AEK'ya attığı gol VAR incelemesi sonrası ofsayt nedeniyle iptal edildi
+12. [ucl] AEK Atina, Jovic'in penaltısıyla Galatasaray'ı 1-0 öne geçti
+13. [ucl] Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu
+14. [ucl] Galatasaray, AEK deplasmanında galibiyet serisini sürdürmek istiyor
+15. [ucl] Declan Rice: Şampiyonlar Ligi'nde kaybedilen zafer hâlâ içimi acıtıyor
+16. [ucl] Manchester United, Leipzig maçı öncesi hazırlıklarını taraftar protestoları nedeniyle değiştirdi
+17. [ucl] Fenerbahçe, LASK deplasmanına hazırlıklarını tamamladı
+18. [uel] Beşiktaş'ın Leverkusen Maçında Vincenzo Italiano'nun 11'i Açıklandı
+19. [ucl] Galatasaray, AEK deplasmanında Şampiyonlar Ligi 6. hafta maçına çıkıyor
+20. [ucl] Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi
+
+===== tr 19:00 hero 20
+1. [ucl] Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor
+2. [ucl] Fenerbahçe, LASK Linz Maçının Kadrosunu Açıkladı
+3. [ucl] Fenerbahçe, LASK deplasmanına hazırlıklarını tamamladı
+4. [ucl F] AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart
+5. [ucl] AEK-Galatasaray maçında kavga: Okan Buruk yere düştü
+6. [pl] Arteta, Vinicius'un geleceğine dair soruları yanıtsız bıraktı
+7. [ucl] Real Betis-Como: Şampiyonlar Ligi'nde kritik eşleşme
+8. [basketball] Breanna Stewart ve Marta Xargay yeni çocuklarını dünyaya getirdi
+9. [f1] Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor
+10. [boxing] Hearn: Joshua ve Fury asla arkadaş olamayacak
+11. [atp] Emma Raducanu, Avustralya Açık’ta Grand Slam’e geri dönüyor
+12. [basketball] Indiana Fever, Becky Bonner'ı genel menajer olarak duyurdu
+13. [atp] Kyrgios, doping yasağı sonrası 12 Aralık'ta ilk maçına çıkacak
+14. [f1] 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor
+15. [pl] Soriano: Manchester City'nin ceza alacağına dair endişem yok
+16. [la] Real Madrid Başkanı Florentino Pérez ameliyat oldu
+17. [sl] Beşiktaş savunma oyuncusu Agbadou, evde sağ ayak bileğinde kırık geçirdi
+18. [f1] McLaren, Lando Norris'in 5 saniyelik cezasının iptali için başvurdu
+19. [pl x] Tottenham yükselişte, Arsenal şampiyonluk yarışında zorlanıyor
+20. [nba x] Davis'in geleceği belirsiz, takas söylentileri güçleniyor
+--- sub 20
+1. [ucl] Galatasaray, AEK deplasmanında 3-3 berabere kaldı
+2. [ucl] AEK-Galatasaray maçında saha karıştı, iki isim kırmızı kart gördü
+3. [ucl] Şampiyonlar Ligi'nde tüm zamanların gol ve asist liderleri
+4. [ucl] Højlund'un Allegri'ye jesti: 'Bu hareket eğitmenine değildi'
+5. [ucl] Maresca: Anderson'ı kırmızı kart korkusuyla çıkardım
+6. [ucl] Rodri: Eski takımıma karşı galibiyet duygusal
+7. [ucl] Slavia Prag, Bayern Münih'i Allianz Arena'da 5-3 yendi
+8. [ucl] Emery: Aston Villa’nın form dalgalanması beni şaşırtıyor
+9. [ucl] Pochettino: Şampiyonlar Ligi'nden çok ligde kalma öncelikli
+10. [ucl] Aston Villa, PSG'yi 1-1 berabere bıraktı
+11. [ucl] Napoli, Club Brugge'yi 2-1 Yenerek Galibiyete Ulaştı
+12. [ucl] Manchester United 1-1 RB Leipzig: İlk yarı önde, ikinci yarıda eşitlik
+13. [ucl] Bayern Münih 3-5 Slavia Prag: Allianz Arena'da Şok Mağlubiyet
+14. [ucl] Barcelona 2-1 Manchester City: Camp Nou'da Galibiyet
+15. [ucl] Aston Villa - PSG: Villa Park'ta 1-1'lik beraberlik
+16. [ucl] AEK Atina 3-3 Galatasaray: Zine son dakikada eşitledi
+17. [ucl] Roma ve Sporting CP Olimpico'da 0-0 Berabere
+18. [ucl] Galatasaray, AEK Atina’yı 3-2’ye Geride Bırakmadan Maçta Öne Geçti
+19. [ucl] AEK Atina ve Galatasaray 2-2'de eşitleniyor, maç hâlâ devam ediyor
+20. [ucl] Galatasaray, AEK deplasmanında 2-1 öne geçti
+
+===== en NOW hero 20
+1. [ucl F] Roma held to goalless draw by Sporting CP at the Olimpico
+2. [ucl F] Aston Villa Draw 1-1 with Paris Saint-Germain at Villa Park
+3. [ucl F x] Raphinha Strikes Late as Barcelona Beat Manchester City 2-1
+4. [ucl F x] Slavia Prague Stun Bayern Munich 5-3 in Allianz Arena Thriller
+5. [ucl F] Manchester United 1-1 RB Leipzig – Old Trafford draw keeps Champions League hopes in doubt
+6. [ucl] Hojlund's celebration raises questions for Napoli's Allegri
+7. [ucl F] Viking FK edge Feyenoord Rotterdam 3-2 in a thrilling Champions League clash
+8. [ucl] Fabregas says Arsenal have a real chance against Real Madrid
+9. [basketball] Breanna Stewart and Marta Xargay welcome son and daughter
+10. [nfl] Roethlisberger, Peterson, Gronkowski, Brown, Sherman among 25 advancing in Hall of Fame voting
+11. [f1] Verstappen claims Abu Dhabi win, cementing 2027 title hopes
+12. [atp] Kyrgios to return from doping ban at Melbourne Premier League
+13. [boxing] Fury confident he’ll know strategy after one round against Joshua
+14. [basketball] Indiana Fever hire Becky Bonner as new general manager
+15. [cricket] Courtney Walsh named Zimbabwe cricket head coach
+16. [pl F] Man City staff face potential lifetime bans over FFP breaches
+17. [nba F] Spurs dominate Grizzlies 109-91 at FedExForum
+18. [ucl] Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown
+19. [atp] Australian Open entry list features 99 of top 100 men and 97 of top 100 women
+20. [cricket] Cummins says ‘sandpapergate’ may never be resolved
+--- sub 20
+1. [ucl] Real Betis Host Como in Champions League Group D Clash
+2. [ucl] Raphinha winner sees off Man City in Champions League thriller
+3. [ucl] Ulreich labels Bayern's 5-3 loss to Slavia Prague a frustrating night
+4. [ucl] Flick admits Barcelona rode luck in 2-1 win over Man City
+5. [ucl] Liverpool aim to bounce back against Porto at Anfield
+6. [ucl] Villa miss late winner as PSG salvage draw in Champions League
+7. [ucl] Pochettino urged to prioritize defensive stability at United
+8. [ucl] Pochettino shares Ferguson advice on January transfers
+9. [ucl] Man United face defensive crisis after 1-1 draw with Leipzig
+10. [ucl] United held to 1-1 draw by Leipzig amid protest disruptions
+11. [ucl] City's loss to Barcelona highlights widening gap with Europe’s elite
+12. [ucl] Bayern Munich stunned by 5-3 Champions League defeat to Slavia Prague
+13. [ucl] Rodri describes Barcelona's Champions League win over Manchester City as special and emotional
+14. [ucl] Emery 'confused' by Villa inconsistency after PSG draw
+15. [ucl] Maresma pulls Anderson early to avoid red card in City’s Barcelona loss
+16. [ucl] Ndiaye says Man City deserved better after Barcelona loss
+17. [ucl] Pochettino says United will follow security plan to avoid fan disruption before Leipzig
+18. [ucl] Liverpool host Porto in Champions League clash
+19. [ucl] Højlund’s goal and shushing gesture fuel tension with Napoli boss Allegri
+20. [ucl] Fermín López scores as Barcelona lead Manchester City
+
+===== en 19:00 hero 20
+1. [ucl x] Mourinho refuses to guarantee Vinicius Junior's future at Real Madrid
+2. [ucl] Liverpool host Porto in Champions League clash
+3. [ucl] Real Betis Host Como in Champions League Group D Clash
+4. [ucl] Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown
+5. [ucl] Fabregas says Arsenal have a real chance against Real Madrid
+6. [basketball] Breanna Stewart and Marta Xargay welcome son and daughter
+7. [nfl] Roethlisberger, Peterson, Gronkowski, Brown, Sherman among 25 advancing in Hall of Fame voting
+8. [f1] Verstappen claims Abu Dhabi win, cementing 2027 title hopes
+9. [atp] Kyrgios to return from doping ban at Melbourne Premier League
+10. [boxing] Fury confident he’ll know strategy after one round against Joshua
+11. [basketball] Indiana Fever hire Becky Bonner as new general manager
+12. [cricket] Courtney Walsh named Zimbabwe cricket head coach
+13. [pl F] Man City staff face potential lifetime bans over FFP breaches
+14. [nba F] Spurs dominate Grizzlies 109-91 at FedExForum
+15. [atp] Australian Open entry list features 99 of top 100 men and 97 of top 100 women
+16. [cricket] Cummins says ‘sandpapergate’ may never be resolved
+17. [pl] Enzo Fernández says he won’t celebrate against former club Chelsea
+18. [cricket] England to tour Bangladesh for two-Test series in February 2027
+19. [f1] Colton Herta to drive Team Penske's extra entry at the 111th Indy 500
+20. [la] Real Madrid President Florentino Pérez Undergoes Achilles Surgery
+--- sub 20
+1. [ucl] Raphinha winner sees off Man City in Champions League thriller
+2. [ucl] Ulreich labels Bayern's 5-3 loss to Slavia Prague a frustrating night
+3. [ucl] Flick admits Barcelona rode luck in 2-1 win over Man City
+4. [ucl] Liverpool aim to bounce back against Porto at Anfield
+5. [ucl] Villa miss late winner as PSG salvage draw in Champions League
+6. [ucl] Pochettino urged to prioritize defensive stability at United
+7. [ucl] Pochettino shares Ferguson advice on January transfers
+8. [ucl] Man United face defensive crisis after 1-1 draw with Leipzig
+9. [ucl] United held to 1-1 draw by Leipzig amid protest disruptions
+10. [ucl] City's loss to Barcelona highlights widening gap with Europe’s elite
+11. [ucl] Bayern Munich stunned by 5-3 Champions League defeat to Slavia Prague
+12. [ucl] Hojlund's celebration raises questions for Napoli's Allegri
+13. [ucl] Rodri describes Barcelona's Champions League win over Manchester City as special and emotional
+14. [ucl] Emery 'confused' by Villa inconsistency after PSG draw
+15. [ucl] Maresma pulls Anderson early to avoid red card in City’s Barcelona loss
+16. [ucl] Ndiaye says Man City deserved better after Barcelona loss
+17. [pl] McGinn urges Villa to build on PSG draw for Premier League push
+18. [ucl] Pochettino says United will follow security plan to avoid fan disruption before Leipzig
+19. [ucl] Højlund’s goal and shushing gesture fuel tension with Napoli boss Allegri
+20. [ucl] Aston Villa and Paris Saint-Germain draw 1-1
+
+===== team images
+Real Betis 
+Como 
+Slovan Bratislava 
+Shakhtar Donetsk 
+Arsenal 
+Real Madrid 
