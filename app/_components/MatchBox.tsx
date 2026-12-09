@@ -13,8 +13,13 @@ const TV = <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13"
 
 export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
   const { t } = useLang();
-  // yalnızca başlamamış maçlar (başlayan ya da biten maçlar canlı skor bandında / canlı skorlar sayfasında)
-  const games = allGames.filter((g) => g.state === 'pre');
+  // yalnızca BUGÜN oynanacak ve henüz başlamamış maçlar (başlayan / biten maçlar canlı skor bandında ve canlı skorlar sayfasında).
+  // "Bugün" ziyaretçinin saat dilimine göre; sunucuda (ilk çizim) Türkiye saati.
+  const [tz, setTz] = useState('Europe/Istanbul');
+  useEffect(() => { try { setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'); } catch { /* */ } }, []);
+  const dayOf = (iso: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+  const todayStr = dayOf(Date.now());
+  const games = allGames.filter((g) => g.state === 'pre' && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
   // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
   const all = [...new Set(games.map((g) => g.lg))];
   const ucl = all.filter((x) => /champions league|şampiyonlar ligi|^ucl$/i.test(x) && !/conference|konferans/i.test(x));
@@ -23,7 +28,8 @@ export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
   const [ready, setReady] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ l: false, r: false });
-  const list = games.filter((g) => g.lg === lg);
+  const cur = lgs.includes(lg) ? lg : lgs[0];
+  const list = games.filter((g) => g.lg === cur);
   const sync = () => {
     const t = trackRef.current;
     if (t) setEdge({ l: t.scrollLeft > 4, r: t.scrollLeft + t.clientWidth < t.scrollWidth - 4 });
@@ -43,7 +49,7 @@ export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
               {t("Today’s Matches")}
             </div>
             <div className="sp-pills">
-              {lgs.map((x) => <button key={x} className={x === lg ? 'on' : ''} onClick={() => setLg(x)}>{x}</button>)}
+              {lgs.map((x) => <button key={x} className={x === cur ? 'on' : ''} onClick={() => setLg(x)}>{x}</button>)}
             </div>
           </div>
           <div className="sp-tmrow">

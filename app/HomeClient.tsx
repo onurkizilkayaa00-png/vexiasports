@@ -1735,7 +1735,7 @@ const FULL_TABLE: Record<string, string> = {
   nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
 };
 
-export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; now?: number }) {
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], today = [], now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; today?: ScoreItem[]; now?: number }) {
   // ana sayfadan tıklanan her bağlantı yeni sekmede açılır (sonradan eklenen bağlantılar dahil)
   useEffect(() => {
     const mark = (root: ParentNode) =>
@@ -2109,7 +2109,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       </section>
 
       {/* TODAY'S MATCHES – ESPN'den gerçek maçlar */}
-      {scores.length > 0 && <div className="sp-wrap sp-hmb"><MatchBox games={scores} /></div>}
+      {today.length > 0 && <div className="sp-wrap sp-hmb"><MatchBox games={today} /></div>}
 
       <main className="sp-wrap">
         {/* TOP STORIES */}

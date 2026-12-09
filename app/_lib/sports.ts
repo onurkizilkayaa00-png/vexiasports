@@ -435,8 +435,16 @@ export async function scoresFor(paths: string[], max = 24, date?: string): Promi
   const order = { in: 0, pre: 1, post: 2 } as const;
   return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, max);
 }
+/* "Bugünün maçları" için: Türkiye tarihine göre dün, bugün ve yarının ESPN günleri birlikte çekilir; hangi maçın
+   ziyaretçinin "bugün"üne düştüğünü MatchBox ziyaretçinin saat dilimine göre ayıklar (ESPN gün sınırı ABD saatine göre). */
+export async function todayScoresFor(paths: string[], max = 40): Promise<ScoreItem[]> {
+  const ist = new Date(Date.now() + 3 * 3600000);
+  const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+  const all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k))))).flat();
+  return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
+}
 export const branchScores = (b: Branch) =>
-  scoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
+  todayScoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
 
 /* ---------- Shorts: her kanaldan en yeni 5, toplam en fazla 50 ---------- */
 export type Short = { id: string; title: string; channel: string; date: string };

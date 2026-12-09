@@ -3,7 +3,7 @@
 import { headers } from 'next/headers';
 import HomeClient from '@/app/HomeClient';
 import { LangProvider } from '@/app/_components/Lang';
-import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sports';
+import { leagueLogo, pageShorts, scoresFor, todayScoresFor, type ScoreItem } from '@/app/_lib/sports';
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
@@ -41,13 +41,18 @@ const homeScores = async (lang: Lang): Promise<ScoreItem[]> => {
   const list = lang === 'tr' ? [HOME_SCORES[0], HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 0 && i !== 6)] : HOME_SCORES;
   return (await Promise.all(list.map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
 };
+/* "Bugünün maçları" kutusu: bugünün (ve saat farkı için dün/yarının) fikstürü */
+const todayGames = async (lang: Lang): Promise<ScoreItem[]> => {
+  const list = lang === 'tr' ? [HOME_SCORES[0], HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 0 && i !== 6)] : HOME_SCORES;
+  return (await Promise.all(list.map(([p, label]) => todayScoresFor([p], 40).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
+};
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
   const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
-  const [shorts, ext, own, tables, scores] = await Promise.all([
-    pageShorts('home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang),
+  const [shorts, ext, own, tables, scores, today] = await Promise.all([
+    pageShorts('home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
   ]);
   // aynı olayı anlatan haberler bir kez: önce kendi haberlerimiz, dış kaynaklılar yalnızca yeni bir olaysa
   const seen: Set<string>[] = [];
@@ -87,7 +92,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const rest = [...mine.filter((x) => !used.has(x.url)), ...others.filter((x) => !used.has(x.url))];
   return (
     <LangProvider lang={lang}>
-      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest.slice(0, 5)} listNews={rest.slice(5, 9)} tables={tables} scores={scores} now={Date.now()} />
+      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest.slice(0, 5)} listNews={rest.slice(5, 9)} tables={tables} scores={scores} today={today} now={Date.now()} />
     </LangProvider>
   );
 }

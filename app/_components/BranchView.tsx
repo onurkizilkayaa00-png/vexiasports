@@ -14,7 +14,7 @@ import { lp, tr, type Lang } from '@/app/_lib/i18n';
 import { TR_BRANCH, TR_LEAGUE, trNews } from '@/app/_lib/trnews';
 import { BRANCH_LGS, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
 import {
-  ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor,
+  ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor, todayScoresFor,
   type Branch, type Comp, type Story, type Table,
 } from '@/app/_lib/sports';
 
@@ -76,7 +76,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const [extNews, own, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
     Promise.resolve([] as { title: string; desc: string; url: string; img?: string; date?: string; source: string }[]),
     ownLgs ? latestNews(lang, 30, ownLgs) : Promise.resolve([]),
-    c ? (c.espn ? scoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
+    c ? (c.espn ? todayScoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
     Promise.all(tableComps.slice(0, 12).map(tableFor)),
     c ? leagueLogo(c.espn || (c.table && 'p' in c.table && c.table.k === 'std' ? c.table.p : undefined)) : Promise.resolve(undefined),
