@@ -2,9 +2,9 @@
 import { chatJSON } from './ai.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
-import { pickImage } from './image.mjs';
+import { bestImage } from './image.mjs';
 import { makeRow, save } from './save.mjs';
-import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
+import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
 
 export const SYSTEM = {
   en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
@@ -37,6 +37,25 @@ export async function collect(langs, log, maxHours = 30) {
         fetchText(feed)
           .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name, ...(lg ? { lg } : {}) }))))
           .catch((e) => log.failed.push(`${name}: ${e.message}`))
+      );
+  // Bing Haberler (küçük branşlar) — yalnızca spor siteleri
+  const SPORT_HOST = /spor|sport|espn|bbc\.|skysports|eurosport|olymp|insidethegames|fivb|cev\.eu|volley|voleybol|ittf|tabletennis|masatenisi|bwf|badminton|fis-ski|skiing|kayak|swim|yuzme|worldaquatics|aquatics|tvf\.org|tmtf|tbf\.org|reuters|apnews|theguardian|tff\.org|trtspor|aspor|ntvspor|fanatik|fotomac|sporx|ajansspor|marca|lequipe/i;
+  // Bing Haberler (küçük branşlar): bağlantı Bing yönlendirmesi; gerçek adres url= parametresinde
+  for (const [lang, q, lg] of BING)
+    if (langs.includes(lang))
+      jobs.push(
+        fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`)
+          .then((x) =>
+            out.push(
+              ...parseFeed(x).slice(0, 12).map((it) => {
+                const real = decodeURIComponent((it.url || '').match(/[?&]url=([^&]+)/)?.[1] || '') || it.url;
+                let host = 'Haber';
+                try { host = new URL(real).hostname.replace(/^www\./, ''); } catch { /* */ }
+                return { ...it, url: real, lang, lg, source: host };
+              }).filter((it) => SPORT_HOST.test(it.source))
+            )
+          )
+          .catch((e) => log.failed.push(`Bing ${q}: ${e.message}`))
       );
   await Promise.all(jobs);
   return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < maxHours));
@@ -138,14 +157,14 @@ async function sourceText(it) {
 /* Türkçe başlık kontrolü: İngilizce kelime kalmış ya da yarım/bozuk görünüyorsa başlık yeniden yazılır */
 // Türkçe harfler (ş, ı, ğ...) JavaScript'te \b sınırı sayılmadığı için harf sınırı Unicode ile kontrol edilir
 const EN_WORDS = /(?<!\p{L})(retire[sd]?|retre|signs?|deal|confirm(s|ed)?|beats?|wins?|loses?|vs|update|injury|breaking|the|and|of|with|after)(?!\p{L})/iu;
-export async function fixTrTitle(title, summary, deadline, log) {
+export async function fixTrTitle(title, summary, deadline, log, always = false) {
   const t = String(title || '').trim();
-  const bad = EN_WORDS.test(t) || /(?<!\p{L})[a-z]{3,}['’]s(?!\p{L})/u.test(t) || t.length < 25 || /[-–:,]$/.test(t);
+  const bad = always || EN_WORDS.test(t) || /(?<!\p{L})[a-z]{3,}['’]s(?!\p{L})/u.test(t) || t.length < 25 || /[-–:,]$/.test(t);
   if (!bad) return t;
   try {
     const o = await chatJSON({
       system: 'Sen deneyimli bir Türk spor editörüsün. Doğal, akıcı ve doğru Türkçe başlık yazarsın.',
-      user: `Bu haber başlığını doğal Türkçeyle yeniden yaz (45-75 karakter). İngilizce kelime bırakma, anlamı değiştirme, abartma.\nBaşlık: ${t}\nÖzet: ${summary}\nJSON: {"title": "..."}`,
+      user: `Bu spor haberi başlığını bir Türk spor editörü gibi kontrol et. Başlık zaten doğal, doğru ve akıcı bir Türkçeyse AYNEN geri ver. Değilse düzelt: devrik/çeviri kokan cümle, İngilizce kelime, yanlış ek, anlamsız ifade olmasın (45-75 karakter). Anlamı değiştirme, özette olmayan bilgi ekleme, abartma; skor/sonuç özetle tutarlı olsun.\nBaşlık: ${t}\nÖzet: ${summary}\nJSON: {"title": "..."}`,
       maxTokens: 200,
       deadline,
     });
@@ -169,11 +188,12 @@ export async function writeGeneral(it, deadline, log) {
       ? main.text
       : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
-  const { image, heroOk } = await pickImage(imgs);
+  // logo / kafa / bulanık görsel yerine konunun gerçek fotoğrafı aranır
+  const { image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en');
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
   if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
-  if (it.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log);
+  if (it.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
   const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });

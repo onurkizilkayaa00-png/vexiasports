@@ -64,7 +64,10 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const now = Date.now();
   const nowH = trNow().getUTCHours();
   const age = (s: HStory) => now - Date.parse(s.date || '');
-  const recent0 = all.filter((s) => s.img && age(s) < 48 * H && !junk(s));
+  // eskimiş içerik: maç içi anlık haberler (3 saatten eski) ve maçı oynanmış maç önü haberleri (10 saatten eski)
+  const stale = (s: HStory) => (/#ev-/.test(s.src) && age(s) > 3 * H) || (/#preview/.test(s.src) && age(s) > 10 * H);
+  all = all.filter((s) => !stale(s) && !junk(s));
+  const recent0 = all.filter((s) => s.img && age(s) < 48 * H);
   const worthy = (s: HStory) => heroWorthy({ title: s.title, lg: s.lg, flash: s.flash, match: s.match, preview: s.preview }, lang);
 
   const used = new Set<string>();
@@ -193,10 +196,11 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
       if (slot === 'tennis') return TENNIS.includes(s.lg);
       if (slot === 'flashLeague') return s.flash && sp === 'football' && !['ucl', 'uel', 'uecl'].includes(s.lg) && worthy(s);
       if (slot === 'flashAny') return s.flash && (worthy(s) || ['boxing', 'mma'].includes(s.lg));
+      if (slot === 'nba') return s.lg === 'nba'; // yalnızca NBA (WNBA / kolej değil)
       return sp === slot;
     };
     const slots = lang === 'tr' ? ['nba', 'f1', 'boxing', 'tennis', 'nba', 'flashLeague', 'flashAny'] : ['nba', 'nfl', 'f1', 'tennis', 'boxing', 'nba', 'cricket', 'nfl', 'flashLeague', 'flashAny'];
-    const cand = recent.filter((s) => age(s) < 36 * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)));
+    const cand = recent.filter((s) => age(s) < 48 * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)));
     for (const slot of slots) {
       if (hero.length >= HERO_N) break;
       const list = cand.filter((s) => !used.has(s.url) && slotOk(slot, s));

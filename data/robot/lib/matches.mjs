@@ -4,9 +4,10 @@
 // Bilgiler ESPN'in maç özetinden (skor, goller, kartlar, istatistikler) gelir; yapay zekâ bunlardan haber yazar.
 import { chatJSON } from './ai.mjs';
 import { stripTags } from './util.mjs';
-import { pickImage } from './image.mjs';
+import { bestImage, pickImage } from './image.mjs';
+import { teamImages } from './teamimg.mjs';
 import { makeRow, save } from './save.mjs';
-import { SYSTEM } from './general.mjs';
+import { SYSTEM, fixTrTitle } from './general.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 /* [ESPN yolu, lig anahtarı, Türkçe sonuç haberi yazılsın mı] */
@@ -103,14 +104,17 @@ export async function writeMatch(job, deadline, log) {
   const winner = s1 > s2 ? hn : s2 > s1 ? an : '';
   const result = job.kind !== 'final' ? '' : draw ? `DRAW ${s1}-${s2} (nobody won; do NOT write that a team beat/defeated the other)` : `${winner} WON ${Math.max(s1, s2)}-${Math.min(s1, s2)} against ${winner === hn ? an : hn}`;
   const kick = new Date(comp.date || sum.header?.competitions?.[0]?.date || Date.now());
-  const kickTr = kick.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  // başlama saati: Türkçe haberde yalnızca Türkiye saati, İngilizce haberde yalnızca İngiltere saati
+  const kickTr = job.lang === 'tr'
+    ? `${kick.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'long', hour: '2-digit', minute: '2-digit' })} (Türkiye saati)`
+    : `${kick.toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'long', hour: '2-digit', minute: '2-digit' })} (UK time)`;
   const form = (sum.lastFiveGames || []).map((t) => `${t.team?.displayName}: ${(t.events || []).map((g) => g.gameResult).join('')}`).filter((x) => /[WDL]/.test(x));
   const h2h = (sum.headToHeadGames || []).flatMap((t) => (t.events || []).slice(0, 5).map((g) => `${g.gameDate?.slice(0, 10)} ${g.atVs || ''} ${g.opponent?.displayName || ''} ${g.homeTeamScore ?? ''}-${g.awayTeamScore ?? ''} (${g.gameResult || ''})`)).slice(0, 5);
   const groupRows = (sum.standings?.groups || []).flatMap((g) => (g.standings?.entries || []).map((e) => `${e.team}: ${(e.stats || []).map((x) => `${x.abbreviation || x.name}=${x.displayValue}`).join(' ')}`)).slice(0, 40);
 
   const facts = `Competition: ${league}
 Match: ${job.kind === 'preview' ? `${hn} vs ${an} (home team first)` : `${score} (home team first)`}
-Status: ${job.kind === 'final' ? 'FULL TIME' : job.kind === 'preview' ? `NOT STARTED — kick-off ${kickTr} (Turkey time)` : `IN PLAY (${status})`}
+Status: ${job.kind === 'final' ? 'FULL TIME' : job.kind === 'preview' ? `NOT STARTED — kick-off ${kickTr}` : `IN PLAY (${status})`}
 ${result ? `RESULT: ${result}` : ''}
 ${job.kind === 'preview' && form.length ? `Recent form (W/D/L, latest last):\n${form.join('\n')}` : ''}
 ${job.kind === 'preview' && h2h.length ? `Head to head:\n${h2h.join('\n')}` : ''}
@@ -127,7 +131,7 @@ ${recap ? `ESPN match report (use only as background, write in your own words):\
     job.kind === 'final'
       ? `Write a match report for the final result. The headline MUST agree with RESULT${draw ? ' (it was a draw)' : ''}; a lively headline is welcome (e.g. a player who starred), but never wrong about who won.`
       : job.kind === 'preview'
-      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time in Turkey time for Turkish, UK time for English. Do not invent line-ups or injuries.`
+      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time exactly as given in the facts (one time zone only; never mention any other country's time). Do not invent line-ups or injuries.`
       : `BREAKING: write a short flash story about this moment: "${ev?.clock?.displayValue || ''} ${ev?.text || ev?.shortText || ''}". Say clearly that the match is still being played and give the current score.`;
   const user = `${facts}
 
@@ -135,15 +139,24 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
 {"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
   // görsel: maç raporunun fotoğrafı → maçla ilgili haberlerin fotoğrafları → stadyum
+  // görsel yalnızca bu maçtan ya da bu iki takımdan (ilgisiz maç fotoğrafı kullanılmaz):
+  // maç raporu → takımların kendi haber fotoğrafları (ev sahibi, deplasman) → stadyum
   const cands = [
     ...(sum.article?.images || []).map((i) => i.url),
-    ...(sum.news?.articles || []).slice(0, 4).flatMap((a) => (a.images || []).filter((i) => !/espnmedia|dm_/.test(i.url)).map((i) => i.url)),
-    ...(sum.gameInfo?.venue?.images || []).map((i) => i.href),
+    ...(await teamImages(SITE, job.path, teams[0]?.team)),
+    ...(await teamImages(SITE, job.path, teams[1]?.team)),
   ];
-  const { image, heroOk } = await pickImage(cands);
+  // uygun fotoğraf yoksa iki takımın gerçek fotoğrafı aranır; o da yoksa stadyum
+  const tn = (i) => teams[i]?.team?.displayName || '';
+  let { image, heroOk } = await bestImage(cands, [`${tn(0)} ${tn(1)}`, tn(0), tn(1)], 'en');
+  if (!heroOk) {
+    const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));
+    if (v.heroOk || !image) ({ image, heroOk } = v);
+  }
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
-  // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir
+  if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
+  // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir (Türkçe düzeltmeden SONRA)
   if (job.kind === 'final') {
     const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
     const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;

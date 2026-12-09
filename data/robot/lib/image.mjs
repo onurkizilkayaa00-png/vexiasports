@@ -3,6 +3,13 @@
 // bu oran yüksek (yüz kadrajın büyük kısmı), maç / saha / sevinç fotoğraflarında düşüktür.
 // sharp yoksa (ör. GitHub'da paket kurulmadıysa) kontrol atlanır, görsel olduğu gibi kullanılır.
 
+import { fetchText, extractArticle } from './util.mjs';
+import { parseFeed } from './rss.mjs';
+import { BLOCKED } from '../sources.mjs';
+
+// logo / yer tutucu görseller (takım logoları yan yana, CBS Sports logosu, site logoları): hiç kullanılmaz
+export const LOGO_URL = /teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
+
 let sharpMod;
 async function getSharp() {
   if (sharpMod !== undefined) return sharpMod;
@@ -24,17 +31,24 @@ function isSkin(r, g, b) {
 /** { close: boolean, ratio } ya da null (ölçülemedi) */
 export async function closeUp(url) {
   const sharp = await getSharp();
-  if (!sharp || !url) return null;
+  if (!url) return null;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
-    const buf = Buffer.from(await (await fetch(url, { signal: ctrl.signal })).arrayBuffer());
+    const res = await fetch(url, { signal: ctrl.signal });
     clearTimeout(t);
+    // açılmayan / görsel olmayan adres: kullanılmaz (sitede kırık görsel çıkmasın)
+    if (!res.ok || !/image\//.test(res.headers.get('content-type') || 'image/')) return { failed: true };
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 4000) return { failed: true };
+    if (!sharp) return null; // görsel açılıyor; yakın çekim / netlik ölçümü yapılamadı
     // manşet kutusu geniş ve alçak: görselin ortadaki yatay şeridi (kutuda görünen kısım) ölçülür
     // netlik: küçük ya da bulanık (büyütülmüş, grafik) görseller manşete uygun değil
     const meta = await sharp(buf).metadata();
     const lap = await sharp(buf).resize(800, 450, { fit: 'cover' }).greyscale().convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] }).stats();
     const sharpness = lap.channels[0].stdev;
+    // grafik / logo tespiti: fotoğraflarda renk çeşitliliği (entropi) yüksek, düz renkli logo görsellerinde düşüktür
+    const ent = (await sharp(buf).resize(320, 180, { fit: 'cover' }).stats()).entropy;
     const { data, info } = await sharp(buf).resize(64, 36, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let skin = 0, mid = 0, midN = 0, ySum = 0, topSkin = -1;
     for (let y = 0; y < info.height; y++)
@@ -49,19 +63,56 @@ export async function closeUp(url) {
     const weak = (meta.width || 0) < 800 || sharpness < 40;
     // odak noktası: yüzlerin (ten rengi) dikeydeki yeri; manşette kırpma buna göre yapılır, kafalar kesilmez
     const fy = skin >= 6 ? Math.round(((topSkin + ySum / skin) / 2 / info.height) * 100) : null;
-    return { close: ratio > 0.17 || midRatio > 0.22 || weak, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
-  } catch {
-    return null;
+    // az renkli (düz renk) ya da çok az farklı renk içeren görsel: logo / grafik
+    const colors = new Set();
+    for (let i = 0; i < data.length; i += 3) colors.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
+    const graphic = ent < 5.6 || colors.size < 120;
+    return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
+  } catch (e) {
+    return e?.name === 'AbortError' ? { failed: true } : null;
   }
 }
 
-/** aday görsellerden manşete uygun ilkini seçer → { image, heroOk } */
-export async function pickImage(cands) {
-  const list = [...new Set(cands.filter(Boolean).map((u) => u.replace(/^http:/, 'https:')))].slice(0, 5);
-  for (const u of list) {
-    const c = await closeUp(u);
+/** aday görsellerden manşete uygun ilkini seçer → { image, heroOk }
+ *  logo / grafik görseller hiç kullanılmaz; yakın çekim (kafa) fotoğrafı yalnızca başka seçenek yoksa (heroOk=false) */
+export async function pickImage(cands, max = 8) {
+  const list = [...new Set(cands.filter(Boolean).map((u) => u.replace(/^http:/, 'https:')).filter((u) => !LOGO_URL.test(u)))].slice(0, max);
+  const okList = [];
+  const checks = await Promise.all(list.map((u) => closeUp(u))); // aynı anda ölçülür (hız)
+  for (const [k, u] of list.entries()) {
+    const c = checks[k];
+    if (c?.failed || c?.graphic) continue;
+    okList.push(c?.fy != null ? `${u}#fy=${c.fy}` : u);
     // odak noktası adresin sonuna (#fy=..) yazılır: site görseli bu yüksekliğe göre kırpar (sunucuya gitmez)
-    if (!c || !c.close) return { image: c?.fy != null ? `${u}#fy=${c.fy}` : u, heroOk: true };
+    if (!c || !c.close) return { image: okList[okList.length - 1], heroOk: true };
   }
-  return { image: list[0] || '', heroOk: false };
+  return { image: okList[0] || '', heroOk: false };
+}
+
+/** Gerçek fotoğraf bulucu: Bing Haberler'de konuyu arar, spor sitelerindeki haberlerin ana fotoğraflarını (og:image) toplar. */
+const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|telegraph|mirror|dailymail|thesun|goal\.com|marca|as\.com|mundodeportivo|sport\.es|lequipe|gazzetta|kicker|bild|eurosport|nba\.com|nfl\.com|si\.com|nytimes|athletic|yahoo|foxsports|usatoday|cbssports|bleacherreport|uefa|formula1|motorsport|autosport|atptour|tennis|boxingscene|ringtv|dazn|cricinfo|cricket|ntvspor|aspor|trtspor|fanatik|fotomac|sporx|ajansspor|hurriyet|milliyet|sabah|sozcu|ntv\.com|cnnturk|haberturk|aa\.com|dha\.com|iha\.com|spor/i;
+export async function findPhotos(query, lang = 'en', n = 5) {
+  try {
+    const xml = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`, { timeout: 10000 });
+    const urls = parseFeed(xml)
+      .map((it) => decodeURIComponent((it.url || '').match(/[?&]url=([^&]+)/)?.[1] || '') || it.url)
+      .filter((u) => u && !BLOCKED.test(u) && PHOTO_HOST.test(u))
+      .slice(0, n);
+    const imgs = await Promise.all(urls.map((u) => fetchText(u, { timeout: 9000 }).then((h) => extractArticle(h).image).catch(() => '')));
+    return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u));
+  } catch {
+    return [];
+  }
+}
+
+/** Önce adaylar; manşete uygun (logosuz, kafa olmayan, net) fotoğraf yoksa konuyu arayıp gerçek fotoğraf bulur. */
+export async function bestImage(cands, queries = [], lang = 'en') {
+  const first = await pickImage(cands);
+  if (first.heroOk) return first;
+  for (const q of queries.filter(Boolean)) {
+    const alt = await pickImage(await findPhotos(q, lang));
+    if (alt.heroOk) return alt;
+    if (!first.image && alt.image) first.image = alt.image;
+  }
+  return first;
 }
