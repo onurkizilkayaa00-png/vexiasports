@@ -73,12 +73,11 @@ const CSS = String.raw`
 .sp-score .m{font-size:11px;color:#ffffffbb;margin-top:12px;padding-left:76px;line-height:1.7}
 /* ---- hero photo: sharp centre + mirrored, softened sides ---- */
 .sp-hp{position:absolute;inset:0;overflow:hidden;background:#000;--fw:min(100%,1150px)}
-.sp-hstage{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%)}
+.sp-hstage{position:absolute;top:0;bottom:0;left:0;width:100%}
 .sp-hmain,.sp-hmir{position:absolute;top:0;height:100%;width:100%}
-.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
-.sp-hmir.l{right:calc(100% - 10px);transform:scaleX(-1)}
-.sp-hmir.r{left:calc(100% - 10px);transform:scaleX(-1)}
+.sp-hmir{display:none}
 .sp-hmir img{filter:blur(3px) saturate(1.05)}
 .sp-hshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%),
@@ -655,13 +654,12 @@ a.sp-fs{display:block;color:inherit}
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
 /* manşet başlığı en fazla 2 satır */
-.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:440px;line-height:1.16;padding-bottom:.06em}
+.sp .sp-slide h1{display:block;max-width:560px;line-height:1.12;padding-bottom:.06em}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
 .sp .sp-feat h3{max-width:none}
-/* ana manşet: fotoğraf biraz sağda, yüz başlığın altına denk gelmesin */
-@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
+/* ana manşet: fotoğraf ortalı, tam genişlik (aynalı yan dolgu yok) */
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
@@ -686,7 +684,7 @@ a.sp-fs{display:block;color:inherit}
   .sp .sp-hb .sp-mlf{display:inline-flex!important}
   /* telefonda manşet: başlık çizgilerin hemen üstünde, hepsi aynı boyda, en fazla 2 satır */
   .sp .sp-in{padding:0 16px 30px!important}
-  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:2!important;max-width:100%!important}
+  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;max-width:100%!important}
   .sp .sp-slide .sp-tag{margin-bottom:8px}
   /* puan durumu: kaydırma yok, ilk 7 sıra */
   .sp .sp-st-live .tsc{max-height:none!important;overflow:visible!important}
@@ -1177,7 +1175,7 @@ function Photo({ src, kind, seed = 0, alts, top }: { src?: string; kind: Kind; s
 
 const focus = (src?: string): CSSProperties | undefined => {
   const m = src?.match(/#fy=(\d+)/);
-  return m ? { objectPosition: `center ${Math.max(0, Math.min(100, Number(m[1]) - 8))}%` } : undefined;
+  return m ? { objectPosition: `center ${Math.max(0, Math.min(100, Number(m[1])))}%` } : undefined;
 };
 function HeroPhoto({ src, kind, seed = 0 }: { src?: string; kind: Kind; seed?: number }) {
   const [ok, setOk] = useState(Boolean(src) && src !== "ONUR");
@@ -2133,7 +2131,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <div>
                 <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
-                  <h1>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
+                  <h1 style={(() => { const len = (s.title[0] + (s.title[1] || "")).length; return len > 75 ? { fontSize: "clamp(18px,2.2vw,30px)" } : len > 55 ? { fontSize: "clamp(19px,2.5vw,34px)" } : undefined; })()}>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
                   <p className="d">{s.desc}</p>
                 </a>
               </div>

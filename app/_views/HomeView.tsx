@@ -43,7 +43,9 @@ async function ownNews(lang: Lang) {
 
 // alttaki canlı skor bandı: ESPN'den gerçek maçlar (bugünün maçları kutusu: app/_lib/today.ts)
 const homeScores = async (lang: Lang): Promise<ScoreItem[]> =>
-  (await Promise.all(scoreOrder(lang).map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
+  // canlı skor bandı: yalnızca bugünün (Türkiye günü) maçları ve şu an oynananlar — ESPN'in gelecek haftanın maçları gelmez
+  (await Promise.all(scoreOrder(lang).map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat()
+    .filter((g) => g.state === 'in' || new Date(Date.parse(g.date) + 3 * 3600000).toISOString().slice(0, 10) === new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10));
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
@@ -73,7 +75,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   // sayfanın altındaki branş bölümleri: manşet / alt manşet / listede olmayan haberler (her bölüm tam 5 haberle)
   const listNews = all48(own).filter((x) => !hero.includes(x) && !sub.includes(x)).slice(0, 4);
   const shown = new Set([...hero, ...sub, ...listNews].map((x) => x.url));
-  for (const k of Object.keys(blocks)) blocks[k] = blocks[k].filter((b) => !shown.has(b.url)).slice(0, 5);
+  // bölümler: manşette olmayan haberler önce; 5'e tamamlanmazsa manşettekiler de girer (gerçek haber varken örnek haber gösterilmez)
+  for (const k of Object.keys(blocks)) blocks[k] = [...blocks[k].filter((b) => !shown.has(b.url)), ...blocks[k].filter((b) => shown.has(b.url))].slice(0, 5);
   return (
     <LangProvider lang={lang}>
       <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} />

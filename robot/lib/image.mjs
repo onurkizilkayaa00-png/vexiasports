@@ -152,7 +152,7 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
 
 /** aday fotoğraflardan manşete uygun ilkini seçer → { image, heroOk }
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
-export async function pickImage(cands, max = 8, { needFace = false } = {}) {
+export async function pickImage(cands, max = 8, { needFace = false, preferGroup = false } = {}) {
   // BBC: logolu (branded_sport) yerine logosuz sürüm
   // Guardian: logolu kaplama parametreleri (overlay-*) çıkarılır
   const variants = (u) => {
@@ -163,6 +163,12 @@ export async function pickImage(cands, max = 8, { needFace = false } = {}) {
   const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
+  // takım fotoğrafı tercih edilir: 2-8 kişinin göründüğü, manşete uygun fotoğraf
+  if (preferGroup)
+    for (const [k, u] of list.entries()) {
+      const c = checks[k];
+      if (c && !c.failed && !c.graphic && !c.close && !c.weak && c.faces >= 2 && c.faces <= 8) return { image: `${u}#fy=${c.fy}`, heroOk: true };
+    }
   for (const [k, u] of list.entries()) {
     const c = checks[k];
     if (!c || c.failed || c.graphic) continue;
@@ -234,8 +240,37 @@ export async function teamPhoto(words, names, { opponent = '', oppWords = [], la
   const langs = lang === 'tr' ? ['tr', 'en'] : ['en', 'tr'];
   for (const L of langs)
     for (const [q, must, dn] of tries) {
-      const alt = await pickImage(await findPhotos(q, L, 6, must, dn), 8, { needFace: true });
+      const alt = await pickImage(await findPhotos(q, L, 6, must, dn), 8, { needFace: true, preferGroup: true });
       if (alt.heroOk) return alt;
     }
+  return { image: '', heroOk: false };
+}
+
+/** Haberin öznesinin (başlığın başındaki kişi ya da takım) güncel fotoğrafı: "Raphinha ..." → Raphinha'nın fotoğrafı,
+ *  "Enzo Fernandez says ..." → Enzo Fernandez. Başlığında bu ad geçen spor haberlerinden, fotoğrafta insan olmalı. */
+const SUBJ_STOP = /^(the|a|an|why|how|what|who|when|where|after|before|with|from|breaking|watch|live|report|exclusive|official|bu|son|dakika)$/i;
+export function titleSubject(title = '') {
+  const t = String(title).replace(/^['"“‘]/, '');
+  const m = t.match(/^((?:[A-ZÇĞİÖŞÜ][\p{L}'’.-]+)(?:\s+(?:[A-ZÇĞİÖŞÜ][\p{L}'’.-]+|de|da|di|van|von|dos|del|la|le))*)/u);
+  if (!m) return '';
+  const ws = [];
+  for (const w of m[1].split(/\s+/)) {
+    if (SUBJ_STOP.test(w)) continue;
+    if (/['’]/.test(w)) { ws.push(w.replace(/['’].*$/u, '')); break; } // iyelik eki: "Galatasaray'ın" → Galatasaray
+    ws.push(w);
+  }
+  return ws.slice(0, 3).join(' ');
+}
+export async function subjectPhoto(title, lang = 'en') {
+  const subj = titleSubject(title);
+  if (!subj || subj.length < 3) return { image: '', heroOk: false };
+  const words = fold(subj).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+  if (!words.length) return { image: '', heroOk: false };
+  // soyadı (son kelime) başlıkta geçmeli
+  const must = [[words[words.length - 1]]];
+  for (const L of lang === 'tr' ? ['tr', 'en'] : ['en', 'tr']) {
+    const alt = await pickImage(await findPhotos(subj, L, 6, must), 8, { needFace: true });
+    if (alt.heroOk) return alt;
+  }
   return { image: '', heroOk: false };
 }

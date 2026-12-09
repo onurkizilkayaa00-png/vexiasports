@@ -436,7 +436,8 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
     })
   );
   const order = { in: 0, pre: 1, post: 2 } as const;
-  return lists.flat().sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, max);
+  // ertelenen / iptal edilen maçlar gösterilmez (ESPN bunları "bitti" gibi verebiliyor)
+  return lists.flat().filter((g) => !/postpon|cancel|abandon|suspend|ertelen|iptal/i.test(g.detail || '')).sort((a, b) => order[a.state] - order[b.state] || a.date.localeCompare(b.date)).slice(0, max);
 }
 /* "Bugünün maçları" için: Türkiye tarihine göre dün, bugün ve yarının ESPN günleri birlikte çekilir; hangi maçın
    ziyaretçinin "bugün"üne düştüğünü MatchBox ziyaretçinin saat dilimine göre ayıklar (ESPN gün sınırı ABD saatine göre). */

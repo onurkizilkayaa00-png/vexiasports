@@ -164,7 +164,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     for (const s of sorted) {
       if (c >= n) break;
       // aynı grupta: tek genel maç öncesi haberi; birbirine çok benzeyen iki haber yok
-      if (GENERIC_PRE.test(s.title) && !/#preview/.test(s.src) && generic >= 1) continue;
+      if (GENERIC_PRE.test(s.title) && !/#preview/.test(s.src) && (generic >= 1 || sorted.some((x) => /#preview/.test(x.src)))) continue;
       const tk = titleTokens(s.title);
       if (picked.some((p) => sameStory(p, tk))) continue;
       if (add(s, true)) { c++; picked.push(tk); if (GENERIC_PRE.test(s.title) && !/#preview/.test(s.src)) generic++; }
@@ -297,9 +297,18 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const preOld = (s: HStory) =>
     finished.some((g) => (s.src.includes(`gameId/${g.id}`) || mentions(s, g)) && (/#preview|#ev-/.test(s.src) || PRE.test(s.title) || LIVE.test(s.title)) && Date.parse(s.date || '') < kick(g) + 8 * H);
   const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !preOld(s) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  // önce manşetten düşen dünkü Avrupa maçları, sonra diğer önemli haberler, sonra en yeniler
-  const droppedEuro = rest.filter((s) => isExpired(s) || oldEuro(s) || (['ucl', 'uel', 'uecl'].includes(s.lg) && age(s) < 48 * H));
-  const dropped = [...droppedEuro, ...rest.filter((s) => !droppedEuro.includes(s) && worthy(s) && age(s) < 48 * H)];
-  const sub = [...dropped, ...rest.filter((s) => !dropped.includes(s))].filter((s, i, a) => a.indexOf(s) === i && !imgs.has(imgKey(s))).slice(0, SUB_N);
+  // alt manşet: en yeni haberler önce (manşetten düşenler yeni haberler geldikçe aşağı kayar ve çıkar), son 36 saat;
+  // fotoğrafı uygun olanlar; aynı kişi / aynı konu iki kez yok
+  const subList: HStory[] = [];
+  const subSubj = new Set<string>();
+  const subToks: Set<string>[] = [];
+  for (const s of rest.filter((s) => age(s) < 36 * H && s.heroOk !== false && worthy(s))) {
+    if (subList.length >= SUB_N) break;
+    if (imgs.has(imgKey(s))) continue;
+    const sj = subjects(s.title), tk = titleTokens(s.title);
+    if (sj.some((w) => subSubj.has(w)) || subToks.some((t) => sameStory(t, tk))) continue;
+    subList.push(s); imgs.add(imgKey(s)); sj.forEach((w) => subSubj.add(w)); subToks.push(tk);
+  }
+  const sub = subList;
   return { hero, sub };
 }

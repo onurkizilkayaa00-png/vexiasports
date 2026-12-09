@@ -21,6 +21,10 @@ on:
         description: 'Denetim kaç günlük haberlere baksın (varsayılan 4)'
         required: false
         default: '4'
+      subject:
+        description: 'Denetimde son 40 saatin haberlerine öznenin (kişi / takım) fotoğrafını koy (true/false)'
+        required: false
+        default: 'false'
       retitle:
         description: 'Denetimde bugünkü maç önü başlıklarını farklı kalıplarla yeniden yaz (true/false)'
         required: false
@@ -49,6 +53,7 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           AUDIT_DAYS: ${{ github.event.inputs.days || '4' }}
+          SUBJECT: ${{ github.event.inputs.subject == 'true' && '1' || '0' }}
           RETITLE: ${{ github.event.inputs.retitle == 'true' && '1' || '0' }}
           AUDIT_MIN: ${{ (github.event.inputs.per == '0' && github.event.inputs.fill == '0') && '42' || '22' }}
         run: |

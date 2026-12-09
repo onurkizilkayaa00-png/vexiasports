@@ -8,7 +8,7 @@ import { SMALL } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
-const GENERAL_PER_DAY = 170; // çok kaynaklı haberler daha fazla token harcıyor
+const GENERAL_PER_DAY = 220; // çok kaynaklı haberler daha fazla token harcıyor
 
 const trMinutes = () => {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':');
@@ -64,7 +64,8 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
     // 3) genel haberler: bugün (TR saati) yazılan genel haber sayısı gün içindeki paya göre
     if (general && writes < maxWrites && Date.now() < deadline - 20000) {
       const midnight = Date.now() - trMinutes() * 60000;
-      const today = rows.filter((r) => Date.parse(r.created_at) >= midnight && !/#(final|ev-)/.test(r.source_url)).length;
+      // yalnızca genel haberler sayılır: maç haberleri ve küçük branş doldurmaları günlük paydan yemez (gün ortasında haber akışı durmasın)
+      const today = rows.filter((r) => Date.parse(r.created_at) >= midnight && !/#(final|ev-|preview)/.test(r.source_url) && !SMALL.includes(r.lg)).length;
       const allowed = generalPer ?? Math.max(0, Math.ceil(GENERAL_PER_DAY * (trMinutes() + 30) / 1440) - today);
       log.general = { today, allowed };
       // küçük branşlar: her dilde günde en fazla 5

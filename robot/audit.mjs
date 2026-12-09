@@ -6,7 +6,7 @@
 import { db } from './lib/db.mjs';
 import { initModels, chatJSON } from './lib/ai.mjs';
 import { fixTrTitle } from './lib/general.mjs';
-import { closeUp, bestImage, LOGO_URL } from './lib/image.mjs';
+import { closeUp, bestImage, subjectPhoto, LOGO_URL } from './lib/image.mjs';
 import { matchImage } from './lib/matchimg.mjs';
 import { extractArticle, fetchText } from './lib/util.mjs';
 import { similarity, tokens } from './lib/util.mjs';
@@ -189,9 +189,17 @@ for (const r of [...rows].reverse().filter((x) => !x.gone)) {
         if (!espnSum[key]) {
           const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${id}`).then((x) => x.json());
           const teams = [...(sum.header?.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
-          espnSum[key] = teams.length === 2 ? await matchImage(sum, teams, r.lang, /#preview/.test(r.source_url) ? 'preview' : 'final') : { image: '' };
+          espnSum[key] = teams.length === 2 ? { sum, teams } : null;
         }
-        best = espnSum[key];
+        // fotoğraf başlığın öznesi olan takımdan (her haberin kendi başlığına göre)
+        best = espnSum[key] ? await matchImage(espnSum[key].sum, espnSum[key].teams, r.lang, /#preview/.test(r.source_url) ? 'preview' : 'final', r.title) : null;
+      }
+    } else if (process.env.SUBJECT === '1' && Date.now() - Date.parse(r.created_at) < 40 * 3600000) {
+      // haberin öznesinin (başlıktaki kişi / takım) fotoğrafı: Raphinha haberinde Raphinha
+      best = await subjectPhoto(r.title, r.lang);
+      if (!best.heroOk && !good) {
+        const page = extractArticle(await fetchText(r.source_url.split('#')[0], { timeout: 12000 }).catch(() => ''));
+        best = await bestImage([page.image], [r.title], r.lang);
       }
     } else if (!good) {
       const page = extractArticle(await fetchText(r.source_url.split('#')[0], { timeout: 12000 }).catch(() => ''));
