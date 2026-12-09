@@ -9,7 +9,10 @@
 9. Slovan Bratislava, Shakhtar karşısında kötü gidişi durdurmak istiyor -> /tr/news/bratislava-ve-shakhtar-sampiyonlar-ligi-nde-bulusuyor
 10. Beş maçtır kazanan Bodø/Glimt, Lens deplasmanında -> /tr/news/lens-sampiyonlar-ligi-nde-bodo-glimt-i-agirliyor
 11. Stuttgart, Lille maçıyla çıkış arıyor -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
-12. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
-13. Beşiktaş'tan Agbadou ameliyatı açıklaması -> /tr/news/besiktas-tan-agbadou-ameliyati-aciklamasi
-14. Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu -> /tr/news/mourinho-mbappe-nin-durumu-olumlu-arsenal-maci-oncesi-umutlu
+12. Chris Paul Lakers'a gitseydi NBA'de neler olurdu? -> /tr/news/chris-paul-lakers-a-gitseydi-nba-de-neler-olurdu
+13. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
+14. Fury, Joshua’ya karşı tek turda planını belirleyecek -> /tr/news/fury-joshua-ya-karsi-tek-turda-planini-belirleyecek
 15. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
+16. Beşiktaş'tan Agbadou ameliyatı açıklaması -> /tr/news/besiktas-tan-agbadou-ameliyati-aciklamasi
+17. Tottenham yükselişte, Arsenal şampiyonluk yarışında zorlanıyor -> /tr/news/tottenham-yukseliste-arsenal-sampiyonluk-yarisinda-zorlaniyor
+18. Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu -> /tr/news/mourinho-mbappe-nin-durumu-olumlu-arsenal-maci-oncesi-umutlu

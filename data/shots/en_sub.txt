@@ -1,13 +1,17 @@
-1. Slavia Prague stun Bayern Munich 5-3, ending 40-game home unbeaten run -> /news/slavia-prague-stun-bayern-munich-5-3-ending-40-game-home-unbeaten-run
-2. Enzo Fernandez says City return home angry after 2-1 Champions League loss to Barcelona -> /news/enzo-fernandez-says-city-return-home-angry-after-2-1-champions-league
-3. Spurs dominate Grizzlies 109-91 at FedExForum -> /news/spurs-dominate-grizzlies-109-91-at-fedexforum
-4. Villa miss late winner as PSG salvage draw in Champions League -> /news/villa-miss-late-winner-as-psg-salvage-draw-in-champions-league
-5. Celtics defeat Hawks to reach NBA Cup final in Indianapolis -> /news/celtics-defeat-hawks-to-reach-nba-cup-final-in-indianapolis
-6. Pochettino says United will follow security plan to avoid fan disruption before Leipzig -> /news/pochettino-says-united-will-follow-security-plan-to-avoid-fan-disrupti
-7. Højlund’s goal and shushing gesture fuel tension with Napoli boss Allegri -> /news/hojlund-s-goal-and-shushing-gesture-fuel-tension-with-napoli-boss-alle
-8. AEK Athens and Galatasaray Share Thrilling 3-3 Draw in Champions League -> /news/aek-athens-and-galatasaray-share-thrilling-3-3-draw-in-champions-leagu
-9. Roma held to goalless draw by Sporting CP at the Olimpico -> /news/roma-held-to-goalless-draw-by-sporting-cp-at-the-olimpico
-10. Villarreal edge Sabah FK 4-2 in dominant Champions League home win -> /news/villarreal-edge-sabah-fk-4-2-in-dominant-champions-league-home-win
-11. Manchester City outlines defence against Premier League financial breach verdict -> /news/manchester-city-outlines-defence-against-premier-league-financial-brea
-12. Cesc Fàbregas praises Arsenal for backing Mikel Arteta -> /news/cesc-fabregas-praises-arsenal-for-backing-mikel-arteta-0yppu
-13. Laurie Group Leads Bid for NBA’s Las Vegas Expansion Team -> /news/laurie-group-leads-bid-for-nba-s-las-vegas-expansion-team-y8pj2
+1. Arsenal’s Bruno Guimaraes faces criticism amid doubts over his role -> /news/arsenal-s-bruno-guimaraes-faces-criticism-amid-doubts-over-his-role
+2. Slavia Prague stun Bayern Munich 5-3, ending 40-game home unbeaten run -> /news/slavia-prague-stun-bayern-munich-5-3-ending-40-game-home-unbeaten-run
+3. Breanna Stewart and Marta Xargay welcome son and daughter -> /news/breanna-stewart-and-marta-xargay-welcome-son-and-daughter
+4. Enzo Fernandez says City return home angry after 2-1 Champions League loss to Barcelona -> /news/enzo-fernandez-says-city-return-home-angry-after-2-1-champions-league
+5. Spurs dominate Grizzlies 109-91 at FedExForum -> /news/spurs-dominate-grizzlies-109-91-at-fedexforum
+6. Villa miss late winner as PSG salvage draw in Champions League -> /news/villa-miss-late-winner-as-psg-salvage-draw-in-champions-league
+7. Celtics defeat Hawks to reach NBA Cup final in Indianapolis -> /news/celtics-defeat-hawks-to-reach-nba-cup-final-in-indianapolis
+8. Man United face defensive crisis after 1-1 draw with Leipzig -> /news/man-united-face-defensive-crisis-after-1-1-draw-with-leipzig
+9. Cristiano Ronaldo tops Champions League all‑time goals and assists list -> /news/cristiano-ronaldo-tops-champions-league-all-time-goals-and-assists-lis
+10. Højlund’s goal and shushing gesture fuel tension with Napoli boss Allegri -> /news/hojlund-s-goal-and-shushing-gesture-fuel-tension-with-napoli-boss-alle
+11. AEK Athens and Galatasaray Share Thrilling 3-3 Draw in Champions League -> /news/aek-athens-and-galatasaray-share-thrilling-3-3-draw-in-champions-leagu
+12. Roma held to goalless draw by Sporting CP at the Olimpico -> /news/roma-held-to-goalless-draw-by-sporting-cp-at-the-olimpico
+13. Villarreal edge Sabah FK 4-2 in dominant Champions League home win -> /news/villarreal-edge-sabah-fk-4-2-in-dominant-champions-league-home-win
+14. Manchester City outlines defence against Premier League financial breach verdict -> /news/manchester-city-outlines-defence-against-premier-league-financial-brea
+15. Anthony Davis' future in doubt as Wizards eye trade options -> /news/anthony-davis-future-in-doubt-as-wizards-eye-trade-options-1o5o9
+16. F1 2026 season review and outlook for 2027 under new regulations -> /news/f1-2026-season-review-and-outlook-for-2027-under-new-regulations-y8tfo
+17. Laurie Group Leads Bid for NBA’s Las Vegas Expansion Team -> /news/laurie-group-leads-bid-for-nba-s-las-vegas-expansion-team-y8pj2
