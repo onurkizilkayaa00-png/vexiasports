@@ -28,15 +28,17 @@ export async function matchImage(sum, teams, lang, kind) {
   // 1) ESPN maç fotoğrafı: açıklamasında takımlardan biri geçiyorsa (yalnızca maç sonu / maç içi)
   if (kind !== 'preview') {
     const espn = (sum.article?.images || []).filter((i) => hasTeam(`${i.caption || ''} ${i.alt || ''} ${i.name || ''}`, [...words, ...oppWords])).map((i) => i.url);
-    const e = await pickImage(espn);
+    const e = await pickImage(espn, 8, { needFace: true });
     if (e.heroOk) return e;
   }
   // 2) odak takımın güncel fotoğrafı (Türk takımı: Türk spor siteleri)
   const trTeam = BIG4.test(name(focus));
-  const a = await teamPhoto(words, trTeam ? [trName(name(focus))] : [name(focus)], { opponent: name(opp), lang: trTeam ? 'tr' : 'en' });
+  // başlığında başka bir büyük kulüp geçen haberin fotoğrafı alınmaz (o kulübün oyuncusu olabilir)
+  const others = (t) => new RegExp(BIG_CLUBS.source.split('|').filter((x) => !new RegExp(x, 'i').test(name(t))).join('|'), 'i');
+  const a = await teamPhoto(words, trTeam ? [trName(name(focus))] : [name(focus)], { opponent: name(opp), oppWords, lang: trTeam ? 'tr' : 'en', deny: others(focus) });
   if (a.heroOk) return a;
   // 3) rakip takımın güncel fotoğrafı
-  const b = await teamPhoto(oppWords, [name(opp)], { opponent: name(focus), lang: BIG4.test(name(opp)) ? 'tr' : 'en' });
+  const b = await teamPhoto(oppWords, [name(opp)], { opponent: name(focus), oppWords: words, lang: BIG4.test(name(opp)) ? 'tr' : 'en', deny: others(opp) });
   if (b.heroOk) return b;
   // 4) stadyum
   const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));

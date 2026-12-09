@@ -13,6 +13,7 @@
 import { fetchText, extractArticle } from './util.mjs';
 import { parseFeed } from './rss.mjs';
 import { BLOCKED } from '../sources.mjs';
+import { faces as findFaces } from './face.mjs';
 
 // manşet kutusunun görünen kısmı (masaüstü): 1290 x 385
 export const HERO_W = 1290;
@@ -89,37 +90,42 @@ export async function closeUp(url) {
     // netlik
     const lap = await sharp(buf).resize(800, Math.round((800 * Hh) / W)).greyscale().convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] }).stats();
     const sharpness = lap.channels[0].stdev;
-    // ten rengi haritası (tam fotoğraf, 160 genişlik)
-    const GW = 160, GH = Math.max(20, Math.round((GW * Hh) / W));
-    const { data } = await sharp(buf).resize(GW, GH, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    const rows = new Array(GH).fill(0);
-    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = (y * GW + x) * 3; if (isSkin(data[i], data[i + 1], data[i + 2])) rows[y]++; }
     // manşet kesimi: fotoğraf 1290 genişliğe ölçeklenir, 385 yüksekliğinde pencere
     const dispH = (Hh * HERO_W) / W;
     const winFrac = Math.min(1, HERO_H / dispH); // pencerenin fotoğraf yüksekliğine oranı
-    // en üstteki yüz: bir satırda en az 2 ten pikseli olan ilk satır (tek tük noktalar sayılmaz)
-    const minRow = 2;
-    let headTop = -1;
-    for (let y = 0; y < GH; y++) if (rows[y] >= minRow && (rows[y + 1] || 0) >= minRow) { headTop = y; break; }
-    let fy = 30; // yüz bulunamazsa: üstten az, alttan çok kesilir
-    let top = 0; // pencerenin üstü (fotoğraf yüksekliğine oran)
-    if (winFrac < 1) {
-      const maxTop = 1 - winFrac;
-      top = headTop >= 0 ? Math.max(0, headTop / GH - 0.1 * winFrac) : 0.3 * maxTop;
-      top = Math.min(top, maxTop);
-      fy = Math.round((top / maxTop) * 100);
-    } else fy = 50;
-    // pencere içindeki ten oranı: yüksekse "kelle" fotoğrafı
-    const y0 = Math.floor(top * GH), y1 = Math.min(GH, Math.ceil((top + winFrac) * GH));
-    let inWin = 0;
-    for (let y = y0; y < y1; y++) inWin += rows[y];
-    const skinWin = inWin / Math.max(1, (y1 - y0) * GW);
-    // en kalabalık yüz satırının genişliği: tek bir büyük yüz kadrajın yarısını kaplıyorsa kelle
-    const widest = Math.max(...rows.slice(y0, y1), 0) / GW;
+    const maxTop = 1 - winFrac;
+    // yüzler (640 genişlikte gri görüntü)
+    const FW = 640, FH = Math.round((FW * Hh) / W);
+    const gray = await sharp(buf).resize(FW, FH, { fit: 'fill' }).greyscale().raw().toBuffer();
+    const fs = await findFaces(gray, FW, FH).catch(() => null);
+    let top, close, nFaces = fs ? fs.length : -1, faceMax = 0;
+    if (fs && fs.length) {
+      // kafalar kesilmesin: en üstteki yüzün saç payı dahil üstünden başla (en büyük yüzler öncelikli)
+      const big = Math.max(...fs.map((f) => f.size));
+      const main = fs.filter((f) => f.size >= big * 0.5);
+      const headTop = Math.min(...main.map((f) => (f.y - f.size * 0.85) / FH));
+      top = Math.max(0, Math.min(maxTop, headTop - 0.04));
+      // kelle: en büyük yüz pencere yüksekliğinin üçte birinden büyükse
+      faceMax = big / FH / winFrac;
+      close = faceMax > 0.33;
+    } else {
+      // yüz yok / model yok: ten rengiyle tahmin (yoksa üstten az, alttan çok kesilir)
+      const GW = 160, GH = Math.max(20, Math.round((GW * Hh) / W));
+      const { data } = await sharp(buf).resize(GW, GH, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const rows = new Array(GH).fill(0);
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = (y * GW + x) * 3; if (isSkin(data[i], data[i + 1], data[i + 2])) rows[y]++; }
+      let headTop = -1;
+      for (let y = 0; y < GH; y++) if (rows[y] >= 2 && (rows[y + 1] || 0) >= 2) { headTop = y; break; }
+      top = headTop >= 0 ? Math.max(0, Math.min(maxTop, headTop / GH - 0.1 * winFrac)) : 0.3 * maxTop;
+      const y0 = Math.floor(top * GH), y1 = Math.min(GH, Math.ceil((top + winFrac) * GH));
+      let inWin = 0;
+      for (let y = y0; y < y1; y++) inWin += rows[y];
+      close = inWin / Math.max(1, (y1 - y0) * GW) > 0.1 || Math.max(...rows.slice(y0, y1), 0) / GW > 0.28;
+    }
+    const fy = winFrac < 1 && maxTop > 0 ? Math.round((top / maxTop) * 100) : 50;
     const weak = W < 800 || sharpness < 40;
-    const tall = W / Hh < 1.3; // dikey / kare fotoğraf manşette çok kırpılır
-    const close = skinWin > 0.1 || widest > 0.28 || tall;
-    return { graphic, close, weak, fy, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, skin: Math.round(skinWin * 100) / 100, widest: Math.round(widest * 100) / 100, sharpness: Math.round(sharpness) };
+    if (W / Hh < 1.3) close = true; // dikey / kare fotoğraf manşette çok kırpılır
+    return { graphic, close, weak, fy, faces: nFaces, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
   } catch {
     return { failed: true };
   }
@@ -129,13 +135,15 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
 
 /** aday fotoğraflardan manşete uygun ilkini seçer → { image, heroOk }
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
-export async function pickImage(cands, max = 8) {
+export async function pickImage(cands, max = 8, { needFace = false } = {}) {
   const list = [...new Set(cands.filter(Boolean).map(clean).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
   for (const [k, u] of list.entries()) {
     const c = checks[k];
     if (!c || c.failed || c.graphic) continue;
+    // aramadan gelen fotoğrafta insan (yüz) olmalı: logo / arma / stadyum çizimi gelmesin
+    if (needFace && c.faces === 0) continue;
     const img = `${u}#fy=${c.fy}`;
     if (!c.close && !c.weak) return { image: img, heroOk: true };
     if (!fallback) fallback = img;
@@ -151,7 +159,7 @@ const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|
 
 /** Bing Haberler'de arar; başlığında aranan isimler geçen spor haberlerinin ana fotoğraflarını döndürür.
  *  must: [[kelimeler], [kelimeler]] → her gruptan en az bir kelime başlıkta geçmeli (ör. iki takım ya da tek takım) */
-export async function findPhotos(query, lang = 'en', n = 6, must = null) {
+export async function findPhotos(query, lang = 'en', n = 6, must = null, deny = null) {
   try {
     const xml = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`, { timeout: 10000 });
     const items = parseFeed(xml)
@@ -161,6 +169,7 @@ export async function findPhotos(query, lang = 'en', n = 6, must = null) {
     const keys = fold(query).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(football|soccer|says|with|from|after|over|into|their|will|this|that|have|takim|futbol)$/.test(w));
     const okTitle = (t) => {
       const f = fold(t);
+      if (deny && deny.test(t)) return false; // başlıkta başka büyük kulüp: o kulübün fotoğrafı olabilir
       return must ? must.every((grp) => grp.some((w) => hasWord(f, w))) : keys.filter((k) => hasWord(f, k)).length >= Math.min(2, keys.length);
     };
     const pages = await Promise.all(
@@ -185,20 +194,21 @@ export async function bestImage(cands, queries = [], lang = 'en', must = null) {
   const first = await pickImage(cands);
   if (first.heroOk) return first;
   for (const q of queries.filter(Boolean)) {
-    const alt = await pickImage(await findPhotos(q, lang, 6, must));
+    const alt = await pickImage(await findPhotos(q, lang, 6, must), 8, { needFace: true });
     if (alt.heroOk) return alt;
     if (!first.image && alt.image) first.image = alt.image;
   }
   return first;
 }
 
-/** Bir takımın güncel fotoğrafı: önce rakibiyle birlikte (bu maç), sonra takımın son haberleri.
- *  Başlığında takımın adı geçen haberlerden alınır. Türk takımlarında Türk spor siteleri (tr arama). */
-export async function teamPhoto(words, names, { opponent = '', lang = 'en' } = {}) {
-  const must = [words];
-  const qs = [...(opponent ? names.map((n) => `${n} ${opponent}`) : []), ...names, ...names.map((n) => (lang === 'tr' ? `${n} maç` : `${n} match`))];
-  for (const q of [...new Set(qs)].filter(Boolean)) {
-    const alt = await pickImage(await findPhotos(q, lang, 6, must));
+/** Bir takımın güncel fotoğrafı: önce bu maçın haberleri (başlıkta iki takım da geçer), sonra takımın son haberleri
+ *  (başlıkta takım geçer, başka büyük kulüp geçmez). Türk takımlarında Türk spor siteleri (tr arama). Fotoğrafta insan olmalı. */
+export async function teamPhoto(words, names, { opponent = '', oppWords = [], lang = 'en', deny = null } = {}) {
+  const tries = [];
+  if (opponent && oppWords.length) for (const n of names) tries.push([`${n} ${opponent}`, [words, oppWords], null]);
+  for (const n of names) tries.push([n, [words], deny], [lang === 'tr' ? `${n} maç` : `${n} match`, [words], deny]);
+  for (const [q, must, dn] of tries) {
+    const alt = await pickImage(await findPhotos(q, lang, 6, must, dn), 8, { needFace: true });
     if (alt.heroOk) return alt;
   }
   return { image: '', heroOk: false };

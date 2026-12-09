@@ -2,6 +2,7 @@
 import fs from 'fs';
 import sharp from 'sharp';
 import { matchImage } from './lib/matchimg.mjs';
+import { closeUp } from './lib/image.mjs';
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 const H = 3600000;
 const day = (d) => new Date(Date.now() + 3 * H + d * 24 * H).toISOString().slice(0, 10).replace(/-/g, '');
@@ -23,6 +24,7 @@ for (const e of games.filter((e) => want.test(e.name))) {
     const r = await matchImage(sum, teams, lang, kind);
     console.log(`${lang} ${kind} ${e.name} (${Math.round((Date.now() - t0) / 1000)}s) heroOk=${r.heroOk} ${r.image?.slice(0, 140)}`);
     if (!r.image) continue;
+    console.log('   ', JSON.stringify(await closeUp(r.image.split('#')[0])));
     try {
       const [u, fy] = [r.image.split('#')[0], Number((r.image.match(/fy=(\d+)/) || [])[1] ?? 50)];
       const buf = Buffer.from(await (await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' } })).arrayBuffer());
