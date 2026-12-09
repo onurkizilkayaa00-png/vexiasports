@@ -123,10 +123,23 @@ export async function closeUp(url) {
       close = inWin / Math.max(1, (y1 - y0) * GW) > 0.1 || Math.max(...rows.slice(y0, y1), 0) / GW > 0.28;
     }
     const fy = winFrac < 1 && maxTop > 0 ? Math.round((top / maxTop) * 100) : 50;
+    // portre / kelle (yüz yandan da olsa): arka planı bulanık ya da karanlık, ayrıntı tek bir büyük alanda.
+    // Ölçüm: ayrıntısız blok payı kelle fotoğraflarda 0.54–0.73, saha / takım fotoğraflarında 0.03–0.45
+    const lapl = await sharp(buf).resize(320, 180, { fit: 'cover' }).greyscale().convolve({ width: 3, height: 3, kernel: [-1, -1, -1, -1, 8, -1, -1, -1, -1] }).raw().toBuffer();
+    let lowB = 0, allB = 0;
+    for (let by = 0; by < 180; by += 10)
+      for (let bx = 0; bx < 320; bx += 10) {
+        let sm = 0;
+        for (let y = by; y < by + 10; y++) for (let x = bx; x < bx + 10; x++) sm += lapl[y * 320 + x];
+        allB++;
+        if (sm / 100 < 6) lowB++;
+      }
+    const lowDetail = lowB / allB;
+    if (lowDetail > 0.5) close = true;
     const weak = W < 800 || sharpness < 40;
     if (W / Hh < 1.3) close = true; // dikey / kare fotoğraf manşette çok kırpılır
     if (nFaces >= 8) close = true; // tribün / kalabalık fotoğrafı: manşette asıl kişi kaybolur
-    return { graphic, close, weak, fy, faces: nFaces, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
+    return { graphic, close, weak, fy, faces: nFaces, lowDetail: Math.round(lowDetail * 100) / 100, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };
   } catch {
     return { failed: true };
   }

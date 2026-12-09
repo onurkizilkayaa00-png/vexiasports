@@ -207,7 +207,11 @@ for (const r of [...rows].reverse().filter((x) => !x.gone)) {
       const ok = good;
       if (img !== r.image || ok !== (r.hero_ok !== false)) await db.update(`sport_news?id=eq.${r.id}`, { image: img, hero_ok: ok });
       if (bad) log.errors.push(`görsel bulunamadı: ${r.title}`);
-    } else if (bad) log.errors.push(`görsel bulunamadı: ${r.title}`);
+    } else if (bad) {
+      // daha iyisi bulunamadı: logo / grafik görsel manşete ve alt manşete girmesin
+      if (r.hero_ok !== false) await db.update(`sport_news?id=eq.${r.id}`, { hero_ok: false });
+      log.errors.push(`görsel bulunamadı: ${r.title}`);
+    }
   } catch (e) {
     log.errors.push(`img ${r.id}: ${e.message.slice(0, 100)}`);
   }

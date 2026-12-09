@@ -242,7 +242,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
 
   /* ---------- kalan yerler: büyük liglerin büyük kulüpleri + NBA, F1, tenis, EuroLeague (EN: + NFL, kriket) ---------- */
   const fillerOk = (s: HStory) =>
-    s.heroOk && worthy(s) && age(s) < (s.flash ? 24 : 30) * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title));
+    s.heroOk && s.lg !== 'basketball' && worthy(s) && age(s) < (s.flash ? 24 : 30) * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title));
   const pool = recent.filter((s) => !used.has(s.url) && fillerOk(s));
   const capOf = (sp: string) => (sp === 'football' ? 10 : sp === 'nba' || sp === 'nfl' || sp === 'cricket' ? 3 : 2);
   const perSport: Record<string, number> = {};
@@ -279,18 +279,8 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (sp === last && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
     if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
-  // son çare: fotoğrafı manşet kalitesinde olmasa da kurala uyan haberler (manşet 20'yi bulsun)
-  for (const s of recent.filter((s) => !used.has(s.url) && !s.heroOk && worthy(s) && age(s) < 30 * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
-    if (hero.length >= HERO_N) break;
-    const sp = sportOf(s.lg);
-    if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
-    const { last, run } = tail();
-    if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
-    if (add(s, false, true)) perSport[sp] = (perSport[sp] || 0) + 1;
-  }
-
-  // hâlâ boşsa: son 48 saatin kurala uyan haberleri (dünkü Avrupa sonuçları hariç — onlar alt manşette)
-  for (const s of recent.filter((s) => !used.has(s.url) && worthy(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
+  // hâlâ boşsa: son 48 saatin kurala uyan, fotoğrafı manşete uygun haberleri (kelle / logo / bulanık fotoğraf manşete girmez)
+  for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
     if (hero.length >= HERO_N) break;
     const sp = sportOf(s.lg);
     if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
