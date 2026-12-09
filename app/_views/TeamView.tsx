@@ -7,7 +7,15 @@ import { resolve } from '@/app/team/[slug]/resolve';
 import { LangProvider } from '@/app/_components/Lang';
 import { ESPN_LEAGUES, euroFor, getLeagueLive, getTeamExtra } from '@/app/_lib/espn';
 import { pageShorts } from '@/app/_lib/sports';
-import { nameRe, ownNewsFor } from '@/app/_lib/news';
+import { POPULAR, nameRe, ownNewsFor } from '@/app/_lib/news';
+
+/* takım haberleri: önce takımın adı geçenler; azsa sitenin diğer güncel futbol / basketbol haberleriyle tamamlanır (örnek içerik yok) */
+async function teamStories(lang: Lang, name: string) {
+  const mine = await ownNewsFor(lang, { re: nameRe(name) }, 24);
+  if (mine.filter((n) => n.img).length >= 8) return mine;
+  const more = await ownNewsFor(lang, { lgs: POPULAR[lang] }, 30);
+  return [...mine, ...more.filter((m) => !mine.some((x) => x.url === m.url))].slice(0, 24);
+}
 import type { Lang } from '@/app/_lib/i18n';
 
 export async function teamMeta(slug: string, lang: Lang): Promise<Metadata> {
@@ -35,7 +43,7 @@ export default async function TeamView({ slug, lang }: { slug: string; lang: Lan
   const [live, extra0, shorts, euro, trn] = r.lg
     ? await Promise.all([
         getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(r.lg, kw),
-        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? ownNewsFor(lang, { re: nameRe(nm) }, 24) : Promise.resolve([]),
+        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? teamStories(lang, nm) : Promise.resolve([]),
       ])
     : [null, null, [], null, null];
   // takım haberleri: sitenin kendi haberleri (başka sitelere bağlantı yok)

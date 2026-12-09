@@ -68,7 +68,10 @@ const Y = {
 /* sayfa bazında Shorts kanalları (ana sayfa, lig sayfaları, takım sayfaları) */
 const FB = [Y.ESPNFC, Y.CBSSportsGolazo, Y.f433, Y.UEFA, Y.DAZNFootball, Y.TNTSportsFootball, Y.FOXSoccer];
 export const PAGE_SHORTS: Record<string, { ch: string[]; kw?: RegExp }> = {
-  home: { ch: [Y.espn, Y.houseofhighlights, Y.ESPNFC, Y.NBA, Y.NFL, Y.UFC, Y.Formula1, Y.ATPTour, Y.premierleague, Y.BleacherReport] },
+  // global: en çok izlenen spor kanalları, NBA ağırlıklı
+  home: { ch: [Y.NBA, Y.houseofhighlights, 'UCgZgm6v8ENPzFTgzLjgipRQ' /* NBA TV */, 'UCelJn8OI283lFpgqRHoj7sg' /* NBA on Prime */, Y.espn, Y.BleacherReport, Y.ESPNFC, Y.premierleague, Y.NFL, Y.UFC, Y.Formula1, Y.ATPTour] },
+  // Türkçe: en çok izlenen Türk spor kanalları
+  home_tr: { ch: ['UCb5OsXSwzcyqZFoKKs3Su3g' /* tabii Spor */, 'UCQpeujIamj2ZOKXZnrxTRhA' /* Galatasaray */, 'UC-iIZndhvtEtZepuBwWYdPw' /* FBTV */, 'UCrNcqd48r31nZWmh4f27L5Q' /* EXXENSPOR */, 'UCfYNqluOf8EbQkL44otydMw' /* TRT SPOR */, 'UCJElRTCNEmLemgirqvsW63Q' /* A Spor */, 'UCPe9vNjHF1kEExT5kHwc7aw' /* beIN SPORTS Türkiye */, 'UCgqlho3-8a6FmDqQm7Q6gJw' /* Fenerbahçe */, 'UCnZoe1ncVK7ApLBPfpZ_LEA' /* Trabzonspor */, 'UCLJVUlpsxZcIMECVDcZaM2g' /* Beşiktaş JK */, 'UCGMghpDmBAqhz2p7eLHX-eg' /* NTV Spor */] },
   pl: { ch: [Y.premierleague, Y.SkySportsFootball, Y.SkySportsNews, ...FB], kw: /premier league|EPL|arsenal|chelsea|liverpool|man city|manchester|tottenham|spurs|newcastle|villa/i },
   la: { ch: [Y.LaLiga, ...FB, Y.FIFA], kw: /laliga|la liga|madrid|barcelona|barça|atl[eé]tico|sevilla|betis|villarreal|mbapp|yamal/i },
   sa: { ch: [Y.seriea, ...FB, Y.FIFA], kw: /serie a|inter|milan|juventus|napoli|roma|lazio|atalanta/i },
@@ -406,10 +409,10 @@ export type ScoreItem = {
   id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string; tv?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
-export async function scoresFor(paths: string[], max = 24, date?: string): Promise<ScoreItem[]> {
+export async function scoresFor(paths: string[], max = 24, date?: string, rev = 60): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
-      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, 60);
+      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, rev);
       const lg = d?.leagues?.[0]?.abbreviation || p.split('/')[1].toUpperCase();
       return (d?.events || []).map((e: any): ScoreItem => {
         const c = e.competitions?.[0] || {};

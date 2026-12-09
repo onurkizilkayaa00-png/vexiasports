@@ -3,7 +3,8 @@
 import { headers } from 'next/headers';
 import HomeClient from '@/app/HomeClient';
 import { LangProvider } from '@/app/_components/Lang';
-import { leagueLogo, pageShorts, scoresFor, todayScoresFor, type ScoreItem } from '@/app/_lib/sports';
+import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sports';
+import { scoreOrder, todayGames } from '@/app/_lib/today';
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
@@ -37,22 +38,9 @@ async function ownNews(lang: Lang) {
   );
 }
 
-// "Today's Matches" ve alttaki canlı skor bandı: ESPN'den gerçek maçlar
-const HOME_SCORES: [string, string][] = [
-  ['soccer/uefa.champions', 'UEFA Champions League'], ['soccer/eng.1', 'Premier League'], ['soccer/esp.1', 'LaLiga'], ['soccer/ita.1', 'Serie A'],
-  ['soccer/ger.1', 'Bundesliga'], ['soccer/fra.1', 'Ligue 1'], ['soccer/tur.1', 'Süper Lig'], ['soccer/uefa.europa', 'Europa League'],
-  ['soccer/uefa.europa.conf', 'Conference League'], ['basketball/nba', 'NBA'], ['football/nfl', 'NFL'], ['hockey/nhl', 'NHL'], ['soccer/usa.1', 'MLS'],
-];
-const homeScores = async (lang: Lang): Promise<ScoreItem[]> => {
-  // Türkçede Süper Lig, Şampiyonlar Ligi'nden hemen sonra
-  const list = lang === 'tr' ? [HOME_SCORES[0], HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 0 && i !== 6)] : HOME_SCORES;
-  return (await Promise.all(list.map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
-};
-/* "Bugünün maçları" kutusu: bugünün (ve saat farkı için dün/yarının) fikstürü */
-const todayGames = async (lang: Lang): Promise<ScoreItem[]> => {
-  const list = lang === 'tr' ? [HOME_SCORES[0], HOME_SCORES[6], ...HOME_SCORES.filter((_, i) => i !== 0 && i !== 6)] : HOME_SCORES;
-  return (await Promise.all(list.map(([p, label]) => todayScoresFor([p], 40).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
-};
+// alttaki canlı skor bandı: ESPN'den gerçek maçlar (bugünün maçları kutusu: app/_lib/today.ts)
+const homeScores = async (lang: Lang): Promise<ScoreItem[]> =>
+  (await Promise.all(scoreOrder(lang).map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
@@ -63,7 +51,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   for (const [k, lgs] of Object.entries(BLOCK_LGS))
     blocks[k] = blockRows.filter((r) => r.image && lgs.includes(r.lg || '')).slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   const [shorts, ext, own, tables, scores, today] = await Promise.all([
-    pageShorts('home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
+    pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
   ]);
   // aynı olayı anlatan haberler bir kez: önce kendi haberlerimiz, dış kaynaklılar yalnızca yeni bir olaysa
   const seen: Set<string>[] = [];

@@ -21,7 +21,7 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
   useEffect(() => setTz(undefined), []);
   const ymd = (d: Date) => ymdIn(d, tz);
   useEffect(() => {
-    const id = setInterval(() => router.refresh(), 60000);
+    const id = setInterval(() => router.refresh(), 30000); // 30 sn'de bir tazele
     return () => clearInterval(id);
   }, [router]);
 

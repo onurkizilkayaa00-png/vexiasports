@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
+import TodayBox from "@/app/_components/TodayBox";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { notFound, useParams } from "next/navigation";
@@ -4526,7 +4527,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
       <main className="sp-wrap">
         <div className="nb-main">
           {/* telefonda: maç programı manşetin hemen altında */}
-          {hasTm && <div className="nb-tmm">
+          <div className="nb-tmm nb-today"><TodayBox /></div>
+          {false && hasTm && <div className="nb-tmm">
           <div className="sp-tmbox">
             <div className="sp-tmh">
               <div className="sp-tmt">
@@ -4616,7 +4618,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           {/* slider altı alan: normal haber satırları / 2 büyük kutu + DİKEY (shorts tarzı) kartlar – boşluk kalmaz */}
           <div className="nb-fill" ref={newsRef} style={fillMin ? { minHeight: fillMin } : undefined}>
             {/* masaüstü: maç programı manşetin altında, haberlerin üstünde */}
-            {hasTm && <div className="nb-tmd">
+            <div className="nb-tmd nb-today"><TodayBox /></div>
+            {false && hasTm && <div className="nb-tmd">
           <div className="sp-tmbox">
             <div className="sp-tmh">
               <div className="sp-tmt">
@@ -4660,7 +4663,16 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             </div>}
             {newsFit.big && (
               <div className="nb-bigs" style={newsFit.bigH > 0 ? { flex: "none", height: newsFit.bigH } : newsFit.pH > 0 ? { flex: "none", height: 414 } : undefined}>
-                {C.news.slice(0, 2).map((n, i) => (
+                {real && RG.slice(0, 2).map((n) => (
+                  <a key={n.url} className="nb-bg" href={n.url} target="_blank" rel="noopener">
+                    {n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : null}
+                    <div className="cap">
+                      <small>{TM.n}</small>
+                      <h3>{n.title}</h3>
+                    </div>
+                  </a>
+                ))}
+                {(real ? [] : C.news.slice(0, 2)).map((n, i) => (
                   <a key={i} className="nb-bg" href="#">
                     {pic(nwImgs, i, C.nw, i + 2)}
                     <div className="cap">
@@ -4684,8 +4696,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 : undefined;
               return (
                 <div className="nb-news" style={st as CSSProperties | undefined}>
-                  {real && RG.slice(0, sr * newsFit.cols).map((n) => (
-                    <a key={n.url} className="nb-nc" href={n.url} target="_blank" rel="noopener nofollow">
+                  {real && RG.slice(off, off + sr * newsFit.cols).map((n) => (
+                    <a key={n.url} className="nb-nc" href={n.url} target="_blank" rel="noopener">
                       <div className="im">{n.img ? <img className="nb-rimg" src={n.img} alt="" loading="lazy" /> : <span className="nb-noimg">{TM.n}</span>}</div>
                       <div className="tx">
                         <small>{TM.n}</small>

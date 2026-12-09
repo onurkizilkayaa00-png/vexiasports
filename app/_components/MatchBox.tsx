@@ -22,8 +22,9 @@ export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
   const games = allGames.filter((g) => g.state === 'pre' && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
   // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
   const all = [...new Set(games.map((g) => g.lg))];
-  const ucl = all.filter((x) => /champions league|şampiyonlar ligi|^ucl$/i.test(x) && !/conference|konferans/i.test(x));
-  const lgs = [...ucl, ...all.filter((x) => !ucl.includes(x))];
+  // Avrupa kupaları (Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi) varsa her zaman önde; ilki seçili gelir
+  const rank = (x: string) => (/champions league|şampiyonlar ligi|^ucl$/i.test(x) ? 0 : /europa league|avrupa ligi/i.test(x) ? 1 : /conference|konferans/i.test(x) ? 2 : 3);
+  const lgs = [...all].sort((a, b) => rank(a) - rank(b));
   const [lg, setLg] = useState(lgs[0]);
   const [ready, setReady] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);

@@ -395,8 +395,12 @@ export async function euroFor(teamId: string): Promise<EuroTable | null> {
 /* ---------- lig sayfaları: haberler ve istatistik liderleri ---------- */
 // lig haberleri: sitenin kendi haberleri (başka sitelere bağlantı yok)
 export async function getLeagueNews(lg: string, lang: 'en' | 'tr' = 'en'): Promise<News[]> {
-  const { ownNewsFor } = await import('./news');
-  return ownNewsFor(lang, { lgs: [lg] }, 30);
+  const { ownNewsFor, POPULAR } = await import('./news');
+  const mine = await ownNewsFor(lang, { lgs: [lg] }, 30);
+  if (mine.length >= 8) return mine;
+  // azsa sitenin diğer güncel haberleriyle tamamlanır (örnek içerik gösterilmez)
+  const more = await ownNewsFor(lang, { lgs: POPULAR[lang] }, 30);
+  return [...mine, ...more.filter((m) => !mine.some((x) => x.url === m.url))].slice(0, 30);
 }
 export type Leader = { label: string; unit: string; name: string; slug: string; teamId: string; value: string; rest: { name: string; slug: string; value: string }[] };
 const LEAGUE_LEADS: Record<string, [string, string, string][]> = {

@@ -73,7 +73,9 @@ export function candidates(all, lang, recentRows) {
   for (const g of Object.values(groups)) g.sort((a, b) => big(b) - big(a) || b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
   // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
   // küçük kulüpler / TFF / alt ligler (minor) en sonda: yalnızca kota kalırsa yazılır
-  const order = ['uefa', 'local', 'nba', 'leagues', 'rss', 'other'].map((k) => groups[k] || []);
+  // Türkçede 4 büyüğün (GS, FB, BJK, TS) haberleri her turda iki kez sıra alır: maç günü ve sonrasında röportaj,
+  // maç sonu, açıklama gibi haberler bol yazılsın
+  const order = (lang === 'tr' ? ['local', 'uefa', 'local', 'nba', 'leagues', 'rss', 'other'] : ['uefa', 'local', 'nba', 'leagues', 'rss', 'other']).map((k) => groups[k] || []);
   const out = [];
   while (order.some((g) => g.length)) for (const g of order) if (g.length) out.push(g.shift());
   return [...out, ...(groups.minor || [])];
