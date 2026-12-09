@@ -1,26 +1,17 @@
-en final Feyenoord Rotterdam at Viking FK (10s) heroOk=false 
-tr final Galatasaray at AEK Athens (3s) heroOk=true https://cdn.sporx.com/img/79/2026/baris-1796705726.jpg#fy=9
-    {"graphic":false,"close":false,"weak":false,"fy":9,"faces":1,"faceMax":0.3,"w":1200,"h":675,"ent":6.9,"flat":0,"sharpness":67}
-en final Galatasaray at AEK Athens (1s) heroOk=true https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/617f/live/7a928790-f3cb-11f1-8195-9b194497d3ab.jpg#fy=0
-    {"graphic":false,"close":false,"weak":false,"fy":0,"faces":1,"faceMax":0.2,"w":1200,"h":675,"ent":7.5,"flat":0,"sharpness":86}
-tr final Sporting CP at AS Roma (6s) heroOk=true https://livesport-ott-images.ssl.cdn.cra.cz/r1200xfq60/89db971a-dae9-40d9-9d0a-1656052a5411.jpeg#fy=0
-    {"graphic":false,"close":false,"weak":false,"fy":0,"faces":4,"faceMax":0.24,"w":1200,"h":800,"ent":7.4,"flat":0.03,"sharpness":60}
-en final Sporting CP at AS Roma (2s) heroOk=true https://livesport-ott-images.ssl.cdn.cra.cz/r1200xfq60/89db971a-dae9-40d9-9d0a-1656052a5411.jpeg#fy=0
-    {"graphic":false,"close":false,"weak":false,"fy":0,"faces":4,"faceMax":0.24,"w":1200,"h":800,"ent":7.4,"flat":0.03,"sharpness":60}
-en final Manchester City at Barcelona (0s) heroOk=true https://a.espncdn.com/photo/2026/1208/r1757440_1024x576_16-9.jpg#fy=0
-    {"graphic":false,"close":false,"weak":false,"fy":0,"faces":9,"faceMax":0.14,"w":1024,"h":576,"ent":7.1,"flat":0,"sharpness":67}
-tr final Slavia Prague at Bayern Munich (5s) heroOk=true https://assets.goal.com/images/v3/bltc66a4c18e73e325d/imago1086941374h%20(1).jpg#fy=0
-    {"graphic":false,"close":false,"weak":false,"fy":0,"faces":1,"faceMax":0.18,"w":1600,"h":900,"ent":7.7,"flat":0,"sharpness":67}
-en final Slavia Prague at Bayern Munich (4s) heroOk=false 
-en preview Como at Real Betis (6s) heroOk=true https://editorial.uefa.com/resources/02ac-223a90050563-e4b779d1d18b-1000/sk_slovan_bratislava_v_real_betis_balompie_-_uefa_champions_league_
-    {"graphic":false,"close":false,"weak":false,"fy":67,"faces":2,"faceMax":0.29,"w":2048,"h":1152,"ent":7.6,"flat":0,"sharpness":62}
-en preview Real Madrid at Arsenal (3s) heroOk=true https://i2-prod.mirror.co.uk/article37930134.ece/ALTERNATES/s1200d/0_GettyImages-2306927194.jpg#fy=53
-    {"graphic":false,"close":false,"weak":false,"fy":53,"faces":2,"faceMax":0.13,"w":1200,"h":673,"ent":7.5,"flat":0,"sharpness":71}
-tr preview Fenerbahce at LASK Linz (3s) heroOk=true https://iaftm.tmgrup.com.tr/f9ffaa/1200/675/0/49/2048/1201?u=https://iftm.tmgrup.com.tr/2026/12/09/fenerbahce-lask-linz-macini-kazanirsa-kay
-    {"graphic":false,"close":false,"weak":false,"fy":31,"faces":1,"faceMax":0.31,"w":1200,"h":675,"ent":7.4,"flat":0,"sharpness":73}
-en preview Fenerbahce at LASK Linz (2s) heroOk=true https://idsb.tmgrup.com.tr/ly/uploads/images/2026/12/08/thumbs/1200x675/473843.jpg#fy=3
-    {"graphic":false,"close":false,"weak":false,"fy":3,"faces":1,"faceMax":0.15,"w":1200,"h":675,"ent":7.2,"flat":0,"sharpness":50}
-en preview FC Porto at Liverpool (6s) heroOk=true https://i.guim.co.uk/img/media/1ec4d62a01dbf6b2e137032576bd2a0bd709a6dd/409_0_4239_3392/master/4239.jpg?width=1200&height=630&quality=85&aut
-    {"graphic":false,"close":false,"weak":false,"fy":35,"faces":1,"faceMax":0.22,"w":1200,"h":630,"ent":7.5,"flat":0,"sharpness":64}
-en preview Lille at VfB Stuttgart (7s) heroOk=true https://assets.goal.com/images/v3/imago-sport-1086864755/crop/MM5DIOJYHA5DEOBQGY5G433XMU5DMORQ/imago-image.jpeg#fy=50
-    {"graphic":false,"close":false,"weak":false,"fy":50,"faces":1,"faceMax":0.18,"w":4988,"h":2806,"ent":7.7,"flat":0,"sharpness":65}
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/runner/work/vexiasports/vexiasports/data/robot/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js' imported from /home/runner/work/vexiasports/vexiasports/data/shots.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:989:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/runner/work/vexiasports/vexiasports/data/robot/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js'
+}
+
+Node.js v22.23.5
