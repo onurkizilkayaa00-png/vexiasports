@@ -42,7 +42,7 @@ const JUNK = /fantasy|fantezi|rankings|leaderboard|xFP|DFS|H2H|\bRoto\b|betting|
 const junk = (s: { title: string; src: string }) => JUNK.test(s.title) || /fantasy|betting|odds|picks/i.test(s.src);
 const NBA_PREVIEW = /(aim to|aims to|host|hosts|visit|visits|seek|seeks|face|faces|look to|looks to|preview|showdown|ahead of|vs\.?|odds|prediction|pick)\b/i;
 // maç öncesi ve maç içi (anlık) haber kalıpları
-const PRE = /hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
+const PRE = /sahaya çıktı|değişiklikle|hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
 const LIVE = /öne geçti|eşitledi|eşitleniyor|devam ediyor|ilk yarı|devre arası|golüyle|kırmızı kart gördü|takes? the lead|equalis|level at|half-?time|still (being )?played|goes? ahead/i;
 // aynı takım grubunda tek "genel maç öncesi" haberi (neredeyse aynı iki haber yan yana gelmesin)
 const GENERIC_PRE = /hedefliyor|hazırlıklarını tamamladı|hazırlanıyor|maçına çıkıyor|istiyor|sürdürmek|aim to|aims to|prepare|eyes? /i;
@@ -223,7 +223,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     for (const slot of slots) {
       if (hero.length >= HERO_N) break;
       const list = cand.filter((s) => !used.has(s.url) && slotOk(slot, s));
-      for (const s of [...list.filter((s) => s.heroOk), ...list.filter((s) => !s.heroOk)]) if (add(s)) break;
+      for (const s of list.filter((s) => s.heroOk)) if (add(s)) break; // son sıralarda yalnızca manşete uygun fotoğraf (kelle / bulanık yok)
     }
   }
 
