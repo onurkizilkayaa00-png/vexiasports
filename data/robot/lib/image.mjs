@@ -19,7 +19,7 @@ export const HERO_W = 1290;
 export const HERO_H = 385;
 
 // logo / yer tutucu / grafik adresleri: hiç kullanılmaz
-export const LOGO_URL = /predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|logo[-_.]|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback|flag|bayrak|amblem|crest|badge|arma[-_.]/i;
+export const LOGO_URL = /collage|composite|split[-_]?image|predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|logo[-_.]|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback|flag|bayrak|amblem|crest|badge|arma[-_.]/i;
 // stok fotoğraf siteleri (filigranlı)
 const STOCK = /gettyimages\.|alamy\.|shutterstock\.|istockphoto\.|dreamstime\.|depositphotos\.|123rf\./i;
 

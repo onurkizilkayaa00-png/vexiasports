@@ -28,9 +28,9 @@ for (const e of games.filter((e) => want.test(e.name))) {
       const buf = Buffer.from(await (await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' } })).arrayBuffer());
       const m = await sharp(buf).metadata();
       const dispH = Math.round((m.height * 1290) / m.width);
-      const img = sharp(buf).resize(1290, dispH);
+      const big = await sharp(buf).resize(1290, dispH, { fit: 'fill' }).toBuffer();
       const top = dispH > 385 ? Math.round(((dispH - 385) * fy) / 100) : 0;
-      await img.extract({ left: 0, top, width: 1290, height: Math.min(385, dispH) }).resize(645).jpeg().toFile(`data/imgs/${String(n++).padStart(2, '0')}_${lang}_${e.shortName.replace(/[^A-Za-z]+/g, '_')}.jpg`);
+      await sharp(big).extract({ left: 0, top, width: 1290, height: Math.min(385, dispH) }).resize(645).jpeg().toFile(`data/imgs/${String(n++).padStart(2, '0')}_${lang}_${e.shortName.replace(/[^A-Za-z]+/g, '_')}.jpg`);
     } catch (err) { console.log('render fail', err.message); }
   }
 }
