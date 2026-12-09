@@ -1,20 +1,20 @@
-1. LASK Linz – Fenerbahçe Maçında Üçüncülük Mücadelesi -> /tr/news/lask-linz-fenerbahce-macinda-ucunculuk-mucadelesi
+1. LASK Linz ve Fenerbahçe, Raiffeisen Arena’da beş maçlık form farkını kapatmaya çalışıyor -> /tr/news/lask-linz-fenerbahce-macinda-ucunculuk-mucadelesi
 2. Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor -> /tr/news/fenerbahce-lask-deplasmaninda-3-puani-hedefliyor
 3. Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi -> /tr/news/belozoglu-lask-maci-oncesi-sampiyonlar-ligi-hedeflerini-ve-taktik-plan
 4. AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart -> /tr/news/aek-atina-3-3-galatasaray-maci-berabere-bitti-son-dakikada-gollere-tan
 5. AEK-Galatasaray maçında kavga: Okan Buruk yere düştü -> /tr/news/aek-galatasaray-macinda-kavga-okan-buruk-yere-dustu
-6. Arsenal – Real Madrid: Liderlik ve İkincilik İçin Kritik Mücadele -> /tr/news/arsenal-real-madrid-liderlik-ve-ikincilik-icin-kritik-mucadele
-7. Borussia Dortmund, evinde Inter'i ağırlıyor -> /tr/news/borussia-dortmund-evinde-inter-i-agirliyor
-8. Liverpool ve Porto, Şampiyonlar Ligi'nde Anfield'de buluşuyor -> /tr/news/liverpool-ve-porto-sampiyonlar-ligi-nde-anfield-de-bulusuyor
-9. PSV Eindhoven - Atlético Madrid: Şampiyonlar Ligi'nde koz paylaşacaklar -> /tr/news/psv-eindhoven-atletico-madrid-sampiyonlar-ligi-nde-koz-paylasacaklar
-10. Real Betis-Como: Şampiyonlar Ligi'nde kritik eşleşme -> /tr/news/real-betis-ve-como-sampiyonlar-ligi-nde-karsi-karsiya
-11. Slovan Bratislava - Shakhtar Donetsk: Şampiyonlar Ligi'nde kritik maç -> /tr/news/bratislava-ve-shakhtar-sampiyonlar-ligi-nde-bulusuyor
-12. Lens, Şampiyonlar Ligi'nde Bodø/Glimt'i Ağırlıyor -> /tr/news/lens-sampiyonlar-ligi-nde-bodo-glimt-i-agirliyor
-13. Stuttgart-Lille: Şampiyonluk yolunda kritik mücadele -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
+6. Real Madrid liderliği korurken Arsenal beraberlik serisini bozacak -> /tr/news/arsenal-real-madrid-liderlik-ve-ikincilik-icin-kritik-mucadele
+7. Dortmund 11., Inter 13. sırada: Ev sahibi galibiyet peşinde -> /tr/news/borussia-dortmund-evinde-inter-i-agirliyor
+8. Liverpool 5., Porto 27. sırada: Anfield'te form farkı -> /tr/news/liverpool-ve-porto-sampiyonlar-ligi-nde-anfield-de-bulusuyor
+9. PSV 3, Atlético 2 galibiyetle Philips Stadı'nda -> /tr/news/psv-eindhoven-atletico-madrid-sampiyonlar-ligi-nde-koz-paylasacaklar
+10. Betis galibiyeti hedeflerken, Como iki mağlubiyetin gölgesinde -> /tr/news/real-betis-ve-como-sampiyonlar-ligi-nde-karsi-karsiya
+11. Slovan Bratislava puan bulamıyor; Shakhtar Donetsk son iki maçta galibiyetsiz -> /tr/news/bratislava-ve-shakhtar-sampiyonlar-ligi-nde-bulusuyor
+12. Lens 4 yenilgiyle, Bodø/Glimt 5 galibiyetle sahaya çıkıyor -> /tr/news/lens-sampiyonlar-ligi-nde-bodo-glimt-i-agirliyor
+13. Stuttgart D-L-D-W-L, Lille WLWLD: MHPArena'da form farkı -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
 14. Davis'in geleceği belirsiz, takas söylentileri güçleniyor -> /tr/news/anthony-davis-in-washington-daki-gelecegi-belirsiz-takas-soylentileri
 15. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
 16. Hearn: Joshua ve Fury asla arkadaş olamayacak -> /tr/news/hearn-joshua-ve-fury-asla-arkadas-olamayacak
 17. Emma Raducanu, Avustralya Açık’ta Grand Slam’e geri dönüyor -> /tr/news/emma-raducanu-avustralya-acik-ta-grand-slam-e-geri-donuyor
 18. Chris Paul Lakers'a gitseydi NBA'de neler olurdu? -> /tr/news/chris-paul-lakers-a-gitseydi-nba-de-neler-olurdu
-19. Kyrgios, doping yasağı sonrası 12 Aralık'ta ilk maçına çıkacak -> /tr/news/kyrgios-12-aralik-ta-doping-yasagi-sonrasi-ilk-macina-geri-donuyor
-20. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
+19. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
+20. Soriano: Manchester City'nin ceza alacağına dair endişem yok -> /tr/news/manchester-city-ceo-si-ferran-soriano-rapor-sonrasi-ceza-endisesi-tasi

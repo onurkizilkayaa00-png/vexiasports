@@ -1,20 +1,20 @@
-1. Arsenal Host Real Madrid in Champions League Clash -> /news/arsenal-host-real-madrid-in-champions-league-clash
-2. Dortmund Host Inter in UEFA Champions League Clash -> /news/dortmund-host-inter-in-uefa-champions-league-clash
-3. Liverpool host FC Porto in crucial Champions League showdown at Anfield -> /news/liverpool-host-fc-porto-in-crucial-champions-league-showdown-at-anfiel
-4. PSV Eindhoven Host Atlético Madrid in Champions League Clash -> /news/psv-eindhoven-host-atletico-madrid-in-champions-league-clash
-5. Real Betis Host Como in Champions League Group D Clash -> /news/real-betis-host-como-in-champions-league-group-d-clash
+1. Arsenal look to end their draw run against Real Madrid -> /news/arsenal-host-real-madrid-in-champions-league-clash
+2. Mid-table Dortmund and Inter collide in Germany -> /news/dortmund-host-inter-in-uefa-champions-league-clash
+3. Liverpool chase top‑two spot as Porto fight relegation at Anfield -> /news/liverpool-host-fc-porto-in-crucial-champions-league-showdown-at-anfiel
+4. PSV's Four‑Game Unbeaten Streak Meets Atlético’s 3‑of‑5 Form -> /news/psv-eindhoven-host-atletico-madrid-in-champions-league-clash
+5. In-form Betis look to keep rolling against Como -> /news/real-betis-host-como-in-champions-league-group-d-clash
 6. Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown -> /news/slovan-bratislava-host-shakhtar-donetsk-in-ucl-showdown
-7. LASK Linz vs Fenerbahce: Champions League Clash Preview -> /news/lask-linz-vs-fenerbahce-champions-league-clash-preview
-8. Lens Host Bodo/Glimt in Champions League Clash -> /news/lens-host-bodo-glimt-in-champions-league-clash
-9. Wembanyama, Tatum lead Spurs, Celtics to NBA Cup final -> /news/wembanyama-tatum-lead-spurs-celtics-to-nba-cup-final
-10. Roethlisberger, Peterson, Gronkowski, Brown, Sherman among 25 advancing in Hall of Fame voting -> /news/roethlisberger-peterson-gronkowski-brown-sherman-among-25-advancing-in-y8o02
-11. Verstappen claims Abu Dhabi win, cementing 2027 title hopes -> /news/verstappen-claims-abu-dhabi-win-cementing-2027-title-hopes
-12. Kyrgios to return from doping ban at Melbourne Premier League -> /news/kyrgios-to-return-from-doping-ban-at-melbourne-premier-league
-13. Fury confident he’ll know strategy after one round against Joshua -> /news/fury-confident-he-ll-know-strategy-after-one-round-against-joshua
-14. Jazz forwards Jackson Jr. and Markkanen progress in recovery -> /news/jazz-forwards-jackson-jr-and-markkanen-progress-in-recovery
-15. Courtney Walsh named Zimbabwe cricket head coach -> /news/courtney-walsh-named-zimbabwe-cricket-head-coach
-16. Man City staff face potential lifetime bans over FFP breaches -> /news/man-city-staff-face-potential-lifetime-bans-over-ffp-breaches
-17. Breanna Stewart and Marta Xargay welcome son and daughter -> /news/breanna-stewart-and-marta-xargay-welcome-son-and-daughter
-18. Australian Open entry list features 99 of top 100 men and 97 of top 100 women -> /news/australian-open-entry-list-features-99-of-top-100-men-and-97-of-top-10
-19. Cummins says ‘sandpapergate’ may never be resolved -> /news/cummins-says-sandpapergate-may-never-be-resolved
-20. Enzo Fernández says he won’t celebrate against former club Chelsea -> /news/enzo-fernandez-says-he-won-t-celebrate-against-former-club-chelsea
+7. LASK's two-game win streak meets Fenerbahce's unbeaten run -> /news/lask-linz-vs-fenerbahce-champions-league-clash-preview
+8. Bodo/Glimt's five-game win streak visits bottom-placed Lens -> /news/lens-host-bodo-glimt-in-champions-league-clash
+9. Struggling Stuttgart need a result against Lille -> /news/stuttgart-host-lille-in-uefa-champions-league-clash
+10. Wembanyama, Tatum lead Spurs, Celtics to NBA Cup final -> /news/wembanyama-tatum-lead-spurs-celtics-to-nba-cup-final
+11. Roethlisberger, Peterson, Gronkowski, Brown, Sherman among 25 advancing in Hall of Fame voting -> /news/roethlisberger-peterson-gronkowski-brown-sherman-among-25-advancing-in-y8o02
+12. Verstappen claims Abu Dhabi win, cementing 2027 title hopes -> /news/verstappen-claims-abu-dhabi-win-cementing-2027-title-hopes
+13. Kyrgios to return from doping ban at Melbourne Premier League -> /news/kyrgios-to-return-from-doping-ban-at-melbourne-premier-league
+14. Frank Warren on Tyson Fury’s comeback and the build‑up to the Joshua fight -> /news/frank-warren-on-tyson-fury-s-comeback-and-the-build-up-to-the-joshua-f
+15. Kawhi Leonard says missing games with Raptors is frustrating -> /news/kawhi-leonard-says-missing-games-with-raptors-is-frustrating
+16. Cummins says ‘sandpapergate’ may never be resolved -> /news/cummins-says-sandpapergate-may-never-be-resolved
+17. Man City staff face potential lifetime bans over FFP breaches -> /news/man-city-staff-face-potential-lifetime-bans-over-ffp-breaches
+18. Colton Herta to drive Team Penske's extra entry at the 111th Indy 500 -> /news/colton-herta-to-drive-team-penske-s-extra-entry-at-the-111th-indy-500
+19. Jazz forwards Jackson Jr. and Markkanen progress in recovery -> /news/jazz-forwards-jackson-jr-and-markkanen-progress-in-recovery
+20. Laurence Stewart opts for Al‑Ahli, ending Manchester United speculation -> /news/laurence-stewart-opts-for-al-ahli-ending-manchester-united-speculation
