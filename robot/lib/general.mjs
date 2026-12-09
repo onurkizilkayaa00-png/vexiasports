@@ -136,10 +136,11 @@ async function sourceText(it) {
 }
 
 /* Türkçe başlık kontrolü: İngilizce kelime kalmış ya da yarım/bozuk görünüyorsa başlık yeniden yazılır */
-const EN_WORDS = /\b(retire[sd]?|retre|signs?|deal|confirm(s|ed)?|beats?|wins?|loses?|vs\.?|update|injury|transfer window|breaking|the|and|of|with|after|to)\b/i;
+// Türkçe harfler (ş, ı, ğ...) JavaScript'te \b sınırı sayılmadığı için harf sınırı Unicode ile kontrol edilir
+const EN_WORDS = /(?<!\p{L})(retire[sd]?|retre|signs?|deal|confirm(s|ed)?|beats?|wins?|loses?|vs|update|injury|breaking|the|and|of|with|after)(?!\p{L})/iu;
 export async function fixTrTitle(title, summary, deadline, log) {
   const t = String(title || '').trim();
-  const bad = EN_WORDS.test(t) || /[a-z]{3,}’?s\b/.test(t) || t.length < 25 || /[-–:,]$/.test(t);
+  const bad = EN_WORDS.test(t) || /(?<!\p{L})[a-z]{3,}['’]s(?!\p{L})/u.test(t) || t.length < 25 || /[-–:,]$/.test(t);
   if (!bad) return t;
   try {
     const o = await chatJSON({

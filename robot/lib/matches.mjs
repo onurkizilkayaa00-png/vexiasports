@@ -145,8 +145,8 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
   // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir
   if (job.kind === 'final') {
-    const WIN = /yendi|mağlup etti|galip geldi|kazandı|devirdi|geçti|beat|beats|defeat|won|wins|victory|edge|sink|stun|thrash|rout|zafer/i;
-    const DRAWW = /berabere|beraberlik|puanları paylaş|draw|drew|stalemate|level/i;
+    const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
+    const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;
     const bad = (t) => (draw ? WIN.test(t) && !DRAWW.test(t) : DRAWW.test(t) && !WIN.test(t));
     if (bad(o.title)) {
       o.title = job.lang === 'tr'

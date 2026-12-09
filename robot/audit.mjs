@@ -16,9 +16,16 @@ const rows = await db.select(`sport_news?select=id,lang,title,summary,lg,source_
 await initModels().catch(() => {});
 const deadline = Date.now() + 15 * 60000;
 
+// tek seferlik: önceki denetimde yanlışlıkla değişen maç öncesi haberin başlığını geri al ("routine" kelimesi "rout" sanılmıştı)
+for (const r of rows.filter((x) => x.title === 'Manchester United and RB Leipzig draw 1-1' && !/#final/.test(x.source_url) && /routine|pre-?match/i.test(x.summary || ''))) {
+  await db.update(`sport_news?id=eq.${r.id}`, { title: 'Pochettino says United will keep pre-match routine ahead of Leipzig clash' }).catch(() => {});
+  r.title = 'Pochettino says United will keep pre-match routine ahead of Leipzig clash';
+  log.finalsFixed.push('geri alındı: Pochettino / United maç öncesi haberi');
+}
+
 // 1) maç sonuçları
-const WIN = /yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|won|wins|victory|edge|sink|stun|thrash|rout|zafer/i;
-const DRAWW = /berabere|beraberlik|puanları paylaş|draw|drew|stalemate|level/i;
+const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
+const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;
 for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
   const id = r.source_url.match(/gameId\/(\d+)/)?.[1];
   const path = MATCH_LEAGUES.find(([, lg]) => lg === r.lg)?.[0];
@@ -56,7 +63,7 @@ for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
           const c = [...(e.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
           if (c.length !== 2) continue;
           const names = (x) => [x.team?.displayName, x.team?.shortDisplayName, x.team?.abbreviation?.length >= 3 ? x.team.abbreviation : '', ...(x.team?.displayName || '').split(/\s+/).filter((w) => w.length >= 5)].filter(Boolean).map((n) => n.toLowerCase());
-          games.push({ h: c[0].team.displayName, a: c[1].team.displayName, s1: Number(c[0].score), s2: Number(c[1].score), hn: names(c[0]), an: names(c[1]) });
+          games.push({ date: e.date, h: c[0].team.displayName, a: c[1].team.displayName, s1: Number(c[0].score), s2: Number(c[1].score), hn: names(c[0]), an: names(c[1]) });
         }
       } catch {
         /* */
@@ -64,7 +71,8 @@ for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
     }
   for (const r of rows.filter((x) => !/#final/.test(x.source_url))) {
     const t = r.title.toLowerCase();
-    const g = games.find((g) => g.hn.some((n) => t.includes(n)) && g.an.some((n) => t.includes(n)));
+    // yalnızca maç başladıktan sonra yazılmış haberler (maç öncesi haberler "yenmek istiyor" gibi ifadeler içerebilir)
+    const g = games.find((g) => Date.parse(r.created_at) > Date.parse(g.date) + 90 * 60000 && g.hn.some((n) => t.includes(n)) && g.an.some((n) => t.includes(n)));
     if (!g) continue;
     const draw = g.s1 === g.s2;
     const bad = draw ? WIN.test(r.title) && !DRAWW.test(r.title) : DRAWW.test(r.title) && !WIN.test(r.title);
