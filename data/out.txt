@@ -1,9 +1,3 @@
-file:///home/runner/work/vexiasports/vexiasports/data/viewprev.mjs:7
-for (const r of rows) { const b = Buffer.from(await (await fetch(r.image.split('#')[0])).arrayBuffer()); fs.writeFileSync(`data/imgs/${String(i++).padStart(2, '0')}_${r.title.slice(0, 30).replace(/[^A-Za-z]+/g, '_')}.img`, b); console.log(r.title, r.image.slice(0, 90)); }
-                                                                         ^
-
-TypeError: Cannot read properties of null (reading 'split')
-    at file:///home/runner/work/vexiasports/vexiasports/data/viewprev.mjs:7:74
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-
-Node.js v22.23.5
+Fenerbahçe LASK 200 145449 0
+Galatasaray AEK maç 200 145832 0
+Bayern Munich Slavia Prague 200 146686 0
