@@ -1,38 +1,20 @@
-Y 200 beINSPORTSTurkiye UCPe9vNjHF1kEExT5kHwc7aw beIN SPORTS Türkiye 384 thousand subscribers
-Y 200 beinsportsturkiye UCPe9vNjHF1kEExT5kHwc7aw beIN SPORTS Türkiye 384 thousand subscribers
-Y 200 trtspor UCfYNqluOf8EbQkL44otydMw TRT SPOR 1.08 million subscribers
-Y 200 TRTSpor UCfYNqluOf8EbQkL44otydMw TRT SPOR 1.08 million subscribers
-Y 404 asporcomtr undefined undefined undefined
-Y 200 aspor UCJElRTCNEmLemgirqvsW63Q A Spor 1.03M
-Y 200 Galatasaray UCQpeujIamj2ZOKXZnrxTRhA Galatasaray 4.01M
-Y 404 GalatasaraySK undefined undefined undefined
-Y 200 Fenerbahce UCgqlho3-8a6FmDqQm7Q6gJw Fenerbahce 367 thousand subscribers
-Y 404 FenerbahceSK undefined undefined undefined
-Y 200 Besiktas UCLJVUlpsxZcIMECVDcZaM2g Beşiktaş JK 52K
-Y 200 BJK UCjaegZ4_HXzjYk8oEXor1Vg BEŞİKTAŞ JK 32
-Y 200 BesiktasJK UCK-5bD3ZqCH6BpehvqgfWOw BESIKTASJK 5
-Y 200 Trabzonspor UCnZoe1ncVK7ApLBPfpZ_LEA Trabzonspor undefined
-Y 200 exxenspor UCrNcqd48r31nZWmh4f27L5Q EXXENSPOR 1.42M
-Y 200 ExxenSpor UCrNcqd48r31nZWmh4f27L5Q EXXENSPOR 1.42M
-Y 404 SSportTR undefined undefined undefined
-Y 404 ssporttr undefined undefined undefined
-Y 200 TFF UCVoNfzLtczc_TV8-xKjcmKg Türkiye Futbol Federasyonu 3.37 thousand subscribers
-Y 200 tff UCVoNfzLtczc_TV8-xKjcmKg Türkiye Futbol Federasyonu 3.37 thousand subscribers
-Y 200 ntvspor UCGMghpDmBAqhz2p7eLHX-eg NTV Spor 272K
-Y 200 NTVSpor UCGMghpDmBAqhz2p7eLHX-eg NTV Spor undefined
-Y 200 sporxtv UCpDH1FO8ClO460xPZA2GGiQ SporxTV undefined
-Y 404 BeINSPORTSTR undefined undefined undefined
-Y 404 TivibuSpor undefined undefined undefined
-Y 200 tabiispor UCb5OsXSwzcyqZFoKKs3Su3g tabii Spor 5.18 million subscribers
-Y 200 TabiiSpor UCb5OsXSwzcyqZFoKKs3Su3g tabii Spor 5.18 million subscribers
-Y 404 GalatasarayTV undefined undefined undefined
-Y 200 FBTV UC-iIZndhvtEtZepuBwWYdPw FBTV 3.19 million subscribers
-Y 200 fenerbahcetv UCEe6xhdW9btruc2Z32ko-0Q Fenerbahçe Haberleri undefined
-Y 200 BJKTV UCR4RiJaqKo6qSDDAPhWG2XQ bjktv 7
-Y 404 NBAonTNT undefined undefined undefined
-Y 404 nbaontnt undefined undefined undefined
-Y 200 NBATV UCgZgm6v8ENPzFTgzLjgipRQ NBA TV 71.1K
-Y 200 bleacherreport UC9-OpMMVoNP5o10_Iyq7Ndw Bleacher Report 88.7 thousand subscribers
-Y 404 ESPNNBA undefined undefined undefined
-Y 404 espnnba undefined undefined undefined
-Y 200 NBAonPrime UCelJn8OI283lFpgqRHoj7sg NBA on Prime undefined
+B en volleyball 10 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4 | 2026-12-08
+  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a65e4a4a70b61e0
+B en table tennis WTT 10 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-12-02 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a6861 | 2026-01-05
+  A ERR HTTP 403
+B en badminton BWF 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8 | 2026-12-09
+  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a7aa8d4950a9681
+B en swimming 8 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2026-12-02 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2023-06-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4 | 2025-11-16
+  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a81a4f4d8586707
+B en alpine skiing World Cup 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-05 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4a | 2026-12-07
+  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8d4ac404fadaa9
+B tr voleybol 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0e | 2026-12-08
+  A 4000 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a8c0ec456c84602
+B tr masa tenisi 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a9ad6 | 2026-12-03
+  A ERR HTTP 403
+B tr badminton 12 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2026-12-04 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2021-04-08 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1 | 2026-12-02
+  A 0 noimg http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934a95d1c4b1882bed
+B tr yüzme 9 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-09 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-06 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bb | 2026-12-08
+  A 3336 img http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934aa5bbf44c98687a
+B tr kayak 11 http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-07 || http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b1934ab588 | 2026-12-05
+  A ERR HTTP 403
