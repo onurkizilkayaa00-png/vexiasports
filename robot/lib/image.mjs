@@ -12,7 +12,7 @@
 
 import { fetchText, extractArticle } from './util.mjs';
 import { parseFeed } from './rss.mjs';
-import { BLOCKED } from '../sources.mjs';
+import { BLOCKED, BIG4, BIG_CLUBS } from '../sources.mjs';
 import { faces as findFaces } from './face.mjs';
 
 // manşet kutusunun görünen kısmı (masaüstü): 1290 x 385
@@ -271,10 +271,14 @@ export async function subjectPhoto(title, lang = 'en', lg = '') {
   if (!words.length) return { image: '', heroOk: false };
   // soyadı (son kelime) başlıkta geçmeli
   const must = [[words[words.length - 1]]];
+  // özne büyük bir kulüpse (Fenerbahçe), başlığında başka büyük kulüp geçen haberlerin (derbi: Galatasaray) fotoğrafı alınmaz
+  const clubs = [BIG4, BIG_CLUBS].flatMap((re) => re.source.split('|'));
+  const mine = clubs.filter((x) => { try { return new RegExp(x, 'i').test(subj); } catch { return false; } });
+  const deny = mine.length ? new RegExp(clubs.filter((x) => !mine.includes(x)).join('|'), 'i') : null;
   for (const L of lang === 'tr' ? ['tr', 'en'] : ['en', 'tr']) {
     // tek kelimelik özne (ör. "Fury") başka anlama gelebilir: branş adıyla aranır
     const q = subj.includes(' ') ? subj : `${subj} ${SPORT_WORD[lg] || (L === 'tr' ? 'futbol' : 'football')}`;
-    const alt = await pickImage(await findPhotos(q, L, 6, must), 8, { needFace: true });
+    const alt = await pickImage(await findPhotos(q, L, 6, must, deny), 8, { needFace: true });
     if (alt.heroOk) return alt;
   }
   return { image: '', heroOk: false };
