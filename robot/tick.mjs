@@ -15,6 +15,7 @@ const trMinutes = () => {
 };
 
 /* branş doldurma (elle): her branştan her dilde en fazla N haber — ana sayfadaki branş bölümleri boş kalmasın */
+// her branş bölümünde 5 haber var (1 büyük + 4 küçük)
 const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling', 'skiing'], ['mma'], ['basketball']];
 
 export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'], fill = 0 } = {}) {

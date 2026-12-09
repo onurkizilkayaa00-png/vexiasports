@@ -1,0 +1,86 @@
+// Yazılmış haberlerin denetimi (elle: GitHub > Actions > Sports news robot > audit = true)
+//  1) Maç sonucu haberleri: başlık sonuçla çelişiyorsa (berabere maça "yendi" gibi) ESPN'deki kesin sonuçla düzeltilir
+//  2) Türkçe başlıklar: İngilizce kelime kalmış / bozuk görünenler yeniden yazılır
+//  3) Haber sayılmayan içerik (köşe yazarı derlemeleri, basın özetleri) kaldırılır
+//  4) Aynı haberin kopyaları kaldırılır (yenisi silinir)
+import { db } from './lib/db.mjs';
+import { initModels } from './lib/ai.mjs';
+import { fixTrTitle } from './lib/general.mjs';
+import { similarity, tokens } from './lib/util.mjs';
+import { NOT_NEWS } from './sources.mjs';
+import { MATCH_LEAGUES } from './lib/matches.mjs';
+
+const log = { finalsChecked: 0, finalsFixed: [], titlesFixed: [], removed: [], errors: [] };
+const since = new Date(Date.now() - 4 * 86400000).toISOString();
+const rows = await db.select(`sport_news?select=id,lang,title,summary,lg,source_url,created_at&created_at=gte.${since}&order=created_at.asc&limit=3000`);
+await initModels().catch(() => {});
+const deadline = Date.now() + 15 * 60000;
+
+// 1) maç sonuçları
+const WIN = /yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|won|wins|victory|edge|sink|stun|thrash|rout|zafer/i;
+const DRAWW = /berabere|beraberlik|puanları paylaş|draw|drew|stalemate|level/i;
+for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
+  const id = r.source_url.match(/gameId\/(\d+)/)?.[1];
+  const path = MATCH_LEAGUES.find(([, lg]) => lg === r.lg)?.[0];
+  if (!id || !path) continue;
+  try {
+    const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${id}`).then((x) => x.json());
+    const t = [...(sum.header?.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
+    if (t.length !== 2) continue;
+    log.finalsChecked++;
+    const s1 = Number(t[0].score), s2 = Number(t[1].score), hn = t[0].team.displayName, an = t[1].team.displayName;
+    const draw = s1 === s2, winner = s1 > s2 ? hn : an, loser = s1 > s2 ? an : hn;
+    const bad = draw ? WIN.test(r.title) && !DRAWW.test(r.title) : DRAWW.test(r.title) && !WIN.test(r.title);
+    if (!bad) continue;
+    const title = r.lang === 'tr'
+      ? draw ? `${hn} ile ${an} ${s1}-${s2} berabere kaldı` : `${winner}, ${loser} karşısında ${Math.max(s1, s2)}-${Math.min(s1, s2)} kazandı`
+      : draw ? `${hn} and ${an} draw ${s1}-${s2}` : `${winner} beat ${loser} ${Math.max(s1, s2)}-${Math.min(s1, s2)}`;
+    await db.update(`sport_news?id=eq.${r.id}`, { title });
+    log.finalsFixed.push(`${r.title}  →  ${title}`);
+    r.title = title;
+  } catch (e) {
+    log.errors.push(`final ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+
+// 3) haber sayılmayan içerik
+for (const r of rows.filter((x) => NOT_NEWS.test(x.title))) {
+  try {
+    await db.remove(`sport_news?id=eq.${r.id}`);
+    log.removed.push(`haber değil: ${r.title}`);
+    r.gone = true;
+  } catch (e) {
+    log.errors.push(`remove ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+
+// 4) kopyalar (aynı dilde, 2 gün içinde, çok benzer başlık; maç haberleri hariç)
+const kept = [];
+for (const r of rows.filter((x) => !x.gone && !/#(final|ev-|preview)/.test(x.source_url))) {
+  const tk = tokens(r.title);
+  const dup = kept.find((k) => k.lang === r.lang && Math.abs(Date.parse(k.created_at) - Date.parse(r.created_at)) < 2 * 86400000 && similarity(k.tk, tk) >= 0.7);
+  if (dup) {
+    try {
+      await db.remove(`sport_news?id=eq.${r.id}`);
+      log.removed.push(`kopya: ${r.title}  (= ${dup.title})`);
+      r.gone = true;
+    } catch (e) {
+      log.errors.push(`dup ${r.id}: ${e.message.slice(0, 120)}`);
+    }
+  } else kept.push({ ...r, tk });
+}
+
+// 2) Türkçe başlıklar
+for (const r of rows.filter((x) => !x.gone && x.lang === 'tr')) {
+  if (Date.now() > deadline) break;
+  try {
+    const t = await fixTrTitle(r.title, r.summary, deadline, {});
+    if (t !== r.title) {
+      await db.update(`sport_news?id=eq.${r.id}`, { title: t });
+      log.titlesFixed.push(`${r.title}  →  ${t}`);
+    }
+  } catch (e) {
+    log.errors.push(`title ${r.id}: ${e.message.slice(0, 120)}`);
+  }
+}
+console.log(JSON.stringify(log, null, 2));

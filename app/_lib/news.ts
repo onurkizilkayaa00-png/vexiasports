@@ -74,17 +74,30 @@ export const bucketOf = (lg = '') =>
 export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
 export const BIG_CLUBS =
   /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
-export type HeroCand = { title: string; lg: string; flash?: boolean; match?: boolean };
+export type HeroCand = { title: string; lg: string; flash?: boolean; match?: boolean; preview?: boolean };
+/* basketbol ve voleybolda önemli takımlar (4 büyük kuralı yalnızca futbolda) */
+export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]ehir|T[uü]rk Telekom|Galatasaray|Be[sş]ikta[sş]|Kar[sş][ıi]yaka|Euroleague|EuroLeague/i;
+export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Filenin/i;
 export function heroWorthy(x: HeroCand, lang: Lang): boolean {
   const t = x.title;
   // çok önemli gelişme (ölüm, istifa, görevden alma, federasyon kararı vb. — robot işaretler)
   if (x.flash && !x.match) return true;
+  // Şampiyonlar Ligi günleri: bütün maçların önü ve sonucu manşete girebilir
+  if (x.lg === 'ucl' && (x.match || x.preview)) return true;
   if (['nba', 'el', 'f1', 'atp', 'nfl'].includes(x.lg)) return true;
+  if (x.lg === 'basketball') return lang === 'en' || BIG_BASKET.test(t);
+  if (x.lg === 'volleyball') return BIG_VOLLEY.test(t);
   if (BIG4.test(t)) return true;
   if (['ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg)) return BIG_CLUBS.test(t);
-  // Türkiye'deki diğer haberler (Süper Lig'in diğer kulüpleri, TFF, voleybol...) manşete girmez
-  return lang === 'en' && x.lg === 'basketball';
+  // Türkiye'deki diğer haberler (Süper Lig'in diğer kulüpleri, TFF ...) manşete girmez; takım ve branş sayfalarında yer alır
+  return false;
 }
+/* aynı kişi / konu manşette iki kez olmasın: başlıktaki özel adlar (genel kelimeler hariç) */
+const GENERIC = new Set('Champions League Şampiyonlar Ligi Ligi League Premier Super Süper Lig Europa Avrupa Conference Konferans UEFA NBA NFL Formula Grand Prix World Cup Dünya Kupası Türkiye Turkey England İngiltere The Vexia Sports Real Madrid Manchester City United'.split(' '));
+export function subjects(title: string): string[] {
+  return (title.match(/(?:^|\s)([A-ZÇĞİÖŞÜ][\p{L}'’.-]{3,})/gu) || []).map((w) => w.trim().replace(/['’].*$/, '')).filter((w, i) => i > 0 || true).filter((w) => !GENERIC.has(w));
+}
+
 /* manşet grubu */
 export const heroBucket = (x: HeroCand) =>
   BIG4.test(x.title) && !['nba', 'f1', 'atp', 'nfl'].includes(x.lg) ? 'big4' : ['ucl', 'uel', 'uecl'].includes(x.lg) ? 'uefa' : x.lg === 'nba' ? 'nba' : x.lg === 'el' ? 'el' : ['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg) ? 'leagues' : 'other';

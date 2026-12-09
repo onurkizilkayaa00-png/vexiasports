@@ -33,6 +33,7 @@ export const db = {
     return call('POST', `${table}${q}`, rows, prefer);
   },
   update: (path, patch) => call('PATCH', path, patch, 'return=minimal'),
+  remove: (path) => call('DELETE', path, undefined, 'return=minimal'),
 };
 
 // Kaynak listesini veritabanıyla eşitler, { feed_url: id } döner

@@ -66,3 +66,9 @@ export const FEEDS = [
 export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
 export const BIG_CLUBS =
   /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z|Euroleague|EuroLeague|Anadolu Efes/i;
+
+/* basketbol (BSL'nin üst sıraları + EuroLeague) ve voleybolun önemli takımları: 4 büyük kuralı yalnızca futbolda */
+export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]ehir|T[uü]rk Telekom|Galatasaray|Be[sş]ikta[sş]|P[ıi]nar Kar[sş][ıi]yaka|Kar[sş][ıi]yaka|Euroleague|EuroLeague|BSL/i;
+export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Sultanlar Ligi|Efeler Ligi|Filenin/i;
+/* haber sayılmayan içerik: köşe yazarı derlemeleri, basın özetleri, yorum yazıları */
+export const NOT_NEWS = /spor yazar|yazarlar[ıi]? |k[oö][sş]e yaz|yorumcular|bas[ıi]n[ıi] .*(man[sş]et|yazd|ta[sş][ıi]d)|gazeteleri|man[sş]etlere ta[sş]|columnist|opinion:|press review|papers say|what the papers|player ratings:|ratings$/i;
