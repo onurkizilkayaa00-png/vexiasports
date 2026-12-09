@@ -1,24 +1,8 @@
-PSV Eindhoven - Atlético Madrid {"image":"https://www.sportsmole.co.uk/thumbor/_iNtMrIBFBdszffcijVCvTUkEW4=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F12%2Fsimeone-atletico-6b11882ac0acb149381150.jpg#fy=24","heroOk":false}
-kept tr PSV Eindhoven - Atlético Madrid: Şampiyonlar Ligi'nde koz paylaşacaklar https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHIYTK===/GettyImages-2308588098.jpg#fy=25
-kept en PSV Eindhoven Host Atlético Madrid in Champions League Clash https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHIYTK===/GettyImages-2308588098.jpg#fy=25
-Liverpool - FC Porto {"image":"https://s.yimg.com/lo/mysterio/api/80daf812a60aa49bfed7142c87e9fcbd432286688be72c9f84f6c38435134707/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fanfield_index_166%2F8dd2ebd1ee5761025f2fc78d9d83e642.jpg#fy=35","heroOk":true}
-updated en Liverpool host FC Porto in crucial Champions League showdown at Anfield
-Real Betis - Como {"image":"https://www.repstatic.it/content/nazionale/img/2026/12/08/201642893-e164ad37-4552-48ff-a150-d0e21e525be5.jpg#fy=29","heroOk":true}
-updated tr Real Betis-Como: Şampiyonlar Ligi'nde kritik eşleşme
-updated en Real Betis Host Como in Champions League Group D Clash
-Slovan Bratislava - Shakhtar Donetsk {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/d8/74/d8743688d4d4007a7a0039c854167923.jpg#fy=20","heroOk":true}
-updated tr Slovan Bratislava - Shakhtar Donetsk: Şampiyonlar Ligi'nde kritik maç
-Borussia Dortmund - Internazionale {"image":"https://bluewin-prod-sc-images.imgix.net/2026/12/09/e8d2f00a-d6f8-405d-8d98-91779660ebf0.jpg?w=1024&auto=format&s=acb0538e81c059067e8acbe544f7bd32#fy=27","heroOk":true}
-updated tr Borussia Dortmund, evinde Inter'i ağırlıyor
-updated tr Liverpool ve Porto, Şampiyonlar Ligi'nde Anfield'de buluşuyor
-LASK Linz - Fenerbahce {"image":"https://www.sportsmole.co.uk/thumbor/KTB5RBcBT3BvW2A2hloO5vpUZAY=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F08%2Fkuhbauer-6a8acc75d58a6823638929.jpg#fy=36","heroOk":true}
-updated en LASK Linz vs Fenerbahce: Champions League Clash Preview
-updated tr LASK Linz – Fenerbahçe Maçında Üçüncülük Mücadelesi
-Arsenal - Real Madrid {"image":"https://www.telegraph.co.uk/content/dam/football/2026/12/08/TELEMMGLPICT000514460781_17967382957110_trans_NvBQzQNjv4Bq-IWLY18X4-CzgyIcjLEAj0k9u7HhRJvuo-ZLenGRumA.jpeg?impolicy=OG-Standard#fy=28","heroOk":true}
-updated tr Arsenal – Real Madrid: Liderlik ve İkincilik İçin Kritik Mücadele
-Lens - Bodo/Glimt {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/02/11/021130c538b38493e2bf07779418de8d.jpg#fy=12","heroOk":true}
-updated tr Lens, Şampiyonlar Ligi'nde Bodø/Glimt'i Ağırlıyor
-updated en Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown
-updated en Lens Host Bodo/Glimt in Champions League Clash
-updated en Dortmund Host Inter in UEFA Champions League Clash
-updated en Arsenal Host Real Madrid in Champions League Clash
+PSV Eindhoven Host Atlético Madrid in Champions League Clash https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHI
+Liverpool host FC Porto in crucial Champions League showdown at Anfield https://s.yimg.com/lo/mysterio/api/80daf812a60aa49bfed7142c87e9fcbd432286688be72c9f84f6c38
+Lens Host Bodo/Glimt in Champions League Clash https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/02/11/021130c538b38493
+LASK Linz vs Fenerbahce: Champions League Clash Preview https://www.sportsmole.co.uk/thumbor/KTB5RBcBT3BvW2A2hloO5vpUZAY=/1200x630/smart/filters:f
+Dortmund Host Inter in UEFA Champions League Clash https://bluewin-prod-sc-images.imgix.net/2026/12/09/e8d2f00a-d6f8-405d-8d98-91779660ebf0.j
+Arsenal Host Real Madrid in Champions League Clash https://www.telegraph.co.uk/content/dam/football/2026/12/08/TELEMMGLPICT000514460781_17967
+Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/d8/74/d8743688d4d4007a
+Real Betis Host Como in Champions League Group D Clash https://www.repstatic.it/content/nazionale/img/2026/12/08/201642893-e164ad37-4552-48ff-a15
