@@ -32,8 +32,12 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
 export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
-  return q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
+  const rows = await q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
+  // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
+  return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')).map((r) => (r.image && LOGO_IMG.test(r.image) ? { ...r, image: undefined } : r));
 }
+export const JUNK_NEWS = /fantasy|fantezi|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|mock draft|power rankings|\bH2H\b|\bRoto\b|bahis|iddaa/i;
+export const LOGO_IMG = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
 
 /** site haritası için: adres ve tarih */
 export async function newsForSitemap(): Promise<Pick<SportNews, 'lang' | 'slug' | 'published_at'>[]> {
@@ -54,8 +58,8 @@ export function sameStory(a: Set<string>, b: Set<string>): boolean {
 
 /* manşete çıkabilecek popüler ligler / branşlar (robot/sources.mjs POPULAR ile aynı) */
 export const POPULAR: Record<Lang, string[]> = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp', 'cricket'],
-  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp', 'cricket', 'boxing'],
+  tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp', 'boxing'],
 };
 /* branş sayfası → o branşa ait robot anahtarları */
 export const BRANCH_LGS: Record<string, string[]> = {

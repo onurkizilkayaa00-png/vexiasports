@@ -42,4 +42,6 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           if [ "${{ github.event.inputs.audit }}" = "true" ]; then node robot/audit.mjs; fi
+          # per=0 ve fill=0: yalnızca denetim (yeni haber yazılmaz)
+          if [ "${{ github.event.inputs.per || '4' }}" = "0" ] && [ "${{ github.event.inputs.fill || '0' }}" = "0" ]; then exit 0; fi
           node robot/run.mjs --per=${{ github.event.inputs.per || '4' }} --fill=${{ github.event.inputs.fill || '0' }} --minutes=17

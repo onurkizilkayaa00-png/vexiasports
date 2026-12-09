@@ -71,7 +71,7 @@ export const BIG_CLUBS =
 export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]ehir|T[uü]rk Telekom|Galatasaray|Be[sş]ikta[sş]|P[ıi]nar Kar[sş][ıi]yaka|Kar[sş][ıi]yaka|Euroleague|EuroLeague|BSL/i;
 export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Sultanlar Ligi|Efeler Ligi|Filenin/i;
 /* haber sayılmayan içerik: köşe yazarı derlemeleri, basın özetleri, yorum yazıları */
-export const NOT_NEWS = /spor yazar|yazarlar[ıi]? |k[oö][sş]e yaz|yorumcular|bas[ıi]n[ıi] .*(man[sş]et|yazd|ta[sş][ıi]d)|gazeteleri|man[sş]etlere ta[sş]|columnist|opinion:|press review|papers say|what the papers|player ratings:|ratings$/i;
+export const NOT_NEWS = /spor yazar|yazarlar[ıi]? |k[oö][sş]e yaz|yorumcular|bas[ıi]n[ıi] .*(man[sş]et|yazd|ta[sş][ıi]d)|gazeteleri|man[sş]etlere ta[sş]|columnist|opinion:|press review|papers say|what the papers|player ratings:|ratings$|fantasy|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|predictions:|mock draft|power rankings|rankings:|fantezi|bahis|iddaa/i;
 
 /* Spor sitelerinde akışı olmayan küçük branşlar için Bing Haberler araması: [dil, arama, lig anahtarı] */
 export const BING = [
