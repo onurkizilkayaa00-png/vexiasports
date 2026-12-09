@@ -1,28 +1,38 @@
-F 404 0 -  https://www.fanatik.com.tr/rss/anasayfa.xml
-F 404 0 -  https://www.fanatik.com.tr/rss
-F 200 0 -  https://www.ntvspor.net/rss
-F 200 27 img 2026-12-08T21:24:40+03:00 https://www.ntvspor.net/rss/anasayfa
-F 404 0 -  https://www.trtspor.com.tr/rss/anasayfa.rss
-F 404 0 -  https://www.trtspor.com.tr/rss
-F 200 100 img Tue, 08 Dec 2026 21:06:06 https://www.aspor.com.tr/rss/anasayfa.xml
-F 200 40 - Tue, 08 Dec 2026 21:25:10 https://www.sporx.com/_xml/rss.php
-F 200 30 img Tue, 08 Dec 2026 21:21:22 https://www.ajansspor.com/rss
-F 200 50 img Sat, 31 May 2025 13:25:40 https://www.fotomac.com.tr/rss/anasayfa.xml
-F 200 50 img Sat, 31 May 2025 08:33:50 https://www.fotomac.com.tr/rss/futbol.xml
-F 404 0 -  https://beinsports.com.tr/rss
-F 404 0 -  https://www.fotospor.com/rss
-F 404 0 -  https://www.sporx.com/rss
-F 404 0 -  https://www.ntvspor.net/rss/futbol
-F 202 0 -  https://www.espn.com/espn/rss/news
-F 200 36 img 
-                         https://www.cbssports.com/rss/headlines/
-F 200 50 - Tue, 08 Dec 2026 18:23:56 https://sports.yahoo.com/rss/
-F 404 0 -  https://www.goal.com/feeds/en/news
-F 404 0 -  https://www.eurosport.com/rss.xml
-F 200 47 img Tue, 08 Dec 2026 18:09:58 https://www.football365.com/feed
-F 200 90 img Mon, 29 Sep 2025 08:55:00 https://www.90min.com/posts.rss
-F 404 0 -  https://bleacherreport.com/articles/feed
-F 200 20 img Tue, 08 Dec 2026 18:00:00 https://www.skysports.com/rss/12040
-F 200 66 img Tue, 08 Dec 2026 16:11:05 https://feeds.bbci.co.uk/sport/rss.xml
-F 200 36 img Tue, 08 Dec 2026 07:16:08 https://www.marca.com/en/rss/portada.xml
-F 403 0 -  https://www.nba.com/news/rss.xml
+Y 200 beINSPORTSTurkiye UCPe9vNjHF1kEExT5kHwc7aw beIN SPORTS Türkiye 384 thousand subscribers
+Y 200 beinsportsturkiye UCPe9vNjHF1kEExT5kHwc7aw beIN SPORTS Türkiye 384 thousand subscribers
+Y 200 trtspor UCfYNqluOf8EbQkL44otydMw TRT SPOR 1.08 million subscribers
+Y 200 TRTSpor UCfYNqluOf8EbQkL44otydMw TRT SPOR 1.08 million subscribers
+Y 404 asporcomtr undefined undefined undefined
+Y 200 aspor UCJElRTCNEmLemgirqvsW63Q A Spor 1.03M
+Y 200 Galatasaray UCQpeujIamj2ZOKXZnrxTRhA Galatasaray 4.01M
+Y 404 GalatasaraySK undefined undefined undefined
+Y 200 Fenerbahce UCgqlho3-8a6FmDqQm7Q6gJw Fenerbahce 367 thousand subscribers
+Y 404 FenerbahceSK undefined undefined undefined
+Y 200 Besiktas UCLJVUlpsxZcIMECVDcZaM2g Beşiktaş JK 52K
+Y 200 BJK UCjaegZ4_HXzjYk8oEXor1Vg BEŞİKTAŞ JK 32
+Y 200 BesiktasJK UCK-5bD3ZqCH6BpehvqgfWOw BESIKTASJK 5
+Y 200 Trabzonspor UCnZoe1ncVK7ApLBPfpZ_LEA Trabzonspor undefined
+Y 200 exxenspor UCrNcqd48r31nZWmh4f27L5Q EXXENSPOR 1.42M
+Y 200 ExxenSpor UCrNcqd48r31nZWmh4f27L5Q EXXENSPOR 1.42M
+Y 404 SSportTR undefined undefined undefined
+Y 404 ssporttr undefined undefined undefined
+Y 200 TFF UCVoNfzLtczc_TV8-xKjcmKg Türkiye Futbol Federasyonu 3.37 thousand subscribers
+Y 200 tff UCVoNfzLtczc_TV8-xKjcmKg Türkiye Futbol Federasyonu 3.37 thousand subscribers
+Y 200 ntvspor UCGMghpDmBAqhz2p7eLHX-eg NTV Spor 272K
+Y 200 NTVSpor UCGMghpDmBAqhz2p7eLHX-eg NTV Spor undefined
+Y 200 sporxtv UCpDH1FO8ClO460xPZA2GGiQ SporxTV undefined
+Y 404 BeINSPORTSTR undefined undefined undefined
+Y 404 TivibuSpor undefined undefined undefined
+Y 200 tabiispor UCb5OsXSwzcyqZFoKKs3Su3g tabii Spor 5.18 million subscribers
+Y 200 TabiiSpor UCb5OsXSwzcyqZFoKKs3Su3g tabii Spor 5.18 million subscribers
+Y 404 GalatasarayTV undefined undefined undefined
+Y 200 FBTV UC-iIZndhvtEtZepuBwWYdPw FBTV 3.19 million subscribers
+Y 200 fenerbahcetv UCEe6xhdW9btruc2Z32ko-0Q Fenerbahçe Haberleri undefined
+Y 200 BJKTV UCR4RiJaqKo6qSDDAPhWG2XQ bjktv 7
+Y 404 NBAonTNT undefined undefined undefined
+Y 404 nbaontnt undefined undefined undefined
+Y 200 NBATV UCgZgm6v8ENPzFTgzLjgipRQ NBA TV 71.1K
+Y 200 bleacherreport UC9-OpMMVoNP5o10_Iyq7Ndw Bleacher Report 88.7 thousand subscribers
+Y 404 ESPNNBA undefined undefined undefined
+Y 404 espnnba undefined undefined undefined
+Y 200 NBAonPrime UCelJn8OI283lFpgqRHoj7sg NBA on Prime undefined
