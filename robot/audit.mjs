@@ -43,6 +43,46 @@ for (const r of rows.filter((x) => /#final/.test(x.source_url))) {
   }
 }
 
+// 1b) maç sonucundan söz eden diğer haberler: başlıkta iki takım geçiyorsa sonuçla çelişme kontrolü
+{
+  const ymd = (k) => new Date(Date.now() + 3 * 3600000 + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+  const games = [];
+  for (const [path] of MATCH_LEAGUES.filter(([p]) => p.startsWith('soccer/')))
+    for (const k of [-2, -1, 0]) {
+      try {
+        const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd(k)}`).then((x) => x.json());
+        for (const e of d.events || []) {
+          if (e.status?.type?.state !== 'post') continue;
+          const c = [...(e.competitions?.[0]?.competitors || [])].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
+          if (c.length !== 2) continue;
+          const names = (x) => [x.team?.displayName, x.team?.shortDisplayName, x.team?.abbreviation?.length >= 3 ? x.team.abbreviation : '', ...(x.team?.displayName || '').split(/\s+/).filter((w) => w.length >= 5)].filter(Boolean).map((n) => n.toLowerCase());
+          games.push({ h: c[0].team.displayName, a: c[1].team.displayName, s1: Number(c[0].score), s2: Number(c[1].score), hn: names(c[0]), an: names(c[1]) });
+        }
+      } catch {
+        /* */
+      }
+    }
+  for (const r of rows.filter((x) => !/#final/.test(x.source_url))) {
+    const t = r.title.toLowerCase();
+    const g = games.find((g) => g.hn.some((n) => t.includes(n)) && g.an.some((n) => t.includes(n)));
+    if (!g) continue;
+    const draw = g.s1 === g.s2;
+    const bad = draw ? WIN.test(r.title) && !DRAWW.test(r.title) : DRAWW.test(r.title) && !WIN.test(r.title);
+    if (!bad) continue;
+    const winner = g.s1 > g.s2 ? g.h : g.a, loser = g.s1 > g.s2 ? g.a : g.h;
+    const title = r.lang === 'tr'
+      ? draw ? `${g.h} ile ${g.a} ${g.s1}-${g.s2} berabere kaldı` : `${winner}, ${loser} karşısında ${Math.max(g.s1, g.s2)}-${Math.min(g.s1, g.s2)} kazandı`
+      : draw ? `${g.h} and ${g.a} draw ${g.s1}-${g.s2}` : `${winner} beat ${loser} ${Math.max(g.s1, g.s2)}-${Math.min(g.s1, g.s2)}`;
+    try {
+      await db.update(`sport_news?id=eq.${r.id}`, { title });
+      log.finalsFixed.push(`${r.title}  →  ${title}`);
+      r.title = title;
+    } catch (e) {
+      log.errors.push(`fix ${r.id}: ${e.message.slice(0, 120)}`);
+    }
+  }
+}
+
 // 3) haber sayılmayan içerik
 for (const r of rows.filter((x) => NOT_NEWS.test(x.title))) {
   try {
@@ -58,7 +98,7 @@ for (const r of rows.filter((x) => NOT_NEWS.test(x.title))) {
 const kept = [];
 for (const r of rows.filter((x) => !x.gone && !/#(final|ev-|preview)/.test(x.source_url))) {
   const tk = tokens(r.title);
-  const dup = kept.find((k) => k.lang === r.lang && Math.abs(Date.parse(k.created_at) - Date.parse(r.created_at)) < 2 * 86400000 && similarity(k.tk, tk) >= 0.7);
+  const dup = kept.find((k) => k.lang === r.lang && Math.abs(Date.parse(k.created_at) - Date.parse(r.created_at)) < 2 * 86400000 && similarity(k.tk, tk) >= 0.8);
   if (dup) {
     try {
       await db.remove(`sport_news?id=eq.${r.id}`);
