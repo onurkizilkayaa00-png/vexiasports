@@ -1,26 +1,9 @@
-PSV Eindhoven - Atlético Madrid {"image":"https://www.sportsmole.co.uk/thumbor/_iNtMrIBFBdszffcijVCvTUkEW4=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F12%2Fsimeone-atletico-6b11882ac0acb149381150.jpg#fy=24","heroOk":false}
-kept tr PSV Eindhoven - Atlético Madrid: Şampiyonlar Ligi'nde koz paylaşacaklar https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHIYTK===/GettyImages-2308588098.jpg#fy=25
-kept en PSV Eindhoven Host Atlético Madrid in Champions League Clash https://assets.goal.com/images/v3/getty-2308588098/crop/MM5DGMRRGY5DCOBQHE5G433XMU5DINRWHIYTK===/GettyImages-2308588098.jpg#fy=25
-Real Betis - Como {"image":"https://www.repstatic.it/content/nazionale/img/2026/12/08/201642893-e164ad37-4552-48ff-a150-d0e21e525be5.jpg#fy=29","heroOk":true}
-updated tr Real Betis-Como: Şampiyonlar Ligi'nde kritik eşleşme
-updated en Real Betis Host Como in Champions League Group D Clash
-LASK Linz - Fenerbahce {"image":"https://www.sportsmole.co.uk/thumbor/KTB5RBcBT3BvW2A2hloO5vpUZAY=/1200x630/smart/filters:format(webp)/https%3A%2F%2Fsportsmole-media-prod.s3.gra.io.cloud.ovh.net%2Fuploads%2F2026%2F08%2Fkuhbauer-6a8acc75d58a6823638929.jpg#fy=36","heroOk":true}
-updated en LASK Linz vs Fenerbahce: Champions League Clash Preview
-Liverpool - FC Porto {"image":"https://s.yimg.com/lo/mysterio/api/80daf812a60aa49bfed7142c87e9fcbd432286688be72c9f84f6c38435134707/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fanfield_index_166%2F8dd2ebd1ee5761025f2fc78d9d83e642.jpg#fy=35","heroOk":true}
-updated en Liverpool host FC Porto in crucial Champions League showdown at Anfield
-Slovan Bratislava - Shakhtar Donetsk {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/d8/74/d8743688d4d4007a7a0039c854167923.jpg#fy=20","heroOk":true}
-updated tr Slovan Bratislava - Shakhtar Donetsk: Şampiyonlar Ligi'nde kritik maç
-Borussia Dortmund - Internazionale {"image":"https://bluewin-prod-sc-images.imgix.net/2026/12/09/e8d2f00a-d6f8-405d-8d98-91779660ebf0.jpg?w=1024&auto=format&s=acb0538e81c059067e8acbe544f7bd32#fy=27","heroOk":true}
-updated tr Borussia Dortmund, evinde Inter'i ağırlıyor
-updated tr Liverpool ve Porto, Şampiyonlar Ligi'nde Anfield'de buluşuyor
-VfB Stuttgart - Lille {"image":"","heroOk":false}
-kept tr Stuttgart-Lille: Şampiyonluk yolunda kritik mücadele https://s.yimg.com/lo/mysterio/api/9406e28a292c9df19b5ea0c50ce766bbe648da5d88d157bca6f1fcbdc70fa463/lightyear_networkapi/resizefill_w1200_h675%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fget_german_football_news_articles_128%2F6af72f872562b5d26d9b6b93644f4aab.jpg#fy=18
-updated tr LASK Linz – Fenerbahçe Maçında Üçüncülük Mücadelesi
-Arsenal - Real Madrid {"image":"https://talksport.com/wp-content/uploads/2026/12/arsenal-manager-mikel-arteta-1-1128115794.jpg?strip=all&quality=100&w=1920&h=1080&crop=1#fy=17","heroOk":true}
-updated tr Arsenal – Real Madrid: Liderlik ve İkincilik İçin Kritik Mücadele
-Lens - Bodo/Glimt {"image":"https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/02/11/021130c538b38493e2bf07779418de8d.jpg#fy=12","heroOk":true}
-updated tr Lens, Şampiyonlar Ligi'nde Bodø/Glimt'i Ağırlıyor
-updated en Lens Host Bodo/Glimt in Champions League Clash
-updated en Slovan Bratislava Host Shakhtar Donetsk in UCL Showdown
-updated en Dortmund Host Inter in UEFA Champions League Clash
-updated en Arsenal Host Real Madrid in Champions League Clash
+file:///home/runner/work/vexiasports/vexiasports/data/viewprev.mjs:7
+for (const r of rows) { const b = Buffer.from(await (await fetch(r.image.split('#')[0])).arrayBuffer()); fs.writeFileSync(`data/imgs/${String(i++).padStart(2, '0')}_${r.title.slice(0, 30).replace(/[^A-Za-z]+/g, '_')}.img`, b); console.log(r.title, r.image.slice(0, 90)); }
+                                                                         ^
+
+TypeError: Cannot read properties of null (reading 'split')
+    at file:///home/runner/work/vexiasports/vexiasports/data/viewprev.mjs:7:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
