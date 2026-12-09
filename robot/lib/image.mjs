@@ -138,7 +138,12 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
 export async function pickImage(cands, max = 8, { needFace = false } = {}) {
   // BBC: logolu (branded_sport) yerine logosuz sürüm
-  const variants = (u) => (/ichef\.bbci\.co\.uk\/ace\/branded_sport\//.test(u) ? [u.replace(/\/ace\/branded_sport\/\d+\//, '/ace/standard/1024/')] : [u]);
+  // Guardian: logolu kaplama parametreleri (overlay-*) çıkarılır
+  const variants = (u) => {
+    if (/ichef\.bbci\.co\.uk\/ace\/branded_sport\//.test(u)) return [u.replace(/\/ace\/branded_sport\/\d+\//, '/ace/standard/1024/')];
+    if (/i\.guim\.co\.uk/.test(u) && /overlay-/.test(u)) return [u.replace(/([?&])overlay-[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/&&+/g, '&').replace(/\?&/, '?')];
+    return [u];
+  };
   const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
