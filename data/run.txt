@@ -1,2 +1,2 @@
-robot/inspect.mjs
-# 1796831526
+robot/shots.mjs
+# 1796833677
