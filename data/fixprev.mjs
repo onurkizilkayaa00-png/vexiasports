@@ -17,6 +17,7 @@ for (const r of rows) {
     console.log(t.join(' - '), JSON.stringify(cache[id]));
   }
   const b = cache[id];
+  if (!cache['dl' + id] && b.image) { cache['dl' + id] = 1; const fs = await import('fs'); fs.mkdirSync('data/imgs', { recursive: true }); const buf = Buffer.from(await (await fetch(b.image.split('#')[0])).arrayBuffer()); const sharp = (await import('./robot/node_modules/sharp/lib/index.js')).default; await sharp(buf).resize(480).jpeg().toFile(`data/imgs/${id}.jpg`); }
   if (b.image && b.heroOk) { await db.update(`sport_news?id=eq.${r.id}`, { image: b.image, hero_ok: true }); console.log('updated', r.lang, r.title); }
   else console.log('kept', r.lang, r.title, r.image);
 }

@@ -8,7 +8,7 @@ import { parseFeed } from './rss.mjs';
 import { BLOCKED } from '../sources.mjs';
 
 // logo / yer tutucu görseller (takım logoları yan yana, CBS Sports logosu, site logoları): hiç kullanılmaz
-export const LOGO_URL = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
+export const LOGO_URL = /predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
 
 let sharpMod;
 async function getSharp() {
@@ -112,7 +112,8 @@ export async function findPhotos(query, lang = 'en', n = 5) {
           .catch(() => '')
       )
     );
-    return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u));
+    // aramadan gelen PNG'ler çoğunlukla grafik (kadro, tablo): yalnızca fotoğraf biçimleri
+    return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u)).filter((u) => !/\.png(\?|$)/i.test(u));
   } catch {
     return [];
   }
