@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd data/robot && npm init -y >/dev/null && npm i --no-save --no-audit --no-fund sharp >/dev/null
-      - run: node data/$(head -1 data/run.txt) > data/out.txt 2>&1 || true
+      - run: node $(head -1 data/run.txt | sed "s|^|data/|") > data/out.txt 2>&1 || true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
