@@ -77,12 +77,12 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const longs = new Set<string>();
   const clubs = new Map<string, number>();
   // add: manşete ekler (görsel / konu tekrarı yoksa). group=true: aynı maç / takım grubu (konu tekrarına izin verilir)
-  const add = (s: HStory | undefined, group = false) => {
+  const add = (s: HStory | undefined, group = false, loose = false) => {
     if (!s || hero.length >= HERO_N || used.has(s.url)) return false;
     const k = imgKey(s);
     if (!k || imgs.has(k)) return false;
     const sj = subjects(s.title);
-    if (!group && sj.some((w) => subj.has(w))) return false;
+    if (!group && !loose && sj.some((w) => subj.has(w))) return false;
     const tk = titleTokens(s.title);
     if (!group && toks.some((t) => sameStory(t, tk))) return false;
     const lt = longToks(s.title);
@@ -216,7 +216,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   // hâlâ boş yer varsa: futbolda büyük kulüp haberleri (diğer sporlarda sınır aşılmaz)
   for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && sportOf(s.lg) === 'football' && !oldEuro(s))) {
     if (hero.length >= HERO_N) break;
-    add(s);
+    add(s, false, true);
   }
   // yine boşsa: sınırı bir artırarak diğer sporlar (art arda kuralıyla)
   for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && sportOf(s.lg) !== 'football')) {
@@ -234,7 +234,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
     const { last, run } = tail();
     if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
-    if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
+    if (add(s, false, true)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
   // hâlâ boşsa: son 48 saatin kurala uyan haberleri (dünkü Avrupa sonuçları hariç — onlar alt manşette)
@@ -244,7 +244,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
     const { last, run } = tail();
     if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
-    if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
+    if (add(s, false, true)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
