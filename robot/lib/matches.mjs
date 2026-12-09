@@ -134,7 +134,7 @@ ${recap ? `ESPN match report (use only as background, write in your own words):\
     .then((r) => (r || []).map((x) => x.title))
     .catch(() => []);
   const vary = used.length
-    ? `\nHeadlines already published tonight for other matches (yours MUST be built differently: different sentence structure, different verb, different angle; never reuse words like ${job.lang === 'tr' ? '"ağırlıyor", "kritik", "mücadele", "eşleşme", "karşı karşıya"' : '"host", "hosts", "clash", "showdown", "face"'}):\n${used.map((t) => `- ${t}`).join('\n')}\nPick a specific angle from the facts for the headline: a star player, a winning/losing streak, the table situation, a coach, a record or the head-to-head history.`
+    ? `\nHeadlines already published tonight for other matches (yours MUST be built differently: different sentence structure, different verb, different angle; never reuse words like ${job.lang === 'tr' ? '"ağırlıyor", "kritik", "mücadele", "eşleşme", "karşı karşıya"' : '"host", "hosts", "clash", "showdown", "face"'}):\n${used.map((t) => `- ${t}`).join('\n')}\nPick a specific angle from the facts for the headline: a star player, a winning/losing streak, the table situation, a coach, a record or the head-to-head history. The headline must read naturally to a fan: never paste raw form strings (like W-D-L or G-B-M letters), never build it around the stadium name, never predict or state a result for a match not yet played.`
     : `\nPick a specific angle from the facts for the headline (a star player, a streak, the table, a coach, a record or the head-to-head history), not a generic "X host Y" headline.`;
   const task =
     job.kind === 'final'
