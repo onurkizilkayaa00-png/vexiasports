@@ -1,20 +1,20 @@
 1. Galatasaray, AEK deplasmanında 3-3 berabere kaldı -> /tr/news/galatasaray-aek-deplasmaninda-3-3-berabere-kaldi
 2. AEK-Galatasaray maçında saha karıştı, iki isim kırmızı kart gördü -> /tr/news/aek-galatasaray-macinda-saha-karisti-iki-isim-kirmizi-kart-gordu
-3. Şampiyonlar Ligi'nde tüm zamanların gol ve asist liderleri -> /tr/news/sampiyonlar-ligi-nde-tum-zamanlarin-gol-ve-asist-liderleri
-4. Højlund'un Allegri'ye jesti: 'Bu hareket eğitmenine değildi' -> /tr/news/hojlund-un-allegri-ye-jesti-bu-hareket-hocaya-degildi
-5. Maresca: Anderson'ı kırmızı kart korkusuyla çıkardım -> /tr/news/maresca-anderson-i-kirmizi-kart-korkusuyla-cikardim
-6. Rodri: Eski takımıma karşı galibiyet duygusal -> /tr/news/rodri-eski-takimim-city-ye-karsi-galibiyet-duygusal
-7. Slavia Prag, Bayern Münih'i Allianz Arena'da 5-3 yendi -> /tr/news/slavia-prag-bayern-munih-i-allianz-arena-da-5-3-yendi
-8. Emery: Aston Villa’nın form dalgalanması beni şaşırtıyor -> /tr/news/emery-aston-villa-nin-form-dalgalanmasi-beni-sasirtiyor
-9. Pochettino: Şampiyonlar Ligi'nden çok ligde kalma öncelikli -> /tr/news/pochettino-sampiyonlar-ligi-nden-cok-ligde-kalma-oncelikli
-10. Rodri, Barcelona'nın Şampiyonlar Ligi zaferinde farkı yarattı -> /tr/news/rodri-barcelona-nin-sampiyonlar-ligi-zaferinde-farki-yaratti
-11. Aston Villa, PSG'yi 1-1 berabere bıraktı -> /tr/news/psg-pacho-nun-son-dakika-goluyle-aston-villa-yi-yendi
-12. Napoli, Club Brugge'yi 2-1 Yenerek Galibiyete Ulaştı -> /tr/news/napoli-club-brugge-yi-2-1-yenerek-galibiyete-ulasti
-13. Manchester United 1-1 RB Leipzig: İlk yarı önde, ikinci yarıda eşitlik -> /tr/news/manchester-united-1-1-rb-leipzig-ilk-yari-onde-ikinci-yarida-esitlik
-14. Bayern Münih 3-5 Slavia Prag: Allianz Arena'da Şok Mağlubiyet -> /tr/news/bayern-munih-3-5-slavia-prag-allianz-arena-da-sok-maglubiyet
-15. Barcelona 2-1 Manchester City: Camp Nou'da Galibiyet -> /tr/news/barcelona-2-1-manchester-city-camp-nou-da-galibiyet
-16. Aston Villa - PSG: Villa Park'ta 1-1'lik beraberlik -> /tr/news/aston-villa-psg-villa-park-ta-1-1-lik-beraberlik
-17. Roma ve Sporting CP Olimpico'da 0-0 Berabere -> /tr/news/roma-ve-sporting-cp-olimpico-da-golsuz-berabere-kaldi
-18. ESPN FC'nin Şampiyonlar Ligi için en beğendiği formalar -> /tr/news/espn-fc-nin-sampiyonlar-ligi-icin-en-begendigi-formalar
-19. Galatasaray'ın AEK'ya attığı gol VAR incelemesi sonrası ofsayt nedeniyle iptal edildi -> /tr/news/galatasaray-in-aek-karsisindaki-golu-var-incelemesiyle-ofsayt-nedeniyl
-20. Declan Rice: Şampiyonlar Ligi'nde kaybedilen zafer hâlâ içimi acıtıyor -> /tr/news/declan-rice-arsenal-in-sampiyonlar-ligi-kaybi-hala-icimizi-acitiyor
+3. Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor -> /tr/news/fenerbahce-lask-deplasmaninda-3-puani-hedefliyor
+4. Şampiyonlar Ligi'nde tüm zamanların gol ve asist liderleri -> /tr/news/sampiyonlar-ligi-nde-tum-zamanlarin-gol-ve-asist-liderleri
+5. Højlund'un Allegri'ye jesti: 'Bu hareket eğitmenine değildi' -> /tr/news/hojlund-un-allegri-ye-jesti-bu-hareket-hocaya-degildi
+6. Maresca: Anderson'ı kırmızı kart korkusuyla çıkardım -> /tr/news/maresca-anderson-i-kirmizi-kart-korkusuyla-cikardim
+7. Rodri: Eski takımıma karşı galibiyet duygusal -> /tr/news/rodri-eski-takimim-city-ye-karsi-galibiyet-duygusal
+8. Slavia Prag, Bayern Münih'i Allianz Arena'da 5-3 yendi -> /tr/news/slavia-prag-bayern-munih-i-allianz-arena-da-5-3-yendi
+9. Emery: Aston Villa’nın form dalgalanması beni şaşırtıyor -> /tr/news/emery-aston-villa-nin-form-dalgalanmasi-beni-sasirtiyor
+10. Pochettino: Şampiyonlar Ligi'nden çok ligde kalma öncelikli -> /tr/news/pochettino-sampiyonlar-ligi-nden-cok-ligde-kalma-oncelikli
+11. Rodri, Barcelona'nın Şampiyonlar Ligi zaferinde farkı yarattı -> /tr/news/rodri-barcelona-nin-sampiyonlar-ligi-zaferinde-farki-yaratti
+12. Aston Villa, PSG'yi 1-1 berabere bıraktı -> /tr/news/psg-pacho-nun-son-dakika-goluyle-aston-villa-yi-yendi
+13. Napoli, Club Brugge'yi 2-1 Yenerek Galibiyete Ulaştı -> /tr/news/napoli-club-brugge-yi-2-1-yenerek-galibiyete-ulasti
+14. Manchester United 1-1 RB Leipzig: İlk yarı önde, ikinci yarıda eşitlik -> /tr/news/manchester-united-1-1-rb-leipzig-ilk-yari-onde-ikinci-yarida-esitlik
+15. Bayern Münih 3-5 Slavia Prag: Allianz Arena'da Şok Mağlubiyet -> /tr/news/bayern-munih-3-5-slavia-prag-allianz-arena-da-sok-maglubiyet
+16. Barcelona 2-1 Manchester City: Camp Nou'da Galibiyet -> /tr/news/barcelona-2-1-manchester-city-camp-nou-da-galibiyet
+17. Aston Villa - PSG: Villa Park'ta 1-1'lik beraberlik -> /tr/news/aston-villa-psg-villa-park-ta-1-1-lik-beraberlik
+18. Roma ve Sporting CP Olimpico'da 0-0 Berabere -> /tr/news/roma-ve-sporting-cp-olimpico-da-golsuz-berabere-kaldi
+19. ESPN FC'nin Şampiyonlar Ligi için en beğendiği formalar -> /tr/news/espn-fc-nin-sampiyonlar-ligi-icin-en-begendigi-formalar
+20. Galatasaray'ın AEK'ya attığı gol VAR incelemesi sonrası ofsayt nedeniyle iptal edildi -> /tr/news/galatasaray-in-aek-karsisindaki-golu-var-incelemesiyle-ofsayt-nedeniyl

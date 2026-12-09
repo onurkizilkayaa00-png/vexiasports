@@ -1,2 +1,1 @@
-{"id":364,"lang":"tr","title":"Galatasaray, Panathinaikos'u 3-0 Yenerek Şampiyonlar Ligi'nde Başladı","image":"https://sozcu01.sozcucdn.com/sozcu/production/uploads/images/2026/6/j453hjreghepng-ljO2VL5kaku23Dyt31kNLg.png#fy=9","hero_ok":true,"source_url":"https://www.sozcu.com.tr/galatasaray-panathinaikosu-30-maglup-etti-p387931"}
-   {"graphic":false,"close":false,"weak":false,"fy":9,"faces":0,"faceMax":0,"w":1536,"h":1024,"ent":6.3,"flat":0.12,"sharpness":72}
+ok

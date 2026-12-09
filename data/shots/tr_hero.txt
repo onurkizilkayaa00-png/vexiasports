@@ -1,16 +1,15 @@
 1. Fenerbahçe, Avusturya'da LASK Linz karşısında 3 puan peşinde -> /tr/news/lask-linz-fenerbahce-macinda-ucunculuk-mucadelesi
-2. Fenerbahçe, LASK deplasmanında 3 puanı hedefliyor -> /tr/news/fenerbahce-lask-deplasmaninda-3-puani-hedefliyor
-3. Belözoğlu, LASK maçı öncesi Şampiyonlar Ligi hedefini ve taktik planını değerlendirdi -> /tr/news/belozoglu-lask-maci-oncesi-sampiyonlar-ligi-hedeflerini-ve-taktik-plan
-4. AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart -> /tr/news/aek-atina-3-3-galatasaray-maci-berabere-bitti-son-dakikada-gollere-tan
-5. AEK-Galatasaray maçında kavga: Okan Buruk yere düştü -> /tr/news/aek-galatasaray-macinda-kavga-okan-buruk-yere-dustu
-6. Emirates'te dev randevu: Arsenal ile Real Madrid zirve için sahada -> /tr/news/arsenal-real-madrid-liderlik-ve-ikincilik-icin-kritik-mucadele
-7. Dortmund, Inter karşısında üst sıralara tutunmak istiyor -> /tr/news/borussia-dortmund-evinde-inter-i-agirliyor
-8. Liverpool, Porto'yu yenip ilk ikiye yerleşmek istiyor -> /tr/news/liverpool-ve-porto-sampiyonlar-ligi-nde-anfield-de-bulusuyor
-9. Yenilmezlik serisindeki PSV, Atlético Madrid'i bekliyor -> /tr/news/psv-eindhoven-atletico-madrid-sampiyonlar-ligi-nde-koz-paylasacaklar
-10. Son 5 maçta 4 galibiyet alan Betis, Como karşısında -> /tr/news/real-betis-ve-como-sampiyonlar-ligi-nde-karsi-karsiya
-11. Slovan Bratislava, Shakhtar karşısında kötü gidişi durdurmak istiyor -> /tr/news/bratislava-ve-shakhtar-sampiyonlar-ligi-nde-bulusuyor
-12. Beş maçtır kazanan Bodø/Glimt, Lens deplasmanında -> /tr/news/lens-sampiyonlar-ligi-nde-bodo-glimt-i-agirliyor
-13. Stuttgart, Lille maçıyla çıkış arıyor -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
-14. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
-15. Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu -> /tr/news/mourinho-mbappe-nin-durumu-olumlu-arsenal-maci-oncesi-umutlu
-16. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
+2. Fenerbahçe, LASK deplasmanına hazırlıklarını tamamladı -> /tr/news/fenerbahce-lask-deplasman-macina-hazirliklarini-tamamladi
+3. AEK Atina 3-3 Galatasaray: Son Dakikada Goller, Her İki Takımdan Kırmızı Kart -> /tr/news/aek-atina-3-3-galatasaray-maci-berabere-bitti-son-dakikada-gollere-tan
+4. AEK-Galatasaray maçında kavga: Okan Buruk yere düştü -> /tr/news/aek-galatasaray-macinda-kavga-okan-buruk-yere-dustu
+5. Emirates'te dev randevu: Arsenal ile Real Madrid zirve için sahada -> /tr/news/arsenal-real-madrid-liderlik-ve-ikincilik-icin-kritik-mucadele
+6. Dortmund, Inter karşısında üst sıralara tutunmak istiyor -> /tr/news/borussia-dortmund-evinde-inter-i-agirliyor
+7. Liverpool, Porto'yu yenip ilk ikiye yerleşmek istiyor -> /tr/news/liverpool-ve-porto-sampiyonlar-ligi-nde-anfield-de-bulusuyor
+8. Yenilmezlik serisindeki PSV, Atlético Madrid'i bekliyor -> /tr/news/psv-eindhoven-atletico-madrid-sampiyonlar-ligi-nde-koz-paylasacaklar
+9. Son 5 maçta 4 galibiyet alan Betis, Como karşısında -> /tr/news/real-betis-ve-como-sampiyonlar-ligi-nde-karsi-karsiya
+10. Slovan Bratislava, Shakhtar karşısında kötü gidişi durdurmak istiyor -> /tr/news/bratislava-ve-shakhtar-sampiyonlar-ligi-nde-bulusuyor
+11. Beş maçtır kazanan Bodø/Glimt, Lens deplasmanında -> /tr/news/lens-sampiyonlar-ligi-nde-bodo-glimt-i-agirliyor
+12. Stuttgart, Lille maçıyla çıkış arıyor -> /tr/news/stuttgart-lille-sampiyonluk-yolunda-kritik-mucadele
+13. Verstappen, Abu Dhabi’de 76. zaferiyle 2027’i öngörüyor -> /tr/news/verstappen-abu-dhabi-de-76-zaferiyle-2027-i-ongoruyor
+14. Mourinho: Mbappé'nin durumu olumlu, Arsenal maçı öncesi umutlu -> /tr/news/mourinho-mbappe-nin-durumu-olumlu-arsenal-maci-oncesi-umutlu
+15. 2027 F1: Sprint yarışları artıyor, yeni motorlar geliyor -> /tr/news/2027-f1-sezonu-sprint-yarislari-artiyor-yeni-motorlar-geliyor
