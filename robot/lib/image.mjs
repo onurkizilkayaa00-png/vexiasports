@@ -136,7 +136,8 @@ export async function closeUp(url) {
       }
     const lowDetail = lowB / allB;
     if (lowDetail > 0.5) close = true;
-    const weak = W < 800 || sharpness < 40;
+    // küçük ama net fotoğraf (ör. ESPN 608px) manşette kullanılabilir; yalnızca çok küçük ya da bulanık olan zayıf sayılır
+    const weak = W < 560 || sharpness < 28;
     if (W / Hh < 1.3) close = true; // dikey / kare fotoğraf manşette çok kırpılır
     if (nFaces >= 8) close = true; // tribün / kalabalık fotoğrafı: manşette asıl kişi kaybolur
     return { graphic, close, weak, fy, faces: nFaces, lowDetail: Math.round(lowDetail * 100) / 100, faceMax: Math.round(faceMax * 100) / 100, w: W, h: Hh, ent: Math.round(ent * 10) / 10, flat: Math.round(flatShare * 100) / 100, sharpness: Math.round(sharpness) };

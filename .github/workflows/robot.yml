@@ -17,6 +17,10 @@ on:
         description: 'Denetim: yanlış sonuç başlıkları, bozuk Türkçe başlıklar, kopya ve haber olmayan içerik (true/false)'
         required: false
         default: 'false'
+      days:
+        description: 'Denetim kaç günlük haberlere baksın (varsayılan 4)'
+        required: false
+        default: '4'
       retitle:
         description: 'Denetimde bugünkü maç önü başlıklarını farklı kalıplarla yeniden yaz (true/false)'
         required: false
@@ -44,6 +48,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AUDIT_DAYS: ${{ github.event.inputs.days || '4' }}
           RETITLE: ${{ github.event.inputs.retitle == 'true' && '1' || '0' }}
           AUDIT_MIN: ${{ (github.event.inputs.per == '0' && github.event.inputs.fill == '0') && '42' || '22' }}
         run: |

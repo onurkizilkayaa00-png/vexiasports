@@ -14,7 +14,7 @@ import { NOT_NEWS } from './sources.mjs';
 import { MATCH_LEAGUES } from './lib/matches.mjs';
 
 const log = { finalsChecked: 0, finalsFixed: [], titlesFixed: [], removed: [], errors: [] };
-const since = new Date(Date.now() - 4 * 86400000).toISOString();
+const since = new Date(Date.now() - Number(process.env.AUDIT_DAYS || 4) * 86400000).toISOString();
 const rows = await db.select(`sport_news?select=id,lang,title,summary,body,lg,source_url,image,hero_ok,created_at&created_at=gte.${since}&order=created_at.asc&limit=3000`);
 log.imagesFixed = [];
 await initModels().catch(() => {});

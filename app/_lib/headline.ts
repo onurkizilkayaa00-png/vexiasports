@@ -157,7 +157,8 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   };
   const pickGroup = (list: HStory[], n: number) => {
     // önce manşete uygun görselli olanlar; yoksa yine de maçın haberi girer
-    const sorted = [...list.filter((s) => s.heroOk), ...list.filter((s) => !s.heroOk)];
+    // yalnızca manşete uygun fotoğraflı haberler; tek istisna maç sonucu haberi (maçın asıl haberi)
+    const sorted = [...list.filter((s) => s.heroOk), ...list.filter((s) => !s.heroOk && /#final/.test(s.src))];
     let c = 0, generic = 0;
     const picked: Set<string>[] = [];
     for (const s of sorted) {
