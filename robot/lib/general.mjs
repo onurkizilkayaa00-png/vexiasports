@@ -38,6 +38,8 @@ export async function collect(langs, log, maxHours = 30) {
           .then((x) => out.push(...parseFeed(x).slice(0, 25).map((it) => ({ ...it, lang, source: name, ...(lg ? { lg } : {}) }))))
           .catch((e) => log.failed.push(`${name}: ${e.message}`))
       );
+  // Bing Haberler (küçük branşlar) — yalnızca spor siteleri
+  const SPORT_HOST = /spor|sport|espn|bbc\.|skysports|eurosport|olymp|insidethegames|fivb|cev\.eu|volley|voleybol|ittf|tabletennis|masatenisi|bwf|badminton|fis-ski|skiing|kayak|swim|yuzme|worldaquatics|aquatics|tvf\.org|tmtf|tbf\.org|reuters|apnews|theguardian|tff\.org|trtspor|aspor|ntvspor|fanatik|fotomac|sporx|ajansspor|marca|lequipe/i;
   // Bing Haberler (küçük branşlar): bağlantı Bing yönlendirmesi; gerçek adres url= parametresinde
   for (const [lang, q, lg] of BING)
     if (langs.includes(lang))
@@ -50,7 +52,7 @@ export async function collect(langs, log, maxHours = 30) {
                 let host = 'Haber';
                 try { host = new URL(real).hostname.replace(/^www\./, ''); } catch { /* */ }
                 return { ...it, url: real, lang, lg, source: host };
-              })
+              }).filter((it) => SPORT_HOST.test(it.source))
             )
           )
           .catch((e) => log.failed.push(`Bing ${q}: ${e.message}`))

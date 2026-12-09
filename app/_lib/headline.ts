@@ -237,6 +237,16 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
+  // hâlâ boşsa: son 48 saatin kurala uyan haberleri (dünkü Avrupa sonuçları hariç — onlar alt manşette)
+  for (const s of recent.filter((s) => !used.has(s.url) && worthy(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
+    if (hero.length >= HERO_N) break;
+    const sp = sportOf(s.lg);
+    if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
+    const { last, run } = tail();
+    if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
+    if (add(s)) perSport[sp] = (perSport[sp] || 0) + 1;
+  }
+
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
   const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const dropped = rest.filter((s) => worthy(s) && age(s) < 48 * H);
