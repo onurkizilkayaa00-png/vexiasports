@@ -7,7 +7,7 @@ import { db } from './lib/db.mjs';
 import { initModels } from './lib/ai.mjs';
 import { fixTrTitle } from './lib/general.mjs';
 import { closeUp, pickImage, bestImage, LOGO_URL } from './lib/image.mjs';
-import { teamImages } from './lib/teamimg.mjs';
+import { teamImages, teamWords } from './lib/teamimg.mjs';
 import { extractArticle, fetchText } from './lib/util.mjs';
 import { similarity, tokens } from './lib/util.mjs';
 import { NOT_NEWS } from './sources.mjs';
@@ -159,13 +159,14 @@ for (const r of [...rows].reverse().filter((x) => !x.gone)) {
       const teams = sum.header?.competitions?.[0]?.competitors || [];
       cands = [...(sum.article?.images || []).map((i) => i.url), ...(teams[0] ? await teamImages('https://site.api.espn.com/apis/site/v2/sports', path, teams[0].team) : []), ...(teams[1] ? await teamImages('https://site.api.espn.com/apis/site/v2/sports', path, teams[1].team) : [])];
       const tn = (i) => teams[i]?.team?.displayName || '';
-      queries = [`${tn(0)} ${tn(1)}`, tn(0), tn(1)];
+      queries = [`${tn(0)} ${tn(1)}`, `${tn(0)} vs ${tn(1)}`];
+      var must = [teamWords(teams[0]?.team), teamWords(teams[1]?.team)];
       var venue = (sum.gameInfo?.venue?.images || []).map((i) => i.href);
     } else {
       const page = extractArticle(await fetchText(r.source_url.split('#')[0], { timeout: 12000 }).catch(() => ''));
       cands = [page.image];
     }
-    let best = await bestImage(cands, queries, isMatch ? 'en' : r.lang);
+    let best = await bestImage(cands, queries, isMatch ? 'en' : r.lang, isMatch ? must : null);
     if (!best.heroOk && isMatch && venue?.length) {
       const v = await pickImage(venue);
       if (v.heroOk || !best.image) best = v;

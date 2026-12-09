@@ -8,7 +8,7 @@ import { parseFeed } from './rss.mjs';
 import { BLOCKED } from '../sources.mjs';
 
 // logo / yer tutucu görseller (takım logoları yan yana, CBS Sports logosu, site logoları): hiç kullanılmaz
-export const LOGO_URL = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
+export const LOGO_URL = /predicted|line-?up|[-_]xi[-_.]|infographic|graphic|\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\/|fallback/i;
 
 let sharpMod;
 async function getSharp() {
@@ -49,6 +49,19 @@ export async function closeUp(url) {
     const sharpness = lap.channels[0].stdev;
     // grafik / logo tespiti: fotoğraflarda renk çeşitliliği (entropi) yüksek, düz renkli logo görsellerinde düşüktür
     const ent = (await sharp(buf).resize(320, 180, { fit: 'cover' }).stats()).entropy;
+    // düz renkli alan oranı: 10x10 bloklardan tamamen düz (sapma < 1.5) ve karanlık olmayanların payı
+    // (çizim / forma grafiği / logo arka planı: ~0.2+, fotoğraflar: ≤ 0.05)
+    const g = await sharp(buf).resize(320, 180, { fit: 'cover' }).greyscale().raw().toBuffer();
+    let flat = 0, blocks = 0;
+    for (let by = 0; by < 180; by += 10)
+      for (let bx = 0; bx < 320; bx += 10) {
+        let sum = 0, sq = 0;
+        for (let y = by; y < by + 10; y++) for (let x = bx; x < bx + 10; x++) { const v = g[y * 320 + x]; sum += v; sq += v * v; }
+        const mean = sum / 100, sd = Math.sqrt(Math.max(0, sq / 100 - mean * mean));
+        blocks++;
+        if (sd < 1.5 && mean > 40) flat++;
+      }
+    const flatShare = flat / blocks;
     const { data, info } = await sharp(buf).resize(64, 36, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let skin = 0, mid = 0, midN = 0, ySum = 0, topSkin = -1;
     for (let y = 0; y < info.height; y++)
@@ -66,8 +79,8 @@ export async function closeUp(url) {
     // az renkli (düz renk) ya da çok az farklı renk içeren görsel: logo / grafik
     const colors = new Set();
     for (let i = 0; i < data.length; i += 3) colors.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
-    const graphic = ent < 4.2; // ölçüm: logo / yer tutucu görsellerde 0.4–3.6, fotoğraflarda 5.8–7.9
-    return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
+    const graphic = ent < 4.2 || flatShare > 0.12; // ölçüm: logo / yer tutucu entropi 0.4–3.6 (fotoğraf 5.8–7.9); grafik düz alan 0.22 (fotoğraf ≤ 0.05)
+    return { close: ratio > 0.17 || midRatio > 0.22 || weak, graphic, flat: Math.round(flatShare * 100) / 100, ent: Math.round(ent * 10) / 10, colors: colors.size, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
   } catch (e) {
     return e?.name === 'AbortError' ? { failed: true } : null;
   }
@@ -91,7 +104,7 @@ export async function pickImage(cands, max = 8) {
 
 /** Gerçek fotoğraf bulucu: Bing Haberler'de konuyu arar, spor sitelerindeki haberlerin ana fotoğraflarını (og:image) toplar. */
 const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|telegraph|mirror|dailymail|thesun|goal\.com|marca|as\.com|mundodeportivo|sport\.es|lequipe|gazzetta|kicker|bild|eurosport|nba\.com|nfl\.com|si\.com|nytimes|athletic|yahoo|foxsports|usatoday|cbssports|bleacherreport|uefa|formula1|motorsport|autosport|atptour|tennis|boxingscene|ringtv|dazn|cricinfo|cricket|ntvspor|aspor|trtspor|fanatik|fotomac|sporx|ajansspor|hurriyet|milliyet|sabah|sozcu|ntv\.com|cnnturk|haberturk|aa\.com|dha\.com|iha\.com|spor/i;
-export async function findPhotos(query, lang = 'en', n = 5) {
+export async function findPhotos(query, lang = 'en', n = 5, must = null) {
   try {
     const xml = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`, { timeout: 10000 });
     const urls = parseFeed(xml)
@@ -106,24 +119,27 @@ export async function findPhotos(query, lang = 'en', n = 5) {
         fetchText(u, { timeout: 9000 })
           .then((h) => {
             const title = fold((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '') + ' ' + (h.match(/property=["']og:title["'][^>]*content=["']([^"']+)/i)?.[1] || ''));
-            const hits = keys.filter((k) => title.includes(k)).length;
-            return hits >= Math.min(2, keys.length) ? extractArticle(h).image : '';
+            const has = (w) => new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(title);
+            // maç: başlıkta iki takımın da adı geçmeli; diğer haberler: aranan isimlerden en az ikisi
+            const ok = must ? must.every((g) => g.some(has)) : keys.filter(has).length >= Math.min(2, keys.length);
+            return ok ? extractArticle(h).image : '';
           })
           .catch(() => '')
       )
     );
-    return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u));
+    // aramadan gelen PNG'ler çoğunlukla grafik (kadro, tablo): yalnızca fotoğraf biçimleri
+    return imgs.filter(Boolean).map((u) => (u.startsWith('//') ? `https:${u}` : u)).filter((u) => !/\.png(\?|$)/i.test(u));
   } catch {
     return [];
   }
 }
 
 /** Önce adaylar; manşete uygun (logosuz, kafa olmayan, net) fotoğraf yoksa konuyu arayıp gerçek fotoğraf bulur. */
-export async function bestImage(cands, queries = [], lang = 'en') {
+export async function bestImage(cands, queries = [], lang = 'en', must = null) {
   const first = await pickImage(cands);
   if (first.heroOk) return first;
   for (const q of queries.filter(Boolean)) {
-    const alt = await pickImage(await findPhotos(q, lang));
+    const alt = await pickImage(await findPhotos(q, lang, 5, must));
     if (alt.heroOk) return alt;
     if (!first.image && alt.image) first.image = alt.image;
   }

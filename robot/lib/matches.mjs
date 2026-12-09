@@ -5,7 +5,7 @@
 import { chatJSON } from './ai.mjs';
 import { stripTags } from './util.mjs';
 import { bestImage, pickImage } from './image.mjs';
-import { teamImages } from './teamimg.mjs';
+import { teamImages, teamWords } from './teamimg.mjs';
 import { makeRow, save } from './save.mjs';
 import { SYSTEM, fixTrTitle } from './general.mjs';
 
@@ -148,7 +148,8 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
   ];
   // uygun fotoğraf yoksa iki takımın gerçek fotoğrafı aranır; o da yoksa stadyum
   const tn = (i) => teams[i]?.team?.displayName || '';
-  let { image, heroOk } = await bestImage(cands, [`${tn(0)} ${tn(1)}`, tn(0), tn(1)], 'en');
+  // arama sonucunda haberin başlığında iki takımın da adı geçmeli (başka maçın / takımın fotoğrafı gelmesin)
+  let { image, heroOk } = await bestImage(cands, [`${tn(0)} ${tn(1)}`, `${tn(0)} vs ${tn(1)}`], 'en', [teamWords(teams[0]?.team), teamWords(teams[1]?.team)]);
   if (!heroOk) {
     const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));
     if (v.heroOk || !image) ({ image, heroOk } = v);
