@@ -6,7 +6,7 @@ import { chatJSON } from './ai.mjs';
 import { stripTags } from './util.mjs';
 import { pickImage } from './image.mjs';
 import { makeRow, save } from './save.mjs';
-import { SYSTEM } from './general.mjs';
+import { SYSTEM, fixTrTitle } from './general.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 /* [ESPN yolu, lig anahtarı, Türkçe sonuç haberi yazılsın mı] */
@@ -135,15 +135,27 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
 {"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
   // görsel: maç raporunun fotoğrafı → maçla ilgili haberlerin fotoğrafları → stadyum
+  // görsel yalnızca bu maçtan ya da bu iki takımdan (ilgisiz maç fotoğrafı kullanılmaz):
+  // maç raporu → takımların kendi haber fotoğrafları (ev sahibi, deplasman) → stadyum
+  const teamImgs = async (t) => {
+    try {
+      const d = await fetch(`${SITE}/${job.path}/teams/${t.team.id}/news?limit=6`).then((r) => r.json());
+      return (d.articles || []).flatMap((a) => (a.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url)).slice(0, 4);
+    } catch {
+      return [];
+    }
+  };
   const cands = [
     ...(sum.article?.images || []).map((i) => i.url),
-    ...(sum.news?.articles || []).slice(0, 4).flatMap((a) => (a.images || []).filter((i) => !/espnmedia|dm_/.test(i.url)).map((i) => i.url)),
+    ...(await teamImgs(teams[0])),
+    ...(await teamImgs(teams[1])),
     ...(sum.gameInfo?.venue?.images || []).map((i) => i.href),
   ];
   const { image, heroOk } = await pickImage(cands);
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
-  // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir
+  if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
+  // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir (Türkçe düzeltmeden SONRA)
   if (job.kind === 'final') {
     const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
     const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;

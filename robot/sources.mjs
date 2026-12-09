@@ -13,7 +13,7 @@ export const LEAGUES = {
   // diğer branşlar (sitedeki branş sayfasının adresiyle aynı)
   volleyball: 'Volleyball', mlb: 'MLB', nhl: 'NHL', cricket: 'Cricket', golf: 'Golf', boxing: 'Boxing', mma: 'UFC & MMA',
   cycling: 'Cycling', athletics: 'Athletics', rugby: 'Rugby', snooker: 'Snooker', handball: 'Handball', swimming: 'Swimming',
-  skiing: 'Skiing', 'table-tennis': 'Table Tennis', wrestling: 'Wrestling', other: 'Sports',
+  skiing: 'Skiing', 'table-tennis': 'Table Tennis', badminton: 'Badminton', wrestling: 'Wrestling', other: 'Sports',
 };
 
 /* manşete çıkabilecek popüler ligler / branşlar (diğerleri yalnızca kendi branş sayfasında) */
@@ -72,3 +72,11 @@ export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]e
 export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Sultanlar Ligi|Efeler Ligi|Filenin/i;
 /* haber sayılmayan içerik: köşe yazarı derlemeleri, basın özetleri, yorum yazıları */
 export const NOT_NEWS = /spor yazar|yazarlar[ıi]? |k[oö][sş]e yaz|yorumcular|bas[ıi]n[ıi] .*(man[sş]et|yazd|ta[sş][ıi]d)|gazeteleri|man[sş]etlere ta[sş]|columnist|opinion:|press review|papers say|what the papers|player ratings:|ratings$/i;
+
+/* Spor sitelerinde akışı olmayan küçük branşlar için Bing Haberler araması: [dil, arama, lig anahtarı] */
+export const BING = [
+  ['en', 'volleyball', 'volleyball'], ['en', 'table tennis WTT', 'table-tennis'], ['en', 'badminton BWF', 'badminton'], ['en', 'swimming championships', 'swimming'], ['en', 'alpine skiing World Cup', 'skiing'],
+  ['tr', 'voleybol', 'volleyball'], ['tr', 'masa tenisi', 'table-tennis'], ['tr', 'badminton', 'badminton'], ['tr', 'yüzme şampiyonası', 'swimming'], ['tr', 'kayak', 'skiing'],
+];
+/* küçük branşlar: her dilde günde en fazla 5 haber (ana sayfadaki bölüm başına 5) */
+export const SMALL = ['mlb', 'nhl', 'cricket', 'golf', 'boxing', 'mma', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'volleyball', 'table-tennis', 'badminton', 'basketball', 'wrestling', 'handball'];

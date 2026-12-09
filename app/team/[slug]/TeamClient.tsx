@@ -4280,10 +4280,12 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
   const [slide, setSlide] = useState(0);
   /* gerçek haberler (ESPN): varsa manşet ve haber kutuları bunlarla dolar */
   const RN = (extra?.news || []).filter((n) => n.img);
-  const real = RN.length >= 3;
-  const RS = real ? RN.slice(0, 5) : [];
-  const RG = real ? [...RN.slice(5), ...(extra?.news || []).filter((n) => !n.img)] : [];
-  const nS = real ? RS.length : C.slides.length;
+  // yalnızca gerçek haberler (örnek içerik hiç gösterilmez); haberi yoksa manşet alanı gizlenir
+  const real = true;
+  const noNews = RN.length === 0;
+  const RS = RN.slice(0, 5);
+  const RG = [...RN.slice(5), ...(extra?.news || []).filter((n) => !n.img)];
+  const nS = Math.max(1, RS.length);
   useEffect(() => {
     const t = setTimeout(() => setSlide((s) => (s + 1) % nS), 6500);
     return () => clearTimeout(t);
@@ -4573,6 +4575,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           {/* manşet slider (790 x 430) */}
           <div
             className="nb-slider"
+            style={noNews ? { display: "none" } : undefined}
             onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; }}
             onTouchEnd={(e) => {
               const s = touchStart.current;
@@ -4583,8 +4586,8 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
             }}
           >
             {real && RS.map((s, i) => (
-              <a key={s.url} href={s.url} target="_blank" rel="noopener nofollow" className={"nb-sl" + (i === slide ? " on" : "")}>
-                <img className="nb-rimg" src={s.img} alt="" loading={i ? "lazy" : "eager"} />
+              <a key={s.url} href={s.url} target="_blank" rel="noopener" className={"nb-sl" + (i === slide ? " on" : "")}>
+                <img className="nb-rimg" src={s.img} alt="" loading={i ? "lazy" : "eager"} referrerPolicy="no-referrer" style={(s.img || "").match(/#fy=(\d+)/) ? { objectPosition: `center ${Math.max(0, Number((s.img || "").match(/#fy=(\d+)/)![1]) - 8)}%` } : undefined} />
                 <div className="cap">
                   <div className="sp-tag">{TM.n}</div>
                   <h3>{s.title}</h3>

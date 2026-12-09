@@ -24,12 +24,17 @@ function isSkin(r, g, b) {
 /** { close: boolean, ratio } ya da null (ölçülemedi) */
 export async function closeUp(url) {
   const sharp = await getSharp();
-  if (!sharp || !url) return null;
+  if (!url) return null;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
-    const buf = Buffer.from(await (await fetch(url, { signal: ctrl.signal })).arrayBuffer());
+    const res = await fetch(url, { signal: ctrl.signal });
     clearTimeout(t);
+    // açılmayan / görsel olmayan adres: kullanılmaz (sitede kırık görsel çıkmasın)
+    if (!res.ok || !/image\//.test(res.headers.get('content-type') || 'image/')) return { failed: true };
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 4000) return { failed: true };
+    if (!sharp) return null; // görsel açılıyor; yakın çekim / netlik ölçümü yapılamadı
     // manşet kutusu geniş ve alçak: görselin ortadaki yatay şeridi (kutuda görünen kısım) ölçülür
     // netlik: küçük ya da bulanık (büyütülmüş, grafik) görseller manşete uygun değil
     const meta = await sharp(buf).metadata();
@@ -50,18 +55,21 @@ export async function closeUp(url) {
     // odak noktası: yüzlerin (ten rengi) dikeydeki yeri; manşette kırpma buna göre yapılır, kafalar kesilmez
     const fy = skin >= 6 ? Math.round(((topSkin + ySum / skin) / 2 / info.height) * 100) : null;
     return { close: ratio > 0.17 || midRatio > 0.22 || weak, ratio: Math.round(ratio * 100) / 100, sharpness: Math.round(sharpness), width: meta.width, fy };
-  } catch {
-    return null;
+  } catch (e) {
+    return e?.name === 'AbortError' ? { failed: true } : null;
   }
 }
 
 /** aday görsellerden manşete uygun ilkini seçer → { image, heroOk } */
 export async function pickImage(cands) {
   const list = [...new Set(cands.filter(Boolean).map((u) => u.replace(/^http:/, 'https:')))].slice(0, 5);
+  const okList = [];
   for (const u of list) {
     const c = await closeUp(u);
+    if (c?.failed) continue;
+    okList.push(u);
     // odak noktası adresin sonuna (#fy=..) yazılır: site görseli bu yüksekliğe göre kırpar (sunucuya gitmez)
     if (!c || !c.close) return { image: c?.fy != null ? `${u}#fy=${c.fy}` : u, heroOk: true };
   }
-  return { image: list[0] || '', heroOk: false };
+  return { image: okList[0] || '', heroOk: false };
 }

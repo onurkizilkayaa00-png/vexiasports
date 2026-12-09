@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   title: "The Vexia Sports | Live Scores, Standings, News & Shorts",
   description: "Live scores, standings, team and player pages, breaking sports news and shorts from football, the NBA and more.",
   applicationName: "The Vexia Sports",
+  // haber görselleri başka sitelerde barındırılıyor; yönlendiren adresi göndermemek görsel engellemelerini önler
+  referrer: "no-referrer",
   openGraph: { siteName: "The Vexia Sports", type: "website", images: ["/logo-wordmark.png"] },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, "max-image-preview": "large" },

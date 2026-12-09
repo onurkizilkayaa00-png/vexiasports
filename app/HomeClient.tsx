@@ -2256,7 +2256,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         {/* SPORTS BLOCKS */}
         <div className="sp-blks">
           {/* yalnızca robotun yazdığı gerçek haberler; haberi olmayan branş gösterilmez (örnek içerik yok) */}
-          {SPORTS.filter((sp) => (blocks[sp.k] || []).length > 0).map((sp, bi) => (
+          {SPORTS.filter((sp) => (blocks[sp.k] || []).length >= 5).map((sp, bi) => (
             <RealBlock key={sp.k} sp={sp} bi={bi} items={blocks[sp.k]} />
           ))}
         </div>

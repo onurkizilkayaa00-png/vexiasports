@@ -7,14 +7,12 @@ import { resolve } from '@/app/team/[slug]/resolve';
 import { LangProvider } from '@/app/_components/Lang';
 import { ESPN_LEAGUES, euroFor, getLeagueLive, getTeamExtra } from '@/app/_lib/espn';
 import { pageShorts } from '@/app/_lib/sports';
-import { POPULAR, nameRe, ownNewsFor } from '@/app/_lib/news';
+import { nameRe, ownNewsFor } from '@/app/_lib/news';
 
 /* takım haberleri: önce takımın adı geçenler; azsa sitenin diğer güncel futbol / basketbol haberleriyle tamamlanır (örnek içerik yok) */
 async function teamStories(lang: Lang, name: string) {
-  const mine = await ownNewsFor(lang, { re: nameRe(name) }, 40);
-  if (mine.filter((n) => n.img).length >= 28) return mine;
-  const more = await ownNewsFor(lang, { lgs: POPULAR[lang] }, 40);
-  return [...mine, ...more.filter((m) => !mine.some((x) => x.url === m.url))].slice(0, 40);
+  // yalnızca takımın kendi haberleri (başka takımların haberleri gösterilmez); robot yazdıkça gün gün dolar
+  return ownNewsFor(lang, { re: nameRe(name) }, 40);
 }
 import type { Lang } from '@/app/_lib/i18n';
 

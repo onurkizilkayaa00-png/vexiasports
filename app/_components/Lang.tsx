@@ -53,6 +53,18 @@ function translateTree(root: Node) {
 
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
+    // açılmayan haber görseli: kırık görsel yerine sade koyu zemin gösterilir
+    const onErr = (e: Event) => {
+      const el = e.target as HTMLImageElement;
+      if (el?.tagName === 'IMG' && !el.dataset.fb && !/logo|icon|flag/i.test(el.src)) {
+        el.dataset.fb = '1';
+        el.src = '/img-fallback.svg';
+      }
+    };
+    document.addEventListener('error', onErr, true);
+    return () => document.removeEventListener('error', onErr, true);
+  }, []);
+  useEffect(() => {
     if (lang !== 'tr') return;
     document.documentElement.lang = 'tr';
     translateTree(document.body);

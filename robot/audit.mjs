@@ -6,15 +6,18 @@
 import { db } from './lib/db.mjs';
 import { initModels } from './lib/ai.mjs';
 import { fixTrTitle } from './lib/general.mjs';
+import { closeUp, pickImage } from './lib/image.mjs';
+import { extractArticle, fetchText } from './lib/util.mjs';
 import { similarity, tokens } from './lib/util.mjs';
 import { NOT_NEWS } from './sources.mjs';
 import { MATCH_LEAGUES } from './lib/matches.mjs';
 
 const log = { finalsChecked: 0, finalsFixed: [], titlesFixed: [], removed: [], errors: [] };
 const since = new Date(Date.now() - 4 * 86400000).toISOString();
-const rows = await db.select(`sport_news?select=id,lang,title,summary,lg,source_url,created_at&created_at=gte.${since}&order=created_at.asc&limit=3000`);
+const rows = await db.select(`sport_news?select=id,lang,title,summary,lg,source_url,image,created_at&created_at=gte.${since}&order=created_at.asc&limit=3000`);
+log.imagesFixed = [];
 await initModels().catch(() => {});
-const deadline = Date.now() + 15 * 60000;
+const deadline = Date.now() + 22 * 60000;
 
 // tek seferlik: önceki denetimde yanlışlıkla değişen maç öncesi haberin başlığını geri al ("routine" kelimesi "rout" sanılmıştı)
 for (const r of rows.filter((x) => x.title === 'Manchester United and RB Leipzig draw 1-1' && !/#final/.test(x.source_url) && /routine|pre-?match/i.test(x.summary || ''))) {
@@ -118,11 +121,48 @@ for (const r of rows.filter((x) => !x.gone && !/#(final|ev-|preview)/.test(x.sou
   } else kept.push({ ...r, tk });
 }
 
+// 5) görseller: maç haberlerinde yalnızca o maçın / o takımların fotoğrafı; açılmayan görseller yenilenir
+for (const r of rows.filter((x) => !x.gone)) {
+  if (Date.now() > deadline - 6 * 60000) break;
+  try {
+    const isMatch = /#(final|preview|ev-)/.test(r.source_url);
+    const c = r.image ? await closeUp(r.image.split('#')[0]) : { failed: true };
+    if (!isMatch && !c?.failed) continue;
+    let cands = [];
+    if (isMatch) {
+      const id = r.source_url.match(/gameId\/(\d+)/)?.[1];
+      const path = MATCH_LEAGUES.find(([, lg]) => lg === r.lg)?.[0];
+      if (!id || !path) continue;
+      const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${id}`).then((x) => x.json());
+      const teams = sum.header?.competitions?.[0]?.competitors || [];
+      const teamImgs = async (t) => {
+        try {
+          const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${t.team.id}/news?limit=6`).then((x) => x.json());
+          return (d.articles || []).flatMap((a) => (a.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url)).slice(0, 4);
+        } catch {
+          return [];
+        }
+      };
+      cands = [...(sum.article?.images || []).map((i) => i.url), ...(teams[0] ? await teamImgs(teams[0]) : []), ...(teams[1] ? await teamImgs(teams[1]) : []), ...(sum.gameInfo?.venue?.images || []).map((i) => i.href)];
+    } else {
+      const page = extractArticle(await fetchText(r.source_url.split('#')[0], { timeout: 12000 }));
+      cands = [page.image];
+    }
+    const { image, heroOk } = await pickImage(cands);
+    if (image && image.split('#')[0] !== (r.image || '').split('#')[0]) {
+      await db.update(`sport_news?id=eq.${r.id}`, { image, hero_ok: heroOk });
+      log.imagesFixed.push(`${isMatch ? 'maç' : 'kırık'}: ${r.title}`);
+    }
+  } catch (e) {
+    log.errors.push(`img ${r.id}: ${e.message.slice(0, 100)}`);
+  }
+}
+
 // 2) Türkçe başlıklar
 for (const r of rows.filter((x) => !x.gone && x.lang === 'tr')) {
   if (Date.now() > deadline) break;
   try {
-    const t = await fixTrTitle(r.title, r.summary, deadline, {});
+    const t = await fixTrTitle(r.title, r.summary, deadline, {}, Date.now() - Date.parse(r.created_at) < 2 * 86400000);
     if (t !== r.title) {
       await db.update(`sport_news?id=eq.${r.id}`, { title: t });
       log.titlesFixed.push(`${r.title}  →  ${t}`);

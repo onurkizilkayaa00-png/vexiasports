@@ -4,6 +4,7 @@ import { initModels, usage } from './lib/ai.mjs';
 import { collect, candidates, writeGeneral } from './lib/general.mjs';
 import { matchJobs, writeMatch } from './lib/matches.mjs';
 import { recent } from './lib/save.mjs';
+import { SMALL } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
@@ -16,7 +17,7 @@ const trMinutes = () => {
 
 /* branş doldurma (elle): her branştan her dilde en fazla N haber — ana sayfadaki branş bölümleri boş kalmasın */
 // her branş bölümünde 5 haber var (1 büyük + 4 küçük)
-const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling', 'skiing'], ['mma'], ['basketball']];
+const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling'], ['skiing'], ['mma'], ['basketball'], ['table-tennis'], ['badminton']];
 
 export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'], fill = 0 } = {}) {
   const log = { failed: [], written: [], skipped: 0, errors: [] };
@@ -66,21 +67,44 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
       const today = rows.filter((r) => Date.parse(r.created_at) >= midnight && !/#(final|ev-)/.test(r.source_url)).length;
       const allowed = generalPer ?? Math.max(0, Math.ceil(GENERAL_PER_DAY * (trMinutes() + 30) / 1440) - today);
       log.general = { today, allowed };
+      // küçük branşlar: her dilde günde en fazla 5
+      const midnight2 = Date.now() - trMinutes() * 60000;
+      const smallToday = {};
+      rows.filter((r) => Date.parse(r.created_at) >= midnight2 && SMALL.includes(r.lg)).forEach((r) => { const k = `${r.lang}:${r.lg}`; smallToday[k] = (smallToday[k] || 0) + 1; });
+      const smallOk = (it) => !SMALL.includes(it.lg) || (smallToday[`${it.lang}:${it.lg}`] || 0) < 5;
+      const all = await collect(langs, log);
       if (allowed > 0) {
-        const all = await collect(langs, log);
         const queues = langs.map((l) => candidates(all, l, rows));
         let left = Math.min(allowed, maxWrites - writes + (generalPer ? 99 : 0));
         // diller sırayla: en, tr, en, tr ...
         for (let i = 0; left > 0 && queues.some((q) => q.length); i++) {
           const q = queues[i % queues.length];
           const it = q.shift();
-          if (!it) continue;
+          if (!it || !smallOk(it)) continue;
           if (Date.now() > deadline - 20000) break;
           try {
-            if (await writeGeneral(it, deadline, log)) left--;
+            if (await writeGeneral(it, deadline, log)) {
+              left--;
+              if (SMALL.includes(it.lg)) smallToday[`${it.lang}:${it.lg}`] = (smallToday[`${it.lang}:${it.lg}`] || 0) + 1;
+            }
           } catch (e) {
             log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
             if (/zaman doldu|tüm modeller/.test(e.message)) break;
+          }
+        }
+      }
+      // küçük branş tamamlama: bugün 5'i dolmamış bir branştan turda en fazla bir haber (gün boyunca her branş 5'e ulaşır)
+      if (writes < maxWrites && Date.now() < deadline - 25000) {
+        const need = [];
+        for (const lang of langs) for (const lg of SMALL) if ((smallToday[`${lang}:${lg}`] || 0) < 5) need.push([lang, lg]);
+        for (const [lang, lg] of need.sort(() => Math.random() - 0.5)) {
+          const it = candidates(all, lang, rows).find((x) => x.lg === lg);
+          if (!it) continue;
+          try {
+            if (await writeGeneral(it, deadline, log)) break;
+          } catch (e) {
+            log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
+            break;
           }
         }
       }

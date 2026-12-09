@@ -54,7 +54,7 @@ export function sameStory(a: Set<string>, b: Set<string>): boolean {
 
 /* manşete çıkabilecek popüler ligler / branşlar (robot/sources.mjs POPULAR ile aynı) */
 export const POPULAR: Record<Lang, string[]> = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp', 'cricket'],
   tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
 };
 /* branş sayfası → o branşa ait robot anahtarları */
@@ -85,6 +85,7 @@ export function heroWorthy(x: HeroCand, lang: Lang): boolean {
   // Şampiyonlar Ligi günleri: bütün maçların önü ve sonucu manşete girebilir
   if (x.lg === 'ucl' && (x.match || x.preview)) return true;
   if (['nba', 'el', 'f1', 'atp', 'nfl'].includes(x.lg)) return true;
+  if (x.lg === 'cricket') return lang === 'en';
   if (x.lg === 'basketball') return lang === 'en' || BIG_BASKET.test(t);
   if (x.lg === 'volleyball') return BIG_VOLLEY.test(t);
   if (BIG4.test(t)) return true;
@@ -108,14 +109,18 @@ export type OwnItem = { title: string; desc: string; url: string; img?: string; 
 export async function ownNewsFor(lang: Lang, opt: { lgs?: string[]; re?: RegExp } = {}, n = 30): Promise<OwnItem[]> {
   const rows = await latestNews(lang, 300);
   return rows
-    .filter((r) => (!opt.lgs || opt.lgs.includes(r.lg || '')) && (!opt.re || opt.re.test(`${r.title} ${r.summary}`)))
+    .filter((r) => (!opt.lgs || opt.lgs.includes(r.lg || '')) && (!opt.re || opt.re.test(fold(`${r.title} ${r.summary}`))))
     .slice(0, n)
     .map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at }));
 }
 /* ad → arama ifadesi (tam ad ya da uzun kelimeleri) */
+const fold = (t: string) => t.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ü/g, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+const GENERIC_NAME = new Set(['united', 'city', 'madrid', 'club', 'real', 'sporting', 'inter', 'athletic', 'sport', 'spor', 'calcio', 'football']);
+/* ad → arama ifadesi: Türkçe harf farkı gözetmez (Fenerbahce = Fenerbahçe); "United", "Madrid" gibi tek başına genel kelimeler kullanılmaz */
 export function nameRe(name: string): RegExp | undefined {
-  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '');
-  const words = esc.split(/\s+/).filter((w) => w.length > 3);
-  if (!esc) return undefined;
-  return new RegExp(words.length > 1 ? `${esc}|${words[words.length - 1]}` : esc, 'i');
+  const n = fold(name).replace(/[.*+?^${}()|[\]\\]/g, '').trim();
+  if (!n) return undefined;
+  const words = n.split(/\s+/).filter((w) => w.length >= 5 && !GENERIC_NAME.has(w));
+  const alts = [n, ...(n.split(/\s+/).length > 1 ? words : [])];
+  return new RegExp(`(^|[^a-z])(${alts.join('|')})([^a-z]|$)`, 'i');
 }
