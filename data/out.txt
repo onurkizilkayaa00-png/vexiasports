@@ -1,3 +1,28 @@
-Fenerbahçe LASK 200 145882 0
-"<!DOCTYPE html><html dir=\"ltr\" lang=\"tr\" xml:lang=\"tr\" xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:Web=\"http://schemas.live.com/Web/\"><script type=\"text/javascript\" nonce=\"ytEJcHFUynYB8yaUfp4/5r9ufg512DlUoECgrsnq5O0=\" >\"use strict\";//<![CDATA[\r\nwindow.si_ST=new Date\r\n//]]></script><head><!--pc--><title>Fenerbah&#231;e LASK - Arama Resimler</title><meta content=\"text/html; charset=utf-8\" http-equiv=\"content-type\" /><meta name=\"referrer\" content=\"origin-when-cross-origin\" /><meta property=\"og:description\" content=\"Bing'deki akıllı arama özelliği, aradıklarınızı hızlı şekilde bulmanızı kolaylaştı"
-"<!DOCTYPE html><html dir=\"ltr\" lang=\"tr\" xml:lang=\"tr\" xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:Web=\"http://schemas.live.com/Web/\"><script type=\"text/javascript\" nonce=\"ytEJcHFUynYB8yaUfp4/5r9ufg512DlUoECgrsnq5O0=\" >\"use strict\";//<![CDATA[\r\nwindow.si_ST=new Date\r\n//]]></script><head><!--pc--><title>Fenerbah&#231;e LASK - Arama Resimler</title><meta content=\"text/html; charset=utf-8\" http-equiv"
+en final Feyenoord Rotterdam at Viking FK (13s) heroOk=true https://s3-k8s-sm-global-storage.s3.ap-south-1.amazonaws.com/images/8d/4f/8d4f17c6607defbd5657f35103ddf0b2.jpg#fy=34
+render fail extract_area: bad extract area
+tr final Galatasaray at AEK Athens (2s) heroOk=true https://img.haber.com/1200x675/100/cover/haber/2026/12/08/haber-canli-19873739-aek-athens-galatasaray-71d94d8c25c0c7bb.webp#fy=41
+render fail extract_area: bad extract area
+en final Galatasaray at AEK Athens (3s) heroOk=true https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/617f/live/7a928790-f3cb-11f1-8195-9b194497d3ab.jpg#fy=0
+render fail extract_area: bad extract area
+tr final Sporting CP at AS Roma (2s) heroOk=true https://icdn.football-italia.net/wp-content/uploads/2026/12/Molina-Doumbia.jpg#fy=0
+render fail extract_area: bad extract area
+en final Sporting CP at AS Roma (1s) heroOk=true https://icdn.football-italia.net/wp-content/uploads/2026/12/Molina-Doumbia.jpg#fy=0
+render fail extract_area: bad extract area
+en final Manchester City at Barcelona (3s) heroOk=true https://s.yimg.com/lo/mysterio/api/81297a8d33e048a09ab042d6f144312d3e7c3acae3f1270165deba3425f43d8e/lightyear_networkapi/resizefill_w1200_h6
+render fail extract_area: bad extract area
+tr final Slavia Prague at Bayern Munich (3s) heroOk=true https://assets.goal.com/images/v3/bltc66a4c18e73e325d/imago1086941374h%20(1).jpg#fy=0
+render fail extract_area: bad extract area
+en final Slavia Prague at Bayern Munich (2s) heroOk=true https://assets.goal.com/images/v3/bltc66a4c18e73e325d/imago1086941374h%20(1).jpg#fy=0
+render fail extract_area: bad extract area
+en preview Como at Real Betis (2s) heroOk=true https://www.repstatic.it/content/nazionale/img/2026/12/08/201642893-e164ad37-4552-48ff-a150-d0e21e525be5.jpg#fy=24
+render fail extract_area: bad extract area
+en preview Real Madrid at Arsenal (2s) heroOk=true https://sportshub.cbsistatic.com/i/r/2026/12/09/421918e3-8ee2-4bec-87f1-fc025d4724b7/thumbnail/1200x675/b8ee9cf89a1be71ac3685c8f1ed5785b/gab
+render fail extract_area: bad extract area
+tr preview Fenerbahce at LASK Linz (3s) heroOk=true https://image.cnnturk.com/i/cnnturk/75/1200x675/6b194405987ba39a4ed0068a.jpg#fy=30
+render fail extract_area: bad extract area
+en preview Fenerbahce at LASK Linz (2s) heroOk=true https://s.yimg.com/lo/mysterio/api/771790c3d8335fc7d6c384174ba6cccfed6080c76717f9b24b82e3931e12e1a9/lightyear_networkapi/resizefill_w1200_h6
+render fail extract_area: bad extract area
+en preview FC Porto at Liverpool (2s) heroOk=true https://images.production.immediate.co.uk/volatile/sites/3/2026/12/MixCollage-07-Dec-2026-07-40-PM-8424-7cb6820.jpg?resize=1200%2C630#fy=0
+render fail extract_area: bad extract area
+en preview Lille at VfB Stuttgart (7s) heroOk=true https://ichef.bbci.co.uk/ace/branded_sport/1200/cpsprodpb/8fee/live/02e898b0-e91c-11f1-99b6-a35a62fa4264.jpg#fy=0
+render fail extract_area: bad extract area
