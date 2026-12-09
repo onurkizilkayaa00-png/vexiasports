@@ -110,8 +110,8 @@ const CSS = String.raw`
 .sp-divider{height:1px;background:var(--line);margin-top:44px}
 .sp-ts{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,.8fr) minmax(0,.95fr);gap:24px;align-items:stretch;margin-top:28px}
 .sp-feat{position:relative;height:370px;border-radius:0;overflow:hidden;color:#fff}
-.sp-fs{position:absolute;inset:0;opacity:0;transition:opacity .6s}
-.sp-fs.on{opacity:1}
+.sp-fs{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility .6s}
+.sp-fs.on{opacity:1;visibility:visible;pointer-events:auto}
 .sp-fs::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0006 45%,#0000 75%)}
 .sp-feat .cap{position:absolute;z-index:2;left:26px;right:80px;bottom:38px}
 .sp-feat .cap .sp-tag{margin-bottom:10px}
@@ -2255,10 +2255,8 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
 
         {/* SPORTS BLOCKS */}
         <div className="sp-blks">
-          {/* yalnızca robotun yazdığı gerçek haberler; haberi olmayan branş gösterilmez (örnek içerik yok) */}
-          {SPORTS.filter((sp) => (blocks[sp.k] || []).length >= 5).map((sp, bi) => (
-            <RealBlock key={sp.k} sp={sp} bi={bi} items={blocks[sp.k]} />
-          ))}
+          {/* hiçbir branş kaldırılmaz: 5 gerçek haber varsa gerçek haberler, yoksa örnek haberler (robot yazdıkça gerçekleri gelir) */}
+          {SPORTS.map((sp, bi) => ((blocks[sp.k] || []).length >= 5 ? <RealBlock key={sp.k} sp={sp} bi={bi} items={blocks[sp.k]} /> : <SportBlock key={sp.k} sp={sp} bi={bi} />))}
         </div>
       </main>
 

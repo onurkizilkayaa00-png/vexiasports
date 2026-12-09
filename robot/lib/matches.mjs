@@ -3,9 +3,9 @@
 //  - Maç içinde: kırmızı kart (İngilizce + Türkçe); Avrupa kupalarında Türk takımının golü (Türkçe)
 // Bilgiler ESPN'in maç özetinden (skor, goller, kartlar, istatistikler) gelir; yapay zekâ bunlardan haber yazar.
 import { chatJSON } from './ai.mjs';
+import { db } from './db.mjs';
 import { stripTags } from './util.mjs';
-import { bestImage, pickImage } from './image.mjs';
-import { teamImages, teamWords } from './teamimg.mjs';
+import { matchImage } from './matchimg.mjs';
 import { makeRow, save } from './save.mjs';
 import { SYSTEM, fixTrTitle } from './general.mjs';
 
@@ -127,33 +127,28 @@ ${stats.length ? `Team stats:\n${stats.join('\n')}` : ''}
 ${recap ? `ESPN match report (use only as background, write in your own words):\n${recap}` : ''}`;
 
   const L = job.lang === 'tr' ? 'Turkish' : 'English';
+  // aynı gecenin diğer maç haberlerinin başlıkları: her maçın başlığı farklı kurulsun ("X evinde Y'yi ağırlıyor" kalıbı tekrar etmesin)
+  const kindTag = job.kind === 'preview' ? '%23preview' : job.kind === 'final' ? '%23final' : '%23ev-';
+  const used = await db
+    .select(`sport_news?select=title&lang=eq.${job.lang}&source_url=like.*${kindTag}*&created_at=gte.${new Date(Date.now() - 20 * 3600000).toISOString()}&limit=40`)
+    .then((r) => (r || []).map((x) => x.title))
+    .catch(() => []);
+  const vary = used.length
+    ? `\nHeadlines already published tonight for other matches (yours MUST be built differently: different sentence structure, different verb, different angle; never reuse words like ${job.lang === 'tr' ? '"ağırlıyor", "kritik", "mücadele", "eşleşme", "karşı karşıya"' : '"host", "hosts", "clash", "showdown", "face"'}):\n${used.map((t) => `- ${t}`).join('\n')}\nPick a specific angle from the facts for the headline: a star player, a winning/losing streak, the table situation, a coach, a record or the head-to-head history.`
+    : `\nPick a specific angle from the facts for the headline (a star player, a streak, the table, a coach, a record or the head-to-head history), not a generic "X host Y" headline.`;
   const task =
     job.kind === 'final'
-      ? `Write a match report for the final result. The headline MUST agree with RESULT${draw ? ' (it was a draw)' : ''}; a lively headline is welcome (e.g. a player who starred), but never wrong about who won.`
+      ? `Write a match report for the final result. The headline MUST agree with RESULT${draw ? ' (it was a draw)' : ''}; a lively headline is welcome (e.g. a player who starred), but never wrong about who won.${vary}`
       : job.kind === 'preview'
-      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time exactly as given in the facts (one time zone only; never mention any other country's time). Do not invent line-ups or injuries.`
+      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time exactly as given in the facts (one time zone only; never mention any other country's time). Do not invent line-ups or injuries.${vary}`
       : `BREAKING: write a short flash story about this moment: "${ev?.clock?.displayValue || ''} ${ev?.text || ev?.shortText || ''}". Say clearly that the match is still being played and give the current score.`;
   const user = `${facts}
 
 ${task} Use only the facts above; do not invent quotes, players or numbers. Write in ${L}${job.lang === 'tr' ? ' (team names as commonly written in Turkish media, e.g. "Bayern Münih", "Galatasaray")' : ''}. Answer as JSON:
 {"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
-  // görsel: maç raporunun fotoğrafı → maçla ilgili haberlerin fotoğrafları → stadyum
-  // görsel yalnızca bu maçtan ya da bu iki takımdan (ilgisiz maç fotoğrafı kullanılmaz):
-  // maç raporu → takımların kendi haber fotoğrafları (ev sahibi, deplasman) → stadyum
-  const cands = [
-    ...(sum.article?.images || []).map((i) => i.url),
-    ...(await teamImages(SITE, job.path, teams[0]?.team)),
-    ...(await teamImages(SITE, job.path, teams[1]?.team)),
-  ];
-  // uygun fotoğraf yoksa iki takımın gerçek fotoğrafı aranır; o da yoksa stadyum
-  const tn = (i) => teams[i]?.team?.displayName || '';
-  // arama sonucunda haberin başlığında iki takımın da adı geçmeli (başka maçın / takımın fotoğrafı gelmesin)
-  let { image, heroOk } = await bestImage(cands, [`${tn(0)} ${tn(1)}`, `${tn(0)} vs ${tn(1)}`], 'en', [teamWords(teams[0]?.team), teamWords(teams[1]?.team)]);
-  if (!heroOk) {
-    const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));
-    if (v.heroOk || !image) ({ image, heroOk } = v);
-  }
+  // görsel: iki takımdan birinin güncel fotoğrafı (Türkçede Türk takımı), logo / kelle / başka takım fotoğrafı olmaz
+  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind);
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
   if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
@@ -169,7 +164,7 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
       log.fixed = (log.fixed || 0) + 1;
     }
   }
-  const row = makeRow({ lang: job.lang, title: o.title, summary: o.summary, body: o.body, image: image || teams[0].team.logo, heroOk: !!image && heroOk, flash: job.kind !== 'preview', lg: job.lg, source: 'ESPN', url: job.url });
+  const row = makeRow({ lang: job.lang, title: o.title, summary: o.summary, body: o.body, image: image || '', heroOk: !!image && heroOk, flash: job.kind !== 'preview', lg: job.lg, source: 'ESPN', url: job.url });
   await save(row);
   log.written.push(`${job.lang} · ${job.kind === 'preview' ? 'MAÇ ÖNCESİ' : 'FLAŞ ' + job.kind} · ${row.title}`);
   return row;

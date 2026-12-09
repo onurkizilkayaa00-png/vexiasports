@@ -86,7 +86,15 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
     Promise.all(comps.map((x) => leagueLogoLight(x.espn))),
   ]);
   // sitenin kendi haberleri (robot) önce; dış kaynaklılardan aynı olayı anlatanlar çıkarılır
-  const ownStories = own.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
+  // Basketbol sayfası: NBA ağırlıklı; EuroLeague varsa eklenir; tek WNBA; kolej basketbolu yok
+  const ownRows = !c && b.slug === 'basketball'
+    ? (() => {
+        const L = own.filter((r) => r.image);
+        const nba = L.filter((r) => r.lg === 'nba'), el = L.filter((r) => r.lg === 'el'), w = L.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));
+        return [...nba.slice(0, 4), ...el.slice(0, 2), ...w.slice(0, 1), ...nba.slice(4)];
+      })()
+    : own;
+  const ownStories = ownRows.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
   const seenT = ownStories.map((x) => titleTokens(x.title));
   // yalnızca sitenin kendi haberleri (başka sitelere bağlantı yok)
   void seenT; void extNews; void sameStory;

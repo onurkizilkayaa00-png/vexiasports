@@ -51,8 +51,18 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
   const blockRows = await latestNews(lang, 300);
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
-  for (const [k, lgs] of Object.entries(BLOCK_LGS))
-    blocks[k] = blockRows.filter((r) => r.image && lgs.includes(r.lg || '')).slice(0, 25).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
+  void blockRows;
+  // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
+  const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
+  for (const [k, rows] of perBlock) {
+    let list = rows.filter((r) => r.image);
+    // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
+    if (k === 'nba') {
+      const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));
+      list = [...nba.slice(0, 3), ...el.slice(0, 1), ...other.slice(0, 1), ...nba.slice(3)];
+    }
+    blocks[k] = list.slice(0, 25).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
+  }
   const [shorts, ext, own, tables, scores, today] = await Promise.all([
     pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
   ]);

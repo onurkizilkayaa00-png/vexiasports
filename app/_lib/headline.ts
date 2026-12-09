@@ -29,12 +29,23 @@ const H = 3600000;
 const trNow = () => new Date(Date.now() + 3 * H); // UTC alanları Türkiye saatini gösterir
 const trDay = (t: number) => new Date(t + 3 * H).toISOString().slice(0, 10);
 
+// Avrupa (Orta Avrupa) saat farkı o gün için: kışın +01:00, yazın +02:00
+const euOffset = (day: string) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', timeZoneName: 'shortOffset' }).formatToParts(new Date(`${day}T12:00:00Z`));
+  const m = (p.find((x) => x.type === 'timeZoneName')?.value || 'GMT+1').match(/([+-])(\d+)/);
+  return m ? `${m[1]}${m[2].padStart(2, '0')}:00` : '+01:00';
+};
 const euroRank = (lg: string) => (/champions|şampiyonlar/i.test(lg) ? 0 : /europa league|avrupa ligi/i.test(lg) ? 1 : /conference|konferans/i.test(lg) ? 2 : 9);
 const sportOf = (lg: string) => (['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'].includes(lg) ? 'football' : lg === 'basketball' ? 'nba' : lg);
 // manşete ve alt manşete hiç girmeyen içerik: fantezi / bahis listeleri
 const JUNK = /fantasy|fantezi|rankings|leaderboard|xFP|DFS|H2H|\bRoto\b|betting|odds|picks|predictions|mock draft|power rankings|sıralama listesi/i;
 const junk = (s: { title: string; src: string }) => JUNK.test(s.title) || /fantasy|betting|odds|picks/i.test(s.src);
 const NBA_PREVIEW = /(aim to|aims to|host|hosts|visit|visits|seek|seeks|face|faces|look to|looks to|preview|showdown|ahead of|vs\.?|odds|prediction|pick)\b/i;
+// maç öncesi ve maç içi (anlık) haber kalıpları
+const PRE = /hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
+const LIVE = /öne geçti|eşitledi|eşitleniyor|devam ediyor|ilk yarı|devre arası|golüyle|kırmızı kart gördü|takes? the lead|equalis|level at|half-?time|still (being )?played|goes? ahead/i;
+// aynı takım grubunda tek "genel maç öncesi" haberi (neredeyse aynı iki haber yan yana gelmesin)
+const GENERIC_PRE = /hedefliyor|hazırlıklarını tamamladı|hazırlanıyor|maçına çıkıyor|istiyor|sürdürmek|aim to|aims to|prepare|eyes? /i;
 const INTERVIEW = /röportaj|açıklama|konuştu|dedi|tepki|olay|kavga|kırmızı|sevinç|soyunma|basın toplantısı|interview|said|says|reacts|reaction|fight|red card|post-match/i;
 
 const low = (s: string) => s.toLocaleLowerCase('tr');
@@ -103,12 +114,13 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   };
 
   /* ---------- maçlar ---------- */
-  // Geçiş saati: Türkiye saatiyle 18:00 (Avrupa 16:00, Londra 15:00).
-  // 18:00'e kadar dünkü Avrupa maçları manşette; 18:00'den sonra bugünkü maçlar öne çıkar, dünküler alt manşete iner.
-  const CUT = 18;
-  const evening = nowH >= CUT;
+  // Geçiş saati: Türkçe sayfa Türkiye saatiyle 15:00; İngilizce sayfa Avrupa saatiyle 15:00 (kışın TR 17:00, yazın TR 16:00).
+  // Geçişe kadar dünkü Avrupa maçları manşette; geçişten sonra bugünkü maçlar öne çıkar, dünküler alt manşete iner.
   const today = trDay(now);
-  const cutAfter = (kickoff: number) => Date.parse(`${trDay(kickoff)}T${CUT}:00:00+03:00`) + 24 * H; // maçın ertesi günü 18:00
+  const cutOn = (day: string) => Date.parse(`${day}T15:00:00${lang === 'tr' ? '+03:00' : euOffset(day)}`);
+  const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 24 * H).toISOString().slice(0, 10);
+  const evening = now >= cutOn(today);
+  const cutAfter = (kickoff: number) => cutOn(nextDay(trDay(kickoff))); // maçın ertesi günü geçiş saati
   const euro = games.filter((g) => euroRank(g.lg || '') < 9);
   const kick = (g: ScoreItem) => Date.parse(g.date);
   // dünkü (manşette kalan) maçlar ve bugünkü maçlar
@@ -120,7 +132,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const expired = euro.filter((g) => g.state === 'post' && now >= cutAfter(kick(g)) && now - kick(g) < 72 * H);
   const isExpired = (s: HStory) => expired.some((g) => s.src.includes(`gameId/${g.id}`) || mentions(s, g));
   // 18:00'den önce yazılmış Avrupa kupası haberleri, bugünkü / dünkü (aktif) maçlarla ilgili değilse manşetten iner
-  const lastCut = Date.parse(`${today}T${CUT}:00:00+03:00`) - (evening ? 0 : 24 * H);
+  const lastCut = evening ? cutOn(today) : cutOn(today) - 24 * H;
   const activeTeams = [...tGames, ...yGames].flatMap((g) => (g.teams || []).map((t) => t.name));
   const oldEuro = (s: HStory) => ['ucl', 'uel', 'uecl'].includes(s.lg) && Date.parse(s.date || '') < lastCut && !activeTeams.some((n) => mentionsTeam(s, n));
   const recent = recent0.filter((s) => !isExpired(s) && !oldEuro(s));
@@ -146,8 +158,16 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const pickGroup = (list: HStory[], n: number) => {
     // önce manşete uygun görselli olanlar; yoksa yine de maçın haberi girer
     const sorted = [...list.filter((s) => s.heroOk), ...list.filter((s) => !s.heroOk)];
-    let c = 0;
-    for (const s of sorted) if (c < n && add(s, true)) c++;
+    let c = 0, generic = 0;
+    const picked: Set<string>[] = [];
+    for (const s of sorted) {
+      if (c >= n) break;
+      // aynı grupta: tek genel maç öncesi haberi; birbirine çok benzeyen iki haber yok
+      if (GENERIC_PRE.test(s.title) && !/#preview/.test(s.src) && generic >= 1) continue;
+      const tk = titleTokens(s.title);
+      if (picked.some((p) => sameStory(p, tk))) continue;
+      if (add(s, true)) { c++; picked.push(tk); if (GENERIC_PRE.test(s.title) && !/#preview/.test(s.src)) generic++; }
+    }
     return c;
   };
   // Türk takımının dünkü maçı: 1) sonuç, sonra maçta yaşananlar / maç sonu / röportaj
@@ -282,7 +302,9 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
   // oynanmış maçların maç önü haberleri alt manşete de girmez
   const finished = euro.filter((g) => g.state === 'post' && now - kick(g) < 72 * H);
-  const preOld = (s: HStory) => finished.some((g) => Date.parse(s.date || '') < kick(g) && (s.src.includes(`gameId/${g.id}`) || mentions(s, g)));
+  // bitmiş maçın maç öncesi haberi ve maç içi anlık haberleri (yazılma saatine değil içeriğe bakılır)
+  const preOld = (s: HStory) =>
+    finished.some((g) => (s.src.includes(`gameId/${g.id}`) || mentions(s, g)) && (/#preview|#ev-/.test(s.src) || PRE.test(s.title) || LIVE.test(s.title)) && Date.parse(s.date || '') < kick(g) + 8 * H);
   const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !preOld(s) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   // önce manşetten düşen dünkü Avrupa maçları, sonra diğer önemli haberler, sonra en yeniler
   const droppedEuro = rest.filter((s) => isExpired(s) || oldEuro(s) || (['ucl', 'uel', 'uecl'].includes(s.lg) && age(s) < 48 * H));

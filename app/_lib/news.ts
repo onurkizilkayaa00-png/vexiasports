@@ -34,7 +34,7 @@ export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Pr
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
   const rows = await q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
   // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
-  return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')).map((r) => (r.image && LOGO_IMG.test(r.image) ? { ...r, image: undefined } : r));
+  return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || ''));
 }
 export const JUNK_NEWS = /fantasy|fantezi|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|mock draft|power rankings|\bH2H\b|\bRoto\b|bahis|iddaa/i;
 export const LOGO_IMG = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
@@ -116,6 +116,36 @@ export async function ownNewsFor(lang: Lang, opt: { lgs?: string[]; re?: RegExp 
     .filter((r) => (!opt.lgs || opt.lgs.includes(r.lg || '')) && (!opt.re || opt.re.test(fold(`${r.title} ${r.summary}`))))
     .slice(0, n)
     .map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at }));
+}
+/* Takım sayfası haberleri: son 7 günde takımın adı geçen "adam gibi" haberler.
+   Maç içi anlık haberler ("öne geçti", "eşitledi", "kırmızı kart gördü") ve maçı oynanmış maç önü haberleri girmez.
+   Azsa 14 güne, yine azsa takımın liginin haberlerine genişler. */
+const LIVE_T = /öne geçti|eşitledi|eşitleniyor|devam ediyor|ilk yarı|devre arası|golüyle eşitli|kırmızı kart gördü|takes? the lead|equalis|level at|half-?time|still (being )?played|goes? ahead|leads? .* at the break/i;
+const PRE_T = /hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|karşılaşacak|ağırlayacak|kadrosunu açıkladı|muhtemel 11|11'i|maç öncesi|maçı öncesi|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|host|hosts/i;
+export async function teamNews(lang: Lang, name: string, lgs: string[] = [], n = 40): Promise<OwnItem[]> {
+  const re = nameRe(name);
+  if (!re) return [];
+  const raw = name.trim();
+  const ascii = fold(raw);
+  const pats = [...new Set([raw, ascii].filter(Boolean))].map((x) => x.replace(/[,()*]/g, ' ').trim());
+  const or = pats.flatMap((x) => [`title.ilike.*${encodeURIComponent(x)}*`, `summary.ilike.*${encodeURIComponent(x)}*`]).join(',');
+  const since = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
+  const good = (r: SportNews) => {
+    if (!r.image || JUNK_NEWS.test(r.title || '')) return false;
+    if (/#ev-/.test(r.source_url || '') || LIVE_T.test(r.title || '')) return false; // maç içi anlık
+    const age = Date.now() - Date.parse(r.published_at);
+    if ((/#preview/.test(r.source_url || '') || PRE_T.test(r.title || '')) && age > 20 * 3600000) return false; // eski maç önü
+    return re.test(fold(`${r.title} ${r.summary}`));
+  };
+  let rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
+  if (rows.length < 12) rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(14)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
+  const toItem = (r: SportNews): OwnItem => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at });
+  const out = rows.slice(0, n).map(toItem);
+  if (out.length < 12 && lgs.length) {
+    const more = (await latestNews(lang, 120, lgs)).filter((r) => r.image && !/#ev-/.test(r.source_url || '') && !LIVE_T.test(r.title || '') && !out.some((o) => o.title === r.title));
+    out.push(...more.slice(0, 12 - out.length).map(toItem));
+  }
+  return out;
 }
 /* ad → arama ifadesi (tam ad ya da uzun kelimeleri) */
 const fold = (t: string) => t.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ü/g, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');

@@ -7,12 +7,12 @@ import { resolve } from '@/app/team/[slug]/resolve';
 import { LangProvider } from '@/app/_components/Lang';
 import { ESPN_LEAGUES, euroFor, getLeagueLive, getTeamExtra } from '@/app/_lib/espn';
 import { pageShorts } from '@/app/_lib/sports';
-import { nameRe, ownNewsFor } from '@/app/_lib/news';
+import { teamNews } from '@/app/_lib/news';
 
 /* takım haberleri: önce takımın adı geçenler; azsa sitenin diğer güncel futbol / basketbol haberleriyle tamamlanır (örnek içerik yok) */
-async function teamStories(lang: Lang, name: string) {
-  // yalnızca takımın kendi haberleri (başka takımların haberleri gösterilmez); robot yazdıkça gün gün dolar
-  return ownNewsFor(lang, { re: nameRe(name) }, 40);
+async function teamStories(lang: Lang, name: string, lg?: string) {
+  // takımın kendi haberleri (maç içi anlık haberler yok); azsa 14 gün, sonra takımın liginin haberleri
+  return teamNews(lang, name, lg ? [lg] : [], 40);
 }
 import type { Lang } from '@/app/_lib/i18n';
 
@@ -41,7 +41,7 @@ export default async function TeamView({ slug, lang }: { slug: string; lang: Lan
   const [live, extra0, shorts, euro, trn] = r.lg
     ? await Promise.all([
         getLeagueLive(r.lg), r.team ? getTeamExtra(r.lg, r.team.id) : Promise.resolve(null), pageShorts(lang === 'tr' && r.lg === 'sl' ? 'home_tr' : r.lg, kw),
-        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? teamStories(lang, nm) : Promise.resolve([]),
+        soccer && r.team ? euroFor(r.team.id) : Promise.resolve(null), nm ? teamStories(lang, nm, r.lg) : Promise.resolve([]),
       ])
     : [null, null, [], null, null];
   // takım haberleri: sitenin kendi haberleri (başka sitelere bağlantı yok)

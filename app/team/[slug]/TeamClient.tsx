@@ -174,8 +174,8 @@ const CSS = String.raw`
 .sp-divider{height:1px;background:var(--line);margin-top:44px}
 .sp-ts{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,.8fr) minmax(0,.95fr);gap:24px;align-items:stretch;margin-top:28px}
 .sp-feat{position:relative;height:370px;border-radius:0;overflow:hidden;color:#fff}
-.sp-fs{position:absolute;inset:0;opacity:0;transition:opacity .6s}
-.sp-fs.on{opacity:1}
+.sp-fs{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility .6s}
+.sp-fs.on{opacity:1;visibility:visible;pointer-events:auto}
 .sp-fs::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0006 45%,#0000 75%)}
 .sp-feat .cap{position:absolute;z-index:2;left:26px;right:80px;bottom:38px}
 .sp-feat .cap .sp-tag{margin-bottom:10px}
@@ -594,8 +594,8 @@ const CSS = String.raw`
 .nb-tabs button:hover{color:var(--ink)}
 .nb-tabs button.on{color:var(--ink);border-color:var(--ink)}
 .nb-slider{grid-area:slider;position:relative;width:100%;aspect-ratio:790/430;border-radius:16px;overflow:hidden;background:#12151c}
-.nb-sl{position:absolute;inset:0;opacity:0;transition:opacity .6s;color:#fff}
-.nb-sl.on{opacity:1;z-index:1}
+.nb-sl{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility .6s;color:#fff}
+.nb-sl.on{opacity:1;z-index:1;visibility:visible;pointer-events:auto}
 .nb-sl::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0006 42%,#0000 72%)}
 .nb-sl .cap{position:absolute;z-index:2;left:28px;right:90px;bottom:44px}
 .nb-sl h3{font-size:30px;line-height:1.15;font-weight:700;margin:10px 0}
