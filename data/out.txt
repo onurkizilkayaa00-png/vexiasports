@@ -1,13 +1,1 @@
-ok Son 5 maçta 4 galibiyet alan Betis, Como karşısında
-yok Slovan Bratislava puan bulamıyor; Shakhtar Donetsk son iki maçta galibiyetsi
-ok Fenerbahçe, Avusturya'da LASK Linz karşısında 3 puan peşinde
-ok Emirates'te dev randevu: Arsenal ile Real Madrid zirve için sahada
-ok Dortmund, Inter karşısında üst sıralara tutunmak istiyor
-ok Beş maçtır kazanan Bodø/Glimt, Lens deplasmanında
-ok Liverpool, Porto'yu yenip ilk ikiye yerleşmek istiyor
-ok Yenilmezlik serisindeki PSV, Atlético Madrid'i bekliyor
-ok Stuttgart, Lille maçıyla çıkış arıyor
-ok In-form Betis look to keep rolling against Como
-ok Arsenal look to end their draw run against Real Madrid
-ok Mid-table Dortmund and Inter collide in Germany
-ok Struggling Stuttgart need a result against Lille
+ok Slovan Bratislava puan bulamıyor; Shakhtar Donetsk son iki maçta galibiyetsiz
