@@ -5050,7 +5050,39 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
 
         {/* 5'Lİ WIDGETLAR (3 adet = 15 haber) */}
         <div className="sp-blks">
-          {blocksFor(TEAM, TM, LG).map((sp, bi) => (
+          {/* yalnızca gerçek haberler (örnek içerik yok): slider ve kutularda gösterilmeyenler 5'erli bloklar halinde */}
+          {(() => {
+            const left = RG.slice(8).filter((n) => n.img);
+            const chunks: (typeof left)[] = [];
+            for (let i = 0; i + 1 < left.length && chunks.length < 3; i += 5) chunks.push(left.slice(i, i + 5));
+            return chunks.map((ch, bi) => {
+              const [f, ...r] = ch;
+              const big = (
+                <a key="big" className="sp-bigt" href={f.url} target="_blank" rel="noopener">
+                  <div className="im"><img src={f.img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>
+                  <div className="tx"><small className="sp-lbl">{TM.n}</small><h3>{f.title}</h3></div>
+                </a>
+              );
+              const grid = r.length ? (
+                <div key="grid" className="sp-mg">
+                  {r.map((n) => (
+                    <a key={n.url} className="sp-mt" href={n.url} target="_blank" rel="noopener">
+                      <div className="im"><img src={n.img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></div>
+                      <small>{TM.n}</small>
+                      <h4>{n.title}</h4>
+                    </a>
+                  ))}
+                </div>
+              ) : null;
+              return (
+                <section key={bi} className="sp-blk">
+                  <div className="sp-bh"><h2>{bi === 0 ? T(`Latest ${TM.n} News`) : T("More News")}</h2></div>
+                  <div className="sp-bg">{bi % 2 ? [grid, big] : [big, grid]}</div>
+                </section>
+              );
+            });
+          })()}
+          {false && blocksFor(TEAM, TM, LG).map((sp, bi) => (
             <SportBlock key={sp.k} sp={sp} bi={bi} />
           ))}
         </div>

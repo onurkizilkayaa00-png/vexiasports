@@ -11,10 +11,10 @@ import { POPULAR, nameRe, ownNewsFor } from '@/app/_lib/news';
 
 /* takım haberleri: önce takımın adı geçenler; azsa sitenin diğer güncel futbol / basketbol haberleriyle tamamlanır (örnek içerik yok) */
 async function teamStories(lang: Lang, name: string) {
-  const mine = await ownNewsFor(lang, { re: nameRe(name) }, 24);
-  if (mine.filter((n) => n.img).length >= 8) return mine;
-  const more = await ownNewsFor(lang, { lgs: POPULAR[lang] }, 30);
-  return [...mine, ...more.filter((m) => !mine.some((x) => x.url === m.url))].slice(0, 24);
+  const mine = await ownNewsFor(lang, { re: nameRe(name) }, 40);
+  if (mine.filter((n) => n.img).length >= 28) return mine;
+  const more = await ownNewsFor(lang, { lgs: POPULAR[lang] }, 40);
+  return [...mine, ...more.filter((m) => !mine.some((x) => x.url === m.url))].slice(0, 40);
 }
 import type { Lang } from '@/app/_lib/i18n';
 
