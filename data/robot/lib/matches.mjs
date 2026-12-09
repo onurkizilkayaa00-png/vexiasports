@@ -5,7 +5,7 @@
 import { chatJSON } from './ai.mjs';
 import { db } from './db.mjs';
 import { stripTags } from './util.mjs';
-import { matchImage } from './matchimg.mjs';
+import { matchImage, focusIndex, trName } from './matchimg.mjs';
 import { makeRow, save } from './save.mjs';
 import { SYSTEM, fixTrTitle } from './general.mjs';
 
@@ -127,6 +127,10 @@ ${stats.length ? `Team stats:\n${stats.join('\n')}` : ''}
 ${recap ? `ESPN match report (use only as background, write in your own words):\n${recap}` : ''}`;
 
   const L = job.lang === 'tr' ? 'Turkish' : 'English';
+  // haberin öznesi: Türkçede Türk takımı, yoksa büyük kulüp, yoksa ev sahibi — başlık bu takımın gözünden kurulur, fotoğraf da bu takımın
+  const fiPre = focusIndex(teams, job.lang);
+  const focusName = job.lang === 'tr' ? trName(teams[fiPre]?.team?.displayName || '') : teams[fiPre]?.team?.displayName || '';
+  const persp = focusName ? `\nThe headline's subject is ${focusName}: start the headline with ${focusName} and tell it from ${focusName}'s point of view (e.g. "${focusName} lose 5-3 to ..." rather than "... beat ${focusName}").` : '';
   // aynı gecenin diğer maç haberlerinin başlıkları: her maçın başlığı farklı kurulsun ("X evinde Y'yi ağırlıyor" kalıbı tekrar etmesin)
   const kindTag = job.kind === 'preview' ? '%23preview' : job.kind === 'final' ? '%23final' : '%23ev-';
   const used = await db
@@ -138,20 +142,20 @@ ${recap ? `ESPN match report (use only as background, write in your own words):\
     : `\nPick a specific angle from the facts for the headline (a star player, a streak, the table, a coach, a record or the head-to-head history), not a generic "X host Y" headline.`;
   const task =
     job.kind === 'final'
-      ? `Write a match report for the final result. The headline MUST agree with RESULT${draw ? ' (it was a draw)' : ''}; a lively headline is welcome (e.g. a player who starred), but never wrong about who won.${vary}`
+      ? `Write a match report for the final result. The headline MUST agree with RESULT${draw ? ' (it was a draw)' : ''}; a lively headline is welcome (e.g. a player who starred), but never wrong about who won.${persp}${vary}`
       : job.kind === 'preview'
-      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time exactly as given in the facts (one time zone only; never mention any other country's time). Do not invent line-ups or injuries.${vary}`
+      ? `Write a match preview for today's game: what is at stake, recent form, head-to-head and the table. Mention the kick-off time exactly as given in the facts (one time zone only; never mention any other country's time). Do not invent line-ups or injuries.${persp}${vary}`
       : `BREAKING: write a short flash story about this moment: "${ev?.clock?.displayValue || ''} ${ev?.text || ev?.shortText || ''}". Say clearly that the match is still being played and give the current score.`;
   const user = `${facts}
 
 ${task} Use only the facts above; do not invent quotes, players or numbers. Write in ${L}${job.lang === 'tr' ? ' (team names as commonly written in Turkish media, e.g. "Bayern Münih", "Galatasaray")' : ''}. Answer as JSON:
 {"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
-  // görsel: iki takımdan birinin güncel fotoğrafı (Türkçede Türk takımı), logo / kelle / başka takım fotoğrafı olmaz
-  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind);
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
   if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
+  // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
+  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title);
   // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir (Türkçe düzeltmeden SONRA)
   if (job.kind === 'final') {
     const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;

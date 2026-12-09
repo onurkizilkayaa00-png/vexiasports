@@ -6,6 +6,7 @@
 //  - Fotoğraf yalnızca başlığında odak takımın adı geçen haberlerden alınır; logo, bayrak, grafik, kelle olmaz
 import { pickImage, teamPhoto } from './image.mjs';
 import { teamWords, hasTeam } from './teamimg.mjs';
+export { trName };
 import { BIG_CLUBS } from '../sources.mjs';
 
 const BIG4 = /Galatasaray|Fenerbah|Be[sş]ikta|Trabzon/i;
@@ -15,12 +16,29 @@ const trName = (n) => {
   return k ? TR_NAME[k] : n;
 };
 
-export async function matchImage(sum, teams, lang, kind) {
+const foldS = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+/** haberin öznesi olan takım: başlıkta önce geçen takım; başlık yoksa Türkçede Türk takımı, sonra büyük kulüp, sonra ev sahibi */
+export function focusIndex(teams, lang, title = '') {
+  const T = teams.map((c) => c.team || c || {});
+  const name = (t) => t.displayName || t.name || '';
+  if (title) {
+    const f = foldS(title);
+    const pos = T.map((t) => {
+      const ws = [...teamWords(t), ...(BIG4.test(name(t)) ? teamWords({ displayName: trName(name(t)) }) : [])];
+      const idx = ws.map((w) => f.search(new RegExp(`(^|[^a-z0-9])${w}`))).filter((i) => i >= 0);
+      return idx.length ? Math.min(...idx) : 1e9;
+    });
+    if (pos[0] !== pos[1]) return pos[0] < pos[1] ? 0 : 1;
+  }
+  if (lang === 'tr' && T.some((t) => BIG4.test(name(t)))) return T.findIndex((t) => BIG4.test(name(t)));
+  if (T.some((t) => BIG_CLUBS.test(name(t)))) return T.findIndex((t) => BIG_CLUBS.test(name(t)));
+  return 0;
+}
+
+export async function matchImage(sum, teams, lang, kind, title = '') {
   const T = teams.map((c) => c.team || {});
   const name = (t) => t.displayName || t.name || '';
-  let fi = 0;
-  if (lang === 'tr' && T.some((t) => BIG4.test(name(t)))) fi = T.findIndex((t) => BIG4.test(name(t)));
-  else if (T.some((t) => BIG_CLUBS.test(name(t)))) fi = T.findIndex((t) => BIG_CLUBS.test(name(t)));
+  const fi = focusIndex(teams, lang, title);
   const focus = T[fi], opp = T[1 - fi];
   const words = [...teamWords(focus), ...(BIG4.test(name(focus)) ? teamWords({ displayName: trName(name(focus)) }) : [])];
   const oppWords = teamWords(opp);
