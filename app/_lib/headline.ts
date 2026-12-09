@@ -75,7 +75,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
   const imgKey = (s: HStory) => (s.img || '').split(/[?#]/)[0];
   const toks: Set<string>[] = [];
   const longs = new Set<string>();
-  const clubs = new Set<string>();
+  const clubs = new Map<string, number>();
   // add: manşete ekler (görsel / konu tekrarı yoksa). group=true: aynı maç / takım grubu (konu tekrarına izin verilir)
   const add = (s: HStory | undefined, group = false) => {
     if (!s || hero.length >= HERO_N || used.has(s.url)) return false;
@@ -87,11 +87,13 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (!group && toks.some((t) => sameStory(t, tk))) return false;
     const lt = longToks(s.title);
     if (!group && lt.some((w) => longs.has(w))) return false;
-    const ck = sportOf(s.lg) === 'football' ? clubKey(s.title) : '';
-    if (!group && ck && clubs.has(ck)) return false;
+    const b4 = big4Team(s.title);
+    const ck = sportOf(s.lg) === 'football' ? b4 || clubKey(s.title) : '';
+    // aynı kulüpten en fazla 1 haber (4 büyük: Türkçede 2) — maç grupları hariç
+    if (!group && ck && (clubs.get(ck) || 0) >= (b4 && lang === 'tr' ? 2 : 1)) return false;
     toks.push(tk);
     lt.forEach((w) => longs.add(w));
-    if (ck) clubs.add(ck);
+    if (ck) clubs.set(ck, (clubs.get(ck) || 0) + 1);
     hero.push(s);
     used.add(s.url);
     imgs.add(k);
@@ -188,7 +190,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
 
   /* ---------- kalan yerler: büyük liglerin büyük kulüpleri + NBA, F1, tenis, EuroLeague (EN: + NFL, kriket) ---------- */
   const fillerOk = (s: HStory) =>
-    s.heroOk && worthy(s) && age(s) < (s.flash ? 24 : 30) * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)) && !(lang === 'tr' && sportOf(s.lg) === 'football' && BIG4.test(s.title) && euroDay);
+    s.heroOk && worthy(s) && age(s) < (s.flash ? 24 : 30) * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title));
   const pool = recent.filter((s) => !used.has(s.url) && fillerOk(s));
   const capOf = (sp: string) => (sp === 'football' ? 10 : sp === 'nba' || sp === 'nfl' || sp === 'cricket' ? 3 : 2);
   const perSport: Record<string, number> = {};
