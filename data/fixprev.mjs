@@ -1,6 +1,7 @@
 // bugünkü maç önü haberlerinin fotoğraflarını iki takımın gerçek fotoğrafıyla yeniden seç (yanlış oyuncu fotoğrafları için)
 import { db } from './robot/lib/db.mjs';
-import { bestImage } from './robot/lib/image.mjs';
+import { bestImage, pickImage } from './robot/lib/image.mjs';
+import { teamWords } from './robot/lib/teamimg.mjs';
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 const since = new Date(Date.now() - 20 * 3600000).toISOString();
 const rows = await db.select(`sport_news?select=id,lang,title,source_url,image,lg&source_url=like.*%23preview*&created_at=gte.${since}&limit=200`);
@@ -12,8 +13,11 @@ for (const r of rows) {
   if (!id || !path) { console.log('skip', r.lg, r.title); continue; }
   if (!cache[id]) {
     const sum = await fetch(`${SITE}/${path}/summary?event=${id}`).then((x) => x.json());
-    const t = (sum.header?.competitions?.[0]?.competitors || []).map((c) => c.team.displayName);
-    cache[id] = await bestImage([], [`${t[0]} ${t[1]}`, `${t[0]} ${t[1]} Champions League`, t[0], t[1]], 'en');
+    const cs = (sum.header?.competitions?.[0]?.competitors || []).map((c) => c.team);
+    const t = cs.map((x) => x.displayName);
+    let b = await bestImage([], [`${t[0]} ${t[1]}`, `${t[0]} vs ${t[1]}`], 'en', [teamWords(cs[0]), teamWords(cs[1])]);
+    if (!b.heroOk) { const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href)); if (v.image) b = { ...v, heroOk: true, venue: true }; }
+    cache[id] = b;
     console.log(t.join(' - '), JSON.stringify(cache[id]));
   }
   const b = cache[id];

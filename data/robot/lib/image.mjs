@@ -91,7 +91,7 @@ export async function pickImage(cands, max = 8) {
 
 /** Gerçek fotoğraf bulucu: Bing Haberler'de konuyu arar, spor sitelerindeki haberlerin ana fotoğraflarını (og:image) toplar. */
 const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|telegraph|mirror|dailymail|thesun|goal\.com|marca|as\.com|mundodeportivo|sport\.es|lequipe|gazzetta|kicker|bild|eurosport|nba\.com|nfl\.com|si\.com|nytimes|athletic|yahoo|foxsports|usatoday|cbssports|bleacherreport|uefa|formula1|motorsport|autosport|atptour|tennis|boxingscene|ringtv|dazn|cricinfo|cricket|ntvspor|aspor|trtspor|fanatik|fotomac|sporx|ajansspor|hurriyet|milliyet|sabah|sozcu|ntv\.com|cnnturk|haberturk|aa\.com|dha\.com|iha\.com|spor/i;
-export async function findPhotos(query, lang = 'en', n = 5) {
+export async function findPhotos(query, lang = 'en', n = 5, must = null) {
   try {
     const xml = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`, { timeout: 10000 });
     const urls = parseFeed(xml)
@@ -106,8 +106,10 @@ export async function findPhotos(query, lang = 'en', n = 5) {
         fetchText(u, { timeout: 9000 })
           .then((h) => {
             const title = fold((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '') + ' ' + (h.match(/property=["']og:title["'][^>]*content=["']([^"']+)/i)?.[1] || ''));
-            const hits = keys.filter((k) => title.includes(k)).length;
-            return hits >= Math.min(2, keys.length) ? extractArticle(h).image : '';
+            const has = (w) => new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(title);
+            // maç: başlıkta iki takımın da adı geçmeli; diğer haberler: aranan isimlerden en az ikisi
+            const ok = must ? must.every((g) => g.some(has)) : keys.filter(has).length >= Math.min(2, keys.length);
+            return ok ? extractArticle(h).image : '';
           })
           .catch(() => '')
       )
@@ -120,11 +122,11 @@ export async function findPhotos(query, lang = 'en', n = 5) {
 }
 
 /** Önce adaylar; manşete uygun (logosuz, kafa olmayan, net) fotoğraf yoksa konuyu arayıp gerçek fotoğraf bulur. */
-export async function bestImage(cands, queries = [], lang = 'en') {
+export async function bestImage(cands, queries = [], lang = 'en', must = null) {
   const first = await pickImage(cands);
   if (first.heroOk) return first;
   for (const q of queries.filter(Boolean)) {
-    const alt = await pickImage(await findPhotos(q, lang));
+    const alt = await pickImage(await findPhotos(q, lang, 5, must));
     if (alt.heroOk) return alt;
     if (!first.image && alt.image) first.image = alt.image;
   }
