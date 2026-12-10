@@ -79,7 +79,10 @@ const CSS = String.raw`
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
 .sp-hmir.l{right:calc(100% - 10px);transform:scaleX(-1)}
 .sp-hmir.r{left:calc(100% - 10px);transform:scaleX(-1)}
-.sp-hmir img{filter:blur(3px) saturate(1.05) brightness(.4)}
+.sp-hmir img{filter:blur(5px) saturate(1.05)}
+.sp-hmir::after{content:"";position:absolute;inset:0;pointer-events:none}
+.sp-hmir.l::after{background:linear-gradient(to left,rgba(0,0,0,.22) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.78) 100%)}
+.sp-hmir.r::after{background:linear-gradient(to right,rgba(0,0,0,.22) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.78) 100%)}
 .sp-hshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%),
  linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 52%),
