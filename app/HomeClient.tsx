@@ -79,15 +79,12 @@ const CSS = String.raw`
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
 .sp-hmir.l{right:calc(100% - 10px);transform:scaleX(-1)}
 .sp-hmir.r{left:calc(100% - 10px);transform:scaleX(-1)}
-.sp-hmir img{filter:blur(5px) saturate(1.05)}
-.sp-hmir::after{content:"";position:absolute;inset:0;pointer-events:none}
-.sp-hmir.l::after{background:linear-gradient(to left,rgba(0,0,0,.22) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.78) 100%)}
-.sp-hmir.r::after{background:linear-gradient(to right,rgba(0,0,0,.22) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.78) 100%)}
+.sp-hmir img{filter:blur(3px) saturate(1.05)}
 .sp-hshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%),
  linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 52%),
  linear-gradient(270deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 52%),
- linear-gradient(90deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.82) calc(50% - var(--fw)/2),rgba(0,0,0,0) calc(50% - var(--fw)/2 + 300px),rgba(0,0,0,0) calc(50% + var(--fw)/2 - 300px),rgba(0,0,0,.82) calc(50% + var(--fw)/2),rgba(0,0,0,.97) 100%)}
+ linear-gradient(90deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.82) calc(50% - var(--fw)/2 + var(--sx,0px)),rgba(0,0,0,0) calc(50% - var(--fw)/2 + 300px + var(--sx,0px)),rgba(0,0,0,0) calc(50% + var(--fw)/2 - 300px),rgba(0,0,0,.82) calc(50% + var(--fw)/2),rgba(0,0,0,.97) 100%)}
 .sp-hlogo{display:flex;flex-direction:column;align-items:center;gap:12px;margin-right:56px;align-self:center;margin-bottom:-52px;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
 .sp-hlogo span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .sp .sp-harr{position:absolute;z-index:6;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:0;display:grid;place-items:center;background:none;border:0;color:#fff;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
@@ -664,7 +661,7 @@ a.sp-fs{display:block;color:inherit}
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
 .sp .sp-feat h3{max-width:none}
 /* ana manşet: fotoğraf biraz sağda, yüz başlığın altına denk gelmesin */
-@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}}
+@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}.sp .sp-hp{--sx:170px}}
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
