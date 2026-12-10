@@ -661,7 +661,7 @@ a.sp-fs{display:block;color:inherit}
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
 .sp .sp-feat h3{max-width:none}
 /* ana manşet: fotoğraf biraz sağda, yüz başlığın altına denk gelmesin */
-@media(min-width:901px){.sp .sp-hstage{left:calc(50% + 170px)}.sp .sp-hp{--sx:170px}}
+/* (8 Aralık 03:36'da eklenen sağa 170px kaydırma kaldırıldı: fotoğraf yine ortada) */
 /* telefonda ana manşette sadece büyük başlık */
 @media(max-width:900px){.sp .sp-hero .d{display:none!important}}
 
