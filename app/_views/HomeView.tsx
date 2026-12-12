@@ -51,18 +51,15 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   void blockRows;
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
   const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
+  const rawBlocks: Record<string, typeof blockRows> = {};
   for (const [k, rows] of perBlock) {
-    // widget haberleri günde 1 kere değişir: her gün gece yarısı (Türkiye saati) bir önceki günlerin en yeni haberleri alınır, gün boyunca aynı kalır
-    const cut = Math.floor((Date.now() + 3 * 3600000) / 86400000) * 86400000 - 3 * 3600000;
-    const withImg = rows.filter((r) => r.image);
-    const frozen = withImg.filter((r) => Date.parse(r.published_at) < cut);
-    let list = frozen.length >= 5 ? frozen : [...frozen, ...withImg.filter((r) => Date.parse(r.published_at) >= cut)];
+    let list = rows.filter((r) => r.image);
     // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
     if (k === 'nba') {
       const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));
       list = [...nba.slice(0, 3), ...el.slice(0, 1), ...other.slice(0, 1), ...nba.slice(3)];
     }
-    blocks[k] = list.slice(0, 25).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
+    rawBlocks[k] = list;
   }
   const [shorts, ext, own, tables, scores, today] = await Promise.all([
     pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), Promise.resolve([] as ScoreItem[]), todayGames(lang),
@@ -75,7 +72,16 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const listNews = all48(own).filter((x) => !hero.includes(x) && !sub.includes(x)).slice(0, 4);
   const shown = new Set([...hero, ...sub, ...listNews].map((x) => x.url));
   // bölümler: manşette olmayan haberler önce; 5'e tamamlanmazsa manşettekiler de girer (gerçek haber varken örnek haber gösterilmez)
-  for (const k of Object.keys(blocks)) blocks[k] = [...blocks[k].filter((b) => !shown.has(b.url)), ...blocks[k].filter((b) => shown.has(b.url))].slice(0, 5);
+  /* Branş widget'ları:
+     - manşete çıkabilen branşlar (popüler ligler): haber önce manşetten alt manşete, oradan kendi widget'ına düşer (manşet / alt manşet / listedekiler widget'a girmez)
+     - manşete hiç çıkmayan branşlar: günde 1 kere (gece yarısı, Türkiye saati) güncellenir, gün boyu aynı 5 haber kalır */
+  const cut = Math.floor((Date.now() + 3 * 3600000) / 86400000) * 86400000 - 3 * 3600000;
+  const pop = POPULAR[lang];
+  for (const [k, list] of Object.entries(rawBlocks)) {
+    const free = list.filter((r) => (pop.includes(r.lg || '') ? !shown.has(newsPath(lang, r.slug)) : Date.parse(r.published_at) < cut));
+    const rest2 = list.filter((r) => !free.includes(r));
+    blocks[k] = [...free, ...rest2].slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
+  }
   return (
     <LangProvider lang={lang}>
       <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} />
