@@ -1,7 +1,7 @@
 // Vercel'siz çalışma: GitHub Actions'ta saatlik iş, içinde robotu birkaç dakikada bir çalıştırır.
 // /api/robot ile aynı tick() çağrısı (aynı günlük kota ve sıra); fark: sunucu CPU'su Vercel'den değil GitHub'dan harcanır.
 // Gizli anahtarlar: SUPABASE_URL, SUPABASE_SECRET_KEY, GROQ_API_KEY
-// Seçenekler: --minutes=55 (toplam süre), --every=3 (tur arası dakika)
+// Seçenekler: --minutes=55 (toplam süre), --every=3 (tur arası dakika), --writes=3 (tur başına en fazla haber), --deadline=50 (tur süresi, sn)
 import { tick } from './tick.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
@@ -11,7 +11,7 @@ let fatal = 0;
 while (Date.now() < end) {
   const t0 = Date.now();
   try {
-    const log = await tick({ deadline: t0 + 50000, maxWrites: 3 });
+    const log = await tick({ deadline: t0 + Number(args.deadline || 50) * 1000, maxWrites: Number(args.writes || 3) });
     console.log(new Date().toISOString(), JSON.stringify({ written: log.written?.length, general: log.general, errors: log.errors?.slice(0, 3) }));
     fatal = 0;
   } catch (e) {
