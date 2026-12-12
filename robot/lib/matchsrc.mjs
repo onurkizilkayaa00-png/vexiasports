@@ -5,7 +5,12 @@
 import { FEEDS, NOT_NEWS } from '../sources.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, fetchText } from './util.mjs';
-import { teamWords, hasTeam } from './teamimg.mjs';
+import { teamWords } from './teamimg.mjs';
+// Türkçe ekler (Erzurumspor, Köln'e) yüzünden 5+ harfli takım sözcükleri önek olarak aranır
+const hasTeam = (text, words) => {
+  const f = fold(text);
+  return words.some((w) => new RegExp(`(^|[^a-z0-9])${w}${w.length >= 5 ? '' : '([^a-z0-9]|$)'}`).test(f));
+};
 
 const fold = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const ALIAS = {
@@ -15,7 +20,7 @@ const ALIAS = {
   'manchester united': ['united', 'man utd'], 'manchester city': ['city', 'man city'], 'newcastle united': ['newcastle'], 'west ham': ['west ham'],
   'tottenham': ['tottenham', 'spurs'], 'wolverhampton': ['wolves'], 'dynamo kyiv': ['dinamo kiev'], 'shakhtar': ['shakhtar', 'sahtar'],
 };
-const SPORT_HOST = /spor|sport|espn|bbc\.|skysports|eurosport|reuters|apnews|theguardian|tff\.org|trtspor|aspor|ntvspor|fanatik|fotomac|sporx|ajansspor|marca|lequipe|goal\.com|football365|independent|telegraph|mirror|dailymail|90min|cbssports|yahoo/i;
+const SPORT_HOST = /hurriyet|sabah\.com|milliyet|sondakika|haberturk|cnnturk|trthaber|sozcu|ntv\.com|mynet|takvim|yenisafak|haber7|ensonhaber|ligtv|spor|sport|espn|bbc\.|skysports|eurosport|reuters|apnews|theguardian|tff\.org|trtspor|aspor|ntvspor|fanatik|fotomac|sporx|ajansspor|marca|lequipe|goal\.com|football365|independent|telegraph|mirror|dailymail|90min|cbssports|yahoo/i;
 const SKIP = /canl[ıi]|live|iddaa|bahis|tahmin|muhtemel 11|ilk 11|puan durumu|nerede|hangi kanal|saat ka[cç]ta|odds|betting|predicted|line-?ups?|how to watch|tv channel|\/video|\/gallery|\/picture/i;
 
 const memo = new Map(); // dil -> { t, items }
@@ -60,7 +65,8 @@ export async function findMatchSources({ teams, lang, kind, kickoff, score }) {
   const pool = [...(await loadItems(lang))];
   // beslemelerde bu maç yoksa Bing Haberler'de aranır
   const have = (list) => list.some((it) => hasTeam(`${it.title} ${it.description}`, wa) && hasTeam(`${it.title} ${it.description}`, wb));
-  if (!have(pool)) pool.push(...(await bing(lang, `${names(A)} ${names(B)}`)));
+  const qn = (t) => { const f = fold(names(t)); const al = Object.entries(ALIAS).find(([k]) => f.includes(k)); return lang === 'tr' && al ? al[1][0] : names(t); };
+  if (!have(pool)) pool.push(...(await bing(lang, `${qn(A)} ${qn(B)}`)));
   const sc = score ? new RegExp(`(^|[^0-9])(${score[0]}\\s?[-–]\\s?${score[1]}|${score[1]}\\s?[-–]\\s?${score[0]})([^0-9]|$)`) : null;
   const ko = Date.parse(kickoff) || Date.now();
   const seen = new Set();
