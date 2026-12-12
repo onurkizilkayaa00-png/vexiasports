@@ -9,6 +9,7 @@ import { matchImage, focusIndex, trName } from './matchimg.mjs';
 import { findMatchSources } from './matchsrc.mjs';
 import { makeRow, save } from './save.mjs';
 import { SYSTEM, fixTrText, writeGeneral } from './general.mjs';
+import { BIG_CLUBS } from '../sources.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 /* [ESPN yolu, lig anahtarı, Türkçe sonuç haberi yazılsın mı] */
@@ -19,6 +20,19 @@ export const MATCH_LEAGUES = [
 ];
 const BIG4 = /Galatasaray|Fenerbah|Be[sş]ikta|Trabzon/i;
 const TURKISH = /Galatasaray|Fenerbah|Be[sş]ikta|Trabzon|Ba[sş]ak[sş]ehir|Samsunspor|G[oö]ztepe|Kas[ıi]mpa[sş]a|Rizespor|Konyaspor|Alanyaspor|Antalyaspor|Sivasspor|Kayserispor|Ey[uü]pspor|Gaziantep|Kocaelispor|Karag[uü]mr[uü]k|Gen[cç]lerbirli/i;
+
+/* Hangi maçların haberi yazılır (kullanıcının kuralı):
+   - Süper Lig: yalnızca 4 büyük takımın maçları
+   - Şampiyonlar Ligi: bütün maçlar; Avrupa / Konferans Ligi: Türk takımı ya da büyük kulüp
+   - Premier Lig, La Liga, Bundesliga, Serie A, Ligue 1: yalnızca büyük kulüplerin maçları
+   - NBA / NFL: değişmedi */
+const wanted = (lg, names) => {
+  if (lg === 'sl') return BIG4.test(names);
+  if (lg === 'ucl') return true;
+  if (lg === 'uel' || lg === 'uecl') return TURKISH.test(names) || BIG_CLUBS.test(names);
+  if (['pl', 'la', 'sa', 'bl', 'l1'].includes(lg)) return BIG4.test(names) || BIG_CLUBS.test(names);
+  return true;
+};
 
 /** bu turda yazılması gereken maç olayları (yazılmış olanlar hariç) */
 export async function matchJobs(doneUrls, log) {
@@ -40,6 +54,7 @@ export async function matchJobs(doneUrls, log) {
         const web = (e.links || []).find((l) => /match|game/.test(l.href) && !/report|stats/.test(l.href))?.href || `https://www.espn.com/${path.split('/')[0]}/match/_/gameId/${e.id}`;
         const base = web.split('#')[0];
         const names = (e.competitions?.[0]?.competitors || []).map((c) => c.team?.displayName || '').join(' ');
+        if (!wanted(lg, names)) continue;
         // maç öncesi (başlamaya 8 saatten az kala): Şampiyonlar Ligi'nin bütün maçları, diğer Avrupa kupalarında ve ligde 4 büyük
         if (soon && soccer && (path === 'soccer/uefa.champions' || BIG4.test(names))) {
           if (!doneUrls.has(`${base}#preview-tr`)) jobs.push({ kind: 'preview', lang: 'tr', path, lg, id: e.id, url: `${base}#preview-tr`, prio: BIG4.test(names) ? 1 : 2 });
