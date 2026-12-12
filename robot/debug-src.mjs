@@ -21,6 +21,6 @@ for (const [path, id, lang] of games) {
     try { const p = extractArticle(await fetchText(it.url)); imgs = [p.image, ...imgs]; console.log(' -', it.source, '|', it.title, '|', it.published_at, '| metin', p.text.length); } catch (e) { console.log(' -', it.source, it.title, 'açılmadı', e.message); }
     const log = {};
     const pick = await pickCleanImage(imgs, log);
-    console.log('   foto:', pick.image.slice(0, 110) || 'YOK', pick.heroOk, JSON.stringify(log.photoRejected || []));
+    console.log('   foto:', pick.image.slice(0, 110) || 'YOK', pick.heroOk, JSON.stringify((log.photoRejected || []).map((x) => x.replace(/^.*?u=/, 'u=').slice(0, 230))));
   }
 }

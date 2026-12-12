@@ -8,9 +8,9 @@ import { UA, sleep } from './util.mjs';
 const BASE = 'https://api.groq.com/openai/v1';
 const MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
 const PROMPT = `You check news photos for a sports website. Look at the picture and answer ONLY with JSON:
-{"text_overlay": true or false, "graphic": true or false, "text": "the added text you read, or empty"}
+{"what": "one short phrase: what the picture shows", "text_overlay": true or false, "graphic": true or false, "text": "the added text you read, or empty"}
 - text_overlay = true if any caption, headline, slogan, quote, score banner, date, watermark or logo text was added ON TOP of the picture (a news graphic, a screenshot of a TV or web page). Ignore text that belongs to the scene: shirt sponsors, advertising boards, stadium signs, numbers on shirts.
-- graphic = true if it is a collage of several pictures, an illustration, a poster, an infographic, a line-up graphic, a club logo or a cartoon instead of one real photograph.`;
+- graphic = true ONLY if it is clearly not a single real photograph: a collage of several separate pictures, an illustration or cartoon, a poster, an infographic, a line-up or score graphic, or a club logo. A normal press or action photo of players, a coach or a crowd is NOT a graphic, even if it is a close-up or has a blurred background.`;
 
 /** Tek fotoğraf: { ok, why } — ok=false ise kullanılmaz. Görme modeli yanıt veremezse de ok=false (yazılı fotoğraf sızmasın) */
 export async function photoCheck(url, log = {}) {
@@ -51,8 +51,8 @@ export async function photoCheck(url, log = {}) {
       usage.byModel[MODEL] = (usage.byModel[MODEL] || 0) + (j.usage?.total_tokens || 0);
       const txt = j.choices?.[0]?.message?.content || '';
       const o = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['{}'])[0]);
-      if (o.text_overlay === true) return { ok: false, why: `üstünde yazı var: ${String(o.text || '').slice(0, 50)}` };
-      if (o.graphic === true) return { ok: false, why: 'kolaj / çizim / logo' };
+      if (o.text_overlay === true) return { ok: false, why: `üstünde yazı var: ${String(o.text || '').slice(0, 50)} (${String(o.what || '').slice(0, 40)})` };
+      if (o.graphic === true) return { ok: false, why: `kolaj / çizim / logo (${String(o.what || '').slice(0, 60)})` };
       return { ok: true };
     } catch (e) {
       if (attempt === 2) return { ok: false, why: `görme modeli yanıtlamadı (${String(e.message).slice(0, 40)})`, error: true };
