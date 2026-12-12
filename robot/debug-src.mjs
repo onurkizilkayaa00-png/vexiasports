@@ -1,14 +1,14 @@
 import { findMatchSources } from './lib/matchsrc.mjs';
 import { pickCleanImage } from './lib/vision.mjs';
 import { fetchText, extractArticle } from './lib/util.mjs';
-const games = [['soccer/ger.1', '401884703', 'tr'], ['soccer/tur.1', null, 'tr'], ['soccer/ger.1', '401884703', 'en']];
+const games = [['soccer/tur.1', 'GS', 'tr'], ['soccer/eng.1', 'MC', 'tr'], ['soccer/tur.1', 'GS', 'en']];
 for (const [path, id, lang] of games) {
   let ev = id;
-  if (!ev) {
+  if (ev === 'GS' || ev === 'MC') {
     const sb = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=20261212`).then((r) => r.json()).catch(() => ({}));
-    ev = (sb.events || []).find((e) => e.status?.type?.completed)?.id;
+    ev = (sb.events || []).find((e) => e.status?.type?.completed && (id === 'GS' ? /Galatasaray/i : /Manchester City|Liverpool/i).test(JSON.stringify(e.competitions?.[0]?.competitors?.map((c) => c.team?.displayName))))?.id;
   }
-  if (!ev) { console.log(path, 'maç yok'); continue; }
+  if (ev === 'GS' || ev === 'MC') { console.log(path, 'maç yok'); continue; }
   const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`).then((r) => r.json());
   const comp = sum.header.competitions[0];
   const teams = [...comp.competitors].sort((a, b) => (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1));
