@@ -74,8 +74,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   // bölümler: manşette olmayan haberler önce; 5'e tamamlanmazsa manşettekiler de girer (gerçek haber varken örnek haber gösterilmez)
   /* Branş widget'ları:
      - manşete çıkabilen branşlar (popüler ligler): haber önce manşetten alt manşete, oradan kendi widget'ına düşer (manşet / alt manşet / listedekiler widget'a girmez)
-     - manşete hiç çıkmayan branşlar: günde 1 kere (gece yarısı, Türkiye saati) güncellenir, gün boyu aynı 5 haber kalır */
-  const cut = Math.floor((Date.now() + 3 * 3600000) / 86400000) * 86400000 - 3 * 3600000;
+     - manşete hiç çıkmayan branşlar: günde 1 kere (sabah 09:00, Türkiye saati) güncellenir, gün boyu aynı 5 haber kalır */
+  const cut = Math.floor((Date.now() + 3 * 3600000 - 9 * 3600000) / 86400000) * 86400000 + 9 * 3600000 - 3 * 3600000; // her gün 09:00 (Türkiye)
   const pop = POPULAR[lang];
   for (const [k, list] of Object.entries(rawBlocks)) {
     const free = list.filter((r) => (pop.includes(r.lg || '') ? !shown.has(newsPath(lang, r.slug)) : Date.parse(r.published_at) < cut));
