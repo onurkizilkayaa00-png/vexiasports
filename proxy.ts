@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
   const ua = request.headers.get('user-agent') || '';
   if (BOT_UA.test(ua)) return NextResponse.next();
   const chosen = request.cookies.get('vx-lang')?.value;
-  const country = (request.headers.get('x-vercel-ip-country') || '').toUpperCase();
+  const country = (request.headers.get('cf-ipcountry') || request.headers.get('x-vercel-ip-country') || '').toUpperCase();
   const browserTr = /^tr\b/i.test((request.headers.get('accept-language') || '').trim());
   const wantTr = chosen ? chosen === 'tr' : country === 'TR' || browserTr;
   if (!wantTr) return NextResponse.next();
