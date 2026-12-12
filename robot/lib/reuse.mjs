@@ -9,7 +9,11 @@ const fold = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[̀
 export async function reuseTeamPhoto(words, oppWords = [], lang = 'en') {
   try {
     const rows = await db.select(`sport_news?select=image,title,lang&hero_ok=eq.true&image=neq.&order=published_at.desc&limit=150`);
-    const ordered = [...rows.filter((r) => r.lang === lang), ...rows.filter((r) => r.lang !== lang)].filter((r) => r.image && hasTeam(r.title, words));
+    // Fotoğraf yalnızca haberin ÖZNESİ o takım olan haberlerden alınır (başlığın başında takım adı; transfer / "için" haberleri hariç).
+    // Başlıkta sadece adı geçen haberin fotoğrafı başka bir oyuncuya ait olabilir.
+    const NOT_SUBJECT = /transfer|\biçin\b|yarış|istiyor|talip|bonservis|ilgileniyor|hedef|\bfor\b|target|linked|interest|bid\b|sign(s|ing)?\b|eyes?\b|want|race|pursu/i;
+    const subjectIs = (t) => hasTeam(String(t).split(/[,:–—-]|\s\d/)[0].split(/\s+/).slice(0, 3).join(' '), words) && !NOT_SUBJECT.test(t);
+    const ordered = [...rows.filter((r) => r.lang === lang), ...rows.filter((r) => r.lang !== lang)].filter((r) => r.image && subjectIs(r.title));
     // önce yalnızca bu takımın geçtiği haberler; yoksa iki takımın da geçtiği haberler
     const hit = ordered.find((r) => !(oppWords.length && hasTeam(r.title, oppWords))) || ordered[0];
     if (hit) return { image: hit.image, heroOk: true };
