@@ -4,10 +4,8 @@
 //  - ESPN'in maç fotoğrafı yalnızca fotoğraf açıklamasında bu maçın takımlarından biri geçiyorsa kullanılır
 //    (ESPN bazen o gecenin özet haberini verir: GS–AEK haberine Barcelona fotoğrafı gelmesinin sebebi buydu)
 //  - Fotoğraf yalnızca başlığında odak takımın adı geçen haberlerden alınır; logo, bayrak, grafik, kelle olmaz
-import { pickImage, teamPhoto } from './image.mjs';
+import { pickCleanImage } from './vision.mjs';
 import { teamWords, hasTeam } from './teamimg.mjs';
-import { reuseTeamPhoto } from './reuse.mjs';
-import { googlePhotos } from './gimage.mjs';
 export { trName };
 import { BIG_CLUBS } from '../sources.mjs';
 
@@ -37,45 +35,14 @@ export function focusIndex(teams, lang, title = '') {
   return 0;
 }
 
-export async function matchImage(sum, teams, lang, kind, title = '') {
+export async function matchImage(sum, teams, lang, kind, title = '', log = {}) {
   const T = teams.map((c) => c.team || {});
   const name = (t) => t.displayName || t.name || '';
   const fi = focusIndex(teams, lang, title);
   const focus = T[fi], opp = T[1 - fi];
   const words = [...teamWords(focus), ...(BIG4.test(name(focus)) ? teamWords({ displayName: trName(name(focus)) }) : [])];
   const oppWords = teamWords(opp);
-
-  // 1) ESPN maç fotoğrafı: açıklamasında takımlardan biri geçiyorsa (yalnızca maç sonu / maç içi)
-  if (kind !== 'preview') {
-    const espn = (sum.article?.images || []).filter((i) => hasTeam(`${i.caption || ''} ${i.alt || ''} ${i.name || ''}`, [...words, ...oppWords])).map((i) => i.url);
-    const e = await pickImage(espn, 8, { needFace: true });
-    if (e.heroOk) return e;
-  }
-  // 1b) Google görsel araması: bu maçın (iki takım) en yeni fotoğrafları; bulunamazsa yalnızca odak takımın fotoğrafları
-  {
-    const nm = (t) => (BIG4.test(name(t)) ? trName(name(t)) : name(t));
-    for (const q of [`${nm(focus)} ${nm(opp)} ${lang === 'tr' ? 'maç' : 'match'}`, `${nm(focus)} ${lang === 'tr' ? 'futbolcu' : 'players'}`]) {
-      const g = await pickImage(await googlePhotos(q, { lang }), 8, { needFace: true });
-      if (g.heroOk) return g;
-    }
-  }
-  // 2) odak takımın güncel fotoğrafı (Türk takımı: Türk spor siteleri)
-  const trTeam = BIG4.test(name(focus));
-  // başlığında başka bir büyük kulüp geçen haberin fotoğrafı alınmaz (o kulübün oyuncusu olabilir)
-  const TR_OTHERS = 'Galatasaray|Fenerbah|Be[sş]ikta|Trabzon|Ba[sş]ak[sş]ehir|Samsunspor|G[oö]ztepe|Kas[ıi]mpa[sş]a|Rizespor|Konyaspor|Alanyaspor|Antalyaspor|Sivasspor|Kayserispor|Ey[uü]pspor|Gaziantep|Kocaelispor|Karag[uü]mr[uü]k|Gen[cç]lerbirli';
-  const others = (t) => new RegExp([...BIG_CLUBS.source.split('|'), ...TR_OTHERS.split('|')].filter((x) => !new RegExp(x, 'i').test(name(t)) && !new RegExp(x, 'i').test(name(t === focus ? opp : focus))).join('|'), 'i');
-  const a = await teamPhoto(words, trTeam ? [trName(name(focus))] : [name(focus)], { opponent: name(opp), oppWords, lang: trTeam ? 'tr' : 'en', deny: others(focus) });
-  if (a.heroOk) return a;
-  // 3) rakip takımın güncel fotoğrafı
-  const b = await teamPhoto(oppWords, [name(opp)], { opponent: name(focus), oppWords: words, lang: BIG4.test(name(opp)) ? 'tr' : 'en', deny: others(opp) });
-  if (b.heroOk) return b;
-  // 4) stadyum
-  const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));
-  if (v.image) return v;
-  // 5) sitede daha önce yayımlanmış odak takım fotoğrafı (haber fotoğraf yüzünden manşetten dışarıda kalmasın)
-  const r = await reuseTeamPhoto(words, oppWords, lang);
-  if (r.image) return r;
-  const r2 = await reuseTeamPhoto(oppWords, words, lang);
-  if (r2.image) return r2;
-  return { image: a.image || b.image || '', heroOk: false };
+  // yalnızca ESPN'in bu maça ait fotoğrafı (açıklamasında takımlardan biri geçmeli); başka haberin / aramanın fotoğrafı kullanılmaz
+  const espn = (sum.article?.images || []).filter((i) => hasTeam(`${i.caption || ''} ${i.alt || ''} ${i.name || ''}`, [...words, ...oppWords])).map((i) => i.url);
+  return kind === 'preview' ? { image: '', heroOk: false } : pickCleanImage(espn, log, { needFace: true });
 }

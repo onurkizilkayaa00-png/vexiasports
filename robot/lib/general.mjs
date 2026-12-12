@@ -2,8 +2,7 @@
 import { chatJSON } from './ai.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
-import { bestImage, subjectPhoto, pickImage } from './image.mjs';
-import { googlePhotos } from './gimage.mjs';
+import { pickCleanImage } from './vision.mjs';
 import { makeRow, save } from './save.mjs';
 import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
 
@@ -225,33 +224,28 @@ export async function fixTrTitle(title, summary, deadline, log, always = false) 
   return t;
 }
 
-export async function writeGeneral(it, deadline, log) {
+export async function writeGeneral(it, deadline, log, opts = {}) {
   const main = await sourceText(it);
   if (main.text.length < 500) return log.skipped++, null;
   // aynı olayı anlatan diğer kaynakların metinleri de eklenir; haber hepsinden derlenip yeniden yazılır
   const extra = (await Promise.all((it.others || []).map(async (o) => ({ o, ...(await sourceText(o)) })))).filter((x) => x.text.length >= 300);
-  const text =
+  const text0 =
     extra.length === 0
       ? main.text
       : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
+  const text = opts.facts ? `${opts.facts}\n\n${text0}` : text0;
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
-  // logo / kafa / bulanık görsel yerine konunun gerçek fotoğrafı aranır
-  // önce haberin öznesinin (başlıktaki kişi / takım) güncel fotoğrafı; bulunamazsa kaynak haberlerin fotoğrafları, o da uygun değilse arama
-  // thevexia gibi: önce HABERİN KENDİ fotoğrafı (kaynak haberin fotoğrafı konuyla birebir eşleşir); logo / kelle / bulanıksa ancak o zaman konu aranır
-  let { image, heroOk } = await pickImage(imgs);
-  if (!heroOk) {
-    const sj = await subjectPhoto(it.title, it.lang === 'tr' ? 'tr' : 'en', it.lg || '');
-    if (sj.heroOk) ({ image, heroOk } = sj);
-    else if (!image) ({ image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en'));
-  }
-  if (!image) ({ image, heroOk } = await pickImage(await googlePhotos(it.title, { lang: it.lang === 'tr' ? 'tr' : 'en', days: 30 }), 8, { needFace: true }));
+  // fotoğraf yalnızca haberin kendi kaynağından (kaynak haberlerin fotoğrafları) alınır; üstünde yazı / slogan / kolaj olanlar görme modeliyle elenir
+  // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
+  const { image, heroOk } = await pickCleanImage(imgs, log);
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
   if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;
   if (it.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; }
+  if (opts.fixTitle) o.title = opts.fixTitle(o.title);
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: BODY_MARK + text.slice(0, 3500), image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: BODY_MARK + text.slice(0, 3500), image, heroOk, flash: opts.flash ?? o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;

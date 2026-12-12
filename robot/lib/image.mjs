@@ -153,7 +153,7 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
 
 /** aday fotoğraflardan manşete uygun ilkini seçer → { image, heroOk }
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
-export async function pickImage(cands, max = 8, { needFace = false, preferGroup = false } = {}) {
+export async function pickImage(cands, max = 8, { needFace = false, preferGroup = false, skip = null } = {}) {
   // BBC: logolu (branded_sport) yerine logosuz sürüm
   // Guardian: logolu kaplama parametreleri (overlay-*) çıkarılır
   const variants = (u) => {
@@ -161,7 +161,7 @@ export async function pickImage(cands, max = 8, { needFace = false, preferGroup 
     if (/i\.guim\.co\.uk/.test(u) && /overlay-/.test(u)) return [u.replace(/([?&])overlay-[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/&&+/g, '&').replace(/\?&/, '?')];
     return [u];
   };
-  const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
+  const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u) && !(skip && skip.has(u))))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
   // takım fotoğrafı tercih edilir: 2-8 kişinin göründüğü, manşete uygun fotoğraf

@@ -6,9 +6,9 @@ import { chatJSON } from './ai.mjs';
 import { db } from './db.mjs';
 import { stripTags } from './util.mjs';
 import { matchImage, focusIndex, trName } from './matchimg.mjs';
-import { googleConfigured } from './gimage.mjs';
+import { findMatchSources } from './matchsrc.mjs';
 import { makeRow, save } from './save.mjs';
-import { SYSTEM, fixTrText } from './general.mjs';
+import { SYSTEM, fixTrText, writeGeneral } from './general.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 /* [ESPN yolu, lig anahtarı, Türkçe sonuç haberi yazılsın mı] */
@@ -109,6 +109,30 @@ export async function writeMatch(job, deadline, log) {
   const kickTr = job.lang === 'tr'
     ? `${kick.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'long', hour: '2-digit', minute: '2-digit' })} (Türkiye saati)`
     : `${kick.toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'long', hour: '2-digit', minute: '2-digit' })} (UK time)`;
+  // sonuç başlığı kesin sonuçla çelişmesin (ör. berabere biten maça "yendi" yazılmaz)
+  const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
+  const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;
+  const fixFinal = (t) => {
+    if (job.kind !== 'final') return t;
+    const bad = draw ? WIN.test(t) && !DRAWW.test(t) : DRAWW.test(t) && !WIN.test(t);
+    if (!bad) return t;
+    log.fixed = (log.fixed || 0) + 1;
+    return job.lang === 'tr'
+      ? draw ? `${hn} ile ${an} ${s1}-${s2} berabere kaldı` : `${winner}, ${winner === hn ? an : hn} karşısında ${Math.max(s1, s2)}-${Math.min(s1, s2)} kazandı`
+      : draw ? `${hn} and ${an} draw ${s1}-${s2}` : `${winner} beat ${winner === hn ? an : hn} ${Math.max(s1, s2)}-${Math.min(s1, s2)}`;
+  };
+  // Sonuç ve maç öncesi haberleri: aynı maçı anlatan GERÇEK haber, kendi dilindeki spor sitelerinden bulunur; haber ve fotoğraf o kaynaktan gelir.
+  // Türkçe haberde yalnızca Türkçe kaynaklar aranır. ESPN yalnızca maçın ve skorun doğrusunu verir.
+  if (job.kind !== 'event') {
+    const srcs = await findMatchSources({ teams, lang: job.lang, kind: job.kind, kickoff: kick.toISOString(), score: job.kind === 'final' ? [s1, s2] : null });
+    log.matchSources = (log.matchSources || 0) + srcs.length;
+    const facts = job.kind === 'final' ? `[Verified full-time result from ESPN: ${score}; ${draw ? 'DRAW' : `${winner} won`}. Use this score; the source text may be out of date.]` : `[Match: ${hn} vs ${an}, kick-off ${kickTr}]`;
+    for (const it of srcs.slice(0, 3)) {
+      const row = await writeGeneral({ ...it, lg: job.lg, key: job.url, others: [] }, deadline, log, { facts, fixTitle: fixFinal, flash: job.kind === 'final' });
+      if (row) return row;
+    }
+    if (job.lang === 'tr') return log.skipped++, null; // henüz Türkçe haber çıkmamış: sonraki turda tekrar denenir
+  }
   const form = (sum.lastFiveGames || []).map((t) => `${t.team?.displayName}: ${(t.events || []).map((g) => g.gameResult).join('')}`).filter((x) => /[WDL]/.test(x));
   const h2h = (sum.headToHeadGames || []).flatMap((t) => (t.events || []).slice(0, 5).map((g) => `${g.gameDate?.slice(0, 10)} ${g.atVs || ''} ${g.opponent?.displayName || ''} ${g.homeTeamScore ?? ''}-${g.awayTeamScore ?? ''} (${g.gameResult || ''})`)).slice(0, 5);
   const groupRows = (sum.standings?.groups || []).flatMap((g) => (g.standings?.entries || []).map((e) => `${e.team}: ${(e.stats || []).map((x) => `${x.abbreviation || x.name}=${x.displayValue}`).join(' ')}`)).slice(0, 40);
@@ -156,20 +180,9 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
   if (job.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; o.body = f.body; }
   // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
-  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title);
-  if (!image && googleConfigured()) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)
-  // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir (Türkçe düzeltmeden SONRA)
-  if (job.kind === 'final') {
-    const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;
-    const DRAWW = /(?<!\p{L})(berabere|beraberlik|puanları paylaş|draw|draws|drew|stalemate|level)(?!\p{L})/iu;
-    const bad = (t) => (draw ? WIN.test(t) && !DRAWW.test(t) : DRAWW.test(t) && !WIN.test(t));
-    if (bad(o.title)) {
-      o.title = job.lang === 'tr'
-        ? draw ? `${hn} ile ${an} ${s1}-${s2} berabere kaldı` : `${winner}, ${winner === hn ? an : hn} karşısında ${Math.max(s1, s2)}-${Math.min(s1, s2)} kazandı`
-        : draw ? `${hn} and ${an} draw ${s1}-${s2}` : `${winner} beat ${winner === hn ? an : hn} ${Math.max(s1, s2)}-${Math.min(s1, s2)}`;
-      log.fixed = (log.fixed || 0) + 1;
-    }
-  }
+  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title, log);
+  if (!image) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)
+  o.title = fixFinal(o.title);
   const row = makeRow({ lang: job.lang, title: o.title, summary: o.summary, body: o.body, image: image || '', heroOk: !!image && heroOk, flash: job.kind !== 'preview', lg: job.lg, source: 'ESPN', url: job.url });
   await save(row);
   log.written.push(`${job.lang} · ${job.kind === 'preview' ? 'MAÇ ÖNCESİ' : 'FLAŞ ' + job.kind} · ${row.title}`);
