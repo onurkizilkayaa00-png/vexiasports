@@ -3,16 +3,44 @@
 // Tam metin sayfanın HTML'inde zaten var (Google görür); düğmeye basılınca görünür olur.
 import { useEffect, useRef, useState } from 'react';
 
-export function ReadMore({ body, label }: { body: string[]; label: string }) {
+export function ReadMore({ body, label, pendingId, loadingLabel, errorLabel }: { body: string[]; label: string; pendingId?: number; loadingLabel?: string; errorLabel?: string }) {
   const [open, setOpen] = useState(false);
-  const [first, ...rest] = body;
+  const [live, setLive] = useState<string[]>(body);
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const started = useRef(false);
+  const [first, ...rest] = live;
+  const toParas = (t: string) => t.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const load = async () => {
+    if (!pendingId || started.current) return;
+    started.current = true;
+    setState('loading');
+    try {
+      // tam haber ilk tıklamada yazılır (robot yalnızca özet yazar); metin yazıldıkça görünür
+      const res = await fetch('/api/news-body', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: pendingId }) });
+      if (!res.ok || !res.body) throw new Error('no body');
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let text = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+        setLive(toParas(text));
+      }
+      if (text.trim().length < 200) throw new Error('short');
+      setState('idle');
+    } catch {
+      started.current = false;
+      setState('error');
+    }
+  };
+  const openIt = () => { setOpen(true); if (pendingId) void load(); };
   return (
     <>
       {!open && (
         <div className="vna-prev">
-          {/* thevexia'daki gibi: metnin ilk satırları soluk görünür, tıklayınca tamamı açılır */}
-          <p onClick={() => setOpen(true)}>{first}</p>
-          <button type="button" className="vna-more" onClick={() => setOpen(true)}>
+          {first && <p onClick={openIt}>{first}</p>}
+          <button type="button" className="vna-more" onClick={openIt}>
             {label}
           </button>
         </div>
@@ -27,6 +55,13 @@ export function ReadMore({ body, label }: { body: string[]; label: string }) {
         {rest.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        {state === 'loading' && !first && <p>{loadingLabel || '…'}</p>}
+        {state === 'error' && (
+          <p>
+            {errorLabel || 'Could not load.'}{' '}
+            <button type="button" className="vna-more" onClick={() => void load()}>↻</button>
+          </p>
+        )}
       </div>
     </>
   );

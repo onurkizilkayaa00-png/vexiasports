@@ -87,13 +87,15 @@ export const bucketOf = (lg = '') =>
    Büyük ligler ve Avrupa kupaları: büyük kulüpler. NBA, EuroLeague, F1, tenis, NFL: hepsi. */
 export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
 export const BIG_CLUBS =
-  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
+  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Sevilla|Lyon|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
 export type HeroCand = { title: string; lg: string; flash?: boolean; match?: boolean; preview?: boolean };
 /* basketbol ve voleybolda önemli takımlar (4 büyük kuralı yalnızca futbolda) */
 export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]ehir|T[uü]rk Telekom|Galatasaray|Be[sş]ikta[sş]|Kar[sş][ıi]yaka|Euroleague|EuroLeague/i;
 export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Filenin/i;
 export function heroWorthy(x: HeroCand, lang: Lang): boolean {
   const t = x.title;
+  // yabancı ligler (PL, LaLiga, Serie A, Bundesliga, Ligue 1, Portekiz, Hollanda): flaş haber de olsa yalnızca köklü takımlar manşete girer (Hull City-Sunderland gibi haberler girmez)
+  if (['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg) && !BIG4.test(t)) return BIG_CLUBS.test(t);
   // çok önemli gelişme (ölüm, istifa, görevden alma, federasyon kararı vb. — robot işaretler)
   if (x.flash && !x.match) return true;
   // Şampiyonlar Ligi günleri: bütün maçların önü ve sonucu manşete girebilir

@@ -6,6 +6,8 @@ import { bestImage, subjectPhoto, pickImage } from './image.mjs';
 import { makeRow, save } from './save.mjs';
 import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
 
+// Tam haber robot tarafından yazılmaz (Groq hakkı): kaynak metin işaretle saklanır, ilk okuyucu tıklayınca site yazar ve kaydeder (app/_lib/newsBody.ts)
+export const BODY_MARK = '\u0001SRC\u0001';
 export const SYSTEM = {
   en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language. If a small club beats a big club, make the big club the subject of the headline and stress the surprise (e.g. "Bayern stunned by Sparta Prague"). Never reverse what a person said: praise stays praise, criticism stays criticism; if unsure, stay general.',
   tr: "Vexia Sports'ta çalışan bir spor muhabirisin. Sana verilen kaynak metinden kendi cümlelerinle özgün Türkçe haber yazarsın. Kaynaktan cümle kopyalama. Kaynakta olmayan bilgi, alıntı, skor ya da sayı uydurma. Sade, anlaşılır, tarafsız ve doğru Türkçe kullan. Başlık doğal Türkçe cümle olsun: özne başta, yüklem sonda, devrik ya da çeviri kokan yapı yok. Küçük bir takım büyük bir takımı yendiyse başlığın öznesi büyük takım olsun ve sürpriz vurgulansın (ör. \"Bayern Münih, Sparta Prag'a yenildi\"). Çeviri gibi değil, baştan bir Türk spor muhabiri yazmış gibi yaz; İngilizce cümle kalıplarını Türkçeye taşıma. İyi başlık örnekleri: \"Galatasaray, Eyüpspor'u 3-0 yendi\", \"Fenerbahçe'de Mosquera transferi tamam gibi\", \"Real Madrid, Barcelona'ya 2-1 yenildi\", \"Spurs'te Johnson sakatlandı, NBA Cup'ta oynamayacak\". Kötü örnekler (yazma): \"Nils Reichmuth'un iki golüyle şansını kaçırdı\", \"mağlubiyet haberi\", \"...ile sonuçlandı kritik mücadele\". Metindeki kişinin görüşünü asla tersine çevirme: övgüyü yergi, yergiyi övgü olarak yazma; emin değilsen genel bir ifade kullan.",
@@ -122,7 +124,6 @@ Write the story in ${L}. Answer as JSON:
 {
  "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
  "summary": "3 or 4 sentences, 60-90 words, the key facts first",
- "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
  "lg": "one key from this list that best fits the story: ${keys}",
  "flash": false,
  "ok": true
@@ -198,12 +199,12 @@ export async function writeGeneral(it, deadline, log) {
     else if (!image) ({ image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en'));
   }
   if (!image) return log.skipped++, null;
-  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
-  if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
+  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
+  if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;
   if (it.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: BODY_MARK + text.slice(0, 3500), image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;
