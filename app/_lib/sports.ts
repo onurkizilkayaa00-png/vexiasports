@@ -490,9 +490,15 @@ const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
   [/^rugby/, ['P', 'W', 'D', 'L', 'PD', 'PTS'], ['gamesPlayed', 'gamesWon', 'gamesDrawn', 'gamesLost', 'pointsDifference', 'points'], 'rank'],
   [/^racing\//, ['PTS'], ['championshipPts', 'points'], 'rank'],
 ];
+/* Avrupa / Türkiye futbol puan durumu: 13:00-01:00 (Türkiye saati) arası saatte bir yenilenir; gece 01:00-13:00 arası maç olmadığı için yenilenmez */
+export function soccerStandRevalidate(): number {
+  const h = new Date(Date.now() + 3 * 3600000).getUTCHours();
+  if (h >= 13 || h < 1) return 3600;
+  return (13 - h) * 3600; // sabah 13:00'e kadar aynı tablo kalır
+}
 const stv = (e: any, n: string) => e.stats?.find((x: any) => x.name === n || x.type === n);
 async function standingsTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${V2}/${p}/standings`, 3600);
+  const d = await getJson(`${V2}/${p}/standings`, p.startsWith('soccer/') ? soccerStandRevalidate() : 3600);
   if (!d) return null;
   const spec = COLS.find(([re]) => re.test(p));
   if (!spec) return null;
