@@ -42,7 +42,7 @@ const JUNK = /fantasy|fantezi|rankings|leaderboard|xFP|DFS|H2H|\bRoto\b|betting|
 const junk = (s: { title: string; src: string }) => JUNK.test(s.title) || /fantasy|betting|odds|picks/i.test(s.src);
 const NBA_PREVIEW = /(aim to|aims to|host|hosts|visit|visits|seek|seeks|face|faces|look to|looks to|preview|showdown|ahead of|vs\.?|odds|prediction|pick)\b/i;
 // maç öncesi ve maç içi (anlık) haber kalıpları
-const PRE = /sahaya çıktı|değişiklikle|hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
+const PRE = /sahaya çıktı|değişiklikle|hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|konuk edecek|konuk ediyor|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
 const LIVE = /öne geçti|eşitledi|eşitleniyor|devam ediyor|ilk yarı|devre arası|golüyle|kırmızı kart gördü|takes? the lead|equalis|level at|half-?time|still (being )?played|goes? ahead/i;
 // aynı takım grubunda tek "genel maç öncesi" haberi (neredeyse aynı iki haber yan yana gelmesin)
 const GENERIC_PRE = /hedefliyor|hazırlıklarını tamamladı|hazırlanıyor|maçına çıkıyor|istiyor|sürdürmek|aim to|aims to|prepare|eyes? /i;
@@ -243,7 +243,10 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     const teamOf = (g: ScoreItem) => [...new Set((g.teams || []).map((t) => big4Team(t.name || '')).filter(Boolean))];
     const relevant = games.filter((g) => isTr(g) && (trDay(kick(g)) === today || (g.state === 'post' && now - kick(g) < 40 * H)));
     const lists = new Map<string, HStory[]>();
-    for (const tm of teams) lists.set(tm, recent.filter((s) => big4Team(s.title) === tm && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football'));
+    // biten maçın, maçtan ÖNCE yazılmış haberi (iki takım da geçen maç önü) manşette kalmaz
+    const finishedGames = relevant.filter((g) => g.state === 'post');
+    const oldPreview = (s: HStory) => finishedGames.some((g) => mentions(s, g) && Date.parse(s.date || '') < kick(g));
+    for (const tm of teams) lists.set(tm, recent.filter((s) => big4Team(s.title) === tm && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football' && !oldPreview(s)));
     const derby = relevant.find((g) => teamOf(g).length === 2 && g.state !== 'post' ? true : teamOf(g).length === 2 && now - kick(g) < 24 * H);
     const gameOfTeam = (tm: string) => relevant.find((g) => teamOf(g).includes(tm));
     const capOf2 = (tm: string) => {

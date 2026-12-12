@@ -421,7 +421,7 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
         return {
           id: String(e.id), lg, date: e.date, state: st.state === 'in' ? 'in' : st.state === 'post' ? 'post' : 'pre', detail: st.shortDetail || st.detail || '',
           name: two ? undefined : e.name || e.shortName,
-          tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0],
+          tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0] || (p === 'soccer/tur.1' ? 'beIN SPORTS' : undefined),
           teams: two
             ? [...c.competitors].sort((x: any) => (x.homeAway === 'home' ? -1 : 1)).map((x: any) => ({
                 name: x.team?.shortDisplayName || x.team?.displayName || x.athlete?.displayName || '',
