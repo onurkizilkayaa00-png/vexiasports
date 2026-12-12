@@ -299,6 +299,15 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     }
   }
 
+  // robot durduysa / yeni haber azsa: daha eski gerçek haberlerle de 20 manşete tamamla (en yeniler önce, fotoğrafı uygun olanlar önce)
+  if (hero.length < HERO_N) {
+    const old = all.filter((s) => s.img && !used.has(s.url) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    for (const s of [...old.filter((s) => s.heroOk), ...old.filter((s) => !s.heroOk)]) {
+      if (hero.length >= HERO_N) break;
+      add(s, false, true);
+    }
+  }
+
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
   // oynanmış maçların maç önü haberleri alt manşete de girmez
   const finished = euro.filter((g) => g.state === 'post' && now - kick(g) < 72 * H);
