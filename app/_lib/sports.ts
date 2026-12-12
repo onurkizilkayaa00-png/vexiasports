@@ -412,7 +412,7 @@ export type ScoreItem = {
 export async function scoresFor(paths: string[], max = 24, date?: string, rev = 60): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
-      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}${date.includes('-') ? '&limit=300' : ''}` : ''}`, rev);
+      const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, rev);
       const lg = d?.leagues?.[0]?.abbreviation || p.split('/')[1].toUpperCase();
       return (d?.events || []).map((e: any): ScoreItem => {
         const c = e.competitions?.[0] || {};
@@ -444,8 +444,10 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
 export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreItem[]> {
   const ist = new Date(Date.now() + 3 * 3600000);
   const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-  // tek istekte dünden 8 gün sonrasına kadar (maç takvimi için); ESPN aralık verince her lig için tek çağrı yeter
-  const all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`);
+  // 1) tek istekte dünden 8 gün sonrasına kadar (maç takvimi); 2) olmazsa aralık limitsiz; 3) olmazsa eski yöntem: dün/bugün/yarın ayrı ayrı
+  let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`);
+  if (!all.length) all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`);
+  if (!all.length) all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k))))).flat();
   return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
 }
 export const branchScores = (b: Branch) =>
