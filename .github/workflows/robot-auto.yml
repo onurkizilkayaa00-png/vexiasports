@@ -1,0 +1,34 @@
+# Vexia Sports haber robotu — otomatik. Her saat başlar, ~55 dakika boyunca birkaç dakikada bir tur atar.
+# (Önceden cron-job.org -> Vercel /api/robot yapıyordu; Vercel CPU kotası bittiği için GitHub'a taşındı.)
+# Elle başlatmak: GitHub > Actions > Sports news robot (auto) > Run workflow
+name: Sports news robot (auto)
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+# Aynı anda iki otomatik iş çalışmasın (yenisi sıraya girer)
+concurrency:
+  group: sports-robot-auto
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: robot
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Görsel kontrolü için sharp
+        run: cd robot && npm init -y >/dev/null && npm i --no-save --no-audit --no-fund sharp >/dev/null
+      - name: Robotu çalıştır
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node robot/loop.mjs --minutes=55 --every=3
