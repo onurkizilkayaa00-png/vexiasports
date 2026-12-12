@@ -1,5 +1,6 @@
 // Robotun yazdığı haberler (Supabase "sport_news" tablosu). Site yalnızca okur (publishable anahtar).
 import type { Lang } from './i18n';
+import { dropPlayedPreviews } from './played';
 
 const URL_BASE = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
@@ -44,7 +45,7 @@ export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Pr
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
   const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
   // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
-  return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || ''));
+  return dropPlayedPreviews((rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')));
 }
 export const JUNK_NEWS = /fantasy|fantezi|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|mock draft|power rankings|\bH2H\b|\bRoto\b|bahis|iddaa/i;
 export const LOGO_IMG = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
@@ -156,8 +157,8 @@ export async function teamNews(lang: Lang, name: string, lgs: string[] = [], n =
     const top = ordered.filter((r) => r.hero_ok !== false).slice(0, 5);
     return [...top, ...ordered.filter((r) => !top.includes(r))];
   };
-  let rows = (await ql(`lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
-  if (rows.length < 12) rows = (await ql(`lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
+  let rows = await dropPlayedPreviews((await ql(`lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good));
+  if (rows.length < 12) rows = await dropPlayedPreviews((await ql(`lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good));
   const toItem = (r: SportNews): OwnItem => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at });
   const out = rank(rows).slice(0, n).map(toItem);
   // takımın kendi haberi çok azsa (6'dan az) ligin haberleriyle tamamlanır
