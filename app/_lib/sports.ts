@@ -492,7 +492,7 @@ const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
 ];
 const stv = (e: any, n: string) => e.stats?.find((x: any) => x.name === n || x.type === n);
 async function standingsTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${V2}/${p}/standings`, 900);
+  const d = await getJson(`${V2}/${p}/standings`, 3600);
   if (!d) return null;
   const spec = COLS.find(([re]) => re.test(p));
   if (!spec) return null;
@@ -579,7 +579,7 @@ async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Tab
   const games = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/games?teamCode=${code}`, 3600);
   const played = (games?.data || []).filter((g: any) => Date.parse(g.date) < Date.now() - 3 * 3600e3).map((g: any) => Number(g.round?.round) || 0);
   const round = Math.max(1, ...played);
-  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 1800);
+  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 3600);
   const teams: any[] = st?.teams || [];
   if (!teams.length) return null;
   return { key, title, groups: [{ name: `Regular Season · Round ${round}`, cols: ['GP', 'W', 'L', '+/-'], rows: teams.map((t) => ({

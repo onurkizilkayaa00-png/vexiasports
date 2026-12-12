@@ -52,7 +52,11 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
   const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
   for (const [k, rows] of perBlock) {
-    let list = rows.filter((r) => r.image);
+    // widget haberleri günde 1 kere değişir: her gün gece yarısı (Türkiye saati) bir önceki günlerin en yeni haberleri alınır, gün boyunca aynı kalır
+    const cut = Math.floor((Date.now() + 3 * 3600000) / 86400000) * 86400000 - 3 * 3600000;
+    const withImg = rows.filter((r) => r.image);
+    const frozen = withImg.filter((r) => Date.parse(r.published_at) < cut);
+    let list = frozen.length >= 5 ? frozen : [...frozen, ...withImg.filter((r) => Date.parse(r.published_at) >= cut)];
     // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
     if (k === 'nba') {
       const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));

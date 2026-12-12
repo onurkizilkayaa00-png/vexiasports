@@ -178,7 +178,7 @@ export async function getLeagueLive(lg: string): Promise<LiveLeague | null> {
   if (!L) return null;
   const [teams, st, days, next] = await Promise.all([
     leagueTeams(lg),
-    get<any>(`${V2}/${L.sport}/${L.code}/standings`, 900),
+    get<any>(`${V2}/${L.sport}/${L.code}/standings`, 3600),
     weekGames(lg),
     nextMatchDays(lg),
   ]);
@@ -380,7 +380,7 @@ export type EuroTable = { lg: string; name: string; rows: EuroRow[] };
 export async function euroFor(teamId: string): Promise<EuroTable | null> {
   for (const lg of ['ucl', 'uel', 'uecl']) {
     const L = ESPN_LEAGUES[lg];
-    const st = await get<any>(`${V2}/soccer/${L.code}/standings`, 900);
+    const st = await get<any>(`${V2}/soccer/${L.code}/standings`, 3600);
     const entries: any[] = (st?.children || []).flatMap((g: any) => g?.standings?.entries || []);
     if (!entries.some((e) => String(e.team?.id) === teamId)) continue;
     const rows = entries.map((e: any, i: number) => {
