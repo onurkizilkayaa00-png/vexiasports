@@ -4,8 +4,12 @@ jobs:
   list:
     runs-on: ubuntu-latest
     steps:
-      - name: Groq modelleri
+      - name: Görme denemesi (qwen)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
-          curl -s https://api.groq.com/openai/v1/models -H "authorization: Bearer $GROQ_API_KEY" | python3 -c "import sys,json; d=json.load(sys.stdin); print(' | '.join(sorted(m['id'] for m in d.get('data',[]))))"
+          for U in "https://images.ntvspor.net/images/m23n523n532n52-480925.jpg" "https://images.ntvspor.net/images/galatasaray-1-131023.jpg?format=webp"; do
+            echo "== $U"
+            curl -s https://api.groq.com/openai/v1/chat/completions -H "authorization: Bearer $GROQ_API_KEY" -H "content-type: application/json" -d "{\"model\":\"qwen/qwen3.8-27b\",\"temperature\":0,\"max_tokens\":300,\"reasoning_effort\":\"none\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Look at this sports photo. Answer ONLY JSON: {\\\"text_overlay\\\": true/false (any burned-in caption, slogan, headline or watermark text), \\\"text\\\": \\\"the text you read or empty\\\", \\\"people\\\": number, \\\"shirt\\\": \\\"visible club shirt/team or unknown\\\"}\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"$U\"}}]}]}" | head -c 900
+            echo
+          done
