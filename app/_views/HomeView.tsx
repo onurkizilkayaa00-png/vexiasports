@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import HomeClient from '@/app/HomeClient';
 import { LangProvider } from '@/app/_components/Lang';
 import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sports';
-import { scoreOrder, todayGames } from '@/app/_lib/today';
+import { todayGames } from '@/app/_lib/today';
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
@@ -41,12 +41,6 @@ async function ownNews(lang: Lang) {
   );
 }
 
-// alttaki canlı skor bandı: ESPN'den gerçek maçlar (bugünün maçları kutusu: app/_lib/today.ts)
-const homeScores = async (lang: Lang): Promise<ScoreItem[]> =>
-  // canlı skor bandı: yalnızca bugünün (Türkiye günü) maçları ve şu an oynananlar — ESPN'in gelecek haftanın maçları gelmez
-  (await Promise.all(scoreOrder(lang).map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat()
-    .filter((g) => g.state === 'in' || new Date(Date.parse(g.date) + 3 * 3600000).toISOString().slice(0, 10) === new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10));
-
 export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
   const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
@@ -66,7 +60,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     blocks[k] = list.slice(0, 25).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   }
   const [shorts, ext, own, tables, scores, today] = await Promise.all([
-    pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
+    pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), Promise.resolve([] as ScoreItem[]), todayGames(lang),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
   const { hero, sub } = buildHeadline(lang, own, today);

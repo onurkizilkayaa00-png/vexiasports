@@ -1798,27 +1798,6 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
     mo.observe(document.body, { childList: true, subtree: true });
     return () => mo.disconnect();
   }, []);
-  // canlı skor bandı: canlı maçlar + bitişinin üzerinden en fazla yarım saat geçmiş maçlar
-  const dur = (lg: string) => (/NBA|NFL/.test(lg) ? 200 : /NHL/.test(lg) ? 165 : 115) * 60000;
-  const fresh = (g: ScoreItem) => !now || Date.parse(g.date) + dur(g.lg) + 30 * 60000 > now;
-  const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post' && fresh(g))].slice(0, 20);
-  // canlı skor bandı: maçlar banda sığıyorsa sabit durur, sığmıyorsa kayar
-  const mqRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [still, setStill] = useState(true);
-  useEffect(() => {
-    const mq = mqRef.current, tr = trackRef.current;
-    if (!mq || !tr) return;
-    const check = () => {
-      const one = still ? tr.scrollWidth : tr.scrollWidth / 2;
-      // telefonda birden fazla maç varsa her zaman kayar
-      setStill(innerWidth <= 900 ? tick.length <= 1 : one <= mq.clientWidth);
-    };
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(mq);
-    return () => ro.disconnect();
-  }, [still, tick.length]);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
@@ -2102,7 +2081,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <div className="sp-nav" ref={navRef} onScroll={syncNav}>
-              <a href="/live" target="_blank" rel="noopener" className="sp-livelink"><i />Live Scores</a>
+              <a href="/live" target="_blank" rel="noopener" className="sp-livelink">Match Results</a>
               {NAV_ITEMS.map(([k, label]) => (
                 <a key={k} href={keyHref(k)}>
                   <Logo item={L[k]} size={18} />
@@ -2287,24 +2266,6 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         </div>
       </footer>
 
-      {/* LIVE SCORES TICKER – canlı ve biten maçlar */}
-      {tick.length > 0 && (
-      <a className="sp-live" href="/live" aria-label="Live scores">
-        <div className="lb">{tick.some((g) => g.state === 'in') ? 'LIVE SCORES' : 'LATEST RESULTS'}</div>
-        <div className="sp-mq" ref={mqRef}>
-          <div className={"sp-track" + (still ? " still" : "")} ref={trackRef}>
-            {(still ? tick : [...tick, ...tick]).map((g, i) => (
-              <div key={i} className="sp-lm">
-                {g.teams![0].logo && <img className="sp-logo" src={g.teams![0].logo} alt="" width={22} height={22} />}<span>{g.teams![0].name}</span>
-                <b>{g.teams![0].score ?? ''} - {g.teams![1].score ?? ''}</b>
-                <span>{g.teams![1].name}</span>{g.teams![1].logo && <img className="sp-logo" src={g.teams![1].logo} alt="" width={22} height={22} />}
-                <s>{g.state === 'in' ? g.detail : 'FT'}</s>
-              </div>
-            ))}
-          </div>
-        </div>
-      </a>
-      )}
     </div>
   );
 }

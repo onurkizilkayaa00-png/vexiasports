@@ -31,7 +31,7 @@ export default async function LiveView({ lang, date }: { lang: Lang; date?: stri
   const base = d ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), 12)) : new Date();
   const three = [-1, 0, 1].map((k) => ymd(new Date(base.getTime() + k * 86400e3))); // ESPN aralık (A-B) kabul etmiyor
   const dayList = async (p: string) => {
-    const all = (await Promise.all(three.map((x) => scoresFor([p], 200, x, 15)))).flat();
+    const all = (await Promise.all(three.map((x) => scoresFor([p], 200, x, 3600)))).flat();
     return all.filter((m, i) => all.findIndex((o) => o.id === m.id) === i);
   };
   const [lists, logos, logosDark] = await Promise.all([
@@ -49,7 +49,7 @@ export default async function LiveView({ lang, date }: { lang: Lang; date?: stri
       <div className="vsp" data-vx-root>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <style>{CSS}</style>
-        <SportsHeader badge="Live" badgeHref="/live" nav={nav} />
+        <SportsHeader badge="Results" badgeHref="/live" nav={nav} />
         <main className="w">
           <LiveBoard groups={groups} date={d} now={Date.now()} />
         </main>

@@ -21,6 +21,16 @@ async function q<T>(path: string, revalidate = 300): Promise<T[]> {
   }
 }
 
+
+// Liste sorguları: haber gövdesi (body) çekilmez; yalnızca kart için gereken alanlar gelir (Supabase veri çıkışı kotası).
+// hero_ok / flash sütunları veritabanında yoksa onlarsız tekrar dener.
+const LIST_COLS = 'id,lang,slug,title,summary,image,lg,league,source_name,source_url,published_at';
+async function ql(rest: string, revalidate = 300): Promise<SportNews[]> {
+  const a = await q<SportNews>(`sport_news?select=${LIST_COLS},hero_ok,flash&${rest}`, revalidate);
+  if (a.length) return a;
+  return q<SportNews>(`sport_news?select=${LIST_COLS}&${rest}`, revalidate);
+}
+
 export const newsPath = (lang: Lang, slug: string) => `${lang === 'tr' ? '/tr' : ''}/news/${slug}`;
 
 export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | null> {
@@ -32,7 +42,7 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
 export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
-  const rows = await q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
+  const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
   // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
   return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || ''));
 }
@@ -144,8 +154,8 @@ export async function teamNews(lang: Lang, name: string, lgs: string[] = [], n =
     const top = ordered.filter((r) => r.hero_ok !== false).slice(0, 5);
     return [...top, ...ordered.filter((r) => !top.includes(r))];
   };
-  let rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
-  if (rows.length < 12) rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
+  let rows = (await ql(`lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
+  if (rows.length < 12) rows = (await ql(`lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
   const toItem = (r: SportNews): OwnItem => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at });
   const out = rank(rows).slice(0, n).map(toItem);
   // takımın kendi haberi çok azsa (6'dan az) ligin haberleriyle tamamlanır
