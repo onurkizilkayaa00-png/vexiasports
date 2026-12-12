@@ -290,6 +290,15 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (add(s, false, true)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
+  // son çare: manşet hâlâ doluysa dokunma; boşsa gerçek haberleri (önce fotoğrafı uygun olanlar) ekle — örnek (sahte) haber gösterilmez
+  if (hero.length < HERO_N) {
+    const pool2 = recent.filter((s) => !used.has(s.url) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)));
+    for (const s of [...pool2.filter((s) => s.heroOk), ...pool2.filter((s) => !s.heroOk)]) {
+      if (hero.length >= HERO_N) break;
+      add(s, false, true);
+    }
+  }
+
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
   // oynanmış maçların maç önü haberleri alt manşete de girmez
   const finished = euro.filter((g) => g.state === 'post' && now - kick(g) < 72 * H);
@@ -308,6 +317,16 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     const sj = subjects(s.title), tk = titleTokens(s.title);
     if (sj.some((w) => subSubj.has(w)) || subToks.some((t) => sameStory(t, tk))) continue;
     subList.push(s); imgs.add(imgKey(s)); sj.forEach((w) => subSubj.add(w)); subToks.push(tk);
+  }
+  // alt manşet boş kalırsa: son 72 saatin diğer gerçek haberleri (önce fotoğrafı uygun olanlar)
+  if (subList.length < SUB_N) {
+    for (const s of [...rest.filter((s) => s.heroOk), ...rest.filter((s) => !s.heroOk)]) {
+      if (subList.length >= SUB_N) break;
+      if (imgs.has(imgKey(s)) || subList.includes(s)) continue;
+      const tk = titleTokens(s.title);
+      if (subToks.some((t) => sameStory(t, tk))) continue;
+      subList.push(s); imgs.add(imgKey(s)); subToks.push(tk);
+    }
   }
   const sub = subList;
   return { hero, sub };
