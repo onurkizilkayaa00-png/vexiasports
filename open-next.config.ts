@@ -1,4 +1,4 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 
-// Önbellek yok: KV'nin ücretsiz günlük 1.000 yazma sınırı sitenin önbellek kayıtlarına yetmiyor.
+// Sayfa önbelleği worker-cache.ts içinde (Cache API, ücretsiz; KV kullanılmaz).
 export default defineCloudflareConfig({});
