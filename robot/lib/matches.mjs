@@ -8,7 +8,7 @@ import { stripTags } from './util.mjs';
 import { matchImage, focusIndex, trName } from './matchimg.mjs';
 import { googleConfigured } from './gimage.mjs';
 import { makeRow, save } from './save.mjs';
-import { SYSTEM, fixTrTitle } from './general.mjs';
+import { SYSTEM, fixTrText } from './general.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 /* [ESPN yolu, lig anahtarı, Türkçe sonuç haberi yazılsın mı] */
@@ -154,7 +154,7 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
 
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
-  if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
+  if (job.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; o.body = f.body; }
   // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
   const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title);
   if (!image && googleConfigured()) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)
