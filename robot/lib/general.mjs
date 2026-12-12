@@ -237,7 +237,7 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
   // fotoğraf yalnızca haberin kendi kaynağından (kaynak haberlerin fotoğrafları) alınır; üstünde yazı / slogan / kolaj olanlar görme modeliyle elenir
   // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
-  const { image, heroOk } = await pickCleanImage(imgs, log);
+  const { image, heroOk } = await pickCleanImage(imgs, log, { budget: opts.budget });
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
   if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;

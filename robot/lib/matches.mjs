@@ -139,11 +139,16 @@ export async function writeMatch(job, deadline, log) {
   // Sonuç ve maç öncesi haberleri: aynı maçı anlatan GERÇEK haber, kendi dilindeki spor sitelerinden bulunur; haber ve fotoğraf o kaynaktan gelir.
   // Türkçe haberde yalnızca Türkçe kaynaklar aranır. ESPN yalnızca maçın ve skorun doğrusunu verir.
   if (job.kind !== 'event') {
-    const srcs = await findMatchSources({ teams, lang: job.lang, kind: job.kind, kickoff: kick.toISOString(), score: job.kind === 'final' ? [s1, s2] : null });
+    const args = { teams, kind: job.kind, kickoff: kick.toISOString(), score: job.kind === 'final' ? [s1, s2] : null };
+    let srcs = await findMatchSources({ ...args, lang: job.lang });
+    // yabancı maçta Türkçe haber yoksa İngilizce kaynak haberden (BBC, Sky, Guardian...) Türkçe özgün haber yazılır; Süper Lig'de yalnızca Türkçe kaynak
+    if (!srcs.length && job.lang === 'tr' && job.lg !== 'sl') srcs = (await findMatchSources({ ...args, lang: 'en' })).map((x) => ({ ...x, lang: 'tr', fromEn: true }));
     log.matchSources = (log.matchSources || 0) + srcs.length;
     const facts = job.kind === 'final' ? `[Verified full-time result from ESPN: ${score}; ${draw ? 'DRAW' : `${winner} won`}. Use this score; the source text may be out of date.]` : `[Match: ${hn} vs ${an}, kick-off ${kickTr}]`;
-    for (const it of srcs.slice(0, 3)) {
-      const row = await writeGeneral({ ...it, lg: job.lg, key: job.url, others: [] }, deadline, log, { facts, fixTitle: fixFinal, flash: job.kind === 'final' });
+    const budget = { left: 4 }; // bir maç için bir turda en fazla 4 fotoğraf kontrolü (hak tasarrufu)
+    for (const it of srcs.slice(0, 4)) {
+      if (budget.left <= 0) break;
+      const row = await writeGeneral({ ...it, lg: job.lg, key: job.url, others: [] }, deadline, log, { facts, fixTitle: fixFinal, flash: job.kind === 'final', budget });
       if (row) return row;
     }
     if (job.lang === 'tr') return log.skipped++, null; // henüz Türkçe haber çıkmamış: sonraki turda tekrar denenir

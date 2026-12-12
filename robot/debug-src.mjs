@@ -1,7 +1,7 @@
 import { findMatchSources } from './lib/matchsrc.mjs';
 import { pickCleanImage } from './lib/vision.mjs';
 import { fetchText, extractArticle } from './lib/util.mjs';
-const games = [['soccer/tur.1', 'GS', 'tr'], ['soccer/eng.1', 'MC', 'tr'], ['soccer/tur.1', 'GS', 'en']];
+const games = [['soccer/tur.1', 'GS', 'tr'], ['soccer/eng.1', 'MC', 'en']];
 for (const [path, id, lang] of games) {
   let ev = id;
   if (ev === 'GS' || ev === 'MC') {
@@ -15,7 +15,7 @@ for (const [path, id, lang] of games) {
   const sc = [Number(teams[0].score), Number(teams[1].score)];
   console.log('==', lang, teams.map((t) => t.team.displayName + ' ' + t.score).join(' - '), comp.date);
   const srcs = await findMatchSources({ teams, lang, kind: 'final', kickoff: comp.date, score: sc });
-  console.log('bulunan kaynak:', srcs.length);
+  console.log('bulunan kaynak:', srcs.length, srcs.slice(0, 4).map((x) => x.rank + ' ' + x.title).join(' || '));
   for (const it of srcs.slice(0, 3)) {
     let imgs = [it.image];
     try { const p = extractArticle(await fetchText(it.url)); imgs = [p.image, ...imgs]; console.log(' -', it.source, '|', it.title, '|', it.published_at, '| metin', p.text.length); } catch (e) { console.log(' -', it.source, it.title, 'açılmadı', e.message); }

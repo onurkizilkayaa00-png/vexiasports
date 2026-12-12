@@ -83,5 +83,13 @@ export async function findMatchSources({ teams, lang, kind, kickoff, score }) {
       if (t == null) return true;
       return kind === 'final' ? t >= ko + 60 * 60000 : t < ko && t > ko - 36 * 3600000;
     })
-    .sort((x, y) => (y.published_at || '').localeCompare(x.published_at || ''));
+    .map((it) => {
+      // maçı anlatan haber öne: başlıkta iki takım / skor / sonuç fiili geçenler; yan haberler (röportaj, tek oyuncu yorumu) sona
+      const t = `${it.title}`;
+      const r = (hasTeam(t, wa) && hasTeam(t, wb) ? 3 : hasTeam(t, wa) || hasTeam(t, wb) ? 1 : 0) + (sc && sc.test(t) ? 2 : 0) +
+        (/yendi|ma[ğg]lup|galip|kazand[ıi]|berabere|beraberli|ilk yar[ıi]|fi[sş]i [cç]ekti|farkl[ıi]|ma[cç] sonu|[öo]zet|beat|win|wins|draw|defeat|thrash|stun|rout|late|goal/i.test(t) ? 2 : 0) -
+        (/r[öo]portaj|a[cç][ıi]klama|s[öo]zler|yorum|iptal edilen|hakem|transfer|sakatl[ıi]k|kadro|ilk 11|a[sş]k|futbolcu/i.test(t) ? 2 : 0);
+      return { ...it, rank: r };
+    })
+    .sort((x, y) => y.rank - x.rank || (y.published_at || '').localeCompare(x.published_at || ''));
 }

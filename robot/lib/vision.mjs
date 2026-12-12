@@ -62,11 +62,15 @@ export async function photoCheck(url, log = {}) {
 }
 
 /** Aday fotoğraflardan manşete uygun, üstünde yazı olmayan ilkini seçer; en fazla 3 fotoğraf kontrol edilir */
-export async function pickCleanImage(cands, log, { max = 8, needFace = false } = {}) {
+const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464/i;
+export async function pickCleanImage(cands, log, { max = 8, needFace = false, budget = null } = {}) {
   const skip = new Set();
+  const pool = (cands || []).filter((u) => u && !JUNK_URL.test(String(u)));
   for (let i = 0; i < 3; i++) {
-    const p = await pickImage(cands, max, { needFace, skip });
+    if (budget && budget.left <= 0) break;
+    const p = await pickImage(pool, max, { needFace, skip });
     if (!p.image) break;
+    if (budget) budget.left--;
     const c = await photoCheck(p.image, log);
     if (c.ok) return p;
     (log.photoRejected ||= []).push(`${p.image.split('#')[0].slice(0, 100)} → ${c.why}`);
