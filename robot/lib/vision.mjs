@@ -8,9 +8,9 @@ import { UA, sleep } from './util.mjs';
 const BASE = 'https://api.groq.com/openai/v1';
 const MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
 const PROMPT = `You check news photos for a sports website. Look at the picture and answer ONLY with JSON:
-{"what": "one short phrase: what the picture shows", "text_overlay": true or false, "graphic": true or false, "text": "the added text you read, or empty"}
-- text_overlay = true if any caption, headline, slogan, quote, score banner, date, watermark or logo text was added ON TOP of the picture (a news graphic, a screenshot of a TV or web page). Ignore text that belongs to the scene: shirt sponsors, advertising boards, stadium signs, numbers on shirts.
-- graphic = true ONLY if it is clearly not a single real photograph: a collage of several separate pictures, an illustration or cartoon, a poster, an infographic, a line-up or score graphic, or a club logo. A normal press or action photo of players, a coach or a crowd is NOT a graphic, even if it is a close-up or has a blurred background.`;
+{"what": "one short phrase: what the picture shows", "kind": "photo" or "collage" or "illustration" or "logo" or "infographic", "text_overlay": true or false, "text": "the added text you read, or empty"}
+- kind = "photo" for any normal real photograph (players, coach, crowd, stadium, close-up or action shot). Use another value ONLY for a collage of several separate pictures, a drawing / cartoon / AI illustration, a club or league logo, or an infographic / line-up / score graphic.
+- text_overlay = true only if a caption, headline, slogan, quote, score banner, date, watermark or logo text was added ON TOP of the picture. Ignore text that belongs to the scene: shirt sponsors, advertising boards, stadium signs, numbers on shirts.`;
 
 /** Tek fotoğraf: { ok, why } — ok=false ise kullanılmaz. Görme modeli yanıt veremezse de ok=false (yazılı fotoğraf sızmasın) */
 export async function photoCheck(url, log = {}) {
@@ -52,7 +52,7 @@ export async function photoCheck(url, log = {}) {
       const txt = j.choices?.[0]?.message?.content || '';
       const o = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['{}'])[0]);
       if (o.text_overlay === true) return { ok: false, why: `üstünde yazı var: ${String(o.text || '').slice(0, 50)} (${String(o.what || '').slice(0, 40)})` };
-      if (o.graphic === true) return { ok: false, why: `kolaj / çizim / logo (${String(o.what || '').slice(0, 60)})` };
+      if (o.kind && o.kind !== 'photo') return { ok: false, why: `${o.kind} (${String(o.what || '').slice(0, 60)})` };
       return { ok: true };
     } catch (e) {
       if (attempt === 2) return { ok: false, why: `görme modeli yanıtlamadı (${String(e.message).slice(0, 40)})`, error: true };
