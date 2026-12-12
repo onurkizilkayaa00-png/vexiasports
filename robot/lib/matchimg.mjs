@@ -6,6 +6,7 @@
 //  - Fotoğraf yalnızca başlığında odak takımın adı geçen haberlerden alınır; logo, bayrak, grafik, kelle olmaz
 import { pickImage, teamPhoto } from './image.mjs';
 import { teamWords, hasTeam } from './teamimg.mjs';
+import { reuseTeamPhoto } from './reuse.mjs';
 export { trName };
 import { BIG_CLUBS } from '../sources.mjs';
 
@@ -62,5 +63,10 @@ export async function matchImage(sum, teams, lang, kind, title = '') {
   // 4) stadyum
   const v = await pickImage((sum.gameInfo?.venue?.images || []).map((i) => i.href));
   if (v.image) return v;
+  // 5) sitede daha önce yayımlanmış odak takım fotoğrafı (haber fotoğraf yüzünden manşetten dışarıda kalmasın)
+  const r = await reuseTeamPhoto(words, oppWords, lang);
+  if (r.image) return r;
+  const r2 = await reuseTeamPhoto(oppWords, words, lang);
+  if (r2.image) return r2;
   return { image: a.image || b.image || '', heroOk: false };
 }

@@ -4,6 +4,7 @@ import { initModels, usage } from './lib/ai.mjs';
 import { collect, candidates, writeGeneral } from './lib/general.mjs';
 import { matchJobs, writeMatch } from './lib/matches.mjs';
 import { recent } from './lib/save.mjs';
+import { backfillImages } from './lib/reuse.mjs';
 import { SMALL } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
@@ -31,6 +32,7 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
   const log = { failed: [], written: [], skipped: 0, errors: [] };
   try {
     await initModels();
+    await backfillImages(log); // fotoğrafsız kalmış son maç haberlerine takım fotoğrafı ekle
     const rows = await recent(1500);
     const done = new Set(rows.map((r) => r.source_url));
     let writes = 0;
