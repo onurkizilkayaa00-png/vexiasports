@@ -71,7 +71,7 @@ export const PAGE_SHORTS: Record<string, { ch: string[]; kw?: RegExp }> = {
   // global: en çok izlenen spor kanalları, NBA ağırlıklı
   home: { ch: [Y.NBA, Y.houseofhighlights, 'UCgZgm6v8ENPzFTgzLjgipRQ' /* NBA TV */, 'UCelJn8OI283lFpgqRHoj7sg' /* NBA on Prime */, Y.espn, Y.BleacherReport, Y.ESPNFC, Y.premierleague, Y.NFL, Y.UFC, Y.Formula1, Y.ATPTour] },
   // Türkçe: en çok izlenen Türk spor kanalları
-  home_tr: { ch: ['UCb5OsXSwzcyqZFoKKs3Su3g' /* tabii Spor */, 'UCQpeujIamj2ZOKXZnrxTRhA' /* Galatasaray */, 'UC-iIZndhvtEtZepuBwWYdPw' /* FBTV */, 'UCrNcqd48r31nZWmh4f27L5Q' /* EXXENSPOR */, 'UCfYNqluOf8EbQkL44otydMw' /* TRT SPOR */, 'UCJElRTCNEmLemgirqvsW63Q' /* A Spor */, 'UCPe9vNjHF1kEExT5kHwc7aw' /* beIN SPORTS Türkiye */, 'UCgqlho3-8a6FmDqQm7Q6gJw' /* Fenerbahçe */, 'UCnZoe1ncVK7ApLBPfpZ_LEA' /* Trabzonspor */, 'UCLJVUlpsxZcIMECVDcZaM2g' /* Beşiktaş JK */, 'UCGMghpDmBAqhz2p7eLHX-eg' /* NTV Spor */] },
+  home_tr: { ch: ['UCPe9vNjHF1kEExT5kHwc7aw' /* beIN SPORTS Türkiye */, 'UCpdSUUHlxMjO0c5824FGcsA' /* S Sport */, 'UCJElRTCNEmLemgirqvsW63Q' /* A Spor */, 'UCfYNqluOf8EbQkL44otydMw' /* TRT SPOR */, 'UCHjbBVD4yRI7vU-S9Pwpnkw' /* Kontraspor */, 'UC4zFh-UMghh8zzTiZMOYVRQ' /* NEO Spor */, 'UCmEgRY1A2263UXrQhjDuU0Q' /* Sports Digitale */, 'UCFr6uAPwrG040QAWDKY0nnA' /* HTalks */, 'UCvgwLFmnppZoPVBQJwPaNsA' /* Socrates Dergi */] },
   pl: { ch: [Y.premierleague, Y.SkySportsFootball, Y.SkySportsNews, ...FB], kw: /premier league|EPL|arsenal|chelsea|liverpool|man city|manchester|tottenham|spurs|newcastle|villa/i },
   la: { ch: [Y.LaLiga, ...FB, Y.FIFA], kw: /laliga|la liga|madrid|barcelona|barça|atl[eé]tico|sevilla|betis|villarreal|mbapp|yamal/i },
   sa: { ch: [Y.seriea, ...FB, Y.FIFA], kw: /serie a|inter|milan|juventus|napoli|roma|lazio|atalanta/i },
