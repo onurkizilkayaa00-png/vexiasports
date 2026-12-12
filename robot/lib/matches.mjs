@@ -6,6 +6,7 @@ import { chatJSON } from './ai.mjs';
 import { db } from './db.mjs';
 import { stripTags } from './util.mjs';
 import { matchImage, focusIndex, trName } from './matchimg.mjs';
+import { googleConfigured } from './gimage.mjs';
 import { makeRow, save } from './save.mjs';
 import { SYSTEM, fixTrTitle } from './general.mjs';
 
@@ -156,6 +157,7 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
   if (job.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
   // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
   const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title);
+  if (!image && googleConfigured()) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)
   // sonuç kontrolü: başlık ya da özet sonuçla çelişiyorsa kesin bilgilerle düzeltilir (Türkçe düzeltmeden SONRA)
   if (job.kind === 'final') {
     const WIN = /(?<!\p{L})(yendi|mağlup etti|galip geldi|kazandı|devirdi|beat|beats|defeat|defeats|won|wins|victory|edge|edges|sink|sinks|stun|stuns|thrash|thrashes|rout|routs|zafer)(?!\p{L})/iu;

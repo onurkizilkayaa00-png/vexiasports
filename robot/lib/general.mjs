@@ -3,6 +3,7 @@ import { chatJSON } from './ai.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
 import { bestImage, subjectPhoto, pickImage } from './image.mjs';
+import { googlePhotos } from './gimage.mjs';
 import { makeRow, save } from './save.mjs';
 import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
 
@@ -198,6 +199,7 @@ export async function writeGeneral(it, deadline, log) {
     if (sj.heroOk) ({ image, heroOk } = sj);
     else if (!image) ({ image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en'));
   }
+  if (!image) ({ image, heroOk } = await pickImage(await googlePhotos(it.title, { lang: it.lang === 'tr' ? 'tr' : 'en', days: 30 }), 8, { needFace: true }));
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
   if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;

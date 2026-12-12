@@ -7,6 +7,7 @@
 import { pickImage, teamPhoto } from './image.mjs';
 import { teamWords, hasTeam } from './teamimg.mjs';
 import { reuseTeamPhoto } from './reuse.mjs';
+import { googlePhotos } from './gimage.mjs';
 export { trName };
 import { BIG_CLUBS } from '../sources.mjs';
 
@@ -49,6 +50,14 @@ export async function matchImage(sum, teams, lang, kind, title = '') {
     const espn = (sum.article?.images || []).filter((i) => hasTeam(`${i.caption || ''} ${i.alt || ''} ${i.name || ''}`, [...words, ...oppWords])).map((i) => i.url);
     const e = await pickImage(espn, 8, { needFace: true });
     if (e.heroOk) return e;
+  }
+  // 1b) Google görsel araması: bu maçın (iki takım) en yeni fotoğrafları; bulunamazsa yalnızca odak takımın fotoğrafları
+  {
+    const nm = (t) => (BIG4.test(name(t)) ? trName(name(t)) : name(t));
+    for (const q of [`${nm(focus)} ${nm(opp)} ${lang === 'tr' ? 'maç' : 'match'}`, `${nm(focus)} ${lang === 'tr' ? 'futbolcu' : 'players'}`]) {
+      const g = await pickImage(await googlePhotos(q, { lang }), 8, { needFace: true });
+      if (g.heroOk) return g;
+    }
   }
   // 2) odak takımın güncel fotoğrafı (Türk takımı: Türk spor siteleri)
   const trTeam = BIG4.test(name(focus));
