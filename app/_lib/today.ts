@@ -17,5 +17,5 @@ export function scoreOrder(lang: Lang): [string, string][] {
 }
 
 export async function todayGames(lang: Lang): Promise<ScoreItem[]> {
-  return (await Promise.all(scoreOrder(lang).map(([p, label]) => todayScoresFor([p], 40).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
+  return (await Promise.all(scoreOrder(lang).map(([p, label]) => todayScoresFor([p], 150).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat();
 }

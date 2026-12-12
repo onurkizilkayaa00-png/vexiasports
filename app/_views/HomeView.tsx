@@ -84,7 +84,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   }
   return (
     <LangProvider lang={lang}>
-      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} />
+      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} matchPrefer={lang === 'tr' ? tr(lang, 'Süper Lig') : c0 === 'US' ? 'NBA' : undefined} />
     </LangProvider>
   );
 }

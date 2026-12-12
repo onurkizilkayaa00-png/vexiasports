@@ -1,4 +1,4 @@
-# Vexia Sports haber robotu — otomatik. Her saat başı bir tur atar (en fazla 5 haber).
+# Vexia Sports haber robotu — otomatik. Her saat başı bir tur atar (en fazla 12 haber).
 # (Önceden cron-job.org -> Vercel /api/robot yapıyordu; Vercel CPU kotası bittiği için GitHub'a taşındı.)
 # Elle başlatmak: GitHub > Actions > Sports news robot (auto) > Run workflow
 name: Sports news robot (auto)
@@ -31,4 +31,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: node robot/loop.mjs --minutes=1 --every=60 --writes=5 --deadline=280
+        run: node robot/loop.mjs --minutes=1 --every=60 --writes=12 --deadline=280

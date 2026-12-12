@@ -8,7 +8,7 @@ import { SMALL } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
-const GENERAL_PER_DAY = 220; // çok kaynaklı haberler daha fazla token harcıyor
+const GENERAL_PER_DAY = 180; // Groq günlük hakkına göre (maç haberleri ve tıklayınca yazılan tam haberler ayrıca ~35 + ~130K token)
 
 /* Gece 01:00-07:00 arası (yerel saat) o bölge için genel haber yazılmaz; thevexia'daki kuralla aynı.
    Türkçe haberler Türkiye saatine, İngilizce ABD ligleri (NBA, NFL, MLB, NHL, golf) ABD (New York) saatine,
