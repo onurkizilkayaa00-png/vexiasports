@@ -5,6 +5,6 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "vars": { "SUPABASE_URL": "https://ovhibevitcjkmpfneeqy.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_jlD-Zcpfj0B-hIh4D8dSiQ_sfH92CPb" },
+  "vars": { "SUPABASE_URL": "https://fcrpgapamraxsktijooa.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_0Qx2p3AM3tm_0dwiJX-kVg__TaBPJ7i" },
   "observability": { "enabled": false }
 }
