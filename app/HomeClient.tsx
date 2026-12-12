@@ -75,10 +75,9 @@ const CSS = String.raw`
 .sp-hp{position:absolute;inset:0;overflow:hidden;background:#000;--fw:min(100%,1150px)}
 .sp-hstage{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%)}
 .sp-hmain,.sp-hmir{position:absolute;top:0;height:100%;width:100%}
-.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
-.sp-hmir.l{right:calc(100% - 10px);transform:scaleX(-1)}
-.sp-hmir.r{left:calc(100% - 10px);transform:scaleX(-1)}
+.sp-hmir{display:none}
 .sp-hmir img{filter:blur(3px) saturate(1.05)}
 .sp-hshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%),
