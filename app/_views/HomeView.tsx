@@ -43,7 +43,8 @@ async function ownNews(lang: Lang) {
 
 export default async function HomeView({ lang }: { lang: Lang }) {
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
-  const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
+  const hd = await headers();
+  const c0 = (hd.get('cf-ipcountry') || hd.get('x-vercel-ip-country') || undefined)?.toUpperCase();
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
   const blockRows = await latestNews(lang, 300);
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
@@ -63,7 +64,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), Promise.resolve([] as ScoreItem[]), todayGames(lang),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
-  const { hero, sub } = buildHeadline(lang, own, today);
+  const { hero, sub } = buildHeadline(lang, own, today, c0);
   void ext;
   const rest = sub;
   // sayfanın altındaki branş bölümleri: manşet / alt manşet / listede olmayan haberler (her bölüm tam 5 haberle)

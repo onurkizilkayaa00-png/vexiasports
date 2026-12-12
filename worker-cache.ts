@@ -18,7 +18,9 @@ export default {
     if (!ok) return (openNext as any).fetch(request, env, ctx);
 
     const cache = (caches as any).default as Cache;
-    const key = new Request(url.origin + url.pathname + url.search, { method: 'GET' });
+    // ana sayfa ABD'den girenlere farklı manşet gösterir: önbellek ABD / diğer olarak ayrı tutulur
+    const bucket = url.pathname === '/' ? ((request.headers.get('cf-ipcountry') || '').toUpperCase() === 'US' ? 'us' : 'xx') : '';
+    const key = new Request(url.origin + url.pathname + url.search + (bucket ? (url.search ? '&' : '?') + '__c=' + bucket : ''), { method: 'GET' });
     try {
       const hit = await cache.match(key);
       if (hit) {
