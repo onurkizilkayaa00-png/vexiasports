@@ -70,6 +70,16 @@ const clubKey = (t: string) => {
   return /^man (city)/.test(f) ? 'manchester city' : /^man (utd|united)/.test(f) ? 'manchester united' : /^bar[cç]a$/.test(f) ? 'barcelona' : /^paris/.test(f) ? 'psg' : f;
 };
 
+/** Maçı bitmiş (ya da başlamış) karşılaşmanın, maçtan ÖNCE yazılmış haberi (iki takımın da geçtiği maç önü) ana sayfadan tamamen kalkar. */
+export function dropOldPreviews<T extends { title: string; desc?: string; date?: string }>(stories: T[], games: ScoreItem[]): T[] {
+  const done = games.filter((g) => g.state !== 'pre' && (g.teams || []).length === 2);
+  if (!done.length) return stories;
+  return stories.filter((s) => {
+    const t = Date.parse(s.date || '');
+    return !done.some((g) => t < Date.parse(g.date) && mentions(s as unknown as HStory, g));
+  });
+}
+
 export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], country?: string): { hero: HStory[]; sub: HStory[] } {
   const now = Date.now();
   const nowH = trNow().getUTCHours();

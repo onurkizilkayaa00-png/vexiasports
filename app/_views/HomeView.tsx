@@ -9,7 +9,7 @@ import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
 import { POPULAR, latestNews, newsPath } from '@/app/_lib/news';
-import { buildHeadline } from '@/app/_lib/headline';
+import { buildHeadline, dropOldPreviews } from '@/app/_lib/headline';
 
 const all48 = <T extends { date?: string; img: string }>(l: T[]) => l.filter((x) => x.img && Date.now() - Date.parse(x.date || '') < 72 * 3600000).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -61,10 +61,11 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     }
     rawBlocks[k] = list;
   }
-  const [shorts, ext, own, tables, scores, today] = await Promise.all([
+  const [shorts, ext, own0, tables, scores, today] = await Promise.all([
     pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), Promise.resolve([] as ScoreItem[]), todayGames(lang),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
+  const own = dropOldPreviews(own0, today); // biten maçın maç önü haberleri ana sayfadan tamamen kalkar
   const { hero, sub } = buildHeadline(lang, own, today, c0);
   void ext;
   const rest = sub;
