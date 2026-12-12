@@ -52,7 +52,8 @@ export async function matchImage(sum, teams, lang, kind, title = '') {
   // 2) odak takımın güncel fotoğrafı (Türk takımı: Türk spor siteleri)
   const trTeam = BIG4.test(name(focus));
   // başlığında başka bir büyük kulüp geçen haberin fotoğrafı alınmaz (o kulübün oyuncusu olabilir)
-  const others = (t) => new RegExp(BIG_CLUBS.source.split('|').filter((x) => !new RegExp(x, 'i').test(name(t))).join('|'), 'i');
+  const TR_OTHERS = 'Galatasaray|Fenerbah|Be[sş]ikta|Trabzon|Ba[sş]ak[sş]ehir|Samsunspor|G[oö]ztepe|Kas[ıi]mpa[sş]a|Rizespor|Konyaspor|Alanyaspor|Antalyaspor|Sivasspor|Kayserispor|Ey[uü]pspor|Gaziantep|Kocaelispor|Karag[uü]mr[uü]k|Gen[cç]lerbirli';
+  const others = (t) => new RegExp([...BIG_CLUBS.source.split('|'), ...TR_OTHERS.split('|')].filter((x) => !new RegExp(x, 'i').test(name(t)) && !new RegExp(x, 'i').test(name(t === focus ? opp : focus))).join('|'), 'i');
   const a = await teamPhoto(words, trTeam ? [trName(name(focus))] : [name(focus)], { opponent: name(opp), oppWords, lang: trTeam ? 'tr' : 'en', deny: others(focus) });
   if (a.heroOk) return a;
   // 3) rakip takımın güncel fotoğrafı

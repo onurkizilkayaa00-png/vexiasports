@@ -654,7 +654,8 @@ a.sp-fs{display:block;color:inherit}
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
 /* manşet başlığı en fazla 2 satır */
-.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:440px;line-height:1.16;padding-bottom:.06em}
+.sp .sp-slide h1{display:block;overflow:visible;max-width:520px;line-height:1.16;padding-bottom:.06em}
+.sp .sp-slide h1.t2{font-size:34px}.sp .sp-slide h1.t3{font-size:29px}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
@@ -685,7 +686,8 @@ a.sp-fs{display:block;color:inherit}
   .sp .sp-hb .sp-mlf{display:inline-flex!important}
   /* telefonda manşet: başlık çizgilerin hemen üstünde, hepsi aynı boyda, en fazla 2 satır */
   .sp .sp-in{padding:0 16px 30px!important}
-  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:2!important;max-width:100%!important}
+  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:unset!important;display:block!important;overflow:visible!important;max-width:100%!important}
+  .sp .sp-slide h1.t2{font-size:17px!important}.sp .sp-slide h1.t3{font-size:15px!important}
   .sp .sp-slide .sp-tag{margin-bottom:8px}
   /* puan durumu: kaydırma yok, ilk 7 sıra */
   .sp .sp-st-live .tsc{max-height:none!important;overflow:visible!important}
@@ -1182,7 +1184,7 @@ function HeroPhoto({ src, kind, seed = 0 }: { src?: string; kind: Kind; seed?: n
       {has ? (
         <div className="sp-hstage">
           <div className="sp-hmir l"><img src={src} alt="" aria-hidden="true" /></div>
-          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} /></div>
+          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth < 300) setOk(false); }} /></div>
           <div className="sp-hmir r"><img src={src} alt="" aria-hidden="true" /></div>
         </div>
       ) : (
@@ -2106,11 +2108,11 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <div>
                 <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
-                  <h1>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
+                  <h1 className={((s.title[0] || "").length + (s.title[1] || "").length) > 80 ? "t3" : ((s.title[0] || "").length + (s.title[1] || "").length) > 58 ? "t2" : undefined}>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
                   <p className="d">{s.desc}</p>
                 </a>
               </div>
-              <div className="sp-hlogo">
+              <div className="sp-hlogo" style={s.lg === "pl" ? { filter: "brightness(0) invert(1) drop-shadow(0 6px 24px rgba(0,0,0,.6))" } : undefined}>
                 {s.lg === "atp" ? null : s.logo && s.logo !== "ONUR" ? (
                   <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : s.lg === "sl" ? 170 : 120, height: s.lg === "la" ? 84 : s.lg === "sl" ? 68 : 120, objectFit: "contain" }} />
                 ) : L[s.lg] && HEADER_LOGO_KEYS.includes(s.lg) ? (
