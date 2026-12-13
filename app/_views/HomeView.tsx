@@ -4,12 +4,12 @@ import { headers } from 'next/headers';
 import HomeClient from '@/app/HomeClient';
 import { LangProvider } from '@/app/_components/Lang';
 import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sports';
-import { todayGames } from '@/app/_lib/today';
+import { scoreOrder, todayGames } from '@/app/_lib/today';
 import { homeNews, homeTables } from '@/app/_lib/home';
 import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
 import { POPULAR, latestNews, newsPath } from '@/app/_lib/news';
-import { buildHeadline, dropOldPreviews } from '@/app/_lib/headline';
+import { buildHeadline } from '@/app/_lib/headline';
 
 const all48 = <T extends { date?: string; img: string }>(l: T[]) => l.filter((x) => x.img && Date.now() - Date.parse(x.date || '') < 72 * 3600000).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -41,22 +41,21 @@ async function ownNews(lang: Lang) {
   );
 }
 
-const TM: string[] = [];
-const tm = <T,>(n: string, p: Promise<T>): Promise<T> => { const t = Date.now(); return p.then((v) => { TM.push(`${n}=${Date.now() - t}`); return v; }); };
+// alttaki canlı skor bandı: ESPN'den gerçek maçlar (bugünün maçları kutusu: app/_lib/today.ts)
+const homeScores = async (lang: Lang): Promise<ScoreItem[]> =>
+  // canlı skor bandı: yalnızca bugünün (Türkiye günü) maçları ve şu an oynananlar — ESPN'in gelecek haftanın maçları gelmez
+  (await Promise.all(scoreOrder(lang).map(([p, label]) => scoresFor([p], 16).then((a) => a.map((x) => ({ ...x, lg: tr(lang, label) })))))).flat()
+    .filter((g) => g.state === 'in' || new Date(Date.parse(g.date) + 3 * 3600000).toISOString().slice(0, 10) === new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10));
 
 export default async function HomeView({ lang }: { lang: Lang }) {
-  TM.length = 0;
-  const T0 = Date.now();
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
-  const hd = await headers();
-  const c0 = (hd.get('cf-ipcountry') || hd.get('x-vercel-ip-country') || undefined)?.toUpperCase();
+  const c0 = (await headers()).get('x-vercel-ip-country') || undefined;
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
-  const blockRows = await tm('news300', latestNews(lang, 300));
+  const blockRows = await latestNews(lang, 300);
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
   void blockRows;
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
-  const perBlock = await tm('blocks', Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const)));
-  const rawBlocks: Record<string, typeof blockRows> = {};
+  const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
   for (const [k, rows] of perBlock) {
     let list = rows.filter((r) => r.image);
     // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
@@ -64,34 +63,23 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));
       list = [...nba.slice(0, 3), ...el.slice(0, 1), ...other.slice(0, 1), ...nba.slice(3)];
     }
-    rawBlocks[k] = list;
+    blocks[k] = list.slice(0, 25).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   }
-  const [shorts, ext, own0, tables, scores, today] = await Promise.all([
-    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('own', Promise.resolve([] as Awaited<ReturnType<typeof ownNews>>)) /* GEÇİCİ TEST: manşet kapalı */, tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)),
+  const [shorts, ext, own, tables, scores, today] = await Promise.all([
+    pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), homeScores(lang), todayGames(lang),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
-  const own = dropOldPreviews(own0, today); // biten maçın maç önü haberleri ana sayfadan tamamen kalkar
-  const { hero, sub } = buildHeadline(lang, own, today, c0);
+  const { hero, sub } = buildHeadline(lang, own, today);
   void ext;
   const rest = sub;
   // sayfanın altındaki branş bölümleri: manşet / alt manşet / listede olmayan haberler (her bölüm tam 5 haberle)
   const listNews = all48(own).filter((x) => !hero.includes(x) && !sub.includes(x)).slice(0, 4);
   const shown = new Set([...hero, ...sub, ...listNews].map((x) => x.url));
   // bölümler: manşette olmayan haberler önce; 5'e tamamlanmazsa manşettekiler de girer (gerçek haber varken örnek haber gösterilmez)
-  /* Branş widget'ları:
-     - manşete çıkabilen branşlar (popüler ligler): haber önce manşetten alt manşete, oradan kendi widget'ına düşer (manşet / alt manşet / listedekiler widget'a girmez)
-     - manşete hiç çıkmayan branşlar: günde 1 kere (sabah 09:00, Türkiye saati) güncellenir, gün boyu aynı 5 haber kalır */
-  const cut = Math.floor((Date.now() + 3 * 3600000 - 9 * 3600000) / 86400000) * 86400000 + 9 * 3600000 - 3 * 3600000; // her gün 09:00 (Türkiye)
-  const pop = POPULAR[lang];
-  for (const [k, list] of Object.entries(rawBlocks)) {
-    const free = list.filter((r) => (pop.includes(r.lg || '') ? !shown.has(newsPath(lang, r.slug)) : Date.parse(r.published_at) < cut));
-    const rest2 = list.filter((r) => !free.includes(r));
-    blocks[k] = [...free, ...rest2].slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
-  }
+  for (const k of Object.keys(blocks)) blocks[k] = [...blocks[k].filter((b) => !shown.has(b.url)), ...blocks[k].filter((b) => shown.has(b.url))].slice(0, 5);
   return (
     <LangProvider lang={lang}>
-      <div hidden data-vx-timing={`total=${Date.now() - T0} ${TM.join(' ')}`} />
-      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} matchPrefer={lang === 'tr' ? tr(lang, 'Süper Lig') : c0 === 'US' ? 'NBA' : undefined} />
+      <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} />
     </LangProvider>
   );
 }

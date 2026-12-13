@@ -153,7 +153,7 @@ const clean = (u) => (u || '').replace(/^http:/, 'https:').replace(/^\/\//, 'htt
 
 /** aday fotoğraflardan manşete uygun ilkini seçer → { image, heroOk }
  *  logo / grafik hiç kullanılmaz; kelle / bulanık fotoğraf yalnızca başka seçenek yoksa (heroOk=false) */
-export async function pickImage(cands, max = 8, { needFace = false, preferGroup = false, skip = null } = {}) {
+export async function pickImage(cands, max = 8, { needFace = false, preferGroup = false } = {}) {
   // BBC: logolu (branded_sport) yerine logosuz sürüm
   // Guardian: logolu kaplama parametreleri (overlay-*) çıkarılır
   const variants = (u) => {
@@ -161,7 +161,7 @@ export async function pickImage(cands, max = 8, { needFace = false, preferGroup 
     if (/i\.guim\.co\.uk/.test(u) && /overlay-/.test(u)) return [u.replace(/([?&])overlay-[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/&&+/g, '&').replace(/\?&/, '?')];
     return [u];
   };
-  const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u) && !(skip && skip.has(u))))].slice(0, max);
+  const list = [...new Set(cands.filter(Boolean).map(clean).flatMap(variants).filter((u) => /^https:\/\//.test(u) && !LOGO_URL.test(u) && !STOCK.test(u)))].slice(0, max);
   const checks = await Promise.all(list.map((u) => closeUp(u)));
   let fallback = '';
   // takım fotoğrafı tercih edilir: 2-8 kişinin göründüğü, manşete uygun fotoğraf
@@ -264,27 +264,8 @@ export function titleSubject(title = '') {
   return ws.slice(0, 3).join(' ');
 }
 const SPORT_WORD = { boxing: 'boxing', mma: 'UFC', nba: 'NBA', basketball: 'basketball', nfl: 'NFL', f1: 'F1', atp: 'tennis', cricket: 'cricket', el: 'basketball', golf: 'golf' };
-const NOT_PERSON = /Galatasaray|Fenerbah|Be[sş]ikta|Trabzon|Ba[sş]ak[sş]ehir|Premier|League|Lig|Liga|Serie|Bundesliga|Champions|Europa|Conference|UEFA|FIFA|NBA|NFL|Cup|Kupa|Real|Madrid|Barcelona|Bayern|Manchester|City|United|Liverpool|Arsenal|Chelsea|Tottenham|Newcastle|Aston|Villa|Atl[eé]tico|Dortmund|Leverkusen|Juventus|Milan|Inter|Napoli|Roma|Lazio|Paris|Saint|Germain|Sparta|Prag|Porto|Benfica|Sporting|Ajax|Celtic|Rangers/;
-/** başlıktaki ilk kişi adı (iki ya da üç büyük harfli kelime; kulüp / lig adı olmayan) */
-export function titlePerson(title = '') {
-  const re = /(?:^|[\s,:;'"“‘(])((?:[A-ZÇĞİÖŞÜ][\p{L}.-]+)(?:\s+(?:[A-ZÇĞİÖŞÜ][\p{L}.-]+)){1,2})/gu;
-  for (const m of String(title).matchAll(re)) {
-    const ws = m[1].replace(/['’][\p{L}]*/gu, '').split(/\s+/).filter(Boolean);
-    if (ws.length >= 2 && !ws.some((w) => NOT_PERSON.test(w))) return ws.slice(0, 3).join(' ');
-  }
-  return '';
-}
 export async function subjectPhoto(title, lang = 'en', lg = '') {
-  // haberde kişi varsa (ör. "Galatasaray, Barış Alper Yılmaz'ın kırmızı kartı...") önce o kişinin fotoğrafı
-  const person = titlePerson(title);
-  if (person && person !== titleSubject(title)) {
-    const p = await subjectPhoto(person, lang, lg);
-    if (p.heroOk) return p;
-  }
-  let subj = titleSubject(title);
-  // sürpriz sonuç: başlıkta büyük bir kulüp varsa (Sparta Prag, Bayern'i yendi) özne büyük kulüp olur
-  const big = String(title).match(BIG_CLUBS) || String(title).match(BIG4);
-  if (big && !(subj && (BIG_CLUBS.test(subj) || BIG4.test(subj)))) subj = big[0];
+  const subj = titleSubject(title);
   if (!subj || subj.length < 3) return { image: '', heroOk: false };
   const words = fold(subj).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
   if (!words.length) return { image: '', heroOk: false };

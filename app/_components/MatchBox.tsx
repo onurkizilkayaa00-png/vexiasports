@@ -11,30 +11,26 @@ const hm = (iso: string) => {
 };
 const TV = <svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></svg>;
 
-export default function MatchBox({ games: allGames, calendar = false, prefer }: { games: ScoreItem[]; calendar?: boolean; prefer?: string }) {
-  const { t, lang } = useLang();
+export default function MatchBox({ games: allGames }: { games: ScoreItem[] }) {
+  const { t } = useLang();
   // yalnızca BUGÜN oynanacak ve henüz başlamamış maçlar (başlayan / biten maçlar canlı skor bandında ve canlı skorlar sayfasında).
   // "Bugün" ziyaretçinin saat dilimine göre; sunucuda (ilk çizim) Türkiye saati.
   const [tz, setTz] = useState('Europe/Istanbul');
   useEffect(() => { try { setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'); } catch { /* */ } }, []);
   const dayOf = (iso: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
   const todayStr = dayOf(Date.now());
-  // takvim kipi (ana sayfa): seçilen ligin bugünkü maçları (biten/canlı dahil) + önümüzdeki günlerin maçları
-  const dayLabel = (iso: string) => new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: tz, day: 'numeric', month: 'short', weekday: 'short' }).format(new Date(iso));
-  const games = calendar
-    ? allGames.filter((g) => dayOf(g.date) >= todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''))
-    : allGames.filter((g) => g.state === 'pre' && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
+  const games = allGames.filter((g) => g.state === 'pre' && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
   // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
   const all = [...new Set(games.map((g) => g.lg))];
   // Avrupa kupaları (Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi) varsa her zaman önde; ilki seçili gelir
   const rank = (x: string) => (/champions league|şampiyonlar ligi|^ucl$/i.test(x) ? 0 : /europa league|avrupa ligi/i.test(x) ? 1 : /conference|konferans/i.test(x) ? 2 : 3);
-  const lgs = [...all].sort((a, b) => (calendar && prefer ? Number(b === prefer) - Number(a === prefer) : 0) || rank(a) - rank(b));
+  const lgs = [...all].sort((a, b) => rank(a) - rank(b));
   const [lg, setLg] = useState(lgs[0]);
   const [ready, setReady] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ l: false, r: false });
   const cur = lgs.includes(lg) ? lg : lgs[0];
-  const list = games.filter((g) => g.lg === cur).slice(0, calendar ? 16 : 999);
+  const list = games.filter((g) => g.lg === cur);
   const sync = () => {
     const t = trackRef.current;
     if (t) setEdge({ l: t.scrollLeft > 4, r: t.scrollLeft + t.clientWidth < t.scrollWidth - 4 });
@@ -51,7 +47,7 @@ export default function MatchBox({ games: allGames, calendar = false, prefer }: 
           <div className="sp-tmh">
             <div className="sp-tmt">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M9 14.5h2V18" /></svg>
-              {calendar ? t('Match Calendar') : t("Today’s Matches")}
+              {t("Today’s Matches")}
             </div>
             <div className="sp-pills">
               {lgs.map((x) => <button key={x} className={x === cur ? 'on' : ''} onClick={() => setLg(x)}>{x}</button>)}
@@ -69,7 +65,6 @@ export default function MatchBox({ games: allGames, calendar = false, prefer }: 
                     <span className="tv" title={g.tv || t('TBA')}>{TV}<span>{g.tv || t('TBA')}</span></span>
                     <b className={g.state === 'in' ? 'lv' : ''}>{g.state === 'pre' ? (ready ? hm(g.date) : '') : `${g.teams[0].score ?? ''} - ${g.teams[1].score ?? ''}`}</b>
                     {g.state !== 'pre' && <small className={g.state === 'in' ? 'lv' : ''}>{g.state === 'in' ? g.detail : t('FT')}</small>}
-                    {calendar && dayOf(g.date) !== todayStr && <small>{dayLabel(g.date)}</small>}
                   </div>
                   <div className="side">{g.teams[1].logo ? <img className="sp-logo" src={g.teams[1].logo} alt="" width={34} height={34} /> : <span className="nl" />}<span>{g.teams[1].name}</span></div>
                 </div>

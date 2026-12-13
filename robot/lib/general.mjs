@@ -2,29 +2,14 @@
 import { chatJSON } from './ai.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
-import { pickCleanImage } from './vision.mjs';
+import { bestImage, subjectPhoto } from './image.mjs';
 import { makeRow, save } from './save.mjs';
 import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
 
-// Tam haber robot tarafından yazılmaz (Groq hakkı): kaynak metin işaretle saklanır, ilk okuyucu tıklayınca site yazar ve kaydeder (app/_lib/newsBody.ts)
-export const BODY_MARK = '\u0001SRC\u0001';
 export const SYSTEM = {
-  en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language. If a small club beats a big club, make the big club the subject of the headline and stress the surprise (e.g. "Bayern stunned by Sparta Prague"). Never reverse what a person said: praise stays praise, criticism stays criticism; if unsure, stay general.',
-  tr: "Vexia Sports'ta çalışan bir spor muhabirisin. Sana verilen kaynak metinden kendi cümlelerinle özgün Türkçe haber yazarsın. Kaynaktan cümle kopyalama. Kaynakta olmayan bilgi, alıntı, skor ya da sayı uydurma. Sade, anlaşılır, tarafsız ve doğru Türkçe kullan. Başlık doğal Türkçe cümle olsun: özne başta, yüklem sonda, devrik ya da çeviri kokan yapı yok. Küçük bir takım büyük bir takımı yendiyse başlığın öznesi büyük takım olsun ve sürpriz vurgulansın (ör. \"Bayern Münih, Sparta Prag'a yenildi\"). Çeviri gibi değil, baştan bir Türk spor muhabiri yazmış gibi yaz; İngilizce cümle kalıplarını Türkçeye taşıma. İyi başlık örnekleri: \"Galatasaray, Eyüpspor'u 3-0 yendi\", \"Fenerbahçe'de Mosquera transferi tamam gibi\", \"Real Madrid, Barcelona'ya 2-1 yenildi\", \"Spurs'te Johnson sakatlandı, NBA Cup'ta oynamayacak\". Kötü örnekler (yazma): \"Nils Reichmuth'un iki golüyle şansını kaçırdı\", \"mağlubiyet haberi\", \"...ile sonuçlandı kritik mücadele\". Metindeki kişinin görüşünü asla tersine çevirme: övgüyü yergi, yergiyi övgü olarak yazma; emin değilsen genel bir ifade kullan.",
+  en: 'You are a sports journalist at Vexia Sports. You write original English news stories in your own words from the source material you are given. Never copy sentences from the source. Do not invent facts, quotes, scores or numbers that are not in the source. Plain, clear, neutral language.',
+  tr: "Vexia Sports'ta çalışan bir spor muhabirisin. Sana verilen kaynak metinden kendi cümlelerinle özgün Türkçe haber yazarsın. Kaynaktan cümle kopyalama. Kaynakta olmayan bilgi, alıntı, skor ya da sayı uydurma. Sade, anlaşılır, tarafsız ve doğru Türkçe kullan.",
 };
-
-/* ---------------------------------------------------------------- Türkçe yazım kuralları (spor muhabiri üslubu) */
-export const TR_STYLE = `
-
-TÜRKÇE YAZIM KURALLARI (hepsine uy):
-1) Veri listesini cümleye çevirme; olayı bir Türk spor gazetecisi gibi anlat. Her cümlenin öznesi ve yüklemi olsun.
-2) Kartlar: "Lucas Torreira sarı kart gördü", "Kaan Ayhan sarı kartla cezalandırıldı", "Torreira ve Ayhan sarı kart gördü". ASLA "Sarı kartlar X ve Y'dan geldi" yazma. Kırmızı kart: "X kırmızı kartla oyundan atıldı".
-3) Goller: "X gol attı", "X'in golüyle", "X penaltıdan fileleri havalandırdı", "ilk yarıyı 2-0 önde kapattı". Gol "geldi / yapıldı" diye yazılmaz.
-4) İstatistik: "topla oynama %74", "30 şut çekti, 8'i isabetli oldu", "7 korner kullandı". "Topa sahip olma oranı", "şut sayısı gerçekleştirdi" gibi çeviri kalıpları yok.
-5) Yedek ve çift anlatım yasak: "mağlup olarak yenildi", "mağlubiyet yaşadı", "yenilgi yaşadı", "galibiyet elde etti", "sürpriz bir yenilgi aldı", "beklenmedik bir mağlubiyet yaşadı" YAZMA. Bunların yerine "yenildi", "kazandı", "yendi", "sahadan 1-4 mağlup ayrıldı" gibi tek ve doğal fiil kullan. Başlık "X, Y'ye 1-4 yenildi" ya da "X, Y'yi 3-0 yendi" kalıbında olsun (ek doğru: Köln'e, Leipzig'i).
-6) "ile sonuçlandı", "gerçekleştirdi", "elde etti", "yaşadı", "sergiledi" fiillerini gereksiz yere kullanma; "oynadı", "kazandı", "attı" gibi sade fiiller yaz.
-7) Kaynakta olmayan skor, isim, dakika, alıntı ve sayı yazma; verilen sayıları aynen koru.`;
-SYSTEM.tr += TR_STYLE;
 
 /* ---------------------------------------------------------------- toplama */
 export async function collect(langs, log, maxHours = 30) {
@@ -137,6 +122,7 @@ Write the story in ${L}. Answer as JSON:
 {
  "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
  "summary": "3 or 4 sentences, 60-90 words, the key facts first",
+ "body": ["4 to 7 paragraphs in ${L}, each 2-4 sentences, telling the full story with context; do not repeat the summary word for word"],
  "lg": "one key from this list that best fits the story: ${keys}",
  "flash": false,
  "ok": true
@@ -171,38 +157,6 @@ async function sourceText(it) {
 /* Türkçe başlık kontrolü: İngilizce kelime kalmış ya da yarım/bozuk görünüyorsa başlık yeniden yazılır */
 // Türkçe harfler (ş, ı, ğ...) JavaScript'te \b sınırı sayılmadığı için harf sınırı Unicode ile kontrol edilir
 const EN_WORDS = /(?<!\p{L})(retire[sd]?|retre|signs?|deal|confirm(s|ed)?|beats?|wins?|loses?|vs|update|injury|breaking|the|and|of|with|after)(?!\p{L})/iu;
-const TR_BAD = /mağlup olarak|mağlubiyet yaşa|yenilgi yaşa|galibiyet (elde|yaşa)|sürpriz bir (yenilgi|mağlubiyet)|beklenmedik bir (yenilgi|mağlubiyet)|sarı kartlar?\b[^.]{0,60}(geldi|verildi|çıktı)|kartlar?\b[^.]{0,40}(dan|den|tan|ten) geldi|şut sayısı|topa sahip olma|sonuçlandı/i;
-const nums = (t) => (String(t).match(/\d+/g) || []).join(',');
-/** Türkçe başlık + özet (+ varsa gövde) tek seferde bir spor editörü gibi gözden geçirilir; kötü kalıplar kalırsa bir kez daha */
-export async function fixTrText(o, deadline, log) {
-  let cur = { title: String(o.title || '').trim(), summary: String(o.summary || '').trim(), body: Array.isArray(o.body) ? o.body.map(String) : undefined };
-  for (let pass = 0; pass < 2; pass++) {
-    const all = `${cur.title} ${cur.summary} ${(cur.body || []).join(' ')}`;
-    if (pass > 0 && !TR_BAD.test(all)) break;
-    try {
-      const r = await chatJSON({
-        system: 'Sen Türkiye\'de çalışan deneyimli bir spor editörüsün. Çeviri kokan, veri listesi gibi duran metinleri doğal, akıcı, doğru Türkçeye çevirirsin.' + TR_STYLE,
-        user: `Aşağıdaki spor haberini bir Türk spor editörü gibi baştan yaz. Anlamı, skoru, isimleri ve sayıları AYNEN koru; yeni bilgi ekleme, bilgi çıkarma. Yukarıdaki yazım kurallarına tam uy. Zaten kusursuz Türkçeyse çok az değiştir.\nBaşlık (45-75 karakter): ${cur.title}\nÖzet: ${cur.summary}${cur.body ? `\nGövde paragrafları: ${JSON.stringify(cur.body)}` : ''}\nJSON: {"title":"...","summary":"..."${cur.body ? ',"body":["..."]' : ''}}`,
-        maxTokens: cur.body ? 1800 : 500,
-        deadline,
-      });
-      if (!r?.title || !r?.summary) break;
-      const t = String(r.title).trim(), sm = String(r.summary).trim();
-      if (t.length < 20 || sm.length < 40 || nums(t) !== nums(cur.title)) break; // skor değişmişse eskisini koru
-      let b = cur.body;
-      if (cur.body) {
-        if (!Array.isArray(r.body) || r.body.length < 1 || r.body.length < cur.body.length - 1) break;
-        b = r.body.map(String);
-      }
-      cur = { title: t, summary: sm, body: b };
-      log.fixed = (log.fixed || 0) + 1;
-    } catch {
-      break;
-    }
-  }
-  return cur;
-}
-
 export async function fixTrTitle(title, summary, deadline, log, always = false) {
   const t = String(title || '').trim();
   const bad = always || EN_WORDS.test(t) || /(?<!\p{L})[a-z]{3,}['’]s(?!\p{L})/u.test(t) || t.length < 25 || /[-–:,]$/.test(t);
@@ -224,28 +178,27 @@ export async function fixTrTitle(title, summary, deadline, log, always = false) 
   return t;
 }
 
-export async function writeGeneral(it, deadline, log, opts = {}) {
+export async function writeGeneral(it, deadline, log) {
   const main = await sourceText(it);
   if (main.text.length < 500) return log.skipped++, null;
   // aynı olayı anlatan diğer kaynakların metinleri de eklenir; haber hepsinden derlenip yeniden yazılır
   const extra = (await Promise.all((it.others || []).map(async (o) => ({ o, ...(await sourceText(o)) })))).filter((x) => x.text.length >= 300);
-  const text0 =
+  const text =
     extra.length === 0
       ? main.text
       : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
-  const text = opts.facts ? `${opts.facts}\n\n${text0}` : text0;
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
-  // fotoğraf yalnızca haberin kendi kaynağından (kaynak haberlerin fotoğrafları) alınır; üstünde yazı / slogan / kolaj olanlar görme modeliyle elenir
-  // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
-  const { image, heroOk } = await pickCleanImage(imgs, log, { budget: opts.budget });
+  // logo / kafa / bulanık görsel yerine konunun gerçek fotoğrafı aranır
+  // önce haberin öznesinin (başlıktaki kişi / takım) güncel fotoğrafı; bulunamazsa kaynak haberlerin fotoğrafları, o da uygun değilse arama
+  let { image, heroOk } = await subjectPhoto(it.title, it.lang === 'tr' ? 'tr' : 'en', it.lg || '');
+  if (!heroOk) ({ image, heroOk } = await bestImage(imgs, [it.title], it.lang === 'tr' ? 'tr' : 'en'));
   if (!image) return log.skipped++, null;
-  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
-  if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;
-  if (it.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; }
-  if (opts.fixTitle) o.title = opts.fixTitle(o.title);
+  const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 2200, deadline });
+  if (!o || o.ok === false || !o.title || !o.summary || !Array.isArray(o.body) || o.body.length < 3) return log.skipped++, null;
+  if (it.lang === 'tr') o.title = await fixTrTitle(o.title, o.summary, deadline, log, true);
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
-  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: BODY_MARK + text.slice(0, 3500), image, heroOk, flash: opts.flash ?? o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
+  const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: o.body, image, heroOk, flash: o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;

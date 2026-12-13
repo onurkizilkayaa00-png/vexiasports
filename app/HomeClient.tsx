@@ -75,9 +75,10 @@ const CSS = String.raw`
 .sp-hp{position:absolute;inset:0;overflow:hidden;background:#000;--fw:min(100%,1150px)}
 .sp-hstage{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%)}
 .sp-hmain,.sp-hmir{position:absolute;top:0;height:100%;width:100%}
-.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
-.sp-hmir{display:none}
+.sp-hmir.l{right:calc(100% - 10px);transform:scaleX(-1)}
+.sp-hmir.r{left:calc(100% - 10px);transform:scaleX(-1)}
 .sp-hmir img{filter:blur(3px) saturate(1.05)}
 .sp-hshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
  linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%),
@@ -654,8 +655,7 @@ a.sp-fs{display:block;color:inherit}
 @media(max-width:900px){.sp .sp-ts .sp-list{display:none!important}}
 
 /* manşet başlığı en fazla 2 satır */
-.sp .sp-slide h1{display:block;overflow:visible;max-width:520px;line-height:1.16;padding-bottom:.06em}
-.sp .sp-slide h1.t2{font-size:34px}.sp .sp-slide h1.t3{font-size:29px}
+.sp .sp-slide h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:440px;line-height:1.16;padding-bottom:.06em}
 .sp .sp-slide .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ikinci manşet: sadece büyük başlık, ana manşetle aynı genişlik */
@@ -686,8 +686,7 @@ a.sp-fs{display:block;color:inherit}
   .sp .sp-hb .sp-mlf{display:inline-flex!important}
   /* telefonda manşet: başlık çizgilerin hemen üstünde, hepsi aynı boyda, en fazla 2 satır */
   .sp .sp-in{padding:0 16px 30px!important}
-  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:unset!important;display:block!important;overflow:visible!important;max-width:100%!important}
-  .sp .sp-slide h1.t2{font-size:17px!important}.sp .sp-slide h1.t3{font-size:15px!important}
+  .sp .sp-hero h1,.sp .sp-slide h1{font-size:19px!important;line-height:1.2!important;-webkit-line-clamp:2!important;max-width:100%!important}
   .sp .sp-slide .sp-tag{margin-bottom:8px}
   /* puan durumu: kaydırma yok, ilk 7 sıra */
   .sp .sp-st-live .tsc{max-height:none!important;overflow:visible!important}
@@ -1184,7 +1183,7 @@ function HeroPhoto({ src, kind, seed = 0 }: { src?: string; kind: Kind; seed?: n
       {has ? (
         <div className="sp-hstage">
           <div className="sp-hmir l"><img src={src} alt="" aria-hidden="true" /></div>
-          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth < 300) setOk(false); }} /></div>
+          <div className="sp-hmain"><img src={src} alt="" onError={() => setOk(false)} /></div>
           <div className="sp-hmir r"><img src={src} alt="" aria-hidden="true" /></div>
         </div>
       ) : (
@@ -1783,7 +1782,7 @@ const FULL_TABLE: Record<string, string> = {
   nhl: "/sport/hockey/nhl", "formula-1": "/sport/motor-racing/formula-1", atp: "/sport/tennis/atp",
 };
 
-export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], today = [], blocks = {}, now = 0, matchPrefer }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; today?: ScoreItem[]; blocks?: Record<string, BlockStory[]>; now?: number; matchPrefer?: string }) {
+export default function SportsPage({ liveShorts, heroNews, featNews, listNews, tables, scores = [], today = [], blocks = {}, now = 0 }: { liveShorts?: Short[]; heroNews?: HomeStory[]; featNews?: HomeStory[]; listNews?: HomeStory[]; tables?: Table[]; scores?: ScoreItem[]; today?: ScoreItem[]; blocks?: Record<string, BlockStory[]>; now?: number }) {
   // ana sayfadan tıklanan her bağlantı yeni sekmede açılır (sonradan eklenen bağlantılar dahil)
   useEffect(() => {
     const mark = (root: ParentNode) =>
@@ -1799,6 +1798,27 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
     mo.observe(document.body, { childList: true, subtree: true });
     return () => mo.disconnect();
   }, []);
+  // canlı skor bandı: canlı maçlar + bitişinin üzerinden en fazla yarım saat geçmiş maçlar
+  const dur = (lg: string) => (/NBA|NFL/.test(lg) ? 200 : /NHL/.test(lg) ? 165 : 115) * 60000;
+  const fresh = (g: ScoreItem) => !now || Date.parse(g.date) + dur(g.lg) + 30 * 60000 > now;
+  const tick = [...scores.filter((g) => g.teams && g.state === 'in'), ...scores.filter((g) => g.teams && g.state === 'post' && fresh(g))].slice(0, 20);
+  // canlı skor bandı: maçlar banda sığıyorsa sabit durur, sığmıyorsa kayar
+  const mqRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    const mq = mqRef.current, tr = trackRef.current;
+    if (!mq || !tr) return;
+    const check = () => {
+      const one = still ? tr.scrollWidth : tr.scrollWidth / 2;
+      // telefonda birden fazla maç varsa her zaman kayar
+      setStill(innerWidth <= 900 ? tick.length <= 1 : one <= mq.clientWidth);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(mq);
+    return () => ro.disconnect();
+  }, [still, tick.length]);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
   const FEAT = featNews && featNews.length >= 3
@@ -2082,7 +2102,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <div className="sp-nav" ref={navRef} onScroll={syncNav}>
-              <a href="/live" target="_blank" rel="noopener" className="sp-livelink">Match Results</a>
+              <a href="/live" target="_blank" rel="noopener" className="sp-livelink"><i />Live Scores</a>
               {NAV_ITEMS.map(([k, label]) => (
                 <a key={k} href={keyHref(k)}>
                   <Logo item={L[k]} size={18} />
@@ -2108,11 +2128,11 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
               <div>
                 <a className="sp-hlink" href={s.url || keyHref(s.lg)} {...(s.url ? { target: "_blank", rel: /^https?:/.test(s.url) ? "noopener nofollow" : "noopener" } : {})}>
                   <div className="sp-tag" ref={i === 0 ? heroTagRef : undefined}>{s.league}</div>
-                  <h1 className={((s.title[0] || "").length + (s.title[1] || "").length) > 80 ? "t3" : ((s.title[0] || "").length + (s.title[1] || "").length) > 58 ? "t2" : undefined}>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
+                  <h1>{s.title[0]}{s.title[1] && <><br />{s.title[1]}</>}</h1>
                   <p className="d">{s.desc}</p>
                 </a>
               </div>
-              <div className="sp-hlogo" style={s.lg === "pl" ? { filter: "brightness(0) invert(1) drop-shadow(0 6px 24px rgba(0,0,0,.6))" } : undefined}>
+              <div className="sp-hlogo">
                 {s.lg === "atp" ? null : s.logo && s.logo !== "ONUR" ? (
                   <img src={s.logo} alt="" style={{ width: s.lg === "la" ? 84 : s.lg === "sl" ? 170 : 120, height: s.lg === "la" ? 84 : s.lg === "sl" ? 68 : 120, objectFit: "contain" }} />
                 ) : L[s.lg] && HEADER_LOGO_KEYS.includes(s.lg) ? (
@@ -2136,7 +2156,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
       </section>
 
       {/* TODAY'S MATCHES – ESPN'den gerçek maçlar */}
-      {today.length > 0 && <div className="sp-wrap sp-hmb"><MatchBox games={today} calendar prefer={matchPrefer} /></div>}
+      {today.length > 0 && <div className="sp-wrap sp-hmb"><MatchBox games={today} /></div>}
 
       <main className="sp-wrap">
         {/* TOP STORIES */}
@@ -2267,6 +2287,24 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         </div>
       </footer>
 
+      {/* LIVE SCORES TICKER – canlı ve biten maçlar */}
+      {tick.length > 0 && (
+      <a className="sp-live" href="/live" aria-label="Live scores">
+        <div className="lb">{tick.some((g) => g.state === 'in') ? 'LIVE SCORES' : 'LATEST RESULTS'}</div>
+        <div className="sp-mq" ref={mqRef}>
+          <div className={"sp-track" + (still ? " still" : "")} ref={trackRef}>
+            {(still ? tick : [...tick, ...tick]).map((g, i) => (
+              <div key={i} className="sp-lm">
+                {g.teams![0].logo && <img className="sp-logo" src={g.teams![0].logo} alt="" width={22} height={22} />}<span>{g.teams![0].name}</span>
+                <b>{g.teams![0].score ?? ''} - {g.teams![1].score ?? ''}</b>
+                <span>{g.teams![1].name}</span>{g.teams![1].logo && <img className="sp-logo" src={g.teams![1].logo} alt="" width={22} height={22} />}
+                <s>{g.state === 'in' ? g.detail : 'FT'}</s>
+              </div>
+            ))}
+          </div>
+        </div>
+      </a>
+      )}
     </div>
   );
 }

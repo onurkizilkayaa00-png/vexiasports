@@ -1,8 +1,9 @@
 'use client';
 // Canlı skorlar listesi: üstte gün seçimi ve "sadece canlı" düğmesi; altında branş başlıkları, her branşın altında
-// lig kartları (saat · durum · ev sahibi · skor · deplasman). Yalnızca biten maçlar.
+// lig kartları (saat · durum · ev sahibi · skor · deplasman). Sayfa her dakika yenilenir.
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useLang } from '@/app/_components/Lang';
 import type { ScoreItem } from '@/app/_lib/sports';
 
@@ -14,23 +15,31 @@ const ymdIn = (d: Date, tz?: string) => { const p = new Intl.DateTimeFormat('en-
 export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; date?: string; now: number }) {
   const { lang, lp } = useLang();
   const T = lang === 'tr';
+  const router = useRouter();
+  const [onlyLive, setOnlyLive] = useState(false);
   const [tz, setTz] = useState<string | undefined>('UTC');
   useEffect(() => setTz(undefined), []);
   const ymd = (d: Date) => ymdIn(d, tz);
+  useEffect(() => {
+    const id = setInterval(() => router.refresh(), 30000); // 30 sn'de bir tazele
+    return () => clearInterval(id);
+  }, [router]);
+
   const today = new Date(now);
   const sel = date || ymd(today);
-  const days = Array.from({ length: 7 }, (_, i) => new Date(now + (i - 6) * 86400e3));
+  const days = Array.from({ length: 7 }, (_, i) => new Date(now + (i - 3) * 86400e3));
   const loc = T ? 'tr-TR' : 'en-GB';
   const hm = (d: string) => new Date(d).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz });
 
-  const shown = groups.map((g) => ({ ...g, items: g.items.filter((m) => ymd(new Date(m.date)) === sel && m.state === 'post').sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length);
+  const shown = groups.map((g) => ({ ...g, items: g.items.filter((m) => (ymd(new Date(m.date)) === sel || (!date && m.state === 'in')) && (!onlyLive || m.state === 'in')).sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length);
   const branches = [...new Set(shown.map((g) => g.branch))];
+  const nLive = groups.reduce((n, g) => n + g.items.filter((m) => m.state === 'in' && (!date || ymd(new Date(m.date)) === sel)).length, 0);
 
   return (
     <div className="vlb">
       <style>{CSS}</style>
       <div className="top">
-        <h1>{T ? 'Maç Sonuçları' : 'Match Results'}</h1>
+        <h1>{T ? 'Canlı Sonuçlar' : 'Live Scores'}</h1>
         <div className="bar">
           <div className="days">
             {days.map((x) => {
@@ -43,11 +52,14 @@ export default function LiveBoard({ groups, date, now }: { groups: LiveGroup[]; 
               );
             })}
           </div>
+          <button className={'lvb' + (onlyLive ? ' on' : '')} onClick={() => setOnlyLive((v) => !v)}>
+            <i className="dot" />{T ? 'Canlı' : 'Live'}{nLive ? <em>{nLive}</em> : null}
+          </button>
         </div>
       </div>
 
       {shown.length === 0 && (
-        <div className="empty">{T ? 'Bu gün için biten maç yok.' : 'No finished matches on this day.'}</div>
+        <div className="empty">{onlyLive ? (T ? 'Şu anda oynanan maç yok.' : 'No matches are live right now.') : (T ? 'Bu gün için maç yok.' : 'No matches on this day.')}</div>
       )}
 
       {branches.map((br) => (

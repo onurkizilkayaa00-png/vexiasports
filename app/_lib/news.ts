@@ -1,6 +1,5 @@
 // Robotun yazdığı haberler (Supabase "sport_news" tablosu). Site yalnızca okur (publishable anahtar).
 import type { Lang } from './i18n';
-import { dropPlayedPreviews } from './played';
 
 const URL_BASE = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
@@ -22,16 +21,6 @@ async function q<T>(path: string, revalidate = 300): Promise<T[]> {
   }
 }
 
-
-// Liste sorguları: haber gövdesi (body) çekilmez; yalnızca kart için gereken alanlar gelir (Supabase veri çıkışı kotası).
-// hero_ok / flash sütunları veritabanında yoksa onlarsız tekrar dener.
-const LIST_COLS = 'id,lang,slug,title,summary,image,lg,league,source_name,source_url,published_at';
-async function ql(rest: string, revalidate = 300): Promise<SportNews[]> {
-  const a = await q<SportNews>(`sport_news?select=${LIST_COLS},hero_ok,flash&${rest}`, revalidate);
-  if (a.length) return a;
-  return q<SportNews>(`sport_news?select=${LIST_COLS}&${rest}`, revalidate);
-}
-
 export const newsPath = (lang: Lang, slug: string) => `${lang === 'tr' ? '/tr' : ''}/news/${slug}`;
 
 export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | null> {
@@ -43,9 +32,9 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
 export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
-  const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
+  const rows = await q<SportNews>(`sport_news?select=*&lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
   // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
-  return dropPlayedPreviews((rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')));
+  return (rows || []).filter((r) => !JUNK_NEWS.test(r.title || ''));
 }
 export const JUNK_NEWS = /fantasy|fantezi|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|mock draft|power rankings|\bH2H\b|\bRoto\b|bahis|iddaa/i;
 export const LOGO_IMG = /\/stitcher\/|awayhome|default-article-image|teamlogos|\/logos?\/|combiner\/i\?img=[^&]*logo|matchup|default[-_]?(image|img|share|og)|placeholder|og[-_]default|social[-_]default|share[-_]default|cbs[-_]?sports[-_]?logo|\/brand\//i;
@@ -88,15 +77,13 @@ export const bucketOf = (lg = '') =>
    Büyük ligler ve Avrupa kupaları: büyük kulüpler. NBA, EuroLeague, F1, tenis, NFL: hepsi. */
 export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
 export const BIG_CLUBS =
-  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Sevilla|Lyon|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
+  /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z/i;
 export type HeroCand = { title: string; lg: string; flash?: boolean; match?: boolean; preview?: boolean };
 /* basketbol ve voleybolda önemli takımlar (4 büyük kuralı yalnızca futbolda) */
 export const BIG_BASKET = /Anadolu Efes|Efes|Fenerbah[cç]e Beko|Bah[cç]e[sş]ehir|T[uü]rk Telekom|Galatasaray|Be[sş]ikta[sş]|Kar[sş][ıi]yaka|Euroleague|EuroLeague/i;
 export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|Galatasaray|THY|T[uü]rk Hava Yollar[ıi]|Halkbank|Ziraat|Arkas|Filenin/i;
 export function heroWorthy(x: HeroCand, lang: Lang): boolean {
   const t = x.title;
-  // yabancı ligler (PL, LaLiga, Serie A, Bundesliga, Ligue 1, Portekiz, Hollanda): flaş haber de olsa yalnızca köklü takımlar manşete girer (Hull City-Sunderland gibi haberler girmez)
-  if (['pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne'].includes(x.lg) && !BIG4.test(t)) return BIG_CLUBS.test(t);
   // çok önemli gelişme (ölüm, istifa, görevden alma, federasyon kararı vb. — robot işaretler)
   if (x.flash && !x.match) return true;
   // Şampiyonlar Ligi günleri: bütün maçların önü ve sonucu manşete girebilir
@@ -157,8 +144,8 @@ export async function teamNews(lang: Lang, name: string, lgs: string[] = [], n =
     const top = ordered.filter((r) => r.hero_ok !== false).slice(0, 5);
     return [...top, ...ordered.filter((r) => !top.includes(r))];
   };
-  let rows = await dropPlayedPreviews((await ql(`lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good));
-  if (rows.length < 12) rows = await dropPlayedPreviews((await ql(`lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good));
+  let rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(7)}&or=(${or})&order=published_at.desc&limit=120`, 120)).filter(good);
+  if (rows.length < 12) rows = (await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&published_at=gte.${since(30)}&or=(${or})&order=published_at.desc&limit=160`, 300)).filter(good);
   const toItem = (r: SportNews): OwnItem => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at });
   const out = rank(rows).slice(0, n).map(toItem);
   // takımın kendi haberi çok azsa (6'dan az) ligin haberleriyle tamamlanır
