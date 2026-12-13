@@ -32,6 +32,8 @@ const TR_EDIT = false;
 // Kadın / genç / alt takım haberleri erkek A takımı haberiyle karıştırılmaz (farklı maç: saat, stat, kadro bilgisi karışır)
 export const VARIANT = /kad[ıi]n|women|(^|[^a-z0-9])u-?(1[5-9]|2[0-3])(?![0-9])|gen[çc]ler|akademi|reserve|youth|\bA2\b/i;
 const variant = (x) => VARIANT.test(`${x.title} ${x.url || ''}`);
+// Başka kaynakla birleştirme: başlıkta büyük takım adı geçiyorsa diğer haber de AYNI takımları anmalı (başka maçın haberi / fotoğrafı karışmasın)
+const sameTeams = (o, it) => { const a = teamsIn(it.title).sort().join(), b = teamsIn(o.title).sort().join(); return a === b; };
 
 // Fotoğraf haberin öznesi olan takımınsa kullanılır: başlıkta önce geçen büyük takım özne; dosya adında yalnızca başka büyük takımın adı geçen fotoğraf atılır
 const TEAMS = [['galatasaray', /galatasaray/], ['fenerbahce', /fenerbahce/], ['besiktas', /besiktas/], ['trabzonspor', /trabzonspor/]];
@@ -113,7 +115,7 @@ export function candidates(all, lang, recentRows) {
     if (seenTok.some((t) => similarity(t, tk) >= 0.55)) return;
     seenTok.push(tk);
     // aynı olayı anlatan diğer kaynaklar (thevexia'daki gibi haber birden fazla kaynaktan derlenir)
-    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5 && variant(o) === variant(it));
+    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5 && variant(o) === variant(it) && sameTeams(o, it));
     const bySrc = [...new Map(others.map((o) => [o.source, o])).values()].slice(0, 2);
     (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
   });
@@ -148,6 +150,8 @@ Original headline: ${it.title}
 Summary from feed: ${it.description}
 Article text${/\[Source 2/.test(text) ? 's (several outlets report the same story: combine them into ONE story, use facts from all of them, and where they differ say so)' : ''}:
 ${text}
+
+Today is ${new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} (Istanbul). If something happens today, say "today" / "tonight" (Turkish: bugün / bu akşam), never its calendar date; yesterday = dün, tomorrow = yarın.
 
 Write the story in ${L}. Answer as JSON:
 {
@@ -252,7 +256,8 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
       ? main.text
       : [`[Source 1: ${it.source}]\n${main.text.slice(0, 2600)}`, ...extra.map((x, i) => `[Source ${i + 2}: ${x.o.source}]\n${x.text.slice(0, 1800)}`)].join('\n\n');
   const text = opts.facts ? `${opts.facts}\n\n${text0}` : text0;
-  const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
+  // büyük takım haberinde fotoğraf yalnızca haberin kendi kaynak sayfasından gelir (başka kaynağın fotoğrafı alınmaz)
+  const imgs = subjectTeam(it.title) ? [...main.imgs, it.image] : [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
   // fotoğraf yalnızca haberin kendi kaynağından (kaynak haberlerin fotoğrafları) alınır; üstünde yazı / slogan / kolaj olanlar görme modeliyle elenir
   // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
   const subj = subjectTeam(it.title);
