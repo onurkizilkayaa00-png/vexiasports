@@ -12,7 +12,7 @@ while (Date.now() < end) {
   const t0 = Date.now();
   try {
     const log = await tick({ deadline: t0 + Number(args.deadline || 50) * 1000, maxWrites: Number(args.writes || 3) });
-    console.log(new Date().toISOString(), JSON.stringify({ written: log.written?.length, general: log.general, errors: log.errors?.slice(0, 3) }));
+    console.log(new Date().toISOString(), JSON.stringify({ written: log.written?.length, general: log.general, skipped: log.skipped, photoRejected: (log.photoRejected || []).slice(0, 8), errors: log.errors?.slice(0, 3) }));
     fatal = 0;
   } catch (e) {
     console.log('tur hatası:', String(e).slice(0, 200));

@@ -403,7 +403,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   // bitmiş maçın maç öncesi haberi ve maç içi anlık haberleri (yazılma saatine değil içeriğe bakılır)
   const preOld = (s: HStory) =>
     finished.some((g) => (s.src.includes(`gameId/${g.id}`) || mentions(s, g)) && (/#preview|#ev-/.test(s.src) || PRE.test(s.title) || LIVE.test(s.title)) && Date.parse(s.date || '') < kick(g) + 8 * H);
-  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !preOld(s) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const rest = all.filter((s) => s.img && !used.has(s.url) && age(s) < 72 * H && !VARIANT.test(s.title) && !preOld(s) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   // alt manşet: en yeni haberler önce (manşetten düşenler yeni haberler geldikçe aşağı kayar ve çıkar), son 36 saat;
   // fotoğrafı uygun olanlar; aynı kişi / aynı konu iki kez yok
   const subList: HStory[] = [];
@@ -416,16 +416,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     if (sj.some((w) => subSubj.has(w)) || subToks.some((t) => sameStory(t, tk))) continue;
     subList.push(s); imgs.add(imgKey(s)); sj.forEach((w) => subSubj.add(w)); subToks.push(tk);
   }
-  // alt manşet boş kalırsa: son 72 saatin diğer gerçek haberleri (önce fotoğrafı uygun olanlar)
-  if (subList.length < SUB_N) {
-    for (const s of [...rest.filter((s) => s.heroOk), ...rest.filter((s) => !s.heroOk)]) {
-      if (subList.length >= SUB_N) break;
-      if (imgs.has(imgKey(s)) || subList.includes(s)) continue;
-      const tk = titleTokens(s.title);
-      if (subToks.some((t) => sameStory(t, tk))) continue;
-      subList.push(s); imgs.add(imgKey(s)); subToks.push(tk);
-    }
-  }
+  // alt manşet yalnızca son 36 saatin haberlerinden oluşur; eski haberlerle doldurulmaz (haber azsa liste kısa kalır)
   const sub = subList;
   return { hero, sub };
 }
