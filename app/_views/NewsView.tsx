@@ -194,6 +194,7 @@ const CSS = `
 .vna-body p.dc::after{content:'';display:table;clear:both}
 .vna-body p.dc span{float:left;font:700 68px/54px ${SERIF};padding:8px 12px 4px 0;color:#000}
 .vna.dk .vna-body p.dc span{color:#fff}
+@media(max-width:700px){.vna-body p.dc span{float:none;font:inherit;padding:0;color:inherit}.vna-body p.dc::after{display:none}}
 .vna-src{border-top:1px solid #e5e7eb;margin-top:32px;padding-top:20px}
 .vna.dk .vna-src{border-color:#262626}
 .vna-src .ch{display:flex;flex-wrap:wrap;gap:8px}

@@ -84,10 +84,12 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
       const all = await collect(langs, log);
       if (allowed > 0) {
         const queues = langs.map((l) => candidates(all, l, rows).filter(awake));
-        let left = Math.min(allowed, maxWrites - writes + (generalPer ? 99 : 0));
+        // maç haberleri turun hakkını bitirse bile her turda en az 6 genel haber yazılır (4 büyük takımın haberleri manşeti doldursun)
+        let left = Math.min(allowed, Math.max(maxWrites - writes, 6) + (generalPer ? 99 : 0));
         // diller sırayla: en, tr, en, tr ...
         for (let i = 0; left > 0 && queues.some((q) => q.length); i++) {
-          const q = queues[i % queues.length];
+          // Türkçe ağırlıklı: 5 haberin 3'ü Türkçe, 2'si İngilizce (Türkiye manşeti 4 büyük takımın haberleriyle dolsun)
+          const q = queues[langs.length === 2 && langs.includes('tr') ? langs.indexOf(i % 5 < 3 ? 'tr' : langs.find((l) => l !== 'tr')) : i % queues.length];
           const it = q.shift();
           if (!it || !smallOk(it)) continue;
           if (Date.now() > deadline - 20000) break;
