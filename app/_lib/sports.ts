@@ -445,9 +445,10 @@ export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreI
   const ist = new Date(Date.now() + 3 * 3600000);
   const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
   // 1) tek istekte dünden 8 gün sonrasına kadar (maç takvimi); 2) olmazsa aralık limitsiz; 3) olmazsa eski yöntem: dün/bugün/yarın ayrı ayrı
-  let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`);
-  if (!all.length) all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`);
-  if (!all.length) all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k))))).flat();
+  // maç takvimi saatte bir yenilenir (3600 sn): sayfa her açılışta ESPN'e gitmez
+  let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, 3600);
+  if (!all.length) all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, 3600);
+  if (!all.length) all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), 3600)))).flat();
   return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
 }
 export const branchScores = (b: Branch) =>
