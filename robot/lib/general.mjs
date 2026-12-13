@@ -31,6 +31,8 @@ const TR_EDIT = false;
 
 // Kadın / genç / alt takım haberleri erkek A takımı haberiyle karıştırılmaz (farklı maç: saat, stat, kadro bilgisi karışır)
 export const VARIANT = /kad[ıi]n|women|(^|[^a-z0-9])u-?(1[5-9]|2[0-3])(?![0-9])|gen[çc]ler|akademi|reserve|youth|\bA2\b/i;
+// Türkçe haberlerin fotoğrafı yalnızca bu iki kaynaktan alınır ve kontrolsüz kullanılır (kullanıcı kararı)
+const TRUSTED_SRC = /^(Sözcü|TRT Spor)$/;
 const variant = (x) => VARIANT.test(`${x.title} ${x.url || ''}`);
 // Başka kaynakla birleştirme: başlıkta büyük takım adı geçiyorsa diğer haber de AYNI takımları anmalı (başka maçın haberi / fotoğrafı karışmasın)
 const sameTeams = (o, it) => { const a = teamsIn(it.title).sort().join(), b = teamsIn(o.title).sort().join(); return a === b; };
@@ -116,7 +118,8 @@ export function candidates(all, lang, recentRows) {
     seenTok.push(tk);
     // aynı olayı anlatan diğer kaynaklar (thevexia'daki gibi haber birden fazla kaynaktan derlenir)
     const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5 && variant(o) === variant(it) && sameTeams(o, it));
-    const bySrc = [...new Map(others.map((o) => [o.source, o])).values()].slice(0, 2);
+    // Sözcü / TRT Spor haberleri (Türkçe fotoğraf kaynağı) birleştirmede önce gelir
+    const bySrc = [...new Map(others.sort((x, y) => Number(TRUSTED_SRC.test(y.source)) - Number(TRUSTED_SRC.test(x.source))).map((o) => [o.source, o])).values()].slice(0, 2);
     (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
   });
   // grup içinde: daha çok kaynağın yazdığı (önemli) haberler önce, sonra en yeniler
@@ -262,7 +265,15 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
   // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
   const subj = subjectTeam(it.title);
   const okImgs = subj ? imgs.filter((u) => { const t = teamsIn(String(u).split('#')[0].split('/').pop()); return !t.length || t.includes(subj); }) : imgs;
-  const { image, heroOk } = await pickCleanImage(okImgs, log, { budget: opts.budget });
+  let image = '', heroOk = true;
+  if (it.lang === 'tr' && !opts.facts) {
+    // Türkçe genel haber: fotoğraf yalnızca Sözcü / TRT Spor'dan (haberin kendi kaynağı ya da aynı haberi veren kaynak), görme kontrolü yok
+    const own = TRUSTED_SRC.test(it.source) ? [it.image, ...main.imgs] : [];
+    const fromOthers = (it.others || []).filter((o) => TRUSTED_SRC.test(o.source)).flatMap((o) => [o.image, ...(extra.find((x) => x.o === o)?.imgs || [])]);
+    image = [...own, ...fromOthers].find((u) => u && /^https?:\/\//i.test(u) && !/logo|banner|placeholder|avatar|sprite|\.svg/i.test(u)) || '';
+  } else {
+    ({ image, heroOk } = await pickCleanImage(okImgs, log, { budget: opts.budget }));
+  }
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
   if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;
