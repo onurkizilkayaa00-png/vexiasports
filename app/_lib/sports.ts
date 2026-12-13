@@ -441,15 +441,26 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
 }
 /* "Bugünün maçları" için: Türkiye tarihine göre dün, bugün ve yarının ESPN günleri birlikte çekilir; hangi maçın
    ziyaretçinin "bugün"üne düştüğünü MatchBox ziyaretçinin saat dilimine göre ayıklar (ESPN gün sınırı ABD saatine göre). */
+/* Maç takvimi (dün → 8 gün sonrası). Sonuç, çalışan sunucuda 1 saat hafızada tutulur: sezon dışı ligler (boş dönenler) her sayfa açılışında 3 kez ESPN'e gitmesin. */
+const todayMemo = new Map<string, { t: number; v: Promise<ScoreItem[]> }>();
 export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreItem[]> {
-  const ist = new Date(Date.now() + 3 * 3600000);
-  const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-  // 1) tek istekte dünden 8 gün sonrasına kadar (maç takvimi); 2) olmazsa aralık limitsiz; 3) olmazsa eski yöntem: dün/bugün/yarın ayrı ayrı
-  // maç takvimi saatte bir yenilenir (3600 sn): sayfa her açılışta ESPN'e gitmez
-  let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, 3600);
-  if (!all.length) all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, 3600);
-  if (!all.length) all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), 3600)))).flat();
-  return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
+  const key = paths.join(',') + '|' + max;
+  const hit = todayMemo.get(key);
+  if (hit && Date.now() - hit.t < 3600000) return hit.v;
+  const v = (async () => {
+    const ist = new Date(Date.now() + 3 * 3600000);
+    const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    // 1) tek istekte dünden 8 gün sonrasına kadar; 2) olmazsa aralık limitsiz; 3) olmazsa dün/bugün/yarın ayrı ayrı (2 ve 3 aynı anda denenir)
+    let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, 3600);
+    if (!all.length) {
+      const [b, c] = await Promise.all([scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, 3600), Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), 3600))).then((x) => x.flat())]);
+      all = b.length ? b : c;
+    }
+    return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
+  })();
+  todayMemo.set(key, { t: Date.now(), v });
+  v.catch(() => todayMemo.delete(key));
+  return v;
 }
 export const branchScores = (b: Branch) =>
   todayScoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
