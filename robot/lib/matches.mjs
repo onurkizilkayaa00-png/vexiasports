@@ -8,7 +8,7 @@ import { stripTags } from './util.mjs';
 import { matchImage, focusIndex, trName } from './matchimg.mjs';
 import { findMatchSources } from './matchsrc.mjs';
 import { makeRow, save } from './save.mjs';
-import { SYSTEM, fixTrText, writeGeneral } from './general.mjs';
+import { SYSTEM, fixTrText, trFix, writeGeneral } from './general.mjs';
 import { BIG_CLUBS } from '../sources.mjs';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
@@ -194,11 +194,11 @@ ${recap ? `ESPN match report (use only as background, write in your own words):\
   const user = `${facts}
 
 ${task} Use only the facts above; do not invent quotes, players or numbers. Write in ${L}${job.lang === 'tr' ? ' (team names as commonly written in Turkish media, e.g. "Bayern Münih", "Galatasaray")' : ''}. Answer as JSON:
-{"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
+{"title": "headline in ${L}, 45-75 characters, natural ${L} (no English words in a Turkish headline), sentence case (capital letter only on the first word and proper names, never Title Case), include the teams${job.kind === 'final' ? ' and the score' : ''}", "summary": "3 or 4 sentences, 60-90 words, the key facts first", "body": ["${job.kind === 'final' ? '4 to 6' : '2 to 3'} paragraphs, each 2-4 sentences"]}`;
 
   const o = await chatJSON({ system: SYSTEM[job.lang], user, maxTokens: job.kind === 'event' ? 900 : 1800, deadline });
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
-  if (job.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; o.body = f.body; }
+  if (job.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = trFix(f.title); o.summary = trFix(f.summary); o.body = (f.body || []).map(trFix); }
   // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
   const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title, log);
   if (!image) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)

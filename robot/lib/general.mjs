@@ -4,7 +4,7 @@ import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
 import { pickCleanImage } from './vision.mjs';
 import { makeRow, save } from './save.mjs';
-import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, TR_FROM_EN } from '../sources.mjs';
+import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, SEO_NEWS, TR_FROM_EN } from '../sources.mjs';
 
 // Tam haber robot tarafından yazılmaz (Groq hakkı): kaynak metin işaretle saklanır, ilk okuyucu tıklayınca site yazar ve kaydeder (app/_lib/newsBody.ts)
 export const BODY_MARK = '\u0001SRC\u0001';
@@ -28,6 +28,19 @@ TÜRKÇE YAZIM KURALLARI (hepsine uy):
 // İkinci "Türkçe editör" geçişi (fixTrText / fixTrTitle) kapalı: thevexia metni tek seferde yazar, üstüne ikinci kez yeniden yazdırmaz.
 // Geri açmak için true yap.
 const TR_EDIT = false;
+
+// Kadın / genç / alt takım haberleri erkek A takımı haberiyle karıştırılmaz (farklı maç: saat, stat, kadro bilgisi karışır)
+export const VARIANT = /kad[ıi]n|women|(^|[^a-z0-9])u-?(1[5-9]|2[0-3])(?![0-9])|gen[çc]ler|akademi|reserve|youth|\bA2\b/i;
+const variant = (x) => VARIANT.test(`${x.title} ${x.url || ''}`);
+
+// Fotoğraf haberin öznesi olan takımınsa kullanılır: başlıkta önce geçen büyük takım özne; dosya adında yalnızca başka büyük takımın adı geçen fotoğraf atılır
+const TEAMS = [['galatasaray', /galatasaray/], ['fenerbahce', /fenerbahce/], ['besiktas', /besiktas/], ['trabzonspor', /trabzonspor/]];
+const foldTr = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+const teamsIn = (s) => { const f = foldTr(s); return TEAMS.filter(([, re]) => re.test(f)).map(([k]) => k); };
+const subjectTeam = (title) => { const f = foldTr(title); const hit = TEAMS.map(([k, re]) => [k, f.search(re)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])[0]; return hit ? hit[0] : ''; };
+
+// Bilinen model yazım hataları (yalnızca kesin olanlar)
+export const trFix = (t) => String(t ?? '').replace(/Trendiyol/g, 'Trendyol').replace(/Trab(?=Trabzonspor)/g, '');
 
 /* ---------------------------------------------------------------- toplama */
 export async function collect(langs, log, maxHours = 30) {
@@ -81,7 +94,7 @@ export async function collect(langs, log, maxHours = 30) {
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
 const BUCKET = (it) =>
-  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? (BIG4.test(it.title) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? ((BIG4.test(it.title) && !VARIANT.test(it.title)) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
 
 /** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
 export function candidates(all, lang, recentRows) {
@@ -91,7 +104,7 @@ export function candidates(all, lang, recentRows) {
     .flatMap((it) =>
       it.lang === lang ? [{ ...it, key: it.url }] : lang === 'tr' && it.lang === 'en' && it.lg && TR_FROM_EN.includes(it.lg) ? [{ ...it, lang: 'tr', fromEn: true, key: `${it.url}#tr` }] : []
     )
-    .filter((it) => !done.has(it.key) && !NOT_NEWS.test(it.title))
+    .filter((it) => !done.has(it.key) && !NOT_NEWS.test(it.title) && !SEO_NEWS.test(`${it.title} ${it.url}`))
     .sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
   const groups = {};
   const toks = pool.map((it) => tokens(it.title));
@@ -100,7 +113,7 @@ export function candidates(all, lang, recentRows) {
     if (seenTok.some((t) => similarity(t, tk) >= 0.55)) return;
     seenTok.push(tk);
     // aynı olayı anlatan diğer kaynaklar (thevexia'daki gibi haber birden fazla kaynaktan derlenir)
-    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5);
+    const others = pool.filter((o, j) => j !== i && o.source !== it.source && similarity(toks[j], tk) >= 0.5 && variant(o) === variant(it));
     const bySrc = [...new Map(others.map((o) => [o.source, o])).values()].slice(0, 2);
     (groups[BUCKET(it)] ||= []).push({ ...it, others: bySrc });
   });
@@ -138,7 +151,7 @@ ${text}
 
 Write the story in ${L}. Answer as JSON:
 {
- "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS",
+ "title": "headline in ${L}, 45-75 characters, no clickbait, no ALL CAPS, sentence case (capital letter only on the first word and proper names, never Title Case)",
  "summary": "3 or 4 sentences, 60-90 words, the key facts first",
  "lg": "one key from this list that best fits the story: ${keys}",
  "flash": false,
@@ -242,11 +255,13 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
   const imgs = [...main.imgs, it.image, ...extra.flatMap((x) => [...x.imgs, x.o.image])];
   // fotoğraf yalnızca haberin kendi kaynağından (kaynak haberlerin fotoğrafları) alınır; üstünde yazı / slogan / kolaj olanlar görme modeliyle elenir
   // temiz fotoğraf yoksa haber yayınlanmaz, sonraki turda tekrar denenir
-  const { image, heroOk } = await pickCleanImage(imgs, log, { budget: opts.budget });
+  const subj = subjectTeam(it.title);
+  const okImgs = subj ? imgs.filter((u) => { const t = teamsIn(String(u).split('#')[0].split('/').pop()); return !t.length || t.includes(subj); }) : imgs;
+  const { image, heroOk } = await pickCleanImage(okImgs, log, { budget: opts.budget });
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });
   if (!o || o.ok === false || !o.title || !o.summary) return log.skipped++, null;
-  if (it.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = f.title; o.summary = f.summary; }
+  if (it.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = trFix(f.title); o.summary = trFix(f.summary); }
   if (opts.fixTitle) o.title = opts.fixTitle(o.title);
   const lg = it.lg || (LEAGUES[o.lg] ? o.lg : 'other');
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];

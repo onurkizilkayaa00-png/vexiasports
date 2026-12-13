@@ -2,7 +2,7 @@
 //  - Türkçe: NTV Spor, A Spor, Sporx, Ajansspor, Fotomaç + Bing Haberler (Türkçe)
 //  - İngilizce: BBC, Sky, Guardian vb. + Bing Haberler (İngilizce)
 // Haber ve fotoğraf o kaynaktan gelir; ESPN yalnızca "hangi maç, kaç kaç" bilgisini verir.
-import { FEEDS, NOT_NEWS } from '../sources.mjs';
+import { FEEDS, NOT_NEWS, SEO_NEWS } from '../sources.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, fetchText } from './util.mjs';
 import { teamWords } from './teamimg.mjs';
@@ -75,7 +75,7 @@ export async function findMatchSources({ teams, lang, kind, kickoff, score }) {
       if (!it.url || seen.has(it.url)) return false;
       seen.add(it.url);
       const text = `${it.title} ${it.description}`;
-      if (SKIP.test(text) || SKIP.test(it.url) || NOT_NEWS.test(it.title)) return false;
+      if (SKIP.test(text) || SKIP.test(it.url) || NOT_NEWS.test(it.title) || SEO_NEWS.test(`${it.title} ${it.url}`)) return false;
       const a = hasTeam(text, wa), b = hasTeam(text, wb);
       const same = (a && b) || ((a || b) && sc && kind === 'final' && sc.test(text));
       if (!same) return false;

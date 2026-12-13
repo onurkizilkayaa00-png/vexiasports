@@ -49,6 +49,8 @@ const GENERIC_PRE = /hedefliyor|hazırlıklarını tamamladı|hazırlanıyor|ma�
 const INTERVIEW = /röportaj|açıklama|konuştu|dedi|tepki|olay|kavga|kırmızı|sevinç|soyunma|basın toplantısı|interview|said|says|reacts|reaction|fight|red card|post-match/i;
 
 const low = (s: string) => s.toLocaleLowerCase('tr');
+// kadın / genç / alt takım haberleri erkek A takımı sayılmaz
+const VARIANT = /kad[ıi]n|women|(^|[^a-z0-9])u-?(1[5-9]|2[0-3])(?![0-9])|gençler|\bA2\b/i;
 const fold = (x: string) => low(x).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 const GEN = new Set(['club', 'united', 'city', 'real', 'the', 'fc', 'cf', 'sc', 'ac', 'as', 'de', 'fk', 'sk', 'afc', 'cp', 'and', 'saint', 'st']);
 const ALIAS: Record<string, string[]> = { athens: ['atina'], munich: ['munih'], prague: ['prag'], 'bayern': ['bayern'], lisbon: ['lizbon'] };
@@ -231,7 +233,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
       for (const tm of names) {
         if (nBig() >= BIG4_N || hero.length >= HERO_N) break;
         if (hero.filter((s) => big4Team(s.title) === tm).length >= 3) continue;
-        const s = recent.find((x) => !used.has(x.url) && x.heroOk && sportOf(x.lg) === 'football' && big4Team(x.title) === tm && !oldPre(x) && !seen.some((p) => sameStory(p, titleTokens(x.title))));
+        const s = recent.find((x) => !used.has(x.url) && x.heroOk && sportOf(x.lg) === 'football' && big4Team(x.title) === tm && !VARIANT.test(x.title) && !oldPre(x) && !seen.some((p) => sameStory(p, titleTokens(x.title))));
         if (s && add(s, true)) { seen.push(titleTokens(s.title)); any = true; }
       }
       if (!any) break;
@@ -279,7 +281,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     // biten maçın, maçtan ÖNCE yazılmış haberi (iki takım da geçen maç önü) manşette kalmaz
     const finishedGames = relevant.filter((g) => g.state === 'post');
     const oldPreview = (s: HStory) => finishedGames.some((g) => mentions(s, g) && Date.parse(s.date || '') < kick(g));
-    for (const tm of teams) lists.set(tm, recent.filter((s) => big4Team(s.title) === tm && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football' && !oldPreview(s)));
+    for (const tm of teams) lists.set(tm, recent.filter((s) => big4Team(s.title) === tm && !VARIANT.test(s.title) && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football' && !oldPreview(s)));
     const derby = relevant.find((g) => teamOf(g).length === 2 && g.state !== 'post' ? true : teamOf(g).length === 2 && now - kick(g) < 24 * H);
     const gameOfTeam = (tm: string) => relevant.find((g) => teamOf(g).includes(tm));
     const capOf2 = (tm: string) => {
