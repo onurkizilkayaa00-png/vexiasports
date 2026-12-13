@@ -76,8 +76,9 @@ export const BIG_VOLLEY = /Vak[ıi]fBank|Eczac[ıi]ba[sş][ıi]|Fenerbah[cç]e|G
 /* haber sayılmayan içerik: köşe yazarı derlemeleri, basın özetleri, yorum yazıları */
 export const NOT_NEWS = /spor yazar|yazarlar[ıi]? |k[oö][sş]e yaz|yorumcular|bas[ıi]n[ıi] .*(man[sş]et|yazd|ta[sş][ıi]d)|gazeteleri|man[sş]etlere ta[sş]|columnist|opinion:|press review|papers say|what the papers|player ratings:|ratings$|fantasy|xFP|\bDFS\b|\bodds\b|betting|best bets|expert picks|predictions:|mock draft|power rankings|rankings:|fantezi|bahis|iddaa/i;
 
-/* SEO için yazılmış, haber olmayan içerik: galeri sayfaları, "maç ne zaman, saat kaçta, hangi kanalda", muhtemel 11'ler, nereden izlenir. Hiç taranmaz ve yazılmaz. */
-export const SEO_NEWS = /ne zaman,? saat ka[çc]ta|saat ka[çc]ta|hangi kanal(da|dan)|nereden izlenir|[sş]ifresiz|muhtemel 11|ilk 11|kadrolar|ma[çc][ıi] ne zaman|canl[ıi] izle|(?<!\p{L})galeri(?!\p{L})|\/galeri|\/gallery|foto-?galeri|what time|where to watch|how to watch|tv channel|live ?stream|(starting|predicted) line-?ups?|team news and/iu;
+/* SEO için yazılmış, haber olmayan içerik: "maç ne zaman, saat kaçta, hangi kanalda", muhtemel 11'ler, nereden izlenir. Hiç taranmaz ve yazılmaz.
+   (NTV Spor'un bütün haber adreslerinde "galeri" geçtiği için "galeri" kelimesi engellenmez; başlığa ve adres yazısına bakılır.) */
+export const SEO_NEWS = /ne zaman,? saat ka[çc]ta|saat ka[çc]ta|hangi kanal(da|dan)|nereden izlenir|[sş]ifresiz|muhtemel 11|ilk 11|kadrolar|ma[çc][ıi] ne zaman|canl[ıi] izle|ne-zaman|saat-ka[cç]ta|hangi-kanal|muhtemel-11|ilk-11|canli-izle|sifresiz|nereden-izlenir|what time|where to watch|how to watch|tv channel|live ?stream|(starting|predicted) line-?ups?|team news and/iu;
 
 /* Spor sitelerinde akışı olmayan küçük branşlar için Bing Haberler araması: [dil, arama, lig anahtarı] */
 export const BING = [

@@ -1,10 +1,10 @@
 // Robotun tek turu. Siteden (/api/robot) birkaç dakikada bir çağrılır; GitHub'dan elle de çalıştırılabilir.
 // Öncelik: 1) maç içi flaş anlar  2) biten maçların sonuçları  3) genel haberler (günlük kota gün boyuna yayılır)
 import { initModels, usage } from './lib/ai.mjs';
-import { collect, candidates, writeGeneral } from './lib/general.mjs';
+import { collect, candidates, writeGeneral, VARIANT } from './lib/general.mjs';
 import { matchJobs, writeMatch } from './lib/matches.mjs';
 import { recent } from './lib/save.mjs';
-import { SMALL } from './sources.mjs';
+import { SMALL, BIG4 } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
@@ -83,7 +83,19 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
       const smallOk = (it) => !SMALL.includes(it.lg) || (smallToday[`${it.lang}:${it.lg}`] || 0) < 5;
       const all = await collect(langs, log);
       if (allowed > 0) {
-        const queues = langs.map((l) => candidates(all, l, rows).filter(awake));
+        // Türkçe manşet 4 büyük takımın (GS, FB, BJK, TS) haberleriyle dolsun: son 30 saatte bu haberler 20'den azsa Türkçe kuyrukta önce onlar yazılır, takımlar sırayla (kaynaklarda bol, robot az yazıyordu)
+        const b4Recent = rows.filter((r) => r.lang === 'tr' && BIG4.test(r.title || '') && Date.now() - Date.parse(r.created_at) < 30 * 3600000).length;
+        const isB4 = (it) => it.lang === 'tr' && !it.fromEn && BIG4.test(it.title) && !VARIANT.test(it.title);
+        const teamNo = (t) => (/Galatasaray/i.test(t) ? 0 : /Fenerbah[cç]e/i.test(t) ? 1 : /Be[sş]ikta[sş]/i.test(t) ? 2 : 3);
+        const queues = langs.map((l) => {
+          const q = candidates(all, l, rows).filter(awake);
+          if (l !== 'tr' || b4Recent >= 20) return q;
+          const per = [[], [], [], []];
+          q.filter(isB4).forEach((x) => per[teamNo(x.title)].push(x));
+          const mixed = [];
+          while (per.some((a) => a.length)) for (const a of per) if (a.length) mixed.push(a.shift());
+          return [...mixed, ...q.filter((x) => !isB4(x))];
+        });
         // maç haberleri turun hakkını bitirse bile her turda en az 6 genel haber yazılır (4 büyük takımın haberleri manşeti doldursun)
         let left = Math.min(allowed, Math.max(maxWrites - writes, 6) + (generalPer ? 99 : 0));
         // diller sırayla: en, tr, en, tr ...
