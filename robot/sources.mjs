@@ -63,6 +63,8 @@ export const FEEDS = [
   ['Sporx', 'https://www.sporx.com/_xml/rss.php', 'tr'],
   ['Ajansspor', 'https://www.ajansspor.com/rss', 'tr'],
   ['Fotomaç', 'https://www.fotomac.com.tr/rss/anasayfa.xml', 'tr'],
+  ['Sözcü', 'https://www.sozcu.com.tr/feeds-rss-category-spor', 'tr'],
+  ['TRT Spor', 'https://www.trtspor.com.tr/rss/futbol.rss', 'tr'],
 ];
 
 /* büyük kulüpler / yıldızlar: bu haberler önce yazılır (manşet kuralıyla aynı) */

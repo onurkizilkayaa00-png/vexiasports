@@ -27,6 +27,8 @@ function findImage(block) {
     }
   }
   if (best) return decodeEntities(best);
+  const imgTag = decodeEntities(block.match(/<imageUrl>\s*([^<\s]+)\s*<\/imageUrl>/i)?.[1] || '');
+  if (/^https?:\/\//i.test(imgTag)) return imgTag;
   const enc = block.match(/<enclosure\b[^>]*type=["']image[^"']*["'][^>]*>/i)?.[0];
   if (enc) return decodeEntities(enc.match(/url=["']([^"']+)["']/i)?.[1] || '');
   const img = decodeEntities(block).match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
