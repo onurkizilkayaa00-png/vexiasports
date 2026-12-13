@@ -67,7 +67,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     rawBlocks[k] = list;
   }
   const [shorts, ext, own0, tables, scores, today] = await Promise.all([
-    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('own', ownNews(lang)), tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)),
+    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('own', Promise.resolve([] as Awaited<ReturnType<typeof ownNews>>)) /* GEÇİCİ TEST: manşet kapalı */, tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
   const own = dropOldPreviews(own0, today); // biten maçın maç önü haberleri ana sayfadan tamamen kalkar
