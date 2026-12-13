@@ -36,6 +36,8 @@ export async function photoCheck(url, log = {}) {
         signal: AbortSignal.timeout(30000),
       });
       if (res.status === 429 || res.status === 503) {
+        const body429 = await res.clone().text().catch(() => '');
+        usage.errors.push(`görme ${res.status} retry-after=${res.headers.get('retry-after')} ${body429.slice(0, 220)}`);
         const wait = Math.min(25000, (Number(res.headers.get('retry-after')) || 8) * 1000);
         await sleep(wait);
         continue;
