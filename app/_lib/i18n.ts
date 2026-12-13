@@ -16,8 +16,8 @@ export const TR: Record<string, string> = {
   'Search teams, players, leagues...': 'Takım, oyuncu, lig ara...', 'No results.': 'Sonuç bulunamadı.', 'Results': 'Sonuçlar',
   'Teams': 'Takımlar', 'Sport': 'Spor', 'Statistics': 'İstatistikler', 'Players': 'Oyuncular', 'Competitions': 'Turnuvalar', 'All Sports': 'Tüm Sporlar', 'All sports': 'Tüm sporlar',
   // ana sayfa / branş
-  "Today's Matches": 'Bugünün Maçları', 'Today’s Matches': 'Bugünün Maçları', 'Live Now': 'Şu An Canlı', 'Latest Results': 'Son Sonuçlar',
-  'Upcoming Matches': 'Yaklaşan Maçlar', 'LIVE SCORES': 'CANLI SKORLAR', 'LATEST RESULTS': 'SON SONUÇLAR', 'LIVE': 'CANLI', 'Live Scores': 'Canlı Skorlar', 'Live': 'Canlı', 'NCAA Basketball': 'NCAA Basketbol', 'College Football': 'Kolej Futbolu', 'PGA Tour': 'PGA Turu', 'Rugby League': 'Ragbi Ligi', 'MMA': 'MMA', 'Formula 1': 'Formula 1', 'FT': 'MS',
+  "Today's Matches": 'Bugünün Maçları', 'Today’s Matches': 'Bugünün Maçları', 'Match Calendar': 'Maç Takvimi', 'Live Now': 'Şu An Canlı', 'Latest Results': 'Son Sonuçlar',
+  'Upcoming Matches': 'Yaklaşan Maçlar', 'LIVE SCORES': 'CANLI SKORLAR', 'LATEST RESULTS': 'SON SONUÇLAR', 'LIVE': 'CANLI', 'Live Scores': 'Canlı Skorlar', 'Match Results': 'Maç Sonuçları', 'Live': 'Canlı', 'NCAA Basketball': 'NCAA Basketbol', 'College Football': 'Kolej Futbolu', 'PGA Tour': 'PGA Turu', 'Rugby League': 'Ragbi Ligi', 'MMA': 'MMA', 'Formula 1': 'Formula 1', 'FT': 'MS',
   'TBA': 'Belirsiz', 'Standings': 'Puan Durumu', 'Stats Leaders': 'İstatistik Liderleri', 'Shorts': 'Kısa Videolar', 'Tap for sound': 'Ses için dokun',
   'Top Stories': 'Öne Çıkanlar', 'More News': 'Diğer Haberler', 'Latest News': 'Son Haberler', 'News': 'Haberler', 'Rankings': 'Sıralama',
   'Football': 'Futbol', 'Basketball': 'Basketbol', 'American Football': 'Amerikan Futbolu', 'Baseball': 'Beyzbol', 'Tennis': 'Tenis',

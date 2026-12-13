@@ -6,6 +6,7 @@ import SportsHeader from '@/app/_components/SportsHeader';
 import SportsFooter from '@/app/_components/SportsFooter';
 import { LangProvider } from '@/app/_components/Lang';
 import { Progress, ReadMore, Share } from '@/app/_components/NewsArticle';
+import { BODY_MARK } from '@/app/_lib/newsBody';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import { BRANCHES, branchHref } from '@/app/_lib/sports';
 import { latestNews, newsBySlug, newsPath, type SportNews } from '@/app/_lib/news';
@@ -50,7 +51,9 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
   const more = (await latestNews(lang, 9)).filter((x) => x.id !== s.id).slice(0, 6);
   // haberin derlendiği kaynaklar (eski kayıtlarda tek kaynak)
   const srcs = s.sources?.length ? s.sources : [{ name: s.source_name || new URL(s.source_url).hostname, url: s.source_url.split('#')[0] }];
-  const body = s.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  // robot yalnızca özet yazar: gövde işaretliyse tam metin ilk tıklamada yazılır
+  const pending = !s.body || s.body.startsWith(BODY_MARK);
+  const body = pending ? [] : s.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const nav = BRANCHES.filter((b) => !b.group).slice(0, 12).map((b) => ({ name: b.short, href: branchHref(b) }));
   const date = new Date(s.published_at);
   const dateStr = date.toLocaleString(T ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: T ? 'Europe/Istanbul' : 'UTC' }) + (T ? '' : ' UTC');
@@ -109,7 +112,7 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
             <article className="vna-main">
               <p className="vna-lbl">{T ? 'Özet' : 'The brief'}</p>
               <p className="vna-sum">“{s.summary}”</p>
-              <ReadMore body={body} label={T ? 'Haberin tamamını oku' : 'Read full story'} />
+              <ReadMore body={pending ? [s.summary] : body} label={T ? 'Haberin tamamını oku' : 'Read full story'} pendingId={pending ? s.id : undefined} loadingLabel={T ? 'Haber yazılıyor…' : 'Writing the story…'} errorLabel={T ? 'Haber şu an yüklenemedi, tekrar deneyin.' : 'Could not load the story, please try again.'} />
               <div className="vna-src">
                 <p className="vna-lbl sm">{srcs.length > 1 ? (T ? 'Kaynaklar' : 'Sources') : T ? 'Kaynak' : 'Source'}</p>
                 <div className="ch">
@@ -191,6 +194,7 @@ const CSS = `
 .vna-body p.dc::after{content:'';display:table;clear:both}
 .vna-body p.dc span{float:left;font:700 68px/54px ${SERIF};padding:8px 12px 4px 0;color:#000}
 .vna.dk .vna-body p.dc span{color:#fff}
+@media(max-width:700px){.vna-body p.dc span{float:none;font:inherit;padding:0;color:inherit}.vna-body p.dc::after{display:none}}
 .vna-src{border-top:1px solid #e5e7eb;margin-top:32px;padding-top:20px}
 .vna.dk .vna-src{border-color:#262626}
 .vna-src .ch{display:flex;flex-wrap:wrap;gap:8px}

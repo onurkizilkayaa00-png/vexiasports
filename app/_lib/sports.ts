@@ -71,7 +71,7 @@ export const PAGE_SHORTS: Record<string, { ch: string[]; kw?: RegExp }> = {
   // global: en çok izlenen spor kanalları, NBA ağırlıklı
   home: { ch: [Y.NBA, Y.houseofhighlights, 'UCgZgm6v8ENPzFTgzLjgipRQ' /* NBA TV */, 'UCelJn8OI283lFpgqRHoj7sg' /* NBA on Prime */, Y.espn, Y.BleacherReport, Y.ESPNFC, Y.premierleague, Y.NFL, Y.UFC, Y.Formula1, Y.ATPTour] },
   // Türkçe: en çok izlenen Türk spor kanalları
-  home_tr: { ch: ['UCb5OsXSwzcyqZFoKKs3Su3g' /* tabii Spor */, 'UCQpeujIamj2ZOKXZnrxTRhA' /* Galatasaray */, 'UC-iIZndhvtEtZepuBwWYdPw' /* FBTV */, 'UCrNcqd48r31nZWmh4f27L5Q' /* EXXENSPOR */, 'UCfYNqluOf8EbQkL44otydMw' /* TRT SPOR */, 'UCJElRTCNEmLemgirqvsW63Q' /* A Spor */, 'UCPe9vNjHF1kEExT5kHwc7aw' /* beIN SPORTS Türkiye */, 'UCgqlho3-8a6FmDqQm7Q6gJw' /* Fenerbahçe */, 'UCnZoe1ncVK7ApLBPfpZ_LEA' /* Trabzonspor */, 'UCLJVUlpsxZcIMECVDcZaM2g' /* Beşiktaş JK */, 'UCGMghpDmBAqhz2p7eLHX-eg' /* NTV Spor */] },
+  home_tr: { ch: ['UCPe9vNjHF1kEExT5kHwc7aw' /* beIN SPORTS Türkiye */, 'UCpdSUUHlxMjO0c5824FGcsA' /* S Sport */, 'UCJElRTCNEmLemgirqvsW63Q' /* A Spor */, 'UCfYNqluOf8EbQkL44otydMw' /* TRT SPOR */, 'UCHjbBVD4yRI7vU-S9Pwpnkw' /* Kontraspor */, 'UC4zFh-UMghh8zzTiZMOYVRQ' /* NEO Spor */, 'UCmEgRY1A2263UXrQhjDuU0Q' /* Sports Digitale */, 'UCFr6uAPwrG040QAWDKY0nnA' /* HTalks */, 'UCvgwLFmnppZoPVBQJwPaNsA' /* Socrates Dergi */] },
   pl: { ch: [Y.premierleague, Y.SkySportsFootball, Y.SkySportsNews, ...FB], kw: /premier league|EPL|arsenal|chelsea|liverpool|man city|manchester|tottenham|spurs|newcastle|villa/i },
   la: { ch: [Y.LaLiga, ...FB, Y.FIFA], kw: /laliga|la liga|madrid|barcelona|barça|atl[eé]tico|sevilla|betis|villarreal|mbapp|yamal/i },
   sa: { ch: [Y.seriea, ...FB, Y.FIFA], kw: /serie a|inter|milan|juventus|napoli|roma|lazio|atalanta/i },
@@ -421,7 +421,7 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
         return {
           id: String(e.id), lg, date: e.date, state: st.state === 'in' ? 'in' : st.state === 'post' ? 'post' : 'pre', detail: st.shortDetail || st.detail || '',
           name: two ? undefined : e.name || e.shortName,
-          tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0],
+          tv: (c.broadcasts || []).flatMap((b: any) => b.names || [])[0] || (c.geoBroadcasts || []).map((b: any) => b.media?.shortName).filter(Boolean)[0] || (p === 'soccer/tur.1' ? 'beIN SPORTS' : undefined),
           teams: two
             ? [...c.competitors].sort((x: any) => (x.homeAway === 'home' ? -1 : 1)).map((x: any) => ({
                 name: x.team?.shortDisplayName || x.team?.displayName || x.athlete?.displayName || '',
@@ -441,11 +441,26 @@ export async function scoresFor(paths: string[], max = 24, date?: string, rev = 
 }
 /* "Bugünün maçları" için: Türkiye tarihine göre dün, bugün ve yarının ESPN günleri birlikte çekilir; hangi maçın
    ziyaretçinin "bugün"üne düştüğünü MatchBox ziyaretçinin saat dilimine göre ayıklar (ESPN gün sınırı ABD saatine göre). */
-export async function todayScoresFor(paths: string[], max = 40): Promise<ScoreItem[]> {
-  const ist = new Date(Date.now() + 3 * 3600000);
-  const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-  const all = (await Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k))))).flat();
-  return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
+/* Maç takvimi (dün → 8 gün sonrası). Sonuç, çalışan sunucuda 1 saat hafızada tutulur: sezon dışı ligler (boş dönenler) her sayfa açılışında 3 kez ESPN'e gitmesin. */
+const todayMemo = new Map<string, { t: number; v: Promise<ScoreItem[]> }>();
+export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreItem[]> {
+  const key = paths.join(',') + '|' + max;
+  const hit = todayMemo.get(key);
+  if (hit && Date.now() - hit.t < 3600000) return hit.v;
+  const v = (async () => {
+    const ist = new Date(Date.now() + 3 * 3600000);
+    const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    // 1) tek istekte dünden 8 gün sonrasına kadar; 2) olmazsa aralık limitsiz; 3) olmazsa dün/bugün/yarın ayrı ayrı (2 ve 3 aynı anda denenir)
+    let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, 3600);
+    if (!all.length) {
+      const [b, c] = await Promise.all([scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, 3600), Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), 3600))).then((x) => x.flat())]);
+      all = b.length ? b : c;
+    }
+    return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
+  })();
+  todayMemo.set(key, { t: Date.now(), v });
+  v.catch(() => todayMemo.delete(key));
+  return v;
 }
 export const branchScores = (b: Branch) =>
   todayScoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
@@ -490,9 +505,15 @@ const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
   [/^rugby/, ['P', 'W', 'D', 'L', 'PD', 'PTS'], ['gamesPlayed', 'gamesWon', 'gamesDrawn', 'gamesLost', 'pointsDifference', 'points'], 'rank'],
   [/^racing\//, ['PTS'], ['championshipPts', 'points'], 'rank'],
 ];
+/* Avrupa / Türkiye futbol puan durumu: 13:00-01:00 (Türkiye saati) arası saatte bir yenilenir; gece 01:00-13:00 arası maç olmadığı için yenilenmez */
+export function soccerStandRevalidate(): number {
+  const h = new Date(Date.now() + 3 * 3600000).getUTCHours();
+  if (h >= 13 || h < 1) return 3600;
+  return (13 - h) * 3600; // sabah 13:00'e kadar aynı tablo kalır
+}
 const stv = (e: any, n: string) => e.stats?.find((x: any) => x.name === n || x.type === n);
 async function standingsTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${V2}/${p}/standings`, 900);
+  const d = await getJson(`${V2}/${p}/standings`, p.startsWith('soccer/') ? soccerStandRevalidate() : 3600);
   if (!d) return null;
   const spec = COLS.find(([re]) => re.test(p));
   if (!spec) return null;
@@ -579,7 +600,7 @@ async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Tab
   const games = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/games?teamCode=${code}`, 3600);
   const played = (games?.data || []).filter((g: any) => Date.parse(g.date) < Date.now() - 3 * 3600e3).map((g: any) => Number(g.round?.round) || 0);
   const round = Math.max(1, ...played);
-  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 1800);
+  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 3600);
   const teams: any[] = st?.teams || [];
   if (!teams.length) return null;
   return { key, title, groups: [{ name: `Regular Season · Round ${round}`, cols: ['GP', 'W', 'L', '+/-'], rows: teams.map((t) => ({

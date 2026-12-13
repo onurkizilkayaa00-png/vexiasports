@@ -42,7 +42,7 @@ const JUNK = /fantasy|fantezi|rankings|leaderboard|xFP|DFS|H2H|\bRoto\b|betting|
 const junk = (s: { title: string; src: string }) => JUNK.test(s.title) || /fantasy|betting|odds|picks/i.test(s.src);
 const NBA_PREVIEW = /(aim to|aims to|host|hosts|visit|visits|seek|seeks|face|faces|look to|looks to|preview|showdown|ahead of|vs\.?|odds|prediction|pick)\b/i;
 // maç öncesi ve maç içi (anlık) haber kalıpları
-const PRE = /sahaya çıktı|değişiklikle|hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
+const PRE = /sahaya çıktı|değişiklikle|hedefliyor|istiyor|hazırlan|hazırlıklarını|maçına çıkıyor|sahaya çıkacak|karşılaşacak|ağırlayacak|konuk edecek|konuk ediyor|deplasmanına|kadrosunu açıkladı|kadro|muhtemel 11|11'i|maç öncesi|maçı öncesi|öncesinde|sürdürmek|ilk 11|aim to|aims to|ahead of|preview|prepare|set to face|team news|line-?up|before (the )?(match|game|clash)|host|hosts|visit|travel/i;
 const LIVE = /öne geçti|eşitledi|eşitleniyor|devam ediyor|ilk yarı|devre arası|golüyle|kırmızı kart gördü|takes? the lead|equalis|level at|half-?time|still (being )?played|goes? ahead/i;
 // aynı takım grubunda tek "genel maç öncesi" haberi (neredeyse aynı iki haber yan yana gelmesin)
 const GENERIC_PRE = /hedefliyor|hazırlıklarını tamamladı|hazırlanıyor|maçına çıkıyor|istiyor|sürdürmek|aim to|aims to|prepare|eyes? /i;
@@ -70,7 +70,17 @@ const clubKey = (t: string) => {
   return /^man (city)/.test(f) ? 'manchester city' : /^man (utd|united)/.test(f) ? 'manchester united' : /^bar[cç]a$/.test(f) ? 'barcelona' : /^paris/.test(f) ? 'psg' : f;
 };
 
-export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { hero: HStory[]; sub: HStory[] } {
+/** Maçı bitmiş (ya da başlamış) karşılaşmanın, maçtan ÖNCE yazılmış haberi (iki takımın da geçtiği maç önü) ana sayfadan tamamen kalkar. */
+export function dropOldPreviews<T extends { title: string; desc?: string; date?: string }>(stories: T[], games: ScoreItem[]): T[] {
+  const done = games.filter((g) => g.state !== 'pre' && (g.teams || []).length === 2);
+  if (!done.length) return stories;
+  return stories.filter((s) => {
+    const t = Date.parse(s.date || '');
+    return !done.some((g) => t < Date.parse(g.date) && mentions(s as unknown as HStory, g));
+  });
+}
+
+export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], country?: string): { hero: HStory[]; sub: HStory[] } {
   const now = Date.now();
   const nowH = trNow().getUTCHours();
   const age = (s: HStory) => now - Date.parse(s.date || '');
@@ -206,39 +216,116 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     for (const s of recent.filter((s) => ['ucl', 'uel', 'uecl'].includes(s.lg) && s.heroOk && (s.flash || INTERVIEW.test(s.title)) && age(s) < 24 * H)) if (ex < 3 && add(s)) ex++;
   }
 
-  /* ---------- Avrupa günlerinde son sıralar: sabit spor sırası ---------- */
-  // TR: NBA, F1, boks, tenis, NBA, herhangi bir ligden flaş, serbest flaş
-  // EN: NBA, NFL, F1, tenis, boks, NBA, kriket, NFL, herhangi bir ligden flaş, serbest flaş  (NBA kriketten önce)
-  if (euroDay) {
-    const TENNIS = ['atp', 'wta', 'tennis'];
-    const slotOk = (slot: string, s: HStory) => {
-      const sp = sportOf(s.lg);
-      if (slot === 'tennis') return TENNIS.includes(s.lg);
-      if (slot === 'flashLeague') return s.flash && sp === 'football' && !['ucl', 'uel', 'uecl'].includes(s.lg) && worthy(s);
-      if (slot === 'flashAny') return s.flash && (worthy(s) || ['boxing', 'mma'].includes(s.lg));
-      if (slot === 'nba') return s.lg === 'nba'; // yalnızca NBA (WNBA / kolej değil)
-      return sp === slot;
-    };
-    const slots = lang === 'tr' ? ['nba', 'f1', 'boxing', 'tennis', 'nba', 'flashLeague', 'flashAny'] : ['nba', 'nfl', 'f1', 'tennis', 'boxing', 'nba', 'cricket', 'nfl', 'flashLeague', 'flashAny'];
+  // Türkçe manşet: 4 büyük takımdan (GS, FB, BJK, TS) toplam 11 haber (takım başına en fazla 3, takımlar sırayla).
+  // Haber yetmezse yer boş kalmaz: kalan yerleri aşağıdaki diğer kurallar doldurur.
+  const BIG4_N = 11;
+  const topUpBig4 = () => {
+    if (lang !== 'tr') return;
+    const names = ['galatasaray', 'fenerbahce', 'besiktas', 'trabzonspor'];
+    const nBig = () => hero.filter((s) => big4Team(s.title)).length;
+    const doneTr = games.filter((g) => g.state === 'post' && isTr(g));
+    const oldPre = (s: HStory) => doneTr.some((g) => mentions(s, g) && Date.parse(s.date || '') < kick(g));
+    const seen: Set<string>[] = hero.map((s) => titleTokens(s.title));
+    for (let round = 0; round < 12 && nBig() < BIG4_N && hero.length < HERO_N; round++) {
+      let any = false;
+      for (const tm of names) {
+        if (nBig() >= BIG4_N || hero.length >= HERO_N) break;
+        if (hero.filter((s) => big4Team(s.title) === tm).length >= 3) continue;
+        const s = recent.find((x) => !used.has(x.url) && x.heroOk && sportOf(x.lg) === 'football' && big4Team(x.title) === tm && !oldPre(x) && !seen.some((p) => sameStory(p, titleTokens(x.title))));
+        if (s && add(s, true)) { seen.push(titleTokens(s.title)); any = true; }
+      }
+      if (!any) break;
+    }
+  };
+  if (euroDay) topUpBig4();
+
+  /* ---------- sabit sıralı bölümler (slot listesi) ---------- */
+  const TENNIS = ['atp', 'wta', 'tennis'];
+  const slotOk = (slot: string, s: HStory) => {
+    const sp = sportOf(s.lg);
+    if (slot === 'tennis') return TENNIS.includes(s.lg);
+    if (slot === 'flashLeague') return s.flash && sp === 'football' && !['ucl', 'uel', 'uecl'].includes(s.lg) && worthy(s);
+    if (slot === 'flashAny') return s.flash && (worthy(s) || ['boxing', 'mma'].includes(s.lg));
+    if (slot === 'nba') return s.lg === 'nba'; // yalnızca NBA (WNBA / kolej değil)
+    if (['pl', 'la', 'sa', 'bl', 'l1'].includes(slot)) return s.lg === slot && worthy(s);
+    if (slot === 'bigLeague3') return ['bl', 'sa', 'l1'].includes(s.lg) && worthy(s);
+    if (slot === 'motogp') return /moto ?gp/i.test(s.title) || s.lg === 'motogp';
+    return sp === slot;
+  };
+  // her slot için sırayla bir haber seçer (uygun haber yoksa slot atlanır; boşluğu aşağıdaki genel doldurma kapatır)
+  const fillSlots = (slots: string[]) => {
     const cand = recent.filter((s) => age(s) < 48 * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)));
     for (const slot of slots) {
       if (hero.length >= HERO_N) break;
       const list = cand.filter((s) => !used.has(s.url) && slotOk(slot, s));
-      for (const s of list.filter((s) => s.heroOk)) if (add(s)) break; // son sıralarda yalnızca manşete uygun fotoğraf (kelle / bulanık yok)
+      for (const s of list.filter((s) => s.heroOk)) if (add(s, slot === 'pl' || slot === 'la')) break; // yalnızca manşete uygun fotoğraf (kelle / bulanık yok)
     }
+  };
+
+  if (euroDay) {
+    // Avrupa günleri: TR: NBA, F1, boks, tenis, NBA, flaş · EN: NBA, NFL, F1, tenis, boks, NBA, kriket, NFL, flaş
+    fillSlots(lang === 'tr' ? ['nba', 'f1', 'boxing', 'tennis', 'nba', 'flashLeague', 'flashAny'] : ['nba', 'nfl', 'f1', 'tennis', 'boxing', 'nba', 'cricket', 'nfl', 'flashLeague', 'flashAny']);
   }
 
   if (lang === 'tr' && !euroDay) {
-    // 4 büyük: her birinden 2 haber; o gün ya da dün maçı olan takımdan 4 (sıra: takımlar dönüşümlü)
-    const leagueToday = games.filter((g) => isTr(g) && (trDay(Date.parse(g.date)) === trDay(now) || (g.state === 'post' && now - Date.parse(g.date) < 30 * H)));
+    /* LİG GÜNLERİ (Türkiye): 4 büyükten 8-11 haber, sonra sabit sıralı diğer ligler / sporlar.
+       - Takımlar PUANLA sıralanır: maçı bugün olan / yeni biten +3..4, flaş haber +2, haber tazeliği
+       - Maçı olan takım 4 haber, diğerleri 2'şer. Dünden kalan takım: biten gece 4 → ertesi sabah 3 → öğleden sonra 2 (normal)
+       - DERBİ (iki büyük takım karşılaşıyor): ilk 4 manşet derbi (2 + 2, aynı haber tekrarı yok); kalan 4 yer diğer iki takım (2'şer) */
     const teams = ['galatasaray', 'fenerbahce', 'besiktas', 'trabzonspor'];
-    const cap = (tm: string) => (leagueToday.some((g) => big4Team((g.teams || []).map((t) => t.name).join(' ')) === tm) ? 4 : 2);
-    const lists = teams.map((tm) => recent.filter((s) => big4Team(s.title) === tm && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football'));
-    const cnt = teams.map(() => 0);
-    for (let round = 0; round < 4; round++)
-      teams.forEach((tm, i) => {
-        while (cnt[i] < Math.min(cap(tm), round + 1) && lists[i].length) if (add(lists[i].shift()!, true)) cnt[i]++;
-      });
+    const teamOf = (g: ScoreItem) => [...new Set((g.teams || []).map((t) => big4Team(t.name || '')).filter(Boolean))];
+    const relevant = games.filter((g) => isTr(g) && (trDay(kick(g)) === today || (g.state === 'post' && now - kick(g) < 40 * H)));
+    const lists = new Map<string, HStory[]>();
+    // biten maçın, maçtan ÖNCE yazılmış haberi (iki takım da geçen maç önü) manşette kalmaz
+    const finishedGames = relevant.filter((g) => g.state === 'post');
+    const oldPreview = (s: HStory) => finishedGames.some((g) => mentions(s, g) && Date.parse(s.date || '') < kick(g));
+    for (const tm of teams) lists.set(tm, recent.filter((s) => big4Team(s.title) === tm && s.heroOk && age(s) < 30 * H && sportOf(s.lg) === 'football' && !oldPreview(s)));
+    const derby = relevant.find((g) => teamOf(g).length === 2 && g.state !== 'post' ? true : teamOf(g).length === 2 && now - kick(g) < 24 * H);
+    const gameOfTeam = (tm: string) => relevant.find((g) => teamOf(g).includes(tm));
+    const capOf2 = (tm: string) => {
+      const g = gameOfTeam(tm);
+      if (!g) return 2;
+      if (g.state !== 'post') return 4; // bugün maçı var (ya da oynanıyor)
+      const a = now - kick(g);
+      return a < 12 * H ? 4 : a < 24 * H ? (nowH < 12 ? 3 : 2) : 2; // 4 → 3 → 2 (normal): maçın etkisi yavaşça kaybolur
+    };
+    const score = (tm: string) => {
+      const g = gameOfTeam(tm);
+      const L = lists.get(tm) || [];
+      const flash = L.filter((x) => x.flash && age(x) < 6 * H).length;
+      return (g ? (g.state !== 'post' ? 3 : now - kick(g) < 12 * H ? 4 : 1) : 0) + Math.min(flash, 2) * 2 + (L[0] ? Math.max(0, 6 - age(L[0]) / H) / 3 : 0);
+    };
+    const picked: Set<string>[] = [];
+    // bir takımdan n haber (grup içi tekrar yok): aynı olayı anlatan benzer başlık alınmaz
+    const addTeam = (tm: string, n: number) => {
+      let c = 0;
+      for (const s of (lists.get(tm) || []).slice()) {
+        if (c >= n) break;
+        const tk = titleTokens(s.title);
+        if (used.has(s.url) || picked.some((p) => sameStory(p, tk))) continue;
+        if (add(s, true)) { c++; picked.push(tk); }
+      }
+      return c;
+    };
+    let rest4 = teams;
+    if (derby) {
+      const [a, b] = teamOf(derby);
+      // iki takımın haberleri dönüşümlü: 2 + 2
+      for (let r = 0; r < 2; r++) { addTeam(a, 1); addTeam(b, 1); }
+      rest4 = teams.filter((tm) => tm !== a && tm !== b);
+    }
+    for (const tm of [...rest4].sort((x, y) => score(y) - score(x))) addTeam(tm, derby ? 2 : capOf2(tm));
+    topUpBig4();
+    fillSlots(['pl', 'pl', 'nba', 'nba', 'la', 'la', 'boxing', 'nfl', 'bigLeague3', 'tennis', 'f1', 'motogp', 'flashAny']);
+  }
+
+  if (lang === 'en' && !euroDay) {
+    /* İngilizce, Avrupa maçı olmayan günler: ABD'den girenlere önce ABD sporları (NBA, NFL, kriket, boks); diğerlerine büyük liglerin 2'şer haberi serpiştirilmiş */
+    fillSlots(
+      country === 'US'
+        ? ['nba', 'nfl', 'nba', 'cricket', 'boxing', 'nfl', 'nba', 'tennis', 'f1', 'pl', 'la', 'sa', 'bl', 'l1', 'pl', 'la', 'flashAny']
+        : ['pl', 'nba', 'la', 'nfl', 'sa', 'f1', 'bl', 'tennis', 'l1', 'pl', 'cricket', 'la', 'nba', 'boxing', 'sa', 'bl', 'l1', 'nfl', 'tennis', 'flashAny']
+    );
   }
 
   /* ---------- kalan yerler: büyük liglerin büyük kulüpleri + NBA, F1, tenis, EuroLeague (EN: + NFL, kriket) ---------- */
@@ -290,6 +377,24 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     if (add(s, false, true)) perSport[sp] = (perSport[sp] || 0) + 1;
   }
 
+  // son çare: manşet hâlâ doluysa dokunma; boşsa gerçek haberleri (önce fotoğrafı uygun olanlar) ekle — örnek (sahte) haber gösterilmez
+  if (hero.length < HERO_N) {
+    const pool2 = recent.filter((s) => !used.has(s.url) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)));
+    for (const s of [...pool2.filter((s) => s.heroOk), ...pool2.filter((s) => !s.heroOk)]) {
+      if (hero.length >= HERO_N) break;
+      add(s, false, true);
+    }
+  }
+
+  // robot durduysa / yeni haber azsa: daha eski gerçek haberlerle de 20 manşete tamamla (en yeniler önce, fotoğrafı uygun olanlar önce)
+  if (hero.length < HERO_N) {
+    const old = all.filter((s) => s.img && !used.has(s.url) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    for (const s of [...old.filter((s) => s.heroOk), ...old.filter((s) => !s.heroOk)]) {
+      if (hero.length >= HERO_N) break;
+      add(s, false, true);
+    }
+  }
+
   /* ---------- alt manşet: manşetten düşenler önce (Avrupa sonuçları, 4 büyük, büyük kulüpler), sonra en yeniler ---------- */
   // oynanmış maçların maç önü haberleri alt manşete de girmez
   const finished = euro.filter((g) => g.state === 'post' && now - kick(g) < 72 * H);
@@ -308,6 +413,16 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[]): { 
     const sj = subjects(s.title), tk = titleTokens(s.title);
     if (sj.some((w) => subSubj.has(w)) || subToks.some((t) => sameStory(t, tk))) continue;
     subList.push(s); imgs.add(imgKey(s)); sj.forEach((w) => subSubj.add(w)); subToks.push(tk);
+  }
+  // alt manşet boş kalırsa: son 72 saatin diğer gerçek haberleri (önce fotoğrafı uygun olanlar)
+  if (subList.length < SUB_N) {
+    for (const s of [...rest.filter((s) => s.heroOk), ...rest.filter((s) => !s.heroOk)]) {
+      if (subList.length >= SUB_N) break;
+      if (imgs.has(imgKey(s)) || subList.includes(s)) continue;
+      const tk = titleTokens(s.title);
+      if (subToks.some((t) => sameStory(t, tk))) continue;
+      subList.push(s); imgs.add(imgKey(s)); subToks.push(tk);
+    }
   }
   const sub = subList;
   return { hero, sub };

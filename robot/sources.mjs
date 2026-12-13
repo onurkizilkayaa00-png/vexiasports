@@ -43,6 +43,8 @@ export const FEEDS = [
   ['Yahoo Sports', 'https://sports.yahoo.com/rss/', 'en'],
   ['Football365', 'https://www.football365.com/feed', 'en'],
   ['Marca', 'https://www.marca.com/en/rss/portada.xml', 'en'],
+  ['The Guardian', 'https://www.theguardian.com/football/rss', 'en'],
+  ['The Guardian', 'https://www.theguardian.com/sport/rss', 'en'],
   // BBC Sport branş akışları: [ad, adres, dil, lig anahtarı]
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/cricket/rss.xml', 'en', 'cricket'],
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/tennis/rss.xml', 'en', 'atp'],
@@ -60,6 +62,7 @@ export const FEEDS = [
   ['A Spor', 'https://www.aspor.com.tr/rss/anasayfa.xml', 'tr'],
   ['Sporx', 'https://www.sporx.com/_xml/rss.php', 'tr'],
   ['Ajansspor', 'https://www.ajansspor.com/rss', 'tr'],
+  ['Fotomaç', 'https://www.fotomac.com.tr/rss/anasayfa.xml', 'tr'],
 ];
 
 /* büyük kulüpler / yıldızlar: bu haberler önce yazılır (manşet kuralıyla aynı) */

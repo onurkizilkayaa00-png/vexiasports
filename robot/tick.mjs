@@ -8,7 +8,15 @@ import { SMALL } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
-const GENERAL_PER_DAY = 220; // çok kaynaklı haberler daha fazla token harcıyor
+const GENERAL_PER_DAY = 180; // Groq günlük hakkına göre (maç haberleri ve tıklayınca yazılan tam haberler ayrıca ~35 + ~130K token)
+
+/* Gece 01:00-07:00 arası (yerel saat) o bölge için genel haber yazılmaz; thevexia'daki kuralla aynı.
+   Türkçe haberler Türkiye saatine, İngilizce ABD ligleri (NBA, NFL, MLB, NHL, golf) ABD (New York) saatine,
+   diğer İngilizce haberler Avrupa (Londra) saatine bakar. Maç haberleri bundan etkilenmez. */
+const US_LG = ['nba', 'nfl', 'mlb', 'nhl', 'golf'];
+const zoneOf = (it) => (it.lang === 'tr' ? 'Europe/Istanbul' : US_LG.includes(it.lg) ? 'America/New_York' : 'Europe/London');
+const localHour = (tz) => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date())) % 24;
+const awake = (it) => { const h = localHour(zoneOf(it)); return !(h >= 1 && h < 7); };
 
 const trMinutes = () => {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':');
@@ -75,11 +83,13 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
       const smallOk = (it) => !SMALL.includes(it.lg) || (smallToday[`${it.lang}:${it.lg}`] || 0) < 5;
       const all = await collect(langs, log);
       if (allowed > 0) {
-        const queues = langs.map((l) => candidates(all, l, rows));
-        let left = Math.min(allowed, maxWrites - writes + (generalPer ? 99 : 0));
+        const queues = langs.map((l) => candidates(all, l, rows).filter(awake));
+        // maç haberleri turun hakkını bitirse bile her turda en az 6 genel haber yazılır (4 büyük takımın haberleri manşeti doldursun)
+        let left = Math.min(allowed, Math.max(maxWrites - writes, 6) + (generalPer ? 99 : 0));
         // diller sırayla: en, tr, en, tr ...
         for (let i = 0; left > 0 && queues.some((q) => q.length); i++) {
-          const q = queues[i % queues.length];
+          // Türkçe ağırlıklı: 5 haberin 3'ü Türkçe, 2'si İngilizce (Türkiye manşeti 4 büyük takımın haberleriyle dolsun)
+          const q = queues[langs.length === 2 && langs.includes('tr') ? langs.indexOf(i % 5 < 3 ? 'tr' : langs.find((l) => l !== 'tr')) : i % queues.length];
           const it = q.shift();
           if (!it || !smallOk(it)) continue;
           if (Date.now() > deadline - 20000) break;
@@ -99,7 +109,7 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
         const need = [];
         for (const lang of langs) for (const lg of SMALL) if ((smallToday[`${lang}:${lg}`] || 0) < 5) need.push([lang, lg]);
         for (const [lang, lg] of need.sort(() => Math.random() - 0.5)) {
-          const it = candidates(all, lang, rows).find((x) => x.lg === lg);
+          const it = candidates(all, lang, rows).find((x) => x.lg === lg && awake(x));
           if (!it) continue;
           try {
             if (await writeGeneral(it, deadline, log)) break;
