@@ -26,17 +26,20 @@ async function q<T>(path: string, revalidate = 300): Promise<T[]> {
 // Liste sorguları: haber gövdesi (body) çekilmez; yalnızca kart için gereken alanlar gelir (Supabase veri çıkışı kotası).
 // hero_ok / flash sütunları veritabanında yoksa onlarsız tekrar dener.
 const LIST_COLS = 'id,lang,slug,title,summary,image,lg,league,source_name,source_url,published_at';
+// Türkiye ile ilgili haberler (Süper Lig, Türk büyük takımları, Türkçe haberler) sitede gizli (kullanıcı kararı, 14 Aralık). Veritabanında durur.
+const TR_HIDE = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor|S[uü]per Lig|Turkish Super|Ba[sş]ak[sş]ehir|Kocaelispor|Ey[uü]pspor|Amed SFK|Samsunspor|Kas[ıi]mpa[sş]a|G[oö]ztepe|Gen[cç]lerbirli[gğ]i|Rizespor|Konyaspor|Antalyaspor|Alanyaspor|Kayserispor|Gaziantep FK/i;
+export const hideTr = (r: SportNews) => r.lang === 'tr' || r.lg === 'sl' || TR_HIDE.test(r.title || '');
 async function ql(rest: string, revalidate = 300): Promise<SportNews[]> {
   const a = await q<SportNews>(`sport_news?select=${LIST_COLS},hero_ok,flash&${rest}`, revalidate);
-  if (a.length) return a;
-  return q<SportNews>(`sport_news?select=${LIST_COLS}&${rest}`, revalidate);
+  if (a.length) return a.filter((r) => !hideTr(r));
+  return (await q<SportNews>(`sport_news?select=${LIST_COLS}&${rest}`, revalidate)).filter((r) => !hideTr(r));
 }
 
 export const newsPath = (lang: Lang, slug: string) => `${lang === 'tr' ? '/tr' : ''}/news/${slug}`;
 
 export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | null> {
   const rows = await q<SportNews>(`sport_news?select=*&lang=eq.${lang}&slug=eq.${encodeURIComponent(slug)}&limit=1`);
-  return rows[0] || null;
+  return rows[0] && !hideTr(rows[0]) ? rows[0] : null;
 }
 
 /** en yeni haberler (isteğe bağlı lig filtresi) — tam metin olmadan */

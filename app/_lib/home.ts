@@ -30,7 +30,8 @@ async function news(key: string): Promise<HomeStory[]> {
 }
 
 export async function homeNews(country?: string): Promise<HomeStory[]> {
-  const local = country ? COUNTRY_LG[country] : undefined;
+  const local0 = country ? COUNTRY_LG[country] : undefined;
+  const local = local0 === 'sl' ? undefined : local0; // Süper Lig haberleri gizli; puan durumu sırası homeTables'ta kalır
   const keys = local ? [local, ...BASE.filter((k) => k !== local)] : BASE;
   const lists = await Promise.all(keys.map(news));
   // sırayla: her turda ülkenin ligi 2 haber, diğer büyük liglerden birer haber

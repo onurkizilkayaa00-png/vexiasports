@@ -91,7 +91,7 @@ export const pageShorts = (k: string, extraKw?: RegExp) => {
 };
 
 export const BRANCHES: Branch[] = [
-  { slug: 'football', name: 'Football', short: 'Football', href: '/football', espn: ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/uefa.champions', 'soccer/fra.1', 'soccer/tur.1'], bbc: ['football'], yt: [Y.premierleague, Y.ESPNFC, Y.UEFA, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1, Y.FIFA, Y.f433, Y.CBSSportsGolazo], color: '#0f7a3a' },
+  { slug: 'football', name: 'Football', short: 'Football', href: '/football', espn: ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/uefa.champions', 'soccer/fra.1'], bbc: ['football'], yt: [Y.premierleague, Y.ESPNFC, Y.UEFA, Y.LaLiga, Y.Bundesliga, Y.seriea, Y.Ligue1, Y.FIFA, Y.f433, Y.CBSSportsGolazo], color: '#0f7a3a' },
   { slug: 'american-football', name: 'American Football', short: 'NFL', espn: ['football/nfl', 'football/college-football'], bbc: ['american-football'], yt: [Y.NFL, Y.NFLNetwork, Y.NFLonFOX, Y.NFLFilms, Y.CBSSports, Y.FoxSports, Y.espn, Y.BleacherReport], color: '#013369' },
   { slug: 'basketball', name: 'Basketball', short: 'Basketball', espn: ['basketball/nba', 'basketball/wnba', 'basketball/mens-college-basketball'], bbc: ['basketball'], yt: [Y.NBA, Y.houseofhighlights, Y.EuroLeague, Y.FIBA, Y.WNBA, Y.BleacherReport, Y.espn], color: '#c9082a' },
   { slug: 'baseball', name: 'Baseball', short: 'MLB', espn: ['baseball/mlb'], yt: [Y.MLB, Y.MLBNetwork, Y.JomboyMedia, Y.espn, Y.FoxSports], color: '#041e42' },
@@ -463,7 +463,7 @@ export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreI
   return v;
 }
 export const branchScores = (b: Branch) =>
-  todayScoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/tur.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
+  todayScoresFor(b.slug === 'football' ? ['soccer/eng.1', 'soccer/esp.1', 'soccer/ita.1', 'soccer/ger.1', 'soccer/fra.1', 'soccer/uefa.champions'] : (b.espn || []).filter((p) => !p.startsWith('soccer/')));
 
 /* ---------- Shorts: her kanaldan en yeni 5, toplam en fazla 50 ---------- */
 export type Short = { id: string; title: string; channel: string; date: string };

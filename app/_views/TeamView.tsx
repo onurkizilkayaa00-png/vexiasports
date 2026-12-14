@@ -45,10 +45,12 @@ export default async function TeamView({ slug, lang }: { slug: string; lang: Lan
       ])
     : [null, null, [], null, null];
   // takım haberleri: sitenin kendi haberleri (başka sitelere bağlantı yok)
-  const extra = extra0 ? { ...extra0, news: trn || [] } : extra0;
+  // Türk takımları (Süper Lig): haber ve kısa videolar gizli (kullanıcı kararı, 14 Aralık); kadro, fikstür, puan durumu kalır
+  const trTeam = r.lg === 'sl';
+  const extra = extra0 ? { ...extra0, news: trTeam ? [] : trn || [] } : extra0;
   return (
     <LangProvider lang={lang}>
-      <TeamClient liveData={live} extra={extra} loc={r.lg ? { lg: r.lg, key: r.key } : null} liveShorts={shorts} euro={euro} />
+      <TeamClient liveData={live} extra={extra} loc={r.lg ? { lg: r.lg, key: r.key } : null} liveShorts={trTeam ? [] : shorts} euro={euro} />
     </LangProvider>
   );
 }
