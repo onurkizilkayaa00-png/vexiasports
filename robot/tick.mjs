@@ -27,7 +27,7 @@ const trMinutes = () => {
 // her branş bölümünde 5 haber var (1 büyük + 4 küçük)
 const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling'], ['skiing'], ['mma'], ['basketball'], ['table-tennis'], ['badminton']];
 
-export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en', 'tr'], fill = 0 } = {}) {
+export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en'], fill = 0 } = {}) {
   const log = { failed: [], written: [], skipped: 0, errors: [] };
   try {
     await initModels();

@@ -68,14 +68,6 @@ export function MenuPanel({ open, onClose, groups }: { open: boolean; onClose: (
           <a href={lp('/')}><img src="/logo-wordmark-white.png" alt="Vexia Sports" /></a>
           <button onClick={onClose} aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
-        <div className="grp lng">
-          <h6>{t('Language')}</h6>
-          <div>
-            {LANGS.map((l) => (
-              <button key={l.k} className={lang === l.k ? 'on' : ''} onClick={() => pickLang(l.k as 'en' | 'tr')}>{l.flag}<span>{l.name}</span></button>
-            ))}
-          </div>
-        </div>
         {groups.map((g) => (
           <div key={g.title} className="grp">
             <h6>{t(g.title)}</h6>
@@ -104,6 +96,8 @@ export function LangFlag({ dark = false }: { dark?: boolean }) {
     try { localStorage.setItem('vx-lang', k); document.cookie = `vx-lang=${k};path=/;max-age=31536000`; } catch {}
     if (k !== lang) window.location.href = swapLang(window.location.pathname, k as 'en' | 'tr') + window.location.search;
   };
+  const hidden: boolean = true; // Türkçe kapalı: dil seçici gizli
+  if (hidden) return null;
   return (
     <span className={'vxlf' + (dark ? ' dk' : '')}>
       <style>{LF_CSS}</style>
