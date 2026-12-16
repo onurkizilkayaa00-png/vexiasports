@@ -15,7 +15,7 @@ const all48 = <T extends { date?: string; img: string }>(l: T[]) => l.filter((x)
 
 /* sayfanın altındaki branş bölümleri → robotun lig / branş anahtarları */
 const BLOCK_LGS: Record<string, string[]> = {
-  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'], nfl: ['nfl'], nba: ['nba', 'el', 'basketball'], mlb: ['mlb'], hockey: ['nhl'],
+  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'mls', 'football'], nfl: ['nfl'], nba: ['nba', 'el', 'basketball'], mlb: ['mlb'], hockey: ['nhl'],
   cricket: ['cricket'], atp: ['atp'], boxing: ['boxing'], f1: ['f1'], volleyball: ['volleyball'], tabletennis: ['table-tennis'], rugby: ['rugby'], pga: ['golf'],
   athletics: ['athletics'], swimming: ['swimming'], indoor: ['snooker'], action: ['cycling', 'skiing'], combat: ['mma', 'wrestling'],
 };
@@ -24,6 +24,7 @@ const BLOCK_LGS: Record<string, string[]> = {
 const LG_PATH: Record<string, string> = {
   pl: 'soccer/eng.1', ucl: 'soccer/uefa.champions', uel: 'soccer/uefa.europa', uecl: 'soccer/uefa.europa.conf', la: 'soccer/esp.1', sa: 'soccer/ita.1',
   bl: 'soccer/ger.1', l1: 'soccer/fra.1', po: 'soccer/por.1', ne: 'soccer/ned.1', nba: 'basketball/nba', nfl: 'football/nfl', f1: 'racing/f1',
+  mls: 'soccer/usa.1', mlb: 'baseball/mlb', nhl: 'hockey/nhl',
 };
 /* sitenin kendi haberleri (robot yazar, detay sayfası sitede) — manşette önce bunlar gelir */
 async function ownNews(lang: Lang) {
@@ -53,7 +54,8 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
   const rawBlocks: Record<string, typeof blockRows> = {};
   for (const [k, rows] of perBlock) {
-    let list = rows.filter((r) => r.image);
+    // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle
+    let list = rows.filter((r) => r.image && (r.hero_ok !== false || !POPULAR[lang].includes(r.lg || '')));
     // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
     if (k === 'nba') {
       const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));

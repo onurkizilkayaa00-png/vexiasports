@@ -1801,7 +1801,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
   }, []);
   /* canlı haberler varsa sabit örnek içerik yerine onlar */
   const LIVE_HERO = (heroNews || []).map((h) => ({ logo: h.logo || "", league: h.league, lg: h.lg, title: [h.title, ""], desc: h.desc, kind: "football" as Kind, src: h.img, url: h.url }));
-  const FEAT = featNews && featNews.length >= 3
+  const FEAT = featNews && featNews.length >= 1
     ? featNews.map((f, i) => ({ tag: f.league, title: f.title, desc: f.desc, time: "", c: "", kind: "football" as Kind, src: f.img, seed: i, url: f.url }))
     : FEATURED.map((f) => ({ ...f, url: "" }));
   const LIST = listNews && listNews.length >= 4

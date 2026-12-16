@@ -8,7 +8,7 @@ export const BLOCKED = /haberler\.com|sondakika\.com/i;
 /* lig anahtarları (sitede kullanılan) → görünen ad */
 export const LEAGUES = {
   pl: 'Premier League', ucl: 'Champions League', uel: 'Europa League', uecl: 'Conference League', la: 'LaLiga', sa: 'Serie A',
-  bl: 'Bundesliga', l1: 'Ligue 1', sl: 'Süper Lig', po: 'Primeira Liga', ne: 'Eredivisie', nba: 'NBA', nfl: 'NFL', f1: 'Formula 1',
+  bl: 'Bundesliga', l1: 'Ligue 1', mls: 'MLS', sl: 'Süper Lig', po: 'Primeira Liga', ne: 'Eredivisie', nba: 'NBA', nfl: 'NFL', f1: 'Formula 1',
   atp: 'Tennis', el: 'EuroLeague', football: 'Football', basketball: 'Basketball',
   // diğer branşlar (sitedeki branş sayfasının adresiyle aynı)
   volleyball: 'Volleyball', mlb: 'MLB', nhl: 'NHL', cricket: 'Cricket', golf: 'Golf', boxing: 'Boxing', mma: 'UFC & MMA',
@@ -18,7 +18,7 @@ export const LEAGUES = {
 
 /* manşete çıkabilecek popüler ligler / branşlar (diğerleri yalnızca kendi branş sayfasında) */
 export const POPULAR = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'mls', 'nba', 'el', 'basketball', 'nfl', 'mlb', 'nhl', 'mma', 'golf', 'boxing', 'f1', 'atp'],
   tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp'],
 };
 /* Türkçe sürüm için İngilizce kaynaktan (ESPN) Türkçe yazılacak ligler: Türkiye dışı gündem de olsun */
@@ -29,7 +29,7 @@ export const TR_FROM_EN = ['ucl', 'uel', 'uecl', 'nba', 'pl', 'la', 'sa', 'bl', 
 /* ESPN haber API'si: lig belli */
 export const ESPN = [
   ['pl', 'soccer/eng.1'], ['ucl', 'soccer/uefa.champions'], ['la', 'soccer/esp.1'], ['sa', 'soccer/ita.1'], ['bl', 'soccer/ger.1'],
-  ['l1', 'soccer/fra.1'], ['uel', 'soccer/uefa.europa'], ['nba', 'basketball/nba'], ['nfl', 'football/nfl'], ['f1', 'racing/f1'], ['atp', 'tennis/atp'],
+  ['l1', 'soccer/fra.1'], ['mls', 'soccer/usa.1'], ['uel', 'soccer/uefa.europa'], ['nba', 'basketball/nba'], ['nfl', 'football/nfl'], ['f1', 'racing/f1'], ['atp', 'tennis/atp'],
   // diğer branşlar
   ['mlb', 'baseball/mlb'], ['nhl', 'hockey/nhl'], ['golf', 'golf/pga'], ['mma', 'mma/ufc'], ['basketball', 'basketball/wnba'],
 ];
@@ -68,6 +68,9 @@ export const FEEDS = [
 ];
 
 /* büyük kulüpler / yıldızlar: bu haberler önce yazılır (manşet kuralıyla aynı) */
+/* manşete çıkabilen ligler / branşlar: fotoğraf kontrolü (görme modeli) yalnızca bunların haberlerinde yapılır; diğerleri haberin kendi kaynağındaki fotoğrafla yayınlanır */
+export const HERO_LG = ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'mls', 'nba', 'el', 'nfl', 'mlb', 'nhl', 'mma', 'boxing', 'golf', 'f1', 'atp'];
+export const HERO_TITLE = /\b(NBA|WNBA|NFL|MLB|NHL|MLS|UFC|Formula 1|F1|EuroLeague|Grand Prix|boxing|golf|Champions League|Europa League|Premier League|LaLiga|Bundesliga|Serie A|Ligue 1)\b/i;
 export const BIG4 = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor/i;
 export const BIG_CLUBS =
   /Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Manchester City|Man City|Manchester United|Man Utd|Man United|Liverpool|Arsenal|Chelsea|Tottenham|Spurs|Newcastle|Aston Villa|Bayern|Dortmund|Leverkusen|Leipzig|Juventus|Inter(?![a-z])|Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|PSG|Paris Saint|Paris SG|Marseille|Monaco|Benfica|Porto|Sporting|Ajax|PSV|Mbapp[eé]|Haaland|Messi|Ronaldo|Yamal|Vin[ií]cius|Bellingham|Salah|Kane|Arda G[uü]ler|Kenan Y[ıi]ld[ıi]z|Euroleague|EuroLeague|Anadolu Efes/i;

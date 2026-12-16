@@ -54,7 +54,7 @@ export async function homeNews(country?: string): Promise<HomeStory[]> {
 const TABLE_KEYS: [string, string][] = [
   ['football', 'super-lig'], ['football', 'premier-league'], ['football', 'laliga'], ['football', 'serie-a'], ['football', 'bundesliga'], ['football', 'ligue-1'],
   ['football', 'primeira-liga'], ['football', 'eredivisie'], ['football', 'champions-league'], ['basketball', 'nba'], ['american-football', 'nfl'],
-  ['hockey', 'nhl'], ['motor-racing', 'formula-1'], ['tennis', 'atp'],
+  ['football', 'mls'], ['hockey', 'nhl'], ['motor-racing', 'formula-1'], ['tennis', 'atp'],
 ];
 const LOCAL_TABLE: Record<string, string> = { sl: 'super-lig', pl: 'premier-league', la: 'laliga', sa: 'serie-a', bl: 'bundesliga', l1: 'ligue-1', po: 'primeira-liga', ne: 'eredivisie', nba: 'nba' };
 

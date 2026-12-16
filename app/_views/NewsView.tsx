@@ -187,6 +187,7 @@ const CSS = `
 .vna.dk .vna-sum{border-color:#fff;color:#e5e5e5}
 .vna-prev p{font:400 19px/30px ${SERIF};color:#374151b3;margin:0 0 16px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9) 15%,rgba(0,0,0,.08) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9) 15%,rgba(0,0,0,.08) 100%)}
 .vna.dk .vna-prev p{color:#d4d4d48c}
+html{overflow-anchor:none}
 .vna-more{margin-top:8px;background:#000;color:#fff;border:0;border-radius:2px;padding:10px 20px;font:700 12px/1 ${SANS};letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s}
 .vna-more:hover{background:#262626}
 .vna.dk .vna-more{background:#fff;color:#000}.vna.dk .vna-more:hover{background:#e5e5e5}

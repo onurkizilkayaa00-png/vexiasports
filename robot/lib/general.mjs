@@ -4,7 +4,7 @@ import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
 import { pickCleanImage } from './vision.mjs';
 import { makeRow, save } from './save.mjs';
-import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, LEAGUES, NOT_NEWS, SEO_NEWS, TR_FROM_EN } from '../sources.mjs';
+import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, HERO_LG, HERO_TITLE, LEAGUES, NOT_NEWS, SEO_NEWS, TR_FROM_EN } from '../sources.mjs';
 
 // Tam haber robot tarafından yazılmaz (Groq hakkı): kaynak metin işaretle saklanır, ilk okuyucu tıklayınca site yazar ve kaydeder (app/_lib/newsBody.ts)
 export const BODY_MARK = '\u0001SRC\u0001';
@@ -98,7 +98,7 @@ export async function collect(langs, log, maxHours = 30) {
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
 const BUCKET = (it) =>
-  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? ((BIG4.test(it.title) && !VARIANT.test(it.title)) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl', 'mls'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? ((BIG4.test(it.title) && !VARIANT.test(it.title)) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
 
 /** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
 export function candidates(all, lang, recentRows) {
@@ -272,7 +272,9 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
     const fromOthers = (it.others || []).filter((o) => TRUSTED_SRC.test(o.source)).flatMap((o) => [o.image, ...(extra.find((x) => x.o === o)?.imgs || [])]);
     image = [...own, ...fromOthers].find((u) => u && /^https?:\/\//i.test(u) && !/logo|banner|placeholder|avatar|sprite|\.svg/i.test(u)) || '';
   } else {
-    ({ image, heroOk } = await pickCleanImage(okImgs, log, { budget: opts.budget }));
+    // fotoğraf kontrolü yalnızca manşete aday haberlerde (manşet kategorileri); diğerleri kontrolsüz yayınlanır ve manşete girmez
+    const heroCand = it.lg ? HERO_LG.includes(it.lg) : BIG_CLUBS.test(it.title) || HERO_TITLE.test(it.title);
+    ({ image, heroOk } = await pickCleanImage(okImgs, log, { budget: opts.budget, noCheck: !heroCand && !opts.facts }));
   }
   if (!image) return log.skipped++, null;
   const o = await chatJSON({ system: SYSTEM[it.lang], user: prompt(it, text), maxTokens: 700, deadline });

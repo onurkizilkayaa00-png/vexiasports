@@ -22,8 +22,10 @@ export type HStory = {
   heroOk: boolean; flash: boolean; match: boolean; preview: boolean; src: string;
 };
 
-const HERO_N = 20;
-const SUB_N = 20;
+const HERO_N = 15;
+const SUB_N = 10;
+// yalnızca ABD'den girenlere manşet adayı olan ABD sporları (diğerlerinde yalnızca çok önemli flaş haber girer)
+const US_ONLY = ['mls', 'mlb', 'nhl', 'golf', 'mma'];
 const H = 3600000;
 
 const trNow = () => new Date(Date.now() + 3 * H); // UTC alanları Türkiye saatini gösterir
@@ -88,7 +90,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   const age = (s: HStory) => now - Date.parse(s.date || '');
   // eskimiş içerik: maç içi anlık haberler (3 saatten eski) ve maçı oynanmış maç önü haberleri (10 saatten eski)
   const stale = (s: HStory) => (/#ev-/.test(s.src) && age(s) > 3 * H) || (/#preview/.test(s.src) && age(s) > 10 * H);
-  all = all.filter((s) => !stale(s) && !junk(s));
+  all = all.filter((s) => !stale(s) && !junk(s) && (country === 'US' || !US_ONLY.includes(s.lg) || s.flash));
   const recent0 = all.filter((s) => s.img && age(s) < 48 * H);
   const worthy = (s: HStory) => heroWorthy({ title: s.title, lg: s.lg, flash: s.flash, match: s.match, preview: s.preview }, lang);
 
@@ -211,11 +213,12 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     }
   } else if (lang === 'en' && euroDay) {
     // 18:00'e kadar (TR): dünkü maçlar, her maça 1 · sonra: bugünkü maçlar, her maça 1
-    if (!evening) for (const g of yGames.sort(order)) pickGroup(gameStories(g, 'final').slice(0, 2), 1);
-    else for (const g of tGames.sort(order)) pickGroup(todayStories(g).slice(0, 2), 1);
+    const lim = country === 'US' ? 3 : 99; // ABD'den girenlere en fazla 3 Avrupa maçı; geri kalan yerler ABD sporlarına
+    if (!evening) for (const g of yGames.sort(order).slice(0, lim)) pickGroup(gameStories(g, 'final').slice(0, 2), 1);
+    else for (const g of tGames.sort(order).slice(0, lim)) pickGroup(todayStories(g).slice(0, 2), 1);
     // ardından Avrupa maçlarından flaş haber / röportaj (en fazla 3)
     let ex = 0;
-    for (const s of recent.filter((s) => ['ucl', 'uel', 'uecl'].includes(s.lg) && s.heroOk && (s.flash || INTERVIEW.test(s.title)) && age(s) < 24 * H)) if (ex < 3 && add(s)) ex++;
+    for (const s of recent.filter((s) => ['ucl', 'uel', 'uecl'].includes(s.lg) && s.heroOk && (s.flash || INTERVIEW.test(s.title)) && age(s) < 24 * H)) if (ex < (country === 'US' ? 1 : 3) && add(s)) ex++;
   }
 
   // Türkçe manşet: 4 büyük takımdan (GS, FB, BJK, TS) toplam 11 haber (takım başına en fazla 3, takımlar sırayla).
@@ -249,7 +252,8 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     if (slot === 'flashLeague') return s.flash && sp === 'football' && !['ucl', 'uel', 'uecl'].includes(s.lg) && worthy(s);
     if (slot === 'flashAny') return s.flash && (worthy(s) || ['boxing', 'mma'].includes(s.lg));
     if (slot === 'nba') return s.lg === 'nba'; // yalnızca NBA (WNBA / kolej değil)
-    if (['pl', 'la', 'sa', 'bl', 'l1'].includes(slot)) return s.lg === slot && worthy(s);
+    if (slot === 'wnba') return s.lg === 'basketball' && /wnba/i.test(`${s.league} ${s.title}`);
+    if (['pl', 'la', 'sa', 'bl', 'l1', 'ucl'].includes(slot)) return s.lg === slot && worthy(s);
     if (slot === 'bigLeague3') return ['bl', 'sa', 'l1'].includes(s.lg) && worthy(s);
     if (slot === 'motogp') return /moto ?gp/i.test(s.title) || s.lg === 'motogp';
     return sp === slot;
@@ -266,7 +270,13 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
 
   if (euroDay) {
     // Avrupa günleri: TR: NBA, F1, boks, tenis, NBA, flaş · EN: NBA, NFL, F1, tenis, boks, NBA, kriket, NFL, flaş
-    fillSlots(lang === 'tr' ? ['nba', 'f1', 'boxing', 'tennis', 'nba', 'flashLeague', 'flashAny'] : ['nba', 'nfl', 'f1', 'tennis', 'boxing', 'nba', 'cricket', 'nfl', 'flashLeague', 'flashAny']);
+    fillSlots(
+      lang === 'tr'
+        ? ['nba', 'f1', 'boxing', 'tennis', 'nba', 'flashLeague', 'flashAny']
+        : country === 'US'
+          ? ['nba', 'nfl', 'nhl', 'mlb', 'mls', 'mma', 'f1', 'golf', 'wnba', 'boxing', 'pl', 'la', 'nba', 'nfl', 'flashAny']
+          : ['pl', 'la', 'bl', 'sa', 'l1', 'nba', 'boxing', 'nfl', 'f1', 'el', 'flashLeague', 'flashAny']
+    );
   }
 
   if (lang === 'tr' && !euroDay) {
@@ -322,11 +332,14 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   }
 
   if (lang === 'en' && !euroDay) {
-    /* İngilizce, Avrupa maçı olmayan günler: ABD'den girenlere önce ABD sporları (NBA, NFL, kriket, boks); diğerlerine büyük liglerin 2'şer haberi serpiştirilmiş */
+    /* İngilizce, Avrupa maçı olmayan günler.
+       ABD'den girenler: NBA, NFL, NHL, MLB, MLS, UFC, F1, golf, WNBA, boks; günde bir Premier Lig / Şampiyonlar Ligi / LaLiga haberi.
+       Diğer ülkeler: Premier Lig, LaLiga, Bundesliga, Serie A, Ligue 1, NBA, boks, NFL, F1, EuroLeague, flaş haber.
+       Sezonu kapalı spordan haber yoksa o yer atlanır, sıradaki spor alır. */
     fillSlots(
       country === 'US'
-        ? ['nba', 'nfl', 'nba', 'cricket', 'boxing', 'nfl', 'nba', 'tennis', 'f1', 'pl', 'la', 'sa', 'bl', 'l1', 'pl', 'la', 'flashAny']
-        : ['pl', 'nba', 'la', 'nfl', 'sa', 'f1', 'bl', 'tennis', 'l1', 'pl', 'cricket', 'la', 'nba', 'boxing', 'sa', 'bl', 'l1', 'nfl', 'tennis', 'flashAny']
+        ? ['nba', 'nfl', 'nhl', 'mlb', 'mls', 'mma', 'f1', 'golf', 'wnba', 'boxing', 'ucl', 'pl', 'la', 'nba', 'nfl', 'nhl', 'flashAny']
+        : ['pl', 'la', 'bl', 'sa', 'l1', 'nba', 'boxing', 'nfl', 'f1', 'el', 'pl', 'la', 'nba', 'bl', 'sa', 'l1', 'flashAny']
     );
   }
 

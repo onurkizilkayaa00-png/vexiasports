@@ -13,7 +13,7 @@ const GENERAL_PER_DAY = 180; // Groq günlük hakkına göre (maç haberleri ve 
 /* Gece 01:00-07:00 arası (yerel saat) o bölge için genel haber yazılmaz; thevexia'daki kuralla aynı.
    Türkçe haberler Türkiye saatine, İngilizce ABD ligleri (NBA, NFL, MLB, NHL, golf) ABD (New York) saatine,
    diğer İngilizce haberler Avrupa (Londra) saatine bakar. Maç haberleri bundan etkilenmez. */
-const US_LG = ['nba', 'nfl', 'mlb', 'nhl', 'golf'];
+const US_LG = ['nba', 'nfl', 'mlb', 'nhl', 'golf', 'mls', 'mma'];
 const zoneOf = (it) => (it.lang === 'tr' ? 'Europe/Istanbul' : US_LG.includes(it.lg) ? 'America/New_York' : 'Europe/London');
 const localHour = (tz) => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date())) % 24;
 const awake = (it) => { const h = localHour(zoneOf(it)); return !(h >= 1 && h < 7); };

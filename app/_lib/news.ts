@@ -72,12 +72,12 @@ export function sameStory(a: Set<string>, b: Set<string>): boolean {
 
 /* manşete çıkabilecek popüler ligler / branşlar (robot/sources.mjs POPULAR ile aynı) */
 export const POPULAR: Record<Lang, string[]> = {
-  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'nfl', 'f1', 'atp', 'cricket', 'boxing'],
+  en: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football', 'mls', 'nba', 'el', 'basketball', 'nfl', 'mlb', 'nhl', 'mma', 'golf', 'f1', 'atp', 'cricket', 'boxing'],
   tr: ['sl', 'ucl', 'uel', 'uecl', 'pl', 'la', 'sa', 'bl', 'l1', 'po', 'ne', 'football', 'nba', 'el', 'basketball', 'volleyball', 'f1', 'atp', 'boxing'],
 };
 /* branş sayfası → o branşa ait robot anahtarları */
 export const BRANCH_LGS: Record<string, string[]> = {
-  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'football'],
+  football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'mls', 'football'],
   basketball: ['nba', 'el', 'basketball'], 'american-football': ['nfl'], 'motor-racing': ['f1'], tennis: ['atp'], baseball: ['mlb'], hockey: ['nhl'],
   volleyball: ['volleyball'], cricket: ['cricket'], golf: ['golf'], boxing: ['boxing'], mma: ['mma'], cycling: ['cycling'], athletics: ['athletics'],
   rugby: ['rugby'], snooker: ['snooker'], handball: ['handball'], swimming: ['swimming'], skiing: ['skiing'], 'table-tennis': ['table-tennis'], wrestling: ['wrestling'],
@@ -104,7 +104,7 @@ export function heroWorthy(x: HeroCand, lang: Lang): boolean {
   if (x.flash && !x.match) return true;
   // Şampiyonlar Ligi günleri: bütün maçların önü ve sonucu manşete girebilir
   if (x.lg === 'ucl' && (x.match || x.preview)) return true;
-  if (['nba', 'el', 'f1', 'atp', 'nfl'].includes(x.lg)) return true;
+  if (['nba', 'el', 'f1', 'atp', 'nfl', 'mls', 'mlb', 'nhl', 'golf', 'mma', 'boxing'].includes(x.lg)) return true;
   if (x.lg === 'cricket') return lang === 'en';
   if (x.lg === 'basketball') return lang === 'en' || BIG_BASKET.test(t);
   if (x.lg === 'volleyball') return BIG_VOLLEY.test(t);

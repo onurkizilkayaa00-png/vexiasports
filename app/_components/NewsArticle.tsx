@@ -1,13 +1,24 @@
 'use client';
 // Haber detayının etkileşimli kısımları: "Haberin tamamını oku" düğmesi, paylaş, sağdaki okuma çubuğu.
 // Tam metin sayfanın HTML'inde zaten var (Google görür); düğmeye basılınca görünür olur.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export function ReadMore({ body, label, pendingId, loadingLabel, errorLabel }: { body: string[]; label: string; pendingId?: number; loadingLabel?: string; errorLabel?: string }) {
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState<string[]>(body);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const started = useRef(false);
+  // "Haberin tamamını oku"ya basınca sayfa yazı geldikçe kaymasın: okuyucunun bulunduğu yer sabit kalır (okuyucu kendisi kaydırırsa sabitleme biter)
+  const pin = useRef({ y: 0, on: false });
+  useEffect(() => {
+    const off = () => { pin.current.on = false; };
+    const evs = ['wheel', 'touchmove', 'keydown', 'mousedown'] as const;
+    evs.forEach((e) => window.addEventListener(e, off, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, off));
+  }, []);
+  useLayoutEffect(() => {
+    if (pin.current.on && Math.abs(window.scrollY - pin.current.y) > 1) window.scrollTo({ top: pin.current.y, behavior: 'instant' as ScrollBehavior });
+  }, [live, open, state]);
   const [first, ...rest] = live;
   const toParas = (t: string) => t.split(/\n+/).map((p) => p.trim()).filter(Boolean);
   const load = async () => {
@@ -29,12 +40,18 @@ export function ReadMore({ body, label, pendingId, loadingLabel, errorLabel }: {
       }
       if (text.trim().length < 200) throw new Error('short');
       setState('idle');
+      pin.current.on = false;
     } catch {
+      pin.current.on = false;
       started.current = false;
       setState('error');
     }
   };
-  const openIt = () => { setOpen(true); if (pendingId) void load(); };
+  const openIt = () => {
+    pin.current = { y: window.scrollY, on: true };
+    setOpen(true);
+    if (pendingId) void load(); else setTimeout(() => { pin.current.on = false; }, 800);
+  };
   return (
     <>
       {!open && (
