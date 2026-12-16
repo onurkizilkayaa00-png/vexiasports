@@ -264,7 +264,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
     for (const slot of slots) {
       if (hero.length >= HERO_N) break;
       const list = cand.filter((s) => !used.has(s.url) && slotOk(slot, s));
-      for (const s of list.filter((s) => s.heroOk)) if (add(s, slot === 'pl' || slot === 'la')) break; // yalnızca manşete uygun fotoğraf (kelle / bulanık yok)
+      for (const s of list.filter((s) => s.heroOk)) { if (toks.some((t) => sameStory(t, titleTokens(s.title)))) continue; if (add(s, slot === 'pl' || slot === 'la')) break; } // aynı haberin ikinci kez girmesini önler // yalnızca manşete uygun fotoğraf (kelle / bulanık yok)
     }
   };
 
