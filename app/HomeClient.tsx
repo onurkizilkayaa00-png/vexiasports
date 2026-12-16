@@ -1720,34 +1720,36 @@ function RealBlock({ sp, bi, items }: { sp: Sport; bi: number; items: BlockStory
   );
 }
 
-function SportBlock({ sp, bi }: { sp: Sport; bi: number }) {
+/* real: robotun yazdığı gerçek haberler (varsa önce onlar); eksik kalan yerler örnek haberle dolar, bölümde boşluk kalmaz */
+function SportBlock({ sp, bi, real = [] }: { sp: Sport; bi: number; real?: BlockStory[] }) {
   const secRef = useRef<HTMLElement>(null);
   const seen = useInView(secRef);
   const imgs = useBlockImages(sp, seen);
   const bigRight = bi % 2 === 1;
-  const [bl, bt] = sp.items[0];
+  const slot = (i: number) => (real[i] ? { href: real[i].url, lbl: real[i].league, title: real[i].title, time: ago(real[i].date) } : { href: nameHref(sp.name), lbl: sp.items[i][0], title: sp.items[i][1], time: TIMES[i] });
   const pic = (i: number, seed: number) => {
+    if (real[i]) return <img src={real[i].img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />;
     const l = imgs[i] || [];
     return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind={sp.kind} seed={seed} />;
   };
   const big = (
-    <a key="big" className="sp-bigt" href={nameHref(sp.name)}>
+    <a key="big" className="sp-bigt" href={slot(0).href}>
       <div className="im">{pic(0, bi)}</div>
       <div className="tx">
-        <small className="sp-lbl">{bl}</small>
-        <h3>{bt}</h3>
-        <span>🕑 {TIMES[0]}</span>
+        <small className="sp-lbl">{slot(0).lbl}</small>
+        <h3>{slot(0).title}</h3>
+        <span suppressHydrationWarning>🕑 {slot(0).time}</span>
       </div>
     </a>
   );
   const grid = (
     <div key="grid" className="sp-mg">
-      {sp.items.slice(1).map(([lbl, t], i) => (
-        <a key={i} className="sp-mt" href={nameHref(sp.name)}>
+      {sp.items.slice(1).map((_, i) => (
+        <a key={i} className="sp-mt" href={slot(i + 1).href}>
           <div className="im">{pic(i + 1, bi + i + 1)}</div>
-          <small>{lbl}</small>
-          <h4>{t}</h4>
-          <span>{TIMES[i + 1]}</span>
+          <small>{slot(i + 1).lbl}</small>
+          <h4>{slot(i + 1).title}</h4>
+          <span suppressHydrationWarning>{slot(i + 1).time}</span>
         </a>
       ))}
     </div>
@@ -2231,7 +2233,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
         {/* SPORTS BLOCKS */}
         <div className="sp-blks">
           {/* hiçbir branş kaldırılmaz: 5 gerçek haber varsa gerçek haberler, yoksa örnek haberler (robot yazdıkça gerçekleri gelir) */}
-          {SPORTS.map((sp, bi) => ((blocks[sp.k] || []).length >= 1 ? <RealBlock key={sp.k} sp={sp} bi={bi} items={blocks[sp.k]} /> : <SportBlock key={sp.k} sp={sp} bi={bi} />))}
+          {SPORTS.map((sp, bi) => <SportBlock key={sp.k} sp={sp} bi={bi} real={blocks[sp.k] || []} />)}
         </div>
       </main>
 
