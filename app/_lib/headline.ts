@@ -98,7 +98,9 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   const imgs = new Set<string>();
   const subj = new Set<string>();
   const hero: HStory[] = [];
-  const imgKey = (s: HStory) => (s.img || '').split(/[?#]/)[0];
+  // aynı fotoğraf farklı boyutta (ör. BBC /879/ ve /1024/, ESPN 600x400 ve 1296x729) da aynı sayılır
+const photoKey = (u: string) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; };
+const imgKey = (s: HStory) => photoKey(s.img || '');
   const toks: Set<string>[] = [];
   const longs = new Set<string>();
   const clubs = new Map<string, number>();

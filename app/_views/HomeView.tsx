@@ -11,6 +11,8 @@ import { tr, type Lang } from '@/app/_lib/i18n';
 import { POPULAR, latestNews, newsPath } from '@/app/_lib/news';
 import { buildHeadline, dropOldPreviews } from '@/app/_lib/headline';
 
+// aynı fotoğraf farklı boyutta da aynı sayılır
+const photoKey = (u: string) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; };
 const all48 = <T extends { date?: string; img: string }>(l: T[]) => l.filter((x) => x.img && Date.now() - Date.parse(x.date || '') < 72 * 3600000).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
 /* sayfanın altındaki branş bölümleri → robotun lig / branş anahtarları */
@@ -85,7 +87,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     const rest2 = list.filter((r) => !free.includes(r));
     // aynı fotoğraf bir bölümde iki kez görünmez
     const seenImg = new Set<string>();
-    const uniq = [...free, ...rest2].filter((r) => { const u = (r.image || '').split(/[?#]/)[0]; if (seenImg.has(u)) return false; seenImg.add(u); return true; });
+    const uniq = [...free, ...rest2].filter((r) => { const u = photoKey(r.image || ''); if (seenImg.has(u)) return false; seenImg.add(u); return true; });
     blocks[k] = uniq.slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   }
   return (
