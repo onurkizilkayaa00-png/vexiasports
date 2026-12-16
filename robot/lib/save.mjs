@@ -55,5 +55,5 @@ export async function save(row) {
 
 /** son kaydedilen haberlerin kaynak adresleri ve başlıkları (tekrarı önlemek için) */
 export async function recent(limit = 600) {
-  return db.select(`sport_news?select=lang,lg,title,source_url,created_at&order=created_at.desc&limit=${limit}`);
+  return db.select(`sport_news?select=lang,lg,title,source_url,created_at,image&order=created_at.desc&limit=${limit}`);
 }

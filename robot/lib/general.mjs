@@ -2,7 +2,7 @@
 import { chatJSON } from './ai.mjs';
 import { parseFeed } from './rss.mjs';
 import { decodeEntities, extractArticle, fetchText, hoursAgo, similarity, stripTags, tokens } from './util.mjs';
-import { pickCleanImage } from './vision.mjs';
+import { pickCleanImage, usedImages, imgKey } from './vision.mjs';
 import { makeRow, save } from './save.mjs';
 import { BIG4, BIG_BASKET, BIG_CLUBS, BIG_VOLLEY, BING, BLOCKED, ESPN, FEEDS, HERO_LG, HERO_TITLE, LEAGUES, NOT_NEWS, SEO_NEWS, TR_FROM_EN } from '../sources.mjs';
 
@@ -285,6 +285,7 @@ export async function writeGeneral(it, deadline, log, opts = {}) {
   const sources = [{ name: it.source, url: it.url }, ...extra.map((x) => ({ name: x.o.source, url: x.o.url }))];
   const row = makeRow({ lang: it.lang, title: o.title, summary: o.summary, body: BODY_MARK + text.slice(0, 3500), image, heroOk, flash: opts.flash ?? o.flash === true, lg, source: it.source, url: it.key || it.url, sources });
   await save(row);
+  usedImages.add(imgKey(image));
   log.written.push(`${it.lang} · ${row.league} · ${row.title}${heroOk ? '' : ' (yakın çekim)'}`);
   return row;
 }

@@ -55,7 +55,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const rawBlocks: Record<string, typeof blockRows> = {};
   for (const [k, rows] of perBlock) {
     // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle
-    let list = rows.filter((r) => r.image && (r.hero_ok !== false || !POPULAR[lang].includes(r.lg || '')));
+    let list = rows.filter((r) => r.image);
     // Basketbol: NBA ağırlıklı; EuroLeague varsa eklenir; en fazla 1 WNBA / diğer basketbol (kolej yok)
     if (k === 'nba') {
       const nba = list.filter((r) => r.lg === 'nba'), el = list.filter((r) => r.lg === 'el'), other = list.filter((r) => r.lg === 'basketball' && /wnba/i.test(`${r.league} ${r.title} ${r.summary}`));
@@ -83,7 +83,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   for (const [k, list] of Object.entries(rawBlocks)) {
     const free = list.filter((r) => (pop.includes(r.lg || '') ? !shown.has(newsPath(lang, r.slug)) : Date.parse(r.published_at) < cut));
     const rest2 = list.filter((r) => !free.includes(r));
-    blocks[k] = [...free, ...rest2].slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
+    // aynı fotoğraf bir bölümde iki kez görünmez
+    const seenImg = new Set<string>();
+    const uniq = [...free, ...rest2].filter((r) => { const u = (r.image || '').split(/[?#]/)[0]; if (seenImg.has(u)) return false; seenImg.add(u); return true; });
+    blocks[k] = uniq.slice(0, 5).map((r) => ({ title: r.title, url: newsPath(lang, r.slug), img: r.image!, league: tr(lang, r.league || 'Sports'), date: r.published_at }));
   }
   return (
     <LangProvider lang={lang}>

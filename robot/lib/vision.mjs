@@ -63,10 +63,13 @@ export async function photoCheck(url, log = {}) {
 
 /** Aday fotoğraflardan manşete uygun, üstünde yazı olmayan ilkini seçer; en fazla 3 fotoğraf kontrol edilir */
 const TRUSTED_PHOTO = /(^|[/.])(sozcu\.com\.tr|trtspor\.com\.tr|trthaber\.com|pr\.trt\.com\.tr|cdn\.sozcu|sozcu)/i;
-const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464/i;
+const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464|premier-league_7314479/i;
+/* son günlerde başka bir haberde kullanılmış fotoğraflar (aynı fotoğraf ikinci habere konmaz) */
+export const usedImages = new Set();
+export const imgKey = (u) => String(u || '').split(/[?#]/)[0];
 export async function pickCleanImage(cands, log, { max = 8, needFace = false, budget = null, noCheck = false } = {}) {
   const skip = new Set();
-  const pool = (cands || []).filter((u) => u && !JUNK_URL.test(String(u)));
+  const pool = (cands || []).filter((u) => u && !JUNK_URL.test(String(u)) && !usedImages.has(imgKey(u)));
   for (let i = 0; i < 3; i++) {
     if (budget && budget.left <= 0) break;
     const p = await pickImage(pool, max, { needFace, skip });
