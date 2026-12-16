@@ -11,7 +11,7 @@ const log = await tick({
   deadline: Date.now() + Number(args.minutes || 8) * 60000,
   maxWrites: 200,
   generalPer: per,
-  langs: args.lang ? [args.lang] : ['en', 'tr'],
+  langs: args.lang ? [args.lang] : ['en'],
   fill: Number(args.fill || 0),
 });
 console.log(JSON.stringify(log, null, 2));
