@@ -11,13 +11,8 @@ jobs:
           V=https://site.api.espn.com/apis/v2/sports
           SB="https://fcrpgapamraxsktijooa.supabase.co/rest/v1/sport_news?select=id,title&limit=40&order=published_at.desc"
           t() { for i in 1 2 3; do curl -s -o /dev/null -w "%{time_total}s code=%{http_code}  " -H "apikey: sb_publishable_0Qx2p3AM3tm_0dwiJX-kVg__TaBPJ7i" "$2?z=$RANDOM"; done; echo " <- $1"; }
-          t "Skor PL" $S/soccer/eng.1/scoreboard
-          t "Skor LaLiga" $S/soccer/esp.1/scoreboard
-          t "Skor UCL" $S/soccer/uefa.champions/scoreboard
-          t "Skor NBA" $S/basketball/nba/scoreboard
-          t "Skor NFL" $S/football/nfl/scoreboard
-          t "Puan PL" $V/soccer/eng.1/standings
-          t "Puan LaLiga" $V/soccer/esp.1/standings
-          t "Puan NBA" $V/basketball/nba/standings
-          t "Haber PL" "$S/soccer/eng.1/news?limit=15"
-          t "Supabase haber listesi" "$SB"
+          u() { for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total}s code=%{http_code}  " -H "apikey: sb_publishable_0Qx2p3AM3tm_0dwiJX-kVg__TaBPJ7i" "$2&z=$RANDOM"; done; echo " <- $1"; }
+          B="https://fcrpgapamraxsktijooa.supabase.co/rest/v1/sport_news?select=id,title,lang"
+          u "Supabase 1 haber" "$B&limit=1"
+          u "Supabase 40 haber" "$B&limit=40&order=published_at.desc"
+          u "Supabase 200 haber" "$B&limit=200&order=published_at.desc"
