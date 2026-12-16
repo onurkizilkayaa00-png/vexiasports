@@ -1726,18 +1726,11 @@ function SportBlock({ sp, bi, real = [] }: { sp: Sport; bi: number; real?: Block
   const seen = useInView(secRef);
   const imgs = useBlockImages(sp, seen);
   const bigRight = bi % 2 === 1;
-  // her bölüm tam 5 kutu: gerçek haber → örnek haber → (örnek de yetmezse) alt kategori kutusu; boşluk kalmaz
-  const slot = (i: number) => {
-    if (real[i]) return { href: real[i].url, lbl: real[i].league, title: real[i].title, time: ago(real[i].date) };
-    if (sp.items[i]) return { href: nameHref(sp.name), lbl: sp.items[i][0], title: sp.items[i][1], time: TIMES[i] };
-    const c = sp.chips[(i - sp.items.length) % Math.max(1, sp.chips.length)] || sp.name;
-    return { href: chipHref(sp.name, c), lbl: c, title: `${c}: latest news, results and highlights`, time: TIMES[i % TIMES.length] };
-  };
+  const slot = (i: number) => (real[i] ? { href: real[i].url, lbl: real[i].league, title: real[i].title, time: ago(real[i].date) } : { href: nameHref(sp.name), lbl: sp.items[i][0], title: sp.items[i][1], time: TIMES[i] });
   const pic = (i: number, seed: number) => {
     if (real[i]) return <img src={real[i].img} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />;
-    const j = i < sp.imgs.length ? i : i % Math.max(1, sp.imgs.length);
-    const l = imgs[j] || [];
-    return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[j])} kind={sp.kind} seed={seed} />;
+    const l = imgs[i] || [];
+    return <Photo src={l[0]} alts={l.slice(1)} top={isRemote(sp.imgs[i])} kind={sp.kind} seed={seed} />;
   };
   const big = (
     <a key="big" className="sp-bigt" href={slot(0).href}>
@@ -1751,7 +1744,7 @@ function SportBlock({ sp, bi, real = [] }: { sp: Sport; bi: number; real?: Block
   );
   const grid = (
     <div key="grid" className="sp-mg">
-      {[1, 2, 3, 4].map((_, i) => (
+      {sp.items.slice(1).map((_, i) => (
         <a key={i} className="sp-mt" href={slot(i + 1).href}>
           <div className="im">{pic(i + 1, bi + i + 1)}</div>
           <small>{slot(i + 1).lbl}</small>
