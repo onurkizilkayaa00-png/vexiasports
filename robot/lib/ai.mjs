@@ -6,7 +6,8 @@ const KEY = process.env.GROQ_API_KEY || '';
 const BASE = 'https://api.groq.com/openai/v1';
 
 // Tercih sırası. Hesapta açık olmayanlar başlangıçta elenir.
-const PREFERRED = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
+// qwen yazı için KULLANILMAZ: günlük kotası fotoğraf kontrolüyle ortak (yazıda harcanırsa fotoğraf kontrolünün hakkı biter)
+const PREFERRED = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 
 let models = [];
 const blockedUntil = new Map(); // model -> zaman (ms)
@@ -24,7 +25,7 @@ export async function initModels() {
     models = PREFERRED.filter((m) => available.has(m));
     if (!models.length) {
       // Tercih listesinden hiçbiri yoksa, sohbet için uygun ilk modelleri kullan
-      models = [...available].filter((id) => !/whisper|tts|orpheus|guard|safety/i.test(id)).slice(0, 3);
+      models = [...available].filter((id) => !/whisper|tts|orpheus|guard|safety|qwen/i.test(id)).slice(0, 3);
     }
   } catch (e) {
     models = PREFERRED.slice(0, 2);

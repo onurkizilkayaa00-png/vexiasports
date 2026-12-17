@@ -15,7 +15,9 @@ const rewriteImages = async (res: Response): Promise<Response> => {
   const type = res.headers.get('content-type') || '';
   if (res.status !== 200 || !type.includes('text/html')) return res;
   const origin = new URL(res.url || 'https://vexiasports.com').origin;
-  let body = (await res.text()).replace(/(?:https?:)?\/\/([as])\d*\.espncdn\.com\//g, '/_img/$1/');
+  // Sayfanın içindeki bazı satırların başında uzunluk yazılıdır (JSON-LD gibi). Adresi kısaltmak bu uzunluğu bozar ve sayfa tarayıcıda çöker:
+  // bu yüzden yeni adres eskisiyle AYNI uzunlukta olur (fazlalık "/" işaretiyle doldurulur; görsel yolu çözülürken baştaki "/" işaretleri atılır).
+  let body = (await res.text()).replace(/(?:https?:)?\/\/([as])\d*\.espncdn\.com\//g, (m, k) => '/_img/' + k + '/' + '/'.repeat(m.length - 8));
   // sosyal medya önizlemesi (og:image / twitter:image) tam adres ister
   body = body.replace(/(<meta[^>]+(?:og:image|twitter:image)[^>]*content=")\/_img\//g, `$1${origin}/_img/`);
   const h = new Headers(res.headers);
@@ -29,7 +31,7 @@ export default {
     const im = url.pathname.match(/^\/_img\/(a|s)\/(.+)$/);
     if (im && request.method === 'GET') {
       try {
-        const r = await fetch(IMG_HOST[im[1]] + '/' + im[2] + url.search, {
+        const r = await fetch(IMG_HOST[im[1]] + '/' + im[2].replace(/^\/+/, '') + url.search, {
           headers: { 'user-agent': UA, referer: 'https://www.espn.com/', accept: 'image/avif,image/webp,image/*,*/*;q=0.8' },
           cf: { cacheTtl: 86400, cacheEverything: true },
         } as any);
@@ -51,7 +53,8 @@ export default {
     const cache = (caches as any).default as Cache;
     // ana sayfa ABD'den girenlere farklı manşet gösterir: önbellek ABD / diğer olarak ayrı tutulur
     const bucket = url.pathname === '/' ? ((request.headers.get('cf-ipcountry') || '').toUpperCase() === 'US' ? 'us' : 'xx') : '';
-    const key = new Request(url.origin + url.pathname + url.search + (bucket ? (url.search ? '&' : '?') + '__c=' + bucket : ''), { method: 'GET' });
+    // __v: yeni sürümde eski (bozuk) sayfalar kullanılmasın diye sürüm numarası; sayfa yapısı değişince artırılır
+    const key = new Request(url.origin + url.pathname + url.search + (url.search ? '&' : '?') + '__v=3' + (bucket ? '&__c=' + bucket : ''), { method: 'GET' });
     const store = async (res: Response) => {
       const type = res.headers.get('content-type') || '';
       if (res.status === 200 && type.includes('text/html') && !res.headers.has('set-cookie')) {
