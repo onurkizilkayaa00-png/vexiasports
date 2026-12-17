@@ -67,6 +67,9 @@ const TRUSTED_PHOTO = /(^|[/.])(sozcu\.com\.tr|trtspor\.com\.tr|trthaber\.com|pr
 const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464|premier-league_7314479|talksport\.com|emisorasunidas\.com/i;
 /* son günlerde başka bir haberde kullanılmış fotoğraflar (aynı fotoğraf ikinci habere konmaz) */
 export const usedImages = new Set();
+/* Görme modeli kontrolü bu zamana kadar KAPALI (Groq günlük kotası doldu). 18 Aralık 07:00 İstanbul = 04:00 UTC'den itibaren kendiliğinden açılır.
+   Kapalıyken fotoğrafın yerel kontrolü (net mi, kelle mi) yine yapılır; yalnızca üstündeki yazıyı arayan görme modeli çağrılmaz. */
+export const VISION_FROM = Date.parse('2026-12-18T04:00:00Z');
 export const imgKey = (u) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; }; // aynı fotoğraf farklı boyutta da aynı sayılır
 export async function pickCleanImage(cands, log, { max = 8, needFace = false, budget = null, noCheck = false } = {}) {
   const skip = new Set();
@@ -77,6 +80,7 @@ export async function pickCleanImage(cands, log, { max = 8, needFace = false, bu
     if (!p.image) break;
     // manşete çıkmayacak haber: fotoğraf kontrol edilmez (hakkı manşet haberlerine kalsın); manşete uygun sayılmaz
     if (noCheck) return { ...p, heroOk: false };
+    if (Date.now() < VISION_FROM) return p; // görme modeli kapalı dönem: fotoğraf yerel kontrolle (heroOk) kullanılır
     // Sözcü ve TRT Spor fotoğrafları (Türkçe haberler) kullanıcı kararıyla kontrolsüz kullanılır
     if (TRUSTED_PHOTO.test(String(p.image))) return p;
     if (budget) budget.left--;

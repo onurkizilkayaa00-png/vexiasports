@@ -29,3 +29,6 @@ body {
 html, body { overflow-x: clip; max-width: 100%; }
 body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 img { max-width: 100%; }
+
+/* haber fotoğrafları kırpılacaksa her zaman alttan kırpılır, üstten asla (kullanıcı kararı, 17 Aralık) */
+img[src*="#fy="] { object-position: center top !important; }

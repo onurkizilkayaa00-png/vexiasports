@@ -24,9 +24,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Başlangıç zamanı (18 Aralık 07:00 İstanbul'a kadar bekle)
+        id: gate
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d '2026-12-18 04:00' +%s)" ]; then echo "go=no" >> "$GITHUB_OUTPUT"; echo "Henüz erken: robot 18 Aralık 07:00'de (İstanbul) başlayacak"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Görsel kontrolü için sharp
+        if: steps.gate.outputs.go == 'yes'
         run: cd robot && npm init -y >/dev/null && npm i --no-save --no-audit --no-fund sharp >/dev/null
       - name: Robotu çalıştır
+        if: steps.gate.outputs.go == 'yes'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
