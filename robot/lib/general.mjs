@@ -93,7 +93,7 @@ export async function collect(langs, log, maxHours = 30) {
           .catch((e) => log.failed.push(`Bing ${q}: ${e.message}`))
       );
   await Promise.all(jobs);
-  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/video\/|\/gallery\//.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < maxHours));
+  return out.filter((it) => it.url && !BLOCKED.test(it.url) && !/\/live\/|\/picture\/|\/pictures\/|\/video\/|\/videos\/|\/gallery|\/galleries|galeri|slideshow|in-pictures|photo-?gallery|\/photos?\/|live-blog|liveblog/i.test(it.url) && (!it.published_at || hoursAgo(it.published_at) < maxHours));
 }
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
@@ -183,7 +183,8 @@ async function sourceText(it) {
       const html = await fetchText(it.url, { timeout: 12000 });
       const p = extractArticle(html);
       text = p.text;
-      imgs = [p.image, ...articleImages(html)];
+      // yalnızca haberin kendi ana fotoğrafı (og:image); sayfa altındaki galeri / sonraki haber fotoğrafları alınmaz. Ana fotoğraf yoksa haberin ilk fotoğrafı
+      imgs = p.image ? [p.image] : articleImages(html).slice(0, 1);
     }
   } catch {
     /* sayfa açılmadı */

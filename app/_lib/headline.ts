@@ -25,7 +25,7 @@ export type HStory = {
 const HERO_N = 15;
 const SUB_N = 10;
 // yalnızca ABD'den girenlere manşet adayı olan ABD sporları (diğerlerinde yalnızca çok önemli flaş haber girer)
-const US_ONLY = ['mls', 'mlb', 'nhl', 'golf', 'mma'];
+const US_ONLY = ['mls', 'mlb', 'nhl', 'golf'];
 const H = 3600000;
 
 const trNow = () => new Date(Date.now() + 3 * H); // UTC alanları Türkiye saatini gösterir
@@ -253,6 +253,7 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
     if (slot === 'tennis') return TENNIS.includes(s.lg);
     if (slot === 'flashLeague') return s.flash && sp === 'football' && !['ucl', 'uel', 'uecl'].includes(s.lg) && worthy(s);
     if (slot === 'flashAny') return s.flash && (worthy(s) || ['boxing', 'mma'].includes(s.lg));
+    if (slot === 'boxing') return ['boxing', 'mma'].includes(s.lg); // UFC / MMA de boks sayılır
     if (slot === 'nba') return s.lg === 'nba'; // yalnızca NBA (WNBA / kolej değil)
     if (slot === 'wnba') return s.lg === 'basketball' && /wnba/i.test(`${s.league} ${s.title}`);
     if (['pl', 'la', 'sa', 'bl', 'l1', 'ucl'].includes(slot)) return s.lg === slot && worthy(s);

@@ -30,7 +30,7 @@ const LIST_COLS = 'id,lang,slug,title,summary,image,lg,league,source_name,source
 const TR_HIDE = /Galatasaray|Fenerbah[cç]e|Be[sş]ikta[sş]|Trabzonspor|S[uü]per Lig|Turkish Super|Ba[sş]ak[sş]ehir|Kocaelispor|Ey[uü]pspor|Amed SFK|Samsunspor|Kas[ıi]mpa[sş]a|G[oö]ztepe|Gen[cç]lerbirli[gğ]i|Rizespor|Konyaspor|Antalyaspor|Alanyaspor|Kayserispor|Gaziantep FK/i;
 /* Sky Sports'un her habere koyduğu genel "1500 matches" reklam görseli: bu fotoğrafla gelen haberler hiçbir listede gösterilmez (haber sayfası durur) */
 const BAD_IMG = /premier-league_7314479/;
-export const hideTr = (r: SportNews) => r.lang === 'tr' || r.lg === 'sl' || TR_HIDE.test(r.title || '') || BAD_IMG.test(r.image || '');
+export const hideTr = (r: SportNews) => !r.image || r.lang === 'tr' || r.lg === 'sl' || TR_HIDE.test(r.title || '') || BAD_IMG.test(r.image || '');
 async function ql(rest: string, revalidate = 300): Promise<SportNews[]> {
   const a = await q<SportNews>(`sport_news?select=${LIST_COLS},hero_ok,flash&${rest}`, revalidate);
   if (a.length) return a.filter((r) => !hideTr(r));

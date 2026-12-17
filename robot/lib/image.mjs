@@ -12,7 +12,7 @@
 
 import { fetchText, extractArticle } from './util.mjs';
 import { parseFeed } from './rss.mjs';
-import { BLOCKED, BIG4, BIG_CLUBS } from '../sources.mjs';
+import { BLOCKED, BIG4, BIG_CLUBS, TR_HOST } from '../sources.mjs';
 import { faces as findFaces } from './face.mjs';
 
 // manşet kutusunun görünen kısmı (masaüstü): 1290 x 385
@@ -186,7 +186,7 @@ const fold = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[̀
 const hasWord = (text, w) => new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(text);
 
 // spor siteleri (haber fotoğrafı alınabilecek yerler)
-const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|telegraph|mirror|dailymail|thesun|goal\.com|marca|as\.com|mundodeportivo|sport\.es|lequipe|gazzetta|corrieredellosport|tuttosport|kicker|bild|eurosport|nba\.com|nfl\.com|si\.com|nytimes|yahoo|foxsports|usatoday|cbssports|bleacherreport|uefa\.com|formula1|motorsport|autosport|atptour|wtatennis|tennis|boxingscene|ringtv|dazn|cricinfo|cricket|football365|fourfourtwo|90min|talksport|sportsmole|standard\.co\.uk|givemesport|onefootball|transfermarkt|ntvspor|aspor|trtspor|trthaber|fanatik|fotomac|sporx|ajansspor|hurriyet|milliyet|sabah|sozcu|ntv\.com|cnnturk|haberturk|aa\.com|dha\.com|iha\.com|star\.com\.tr|takvim|beinsports|tff\.org|galatasaray\.org|fenerbahce\.org|bjk\.com|trabzonspor|spor/i;
+const PHOTO_HOST = /espn|bbc\.|skysports|theguardian|reuters|apnews|independent|telegraph|mirror|dailymail|thesun|goal\.com|marca|as\.com|mundodeportivo|sport\.es|lequipe|gazzetta|corrieredellosport|tuttosport|kicker|bild|eurosport|nba\.com|nfl\.com|si\.com|nytimes|yahoo|foxsports|usatoday|cbssports|bleacherreport|uefa\.com|formula1|motorsport|autosport|atptour|wtatennis|tennis|boxingscene|ringtv|dazn|cricinfo|cricket|football365|fourfourtwo|90min|talksport|sportsmole|standard\.co\.uk|givemesport|onefootball|transfermarkt|beinsports|spor/i;
 
 /** Bing Haberler'de arar; başlığında aranan isimler geçen spor haberlerinin ana fotoğraflarını döndürür.
  *  must: [[kelimeler], [kelimeler]] → her gruptan en az bir kelime başlıkta geçmeli (ör. iki takım ya da tek takım) */
@@ -195,7 +195,7 @@ export async function findPhotos(query, lang = 'en', n = 6, must = null, deny = 
     const xml = await fetchText(`https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss${lang === 'tr' ? '&setmkt=tr-TR&setlang=tr-TR&cc=TR' : '&setmkt=en-GB&setlang=en-GB&cc=GB'}`, { timeout: 10000 });
     const items = parseFeed(xml)
       .map((it) => ({ url: decodeURIComponent((it.url || '').match(/[?&]url=([^&]+)/)?.[1] || '') || it.url, title: it.title || '' }))
-      .filter((it) => it.url && !BLOCKED.test(it.url) && PHOTO_HOST.test(it.url))
+      .filter((it) => it.url && !BLOCKED.test(it.url) && !TR_HOST.test(it.url) && PHOTO_HOST.test(it.url))
       .slice(0, n * 2);
     const keys = fold(query).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(football|soccer|says|with|from|after|over|into|their|will|this|that|have|takim|futbol)$/.test(w));
     const okTitle = (t) => {
@@ -239,7 +239,7 @@ export async function teamPhoto(words, names, { opponent = '', oppWords = [], la
   const tries = [];
   for (const n of names) tries.push([n, [words], deny], [lang === 'tr' ? `${n} maç` : `${n} match`, [words], deny]);
   if (opponent && oppWords.length) for (const n of names) tries.push([`${n} ${opponent}`, [words, oppWords], null]);
-  const langs = lang === 'tr' ? ['tr', 'en'] : ['en', 'tr'];
+  const langs = lang === 'tr' ? ['tr', 'en'] : ['en']; // İngilizce haberde Türk sitelerinde fotoğraf aranmaz
   for (const L of langs)
     for (const [q, must, dn] of tries) {
       const alt = await pickImage(await findPhotos(q, L, 6, must, dn), 8, { needFace: true, preferGroup: true });
@@ -294,7 +294,7 @@ export async function subjectPhoto(title, lang = 'en', lg = '') {
   const clubs = [BIG4, BIG_CLUBS].flatMap((re) => re.source.split('|'));
   const mine = clubs.filter((x) => { try { return new RegExp(x, 'i').test(subj); } catch { return false; } });
   const deny = mine.length ? new RegExp(clubs.filter((x) => !mine.includes(x)).join('|'), 'i') : null;
-  for (const L of lang === 'tr' ? ['tr', 'en'] : ['en', 'tr']) {
+  for (const L of lang === 'tr' ? ['tr', 'en'] : ['en']) {
     // tek kelimelik özne (ör. "Fury") başka anlama gelebilir: branş adıyla aranır
     const q = subj.includes(' ') ? subj : `${subj} ${SPORT_WORD[lg] || (L === 'tr' ? 'futbol' : 'football')}`;
     const alt = await pickImage(await findPhotos(q, L, 6, must, deny), 8, { needFace: true });

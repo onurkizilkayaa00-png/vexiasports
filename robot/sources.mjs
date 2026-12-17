@@ -4,6 +4,8 @@
 // Haberler.com ve Sondakika.com kullanılmaz (BLOCKED).
 
 export const BLOCKED = /haberler\.com|sondakika\.com/i;
+/* Türk siteleri (kullanıcı kararı, 17 Aralık): haber kaynağı da fotoğraf kaynağı da olamaz */
+export const TR_HOST = /\.tr(\/|:|$)|ntvspor|ntv\.com|tmgrup|sozcu|teimg|hurriyet|milliyet|sabah|fanatik|fotomac|(^|[/.])aspor\.|sporx|ajansspor|trt(spor|haber)?\.|haberturk|cnnturk|takvim|beinsports\.com\.tr|tff\.org|aa\.com\.tr/i;
 
 /* lig anahtarları (sitede kullanılan) → görünen ad */
 export const LEAGUES = {
@@ -58,13 +60,6 @@ export const FEEDS = [
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/formula1/rss.xml', 'en', 'f1'],
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/winter-sports/rss.xml', 'en', 'skiing'],
 
-  ['NTV Spor', 'https://www.ntvspor.net/rss/anasayfa', 'tr'],
-  ['A Spor', 'https://www.aspor.com.tr/rss/anasayfa.xml', 'tr'],
-  ['Sporx', 'https://www.sporx.com/_xml/rss.php', 'tr'],
-  ['Ajansspor', 'https://www.ajansspor.com/rss', 'tr'],
-  ['Fotomaç', 'https://www.fotomac.com.tr/rss/anasayfa.xml', 'tr'],
-  ['Sözcü', 'https://www.sozcu.com.tr/feeds-rss-category-spor', 'tr'],
-  ['TRT Spor', 'https://www.trtspor.com.tr/rss/futbol.rss', 'tr'],
 ];
 
 /* büyük kulüpler / yıldızlar: bu haberler önce yazılır (manşet kuralıyla aynı) */
@@ -88,7 +83,6 @@ export const SEO_NEWS = /ne zaman,? saat ka[çc]ta|saat ka[çc]ta|hangi kanal(da
 /* Spor sitelerinde akışı olmayan küçük branşlar için Bing Haberler araması: [dil, arama, lig anahtarı] */
 export const BING = [
   ['en', 'volleyball', 'volleyball'], ['en', 'table tennis WTT', 'table-tennis'], ['en', 'badminton BWF', 'badminton'], ['en', 'swimming championships', 'swimming'], ['en', 'alpine skiing World Cup', 'skiing'],
-  ['tr', 'voleybol', 'volleyball'], ['tr', 'masa tenisi', 'table-tennis'], ['tr', 'badminton', 'badminton'], ['tr', 'yüzme şampiyonası', 'swimming'], ['tr', 'kayak', 'skiing'],
 ];
-/* küçük branşlar: her dilde günde en fazla 5 haber (ana sayfadaki bölüm başına 5) */
-export const SMALL = ['mlb', 'nhl', 'cricket', 'golf', 'boxing', 'mma', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'volleyball', 'table-tennis', 'badminton', 'basketball', 'wrestling', 'handball'];
+/* küçük branşlar (manşete hiç çıkmayanlar): günde en fazla 5 haber, fotoğraf kontrolü yok. Manşete çıkabilen branşların (futbol, basketbol, boks / UFC, F1, golf, MLB, NHL...) kutuları ayrıca haber çekilmeden, manşetten düşen haberlerle dolar */
+export const SMALL = ['cricket', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'volleyball', 'table-tennis', 'badminton', 'wrestling', 'handball'];

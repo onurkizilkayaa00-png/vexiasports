@@ -53,15 +53,27 @@ function translateTree(root: Node) {
 
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
-    // açılmayan haber görseli: kırık görsel yerine sade koyu zemin gösterilir
-    const onErr = (e: Event) => {
-      const el = e.target as HTMLImageElement;
-      if (el?.tagName === 'IMG' && !el.dataset.fb && !/logo|icon|flag/i.test(el.src)) {
-        el.dataset.fb = '1';
-        el.src = '/img-fallback.svg';
+    // açılmayan görsel: 1) ESPN adresiyse kendi adresimiz üzerinden (/_img) bir kez yeniden denenir, 2) haber görseliyse sade koyu zemin,
+    // 3) logo / bayrak / ikon ise kırık işaret görünmesin diye gizlenir. Sayfa yüklenirken zaten kırılmış görseller de açılışta taranır.
+    const fix = (el: HTMLImageElement) => {
+      if (!el || el.tagName !== 'IMG') return;
+      const src = el.currentSrc || el.src || '';
+      if (!src || src.endsWith('/img-fallback.svg')) return;
+      const m = src.match(/^(?:https?:)?\/\/([as])\d*\.espncdn\.com\/(.*)$/i);
+      if (m && !el.dataset.px) {
+        el.dataset.px = '1';
+        el.removeAttribute('srcset');
+        el.src = `/_img/${m[1].toLowerCase()}/${m[2]}`;
+        return;
       }
+      if (el.dataset.fb) return;
+      el.dataset.fb = '1';
+      if (/logo|icon|flag|teamlogos/i.test(src)) el.style.visibility = 'hidden';
+      else el.src = '/img-fallback.svg';
     };
+    const onErr = (e: Event) => fix(e.target as HTMLImageElement);
     document.addEventListener('error', onErr, true);
+    document.querySelectorAll('img').forEach((im) => { if (im.complete && im.naturalWidth === 0 && (im.currentSrc || im.src)) fix(im); });
     return () => document.removeEventListener('error', onErr, true);
   }, []);
   useEffect(() => {

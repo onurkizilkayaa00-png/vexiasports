@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { pickImage } from './image.mjs';
 import { usage } from './ai.mjs';
 import { UA, sleep } from './util.mjs';
+import { TR_HOST } from '../sources.mjs';
 
 const BASE = 'https://api.groq.com/openai/v1';
 const MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
@@ -69,7 +70,7 @@ export const usedImages = new Set();
 export const imgKey = (u) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; }; // aynı fotoğraf farklı boyutta da aynı sayılır
 export async function pickCleanImage(cands, log, { max = 8, needFace = false, budget = null, noCheck = false } = {}) {
   const skip = new Set();
-  const pool = (cands || []).filter((u) => u && !JUNK_URL.test(String(u)) && !usedImages.has(imgKey(u)));
+  const pool = (cands || []).filter((u) => u && !JUNK_URL.test(String(u)) && !TR_HOST.test(String(u)) && !usedImages.has(imgKey(u)));
   for (let i = 0; i < 3; i++) {
     if (budget && budget.left <= 0) break;
     const p = await pickImage(pool, max, { needFace, skip });
