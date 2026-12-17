@@ -347,6 +347,8 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
   }
 
   /* ---------- kalan yerler: büyük liglerin büyük kulüpleri + NBA, F1, tenis, EuroLeague (EN: + NFL, kriket) ---------- */
+  // manşette bir ligden en fazla 2 haber (Avrupa kupası günlerinde Şampiyonlar / Avrupa / Konferans Ligi'nde sınır yok). Genel 'football' / 'other' anahtarları sınırsız.
+  const lgOk = (s: HStory) => ['football', 'other', 'basketball'].includes(s.lg) || (euroDay && ['ucl', 'uel', 'uecl'].includes(s.lg)) || hero.filter((h) => h.lg === s.lg).length < 2;
   const fillerOk = (s: HStory) =>
     s.heroOk && s.lg !== 'basketball' && worthy(s) && age(s) < (s.flash ? 24 : 30) * H && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title));
   const pool = recent.filter((s) => !used.has(s.url) && fillerOk(s));
@@ -363,6 +365,7 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
     const { last, run } = tail();
     const i = pool.findIndex((s) => {
       const sp = sportOf(s.lg);
+      if (!lgOk(s)) return false;
       if ((perSport[sp] || 0) >= capOf(sp)) return false;
       if (sp === last && sp !== 'football') return (sp === 'nba' || sp === 'nfl') && run < 2;
       return true;
@@ -374,12 +377,14 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
   // hâlâ boş yer varsa: futbolda büyük kulüp haberleri (diğer sporlarda sınır aşılmaz)
   for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && sportOf(s.lg) === 'football' && !oldEuro(s))) {
     if (hero.length >= HERO_N) break;
+    if (!lgOk(s)) continue;
     add(s, false, true);
   }
   // yine boşsa: sınırı bir artırarak diğer sporlar (art arda kuralıyla)
   for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && sportOf(s.lg) !== 'football')) {
     if (hero.length >= HERO_N) break;
     const sp = sportOf(s.lg);
+    if (!lgOk(s)) continue;
     if ((perSport[sp] || 0) >= capOf(sp) + 1) continue;
     const { last, run } = tail();
     if (sp === last && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
@@ -389,6 +394,7 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
   for (const s of recent.filter((s) => !used.has(s.url) && s.heroOk && worthy(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title)))) {
     if (hero.length >= HERO_N) break;
     const sp = sportOf(s.lg);
+    if (!lgOk(s)) continue;
     if (sp !== 'football' && (perSport[sp] || 0) >= capOf(sp) + 1) continue;
     const { last, run } = tail();
     if (sp === last && sp !== 'football' && !((sp === 'nba' || sp === 'nfl') && run < 2)) continue;
