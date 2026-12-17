@@ -80,7 +80,7 @@ export async function pickCleanImage(cands, log, { max = 8, needFace = false, bu
     if (!p.image) break;
     // manşete çıkmayacak haber: fotoğraf kontrol edilmez (hakkı manşet haberlerine kalsın); manşete uygun sayılmaz
     if (noCheck) return { ...p, heroOk: false };
-    if (Date.now() < VISION_FROM) return p; // görme modeli kapalı dönem: fotoğraf yerel kontrolle (heroOk) kullanılır
+    if (Date.now() < VISION_FROM) return { ...p, heroOk: true }; // görme modeli kapalı dönem: "yakın çekim" işareti konmaz, fotoğraf alttan kırpılır
     // Sözcü ve TRT Spor fotoğrafları (Türkçe haberler) kullanıcı kararıyla kontrolsüz kullanılır
     if (TRUSTED_PHOTO.test(String(p.image))) return p;
     if (budget) budget.left--;
