@@ -91,6 +91,11 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   // eskimiş içerik: maç içi anlık haberler (3 saatten eski) ve maçı oynanmış maç önü haberleri (10 saatten eski)
   const stale = (s: HStory) => (/#ev-/.test(s.src) && age(s) > 3 * H) || (/#preview/.test(s.src) && age(s) > 10 * H);
   all = all.filter((s) => !stale(s) && !junk(s) && (country === 'US' || !US_ONLY.includes(s.lg) || s.flash));
+  // maç başladıysa (ya da bittiyse) o maçın, maçtan ÖNCE yazılmış "bugün 21.00'de" tipi maç önü haberi ana sayfada hiçbir yerde görünmez (kategorisinde durur)
+  const startedGames = games.filter((g) => g.date && (g.state === 'in' || g.state === 'post' || Date.parse(g.date) < now));
+  const startedPreview = (s: HStory) =>
+    (s.preview || /#preview/.test(s.src)) && startedGames.some((g) => (s.src.includes(`gameId/${g.id}`) || mentions(s, g)) && Date.parse(s.date || '') < Date.parse(g.date));
+  all = all.filter((s) => !startedPreview(s));
   const recent0 = all.filter((s) => s.img && age(s) < 48 * H);
   const worthy = (s: HStory) => heroWorthy({ title: s.title, lg: s.lg, flash: s.flash, match: s.match, preview: s.preview }, lang);
 
