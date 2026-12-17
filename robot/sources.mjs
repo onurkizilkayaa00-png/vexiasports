@@ -59,6 +59,8 @@ export const FEEDS = [
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/swimming/rss.xml', 'en', 'swimming'],
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/formula1/rss.xml', 'en', 'f1'],
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/winter-sports/rss.xml', 'en', 'skiing'],
+  // EuroLeague basketbol: Eurohoops (ESPN'de EuroLeague akışı yok)
+  ['Eurohoops', 'https://www.eurohoops.net/en/euroleague/feed/', 'en', 'el'],
 
 ];
 
