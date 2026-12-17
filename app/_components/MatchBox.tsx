@@ -21,9 +21,13 @@ export default function MatchBox({ games: allGames, calendar = false, prefer }: 
   const todayStr = dayOf(Date.now());
   // takvim kipi (ana sayfa): seçilen ligin bugünkü maçları (biten/canlı dahil) + önümüzdeki günlerin maçları
   const dayLabel = (iso: string) => new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: tz, day: 'numeric', month: 'short', weekday: 'short' }).format(new Date(iso));
+  // başlama saati geçen maç takvimden kalkar (veri 2 saatte bir yenilendiği için kayıtlı duruma güvenilmez; ziyaretçinin saatine bakılır)
+  const [now, setNow] = useState(0);
+  useEffect(() => { setNow(Date.now()); const id = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(id); }, []);
+  const notStarted = (g: ScoreItem) => !now || Date.parse(g.date) > now;
   const games = calendar
-    ? allGames.filter((g) => dayOf(g.date) >= todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''))
-    : allGames.filter((g) => g.state === 'pre' && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
+    ? allGames.filter((g) => dayOf(g.date) >= todayStr && notStarted(g) && !/TBD|Belirsiz|postponed/i.test(g.detail || ''))
+    : allGames.filter((g) => g.state === 'pre' && notStarted(g) && dayOf(g.date) === todayStr && !/TBD|Belirsiz|postponed/i.test(g.detail || ''));
   // Şampiyonlar Ligi maçı varsa her zaman ilk sırada ve seçili gelir
   const all = [...new Set(games.map((g) => g.lg))];
   // Avrupa kupaları (Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi) varsa her zaman önde; ilki seçili gelir

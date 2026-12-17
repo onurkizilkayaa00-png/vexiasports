@@ -97,8 +97,17 @@ export async function collect(langs, log, maxHours = 30) {
 }
 
 /* aday grupları: sırayla birer haber alınır ki manşet tek konuya boğulmasın */
+/* ligi belli olmayan (RSS) haberin hangi büyük ligden olduğunu başlığından tahmin eder: yalnızca sıraya koymak için (asıl lig haber yazılırken belirlenir) */
+const GUESS = [
+  ['la', /La ?Liga|Real Madrid|Barcelona|Bar[cç]a|Atl[eé]tico|Sevilla|Villarreal|Real Sociedad|Athletic Club|Valencia|Girona|Real Betis|Yamal|Vin[ií]cius|Bellingham|Celta Vigo|Osasuna|Getafe/i],
+  ['bl', /Bundesliga|Bayern|Dortmund|Leverkusen|Leipzig|Eintracht|Stuttgart|Freiburg|Wolfsburg|Gladbach|Union Berlin|Werder|Hoffenheim|Schalke/i],
+  ['sa', /Serie A|Juventus|Inter Milan|AC Milan|Napoli|Roma(?![a-z])|Lazio|Atalanta|Fiorentina|Bologna|Torino/i],
+  ['l1', /Ligue 1|PSG|Paris Saint|Marseille|Monaco|Lyon|Lille|Nice(?![a-z])|Lens(?![a-z])|Rennes/i],
+  ['pl', /Premier League|Arsenal|Chelsea|Liverpool|Man(chester)? City|Man(chester)? Utd|Man(chester)? United|Tottenham|Spurs|Newcastle|Aston Villa|West Ham|Everton|Brighton|Fulham|Brentford|Crystal Palace|Wolves|Nottingham Forest|Bournemouth|Leeds|Burnley|Sunderland/i],
+];
+const guessLg = (it) => (it.lg ? it.lg : (GUESS.find(([, re]) => re.test(it.title || '')) || [])[0] || '');
 const BUCKET = (it) =>
-  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg) ? 'leagues' : ['f1', 'atp', 'nfl', 'mls'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? ((BIG4.test(it.title) && !VARIANT.test(it.title)) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
+  ['ucl', 'uel', 'uecl'].includes(it.lg) ? 'uefa' : it.lg === 'nba' ? 'nba' : ['pl', 'la', 'sa', 'bl', 'l1'].includes(it.lg || (it.lang === 'en' ? guessLg(it) : '')) ? 'leagues' : ['f1', 'atp', 'nfl', 'mls'].includes(it.lg) ? 'other' : it.lang === 'tr' && !it.fromEn ? ((BIG4.test(it.title) && !VARIANT.test(it.title)) || BIG_BASKET.test(it.title) || BIG_VOLLEY.test(it.title) ? 'local' : 'minor') : 'rss';
 
 /** yazılmamış, birbirinin kopyası olmayan adaylar; gruplar arasında sırayla (en yeniler önce) */
 export function candidates(all, lang, recentRows) {
@@ -126,6 +135,16 @@ export function candidates(all, lang, recentRows) {
   // grup içinde: büyük kulüp / yıldız haberleri ve daha çok kaynağın yazdığı haberler önce, sonra en yeniler
   const big = (x) => (BIG4.test(x.title) || BIG_CLUBS.test(x.title) ? 1 : 0);
   for (const g of Object.values(groups)) g.sort((a, b) => big(b) - big(a) || b.others.length - a.others.length || (b.published_at || '').localeCompare(a.published_at || ''));
+  // büyük ligler sepeti: ligler sırayla birer haber verir (La Liga, Bundesliga, Serie A, Ligue 1, Premier League), bir lig en fazla 2 haberle öne çıkar; kalanlar sona gider
+  if (groups.leagues) {
+    const by = {};
+    for (const it of groups.leagues) (by[guessLg(it) || 'x'] ||= []).push(it);
+    const keys = ['la', 'bl', 'sa', 'l1', 'pl', 'x'].filter((k) => by[k]?.length);
+    const first = [], rest = [];
+    for (let r = 0; r < 2; r++) for (const k of keys) { const v = by[k].shift(); if (v) first.push(v); }
+    for (const k of keys) rest.push(...by[k]);
+    groups.leagues = [...first, ...rest];
+  }
   // sıra: Avrupa kupaları, Türkiye gündemi / genel, NBA, büyük ligler, diğer
   // küçük kulüpler / TFF / alt ligler (minor) en sonda: yalnızca kota kalırsa yazılır
   // Türkçede 4 büyüğün (GS, FB, BJK, TS) haberleri her turda iki kez sıra alır: maç günü ve sonrasında röportaj,
