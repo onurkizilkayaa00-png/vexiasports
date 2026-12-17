@@ -178,7 +178,7 @@ async function sourceText(it) {
       // ESPN haber sayfaları metni betikle yükler; metin ve fotoğraflar ESPN'in içerik API'sinden
       const h = (await fetch(it.api).then((r) => r.json())).headlines?.[0] || {};
       text = stripTags(h.story || '').slice(0, 4000);
-      imgs = (h.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url);
+      imgs = (h.images || []).filter((i) => (i.width || 0) >= 600).map((i) => i.url).slice(0, 1); // yalnızca haberin ilk (ana) fotoğrafı
     } else {
       const html = await fetchText(it.url, { timeout: 12000 });
       const p = extractArticle(html);

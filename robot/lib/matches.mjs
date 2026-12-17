@@ -200,7 +200,7 @@ ${task} Use only the facts above; do not invent quotes, players or numbers. Writ
   if (!o?.title || !o?.summary || !Array.isArray(o.body) || !o.body.length) return log.skipped++, null;
   if (job.lang === 'tr') { const f = await fixTrText(o, deadline, log); o.title = trFix(f.title); o.summary = trFix(f.summary); o.body = (f.body || []).map(trFix); }
   // görsel: başlığın öznesi olan takımın güncel fotoğrafı (takım / maç fotoğrafı), logo / kelle / başka takım fotoğrafı olmaz
-  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title, log);
+  const { image, heroOk } = await matchImage(sum, teams, job.lang, job.kind, o.title, log, job.lg);
   if (!image) return log.skipped++, null; // fotoğrafsız haber yayınlanmaz (sonraki turda yeniden denenir)
   o.title = fixFinal(o.title);
   const row = makeRow({ lang: job.lang, title: o.title, summary: o.summary, body: o.body, image: image || '', heroOk: !!image && heroOk, flash: job.kind !== 'preview', lg: job.lg, source: 'ESPN', url: job.url });

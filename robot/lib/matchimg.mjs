@@ -7,7 +7,7 @@
 import { pickCleanImage } from './vision.mjs';
 import { teamWords, hasTeam } from './teamimg.mjs';
 export { trName };
-import { BIG_CLUBS } from '../sources.mjs';
+import { BIG_CLUBS, HERO_LG } from '../sources.mjs';
 
 const BIG4 = /Galatasaray|Fenerbah|Be[sş]ikta|Trabzon/i;
 const TR_NAME = { fenerbahce: 'Fenerbahçe', galatasaray: 'Galatasaray', besiktas: 'Beşiktaş', trabzonspor: 'Trabzonspor' };
@@ -35,7 +35,7 @@ export function focusIndex(teams, lang, title = '') {
   return 0;
 }
 
-export async function matchImage(sum, teams, lang, kind, title = '', log = {}) {
+export async function matchImage(sum, teams, lang, kind, title = '', log = {}, lg = '') {
   const T = teams.map((c) => c.team || {});
   const name = (t) => t.displayName || t.name || '';
   const fi = focusIndex(teams, lang, title);
@@ -44,5 +44,5 @@ export async function matchImage(sum, teams, lang, kind, title = '', log = {}) {
   const oppWords = teamWords(opp);
   // yalnızca ESPN'in bu maça ait fotoğrafı (açıklamasında takımlardan biri geçmeli); başka haberin / aramanın fotoğrafı kullanılmaz
   const espn = (sum.article?.images || []).filter((i) => hasTeam(`${i.caption || ''} ${i.alt || ''} ${i.name || ''}`, [...words, ...oppWords])).map((i) => i.url);
-  return kind === 'preview' ? { image: '', heroOk: false } : pickCleanImage(espn, log, { needFace: true });
+  return kind === 'preview' ? { image: '', heroOk: false } : pickCleanImage(espn, log, { needFace: true, noCheck: !!lg && !HERO_LG.includes(lg) }); // fotoğraf kontrolü yalnızca manşete çıkabilen liglerde
 }

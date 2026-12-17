@@ -3,7 +3,7 @@
 // NEXT_PUBLIC_GA_ID adıyla eklenir; eklenmezse bu bileşen hiçbir şey yapmaz. Reklam kişiselleştirmesi kapalı.
 import { useEffect } from 'react';
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-QGR903Z735'; // Google Analytics ölçüm kimliği (gizli değil); ortam değişkeni varsa o kullanılır
 
 declare global {
   interface Window {
