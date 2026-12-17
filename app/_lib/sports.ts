@@ -1,5 +1,6 @@
 import { fixLogos } from './logos';
 import { fixCaps } from './text';
+import { DAY, CAL } from './ttl';
 // Branş sayfaları (/sport/<slug>) için veri: haberler (ESPN, BBC Sport, Google News), skorlar (ESPN) ve Shorts (YouTube).
 // Hepsi ücretsiz ve anahtarsız kaynaklardır; sunucuda alınır ve önbelleğe konur. Bir kaynak çalışmazsa diğerleriyle devam edilir.
 
@@ -409,7 +410,7 @@ export type ScoreItem = {
   id: string; lg: string; state: 'pre' | 'in' | 'post'; detail: string; date: string; name?: string; tv?: string;
   teams?: { name: string; abbr: string; logo?: string; score?: string; win?: boolean }[];
 };
-export async function scoresFor(paths: string[], max = 24, date?: string, rev = 60): Promise<ScoreItem[]> {
+export async function scoresFor(paths: string[], max = 24, date?: string, rev = CAL): Promise<ScoreItem[]> {
   const lists = await Promise.all(
     paths.map(async (p): Promise<ScoreItem[]> => {
       const d = await getJson(`${SITE}/${p}/scoreboard${date ? `?dates=${date}` : ''}`, rev);
@@ -446,14 +447,14 @@ const todayMemo = new Map<string, { t: number; v: Promise<ScoreItem[]> }>();
 export async function todayScoresFor(paths: string[], max = 150): Promise<ScoreItem[]> {
   const key = paths.join(',') + '|' + max;
   const hit = todayMemo.get(key);
-  if (hit && Date.now() - hit.t < 3600000) return hit.v;
+  if (hit && Date.now() - hit.t < 7200000) return hit.v;
   const v = (async () => {
     const ist = new Date(Date.now() + 3 * 3600000);
     const ymd = (k: number) => new Date(ist.getTime() + k * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
     // 1) tek istekte dünden 8 gün sonrasına kadar; 2) olmazsa aralık limitsiz; 3) olmazsa dün/bugün/yarın ayrı ayrı (2 ve 3 aynı anda denenir)
-    let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, 3600);
+    let all = await scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}&limit=300`, CAL);
     if (!all.length) {
-      const [b, c] = await Promise.all([scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, 3600), Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), 3600))).then((x) => x.flat())]);
+      const [b, c] = await Promise.all([scoresFor(paths, max, `${ymd(-1)}-${ymd(8)}`, CAL), Promise.all([-1, 0, 1].map((k) => scoresFor(paths, max, ymd(k), CAL))).then((x) => x.flat())]);
       all = b.length ? b : c;
     }
     return all.filter((g, i) => all.findIndex((o) => o.id === g.id) === i).sort((a, b) => a.date.localeCompare(b.date));
@@ -505,15 +506,9 @@ const COLS: [RegExp, string[], string[], 'rank' | 'pct' | 'pts' | 'seed'][] = [
   [/^rugby/, ['P', 'W', 'D', 'L', 'PD', 'PTS'], ['gamesPlayed', 'gamesWon', 'gamesDrawn', 'gamesLost', 'pointsDifference', 'points'], 'rank'],
   [/^racing\//, ['PTS'], ['championshipPts', 'points'], 'rank'],
 ];
-/* Avrupa / Türkiye futbol puan durumu: 13:00-01:00 (Türkiye saati) arası saatte bir yenilenir; gece 01:00-13:00 arası maç olmadığı için yenilenmez */
-export function soccerStandRevalidate(): number {
-  const h = new Date(Date.now() + 3 * 3600000).getUTCHours();
-  if (h >= 13 || h < 1) return 3600;
-  return (13 - h) * 3600; // sabah 13:00'e kadar aynı tablo kalır
-}
 const stv = (e: any, n: string) => e.stats?.find((x: any) => x.name === n || x.type === n);
 async function standingsTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${V2}/${p}/standings`, p.startsWith('soccer/') ? soccerStandRevalidate() : 3600);
+  const d = await getJson(`${V2}/${p}/standings`, DAY);
   if (!d) return null;
   const spec = COLS.find(([re]) => re.test(p));
   if (!spec) return null;
@@ -548,13 +543,13 @@ async function standingsTable(key: string, p: string, title: string): Promise<Ta
   return out.length ? { key, title, groups: racing ? out.map((g) => ({ ...g, name: g.name.replace(' Standings', 's').replace('Driverss', 'Drivers') })) : out } : null;
 }
 async function tennisTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${SITE}/tennis/${p}/rankings`, 21600);
+  const d = await getJson(`${SITE}/tennis/${p}/rankings`, DAY);
   const r = d?.rankings?.[0];
   if (!r?.ranks?.length) return null;
   return { key, title, groups: [{ name: `${title} Rankings`, cols: ['PTS'], rows: r.ranks.slice(0, 50).map((x: any) => ({ pos: String(x.current), name: x.athlete?.displayName || '', logo: x.athlete?.flag?.href, href: x.athlete?.id ? athleteHref(`tennis/${p}`, x.athlete.id, x.athlete.displayName) : undefined, vals: [String(x.points ?? '')] })) }] };
 }
 async function golfTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${SITE}/${p}/scoreboard`, 900);
+  const d = await getJson(`${SITE}/${p}/scoreboard`, CAL);
   const e = d?.events?.[0];
   const cs: any[] = e?.competitions?.[0]?.competitors || [];
   if (!cs.length) return null;
@@ -566,7 +561,7 @@ async function golfTable(key: string, p: string, title: string): Promise<Table |
   return { key, title, groups: [{ name: e.name || title, cols: ['TO PAR'], rows }] };
 }
 async function pollTable(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${SITE}/${p}/rankings`, 21600);
+  const d = await getJson(`${SITE}/${p}/rankings`, DAY);
   const r = d?.rankings?.[0];
   if (!r?.ranks?.length) return null;
   return { key, title, groups: [{ name: r.name || 'Top 25', cols: ['REC'], rows: r.ranks.slice(0, 25).map((x: any) => ({
@@ -597,10 +592,10 @@ async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Tab
   const clubs = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/clubs`, 86400);
   const code = clubs?.data?.[0]?.code;
   if (!code) return null;
-  const games = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/games?teamCode=${code}`, 3600);
+  const games = await getJson(`${ELF}/v2/competitions/${comp}/seasons/${season}/games?teamCode=${code}`, CAL);
   const played = (games?.data || []).filter((g: any) => Date.parse(g.date) < Date.now() - 3 * 3600e3).map((g: any) => Number(g.round?.round) || 0);
   const round = Math.max(1, ...played);
-  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, 3600);
+  const st = await getJson(`${ELF}/v3/competitions/${comp}/seasons/${season}/rounds/${round}/basicstandings`, DAY);
   const teams: any[] = st?.teams || [];
   if (!teams.length) return null;
   return { key, title, groups: [{ name: `Regular Season · Round ${round}`, cols: ['GP', 'W', 'L', '+/-'], rows: teams.map((t) => ({
@@ -609,7 +604,7 @@ async function elTable(key: string, comp: 'E' | 'U', title: string): Promise<Tab
 }
 /* kriket gibi sezonu başlayınca dolan puan durumları */
 async function standingsTableAny(key: string, p: string, title: string): Promise<Table | null> {
-  const d = await getJson(`${V2}/${p}/standings`, 3600);
+  const d = await getJson(`${V2}/${p}/standings`, DAY);
   const entries: any[] = (d?.children || []).flatMap((g: any) => g?.standings?.entries || []);
   if (!entries.length) return null;
   const v = (e: any, n: string) => String(e.stats?.find((x: any) => x.name === n || x.abbreviation === n)?.displayValue ?? '–');
@@ -664,7 +659,7 @@ export async function leadersFor(c: Comp): Promise<Table | null> {
   const [sport, league] = path.split('/');
   const [yr, ty] = season(path);
   const https = (u: string) => u.replace(/^http:/, 'https:');
-  const d = await getJson(`${CORE}/${sport}/leagues/${league}/seasons/${yr}/types/${ty}/leaders`, 21600);
+  const d = await getJson(`${CORE}/${sport}/leagues/${league}/seasons/${yr}/types/${ty}/leaders`, DAY);
   const cats: any[] = d?.categories || [];
   if (!cats.length) return null;
   const pick = LEAD_PICK[sport === 'soccer' ? 'soccer' : path];

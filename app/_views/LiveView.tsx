@@ -7,6 +7,7 @@ import { LangProvider } from '@/app/_components/Lang';
 import { THEME_BOOT } from '@/app/_lib/theme';
 import { BRANCHES, branchHref, leagueLogo, leagueLogoLight, scoresFor } from '@/app/_lib/sports';
 import { tr, type Lang } from '@/app/_lib/i18n';
+import { CAL } from '@/app/_lib/ttl';
 import { headers } from 'next/headers';
 
 /* [ESPN yolu, görünen ad, branş] – yalnızca sitede sayfası olan ligler */
@@ -31,7 +32,7 @@ export default async function LiveView({ lang, date }: { lang: Lang; date?: stri
   const base = d ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), 12)) : new Date();
   const three = [-1, 0, 1].map((k) => ymd(new Date(base.getTime() + k * 86400e3))); // ESPN aralık (A-B) kabul etmiyor
   const dayList = async (p: string) => {
-    const all = (await Promise.all(three.map((x) => scoresFor([p], 200, x, 3600)))).flat();
+    const all = (await Promise.all(three.map((x) => scoresFor([p], 200, x, CAL)))).flat();
     return all.filter((m, i) => all.findIndex((o) => o.id === m.id) === i);
   };
   const [lists, logos, logosDark] = await Promise.all([
