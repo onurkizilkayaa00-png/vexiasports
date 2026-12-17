@@ -15,7 +15,7 @@ const rewriteImages = async (res: Response): Promise<Response> => {
   const type = res.headers.get('content-type') || '';
   if (res.status !== 200 || !type.includes('text/html')) return res;
   const origin = new URL(res.url || 'https://vexiasports.com').origin;
-  let body = (await res.text()).replace(/https:\/\/([as])\.espncdn\.com\//g, '/_img/$1/');
+  let body = (await res.text()).replace(/(?:https?:)?\/\/([as])\.espncdn\.com\//g, '/_img/$1/');
   // sosyal medya önizlemesi (og:image / twitter:image) tam adres ister
   body = body.replace(/(<meta[^>]+(?:og:image|twitter:image)[^>]*content=")\/_img\//g, `$1${origin}/_img/`);
   const h = new Headers(res.headers);
