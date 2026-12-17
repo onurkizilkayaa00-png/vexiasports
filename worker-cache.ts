@@ -7,9 +7,39 @@ import openNext from './.open-next/worker.js';
 const TTL = 300; // bu süreden sonra sayfa 'eski' sayılır ve arkada yenilenir
 const MAX = 1800; // bu süreden eski sayfa hiç gösterilmez (ziyaretçi yeni sayfayı bekler)
 
+/* ESPN görselleri (logolar, fotoğraflar) ziyaretçinin tarayıcısından ESPN'e değil, kendi adresimiz üzerinden (/_img/...) istenir:
+   Worker görseli ESPN'den alır, bir gün Cloudflare'de saklar. ESPN'in doğrudan tarayıcıya vermediği durumlarda da görsel açılır. */
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const IMG_HOST: Record<string, string> = { a: 'https://a.espncdn.com', s: 'https://s.espncdn.com' };
+const rewriteImages = async (res: Response): Promise<Response> => {
+  const type = res.headers.get('content-type') || '';
+  if (res.status !== 200 || !type.includes('text/html')) return res;
+  const origin = new URL(res.url || 'https://vexiasports.com').origin;
+  let body = (await res.text()).replace(/https:\/\/([as])\.espncdn\.com\//g, '/_img/$1/');
+  // sosyal medya önizlemesi (og:image / twitter:image) tam adres ister
+  body = body.replace(/(<meta[^>]+(?:og:image|twitter:image)[^>]*content=")\/_img\//g, `$1${origin}/_img/`);
+  const h = new Headers(res.headers);
+  h.delete('content-length');
+  return new Response(body, { status: 200, headers: h });
+};
+
 export default {
   async fetch(request: Request, env: any, ctx: any): Promise<Response> {
     const url = new URL(request.url);
+    const im = url.pathname.match(/^\/_img\/(a|s)\/(.+)$/);
+    if (im && request.method === 'GET') {
+      try {
+        const r = await fetch(IMG_HOST[im[1]] + '/' + im[2] + url.search, {
+          headers: { 'user-agent': UA, referer: 'https://www.espn.com/', accept: 'image/avif,image/webp,image/*,*/*;q=0.8' },
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        } as any);
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || !type.startsWith('image/')) return new Response('not found', { status: 404, headers: { 'x-img-upstream': String(r.status), 'cache-control': 'public, max-age=60' } });
+        return new Response(r.body, { status: 200, headers: { 'content-type': type, 'cache-control': 'public, max-age=86400', 'x-img-upstream': '200' } });
+      } catch {
+        return new Response('error', { status: 502, headers: { 'x-img-upstream': 'fetch-error' } });
+      }
+    }
     const ok =
       request.method === 'GET' &&
       !request.headers.has('range') &&
@@ -43,7 +73,7 @@ export default {
             const lock = new Request(key.url + '&__lock=1', { method: 'GET' });
             if (!(await cache.match(lock))) {
               await cache.put(lock, new Response('1', { headers: { 'cache-control': 'public, max-age=20' } })).catch(() => {});
-              ctx.waitUntil(((openNext as any).fetch(request, env, ctx) as Promise<Response>).then(store).catch(() => {}));
+              ctx.waitUntil(((openNext as any).fetch(request, env, ctx) as Promise<Response>).then(rewriteImages).then(store).catch(() => {}));
             }
           }
           return r;
@@ -51,7 +81,7 @@ export default {
       }
     } catch {}
 
-    const res: Response = await (openNext as any).fetch(request, env, ctx);
+    const res: Response = await rewriteImages(await (openNext as any).fetch(request, env, ctx));
     ctx.waitUntil(store(res.clone()));
     const out = new Response(res.body, res);
     out.headers.set('x-vexia-cache', 'MISS');
