@@ -64,7 +64,7 @@ export async function photoCheck(url, log = {}) {
 
 /** Aday fotoğraflardan manşete uygun, üstünde yazı olmayan ilkini seçer; en fazla 3 fotoğraf kontrol edilir */
 const TRUSTED_PHOTO = /(^|[/.])(sozcu\.com\.tr|trtspor\.com\.tr|trthaber\.com|pr\.trt\.com\.tr|cdn\.sozcu|sozcu)/i;
-const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464|premier-league_7314479/i;
+const JUNK_URL = /canl[ıi]|ilk-?11|muhtemel|kadro|infografik|iddaa|tahmin|banner|manset-?gorsel|1245-464|premier-league_7314479|talksport\.com|emisorasunidas\.com/i;
 /* son günlerde başka bir haberde kullanılmış fotoğraflar (aynı fotoğraf ikinci habere konmaz) */
 export const usedImages = new Set();
 export const imgKey = (u) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; }; // aynı fotoğraf farklı boyutta da aynı sayılır
