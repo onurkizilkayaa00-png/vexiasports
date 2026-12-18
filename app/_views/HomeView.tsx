@@ -43,16 +43,20 @@ async function ownNews(lang: Lang) {
   );
 }
 
+const TM: Record<string, number> = {};
+const tm = <T,>(k: string, p: Promise<T>): Promise<T> => { const a = Date.now(); return p.then((v) => { TM[k] = Date.now() - a; return v; }); };
+
 export default async function HomeView({ lang }: { lang: Lang }) {
+  const T0 = Date.now();
   // İngilizce sürümde Süper Lig (haber ve puan durumu) başta gösterilmez; Türkiye'den gelen ama İngilizce seçen ziyaretçi dahil
   const hd = await headers();
   const c0 = (hd.get('cf-ipcountry') || hd.get('x-vercel-ip-country') || undefined)?.toUpperCase();
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
-  const blockRows = await latestNews(lang, 300);
+  const blockRows = await tm('latest300', latestNews(lang, 300));
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
   void blockRows;
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
-  const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const));
+  const perBlock = await tm('blocks19', Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const)));
   const rawBlocks: Record<string, typeof blockRows> = {};
   for (const [k, rows] of perBlock) {
     // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle
@@ -65,7 +69,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     rawBlocks[k] = list;
   }
   const [shorts, ext, own0, tables, scores, today] = await Promise.all([
-    pageShorts(lang === 'tr' ? 'home_tr' : 'home'), Promise.resolve([] as unknown[]), ownNews(lang), homeTables(country), Promise.resolve([] as ScoreItem[]), todayGames(lang),
+    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('ownNews', ownNews(lang)), tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)),
   ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
   const own = dropOldPreviews(own0, today); // biten maçın maç önü haberleri ana sayfadan tamamen kalkar
@@ -91,6 +95,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   }
   return (
     <LangProvider lang={lang}>
+      <script id="vx-timing" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...TM, total: Date.now() - T0 }) }} />
       <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} matchPrefer={lang === 'tr' ? tr(lang, 'Süper Lig') : c0 === 'US' ? 'NBA' : undefined} />
     </LangProvider>
   );
