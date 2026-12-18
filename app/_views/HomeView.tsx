@@ -6,9 +6,8 @@ import { LangProvider } from '@/app/_components/Lang';
 import { leagueLogo, pageShorts, scoresFor, type ScoreItem } from '@/app/_lib/sports';
 import { todayGames } from '@/app/_lib/today';
 import { homeNews, homeTables } from '@/app/_lib/home';
-import { trHomeNews } from '@/app/_lib/trnews';
 import { tr, type Lang } from '@/app/_lib/i18n';
-import { POPULAR, latestNews, newsPath } from '@/app/_lib/news';
+import { POPULAR, latestNews, newsPath, revFor } from '@/app/_lib/news';
 import { buildHeadline, dropOldPreviews } from '@/app/_lib/headline';
 
 // aynı fotoğraf farklı boyutta da aynı sayılır
@@ -53,7 +52,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
   void blockRows;
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
-  const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs)] as const));
+  const perBlock = await Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const));
   const rawBlocks: Record<string, typeof blockRows> = {};
   for (const [k, rows] of perBlock) {
     // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle

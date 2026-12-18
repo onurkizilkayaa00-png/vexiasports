@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Bundesliga News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Bundesliga news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/bundesliga', languages: { en: '/bundesliga', tr: '/tr/bundesliga' } },
+  alternates: { canonical: '/bundesliga' },
 };
 
 export default async function Page() {

@@ -11,8 +11,7 @@ import { THEME_BOOT } from '@/app/_lib/theme';
 import { LangProvider } from '@/app/_components/Lang';
 import HeroSlider from '@/app/_components/HeroSlider';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
-import { TR_BRANCH, TR_LEAGUE, trNews } from '@/app/_lib/trnews';
-import { BRANCH_LGS, latestNews, newsPath, sameStory, titleTokens } from '@/app/_lib/news';
+import { BRANCH_LGS, latestNews, newsPath, revFor, sameStory, titleTokens } from '@/app/_lib/news';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor, todayScoresFor,
   type Branch, type Comp, type Story, type Table,
@@ -30,16 +29,6 @@ const ago = (d?: string, LANG: Lang = 'en') => {
   if (LANG === 'tr') return m < 60 ? `${m} dk önce` : m < 1440 ? `${Math.round(m / 60)} sa önce` : `${Math.round(m / 1440)} gün önce`;
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
-/* Türkçe sayfada haberler Türk spor sitelerinden */
-function trCompNews(b: Branch, c?: Comp): Promise<Story[]> {
-  const L = c?.espn ? TR_LEAGUE[c.espn] : undefined;
-  if (L) return trNews(L.re, L.q);
-  const B = TR_BRANCH[b.slug] || TR_BRANCH.football;
-  if (!c) return trNews(B.re, B.q);
-  const esc = c.name.replace(/[.*+?^${}()|[\]\\]/g, '');
-  return trNews(new RegExp(esc, 'i'), `${c.name} ${B.n}`);
-}
-
 function Card({ s, big, color, label, lang = 'en' }: { s: Story; big?: boolean; color: string; label: string; lang?: Lang }) {
   return (
     <a className={'cd' + (big ? ' big' : '')} href={s.url} target="_blank" rel="noopener nofollow">
@@ -75,7 +64,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const ownLgs = c ? (c.espn && PATH_LG[c.espn] ? [PATH_LG[c.espn]] : BRANCH_LGS[b.slug]) : BRANCH_LGS[b.slug];
   const [extNews, own, scores, shorts, tablesRaw, badgeLogo, navLogos, leadRaw, badgeLight, navLight] = await Promise.all([
     Promise.resolve([] as { title: string; desc: string; url: string; img?: string; date?: string; source: string }[]),
-    ownLgs ? latestNews(lang, 30, ownLgs) : Promise.resolve([]),
+    ownLgs ? latestNews(lang, 30, ownLgs, revFor(ownLgs)) : Promise.resolve([]),
     c ? (c.espn ? todayScoresFor([c.espn]) : Promise.resolve([])) : branchScores(b),
     branchShorts(b, 50, c?.kw),
     Promise.all(tableComps.slice(0, 12).map(tableFor)),
@@ -101,7 +90,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const news = ownStories;
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
-  const trn = (x: string) => (lang === 'tr' ? TR_BRANCH[b.slug]?.n && x === b.name ? TR_BRANCH[b.slug].n : t(x) : x);
+  const trn = (x: string) => x;
   const label = c ? t(c.name) : trn(b.name);
   const badge = c ? c.name : b.name.length > 14 ? b.short : b.name;
   const withImg = news.filter((n) => n.img);
@@ -209,7 +198,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
           <h2>{t('All Sports')}</h2>
           <div className="vs-chips">
             {ALL_BRANCHES.filter((x) => !x.group).map((x) => (
-              <a key={x.slug} href={L(branchHref(x))} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{lang === 'tr' && TR_BRANCH[x.slug] ? TR_BRANCH[x.slug].n : x.name}</a>
+              <a key={x.slug} href={L(branchHref(x))} className={x.slug === b.slug ? 'on' : ''}><span style={{ background: x.color }} />{x.name}</a>
             ))}
           </div>
         </section>

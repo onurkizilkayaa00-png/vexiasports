@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Eredivisie News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Eredivisie news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/eredivisie', languages: { en: '/eredivisie', tr: '/tr/eredivisie' } },
+  alternates: { canonical: '/eredivisie' },
 };
 
 export default async function Page() {

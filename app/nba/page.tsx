@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'NBA News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest NBA news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/nba', languages: { en: '/nba', tr: '/tr/nba' } },
+  alternates: { canonical: '/nba' },
 };
 
 export default async function Page() {

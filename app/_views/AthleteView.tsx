@@ -41,7 +41,7 @@ export async function athleteMeta({ params }: Props, lang: Lang): Promise<Metada
   return {
     title: lang === 'tr' ? `${r.a.displayName} – Profil, İstatistikler ve Haberler | Vexia Sports` : `${r.a.displayName} – Profile, Stats & News | Vexia Sports`,
     description: lang === 'tr' ? `${r.a.displayName}: profil, istatistikler ve son haberler.` : `${r.a.displayName}: profile, statistics and latest news.`,
-    alternates: { canonical: `${lang === 'tr' ? '/tr' : ''}/athlete/${sport}/${league}/${slug}`, languages: { en: `/athlete/${sport}/${league}/${slug}`, tr: `/tr/athlete/${sport}/${league}/${slug}` } },
+    alternates: { canonical: `${lang === 'tr' ? '/tr' : ''}/athlete/${sport}/${league}/${slug}` },
   };
 }
 

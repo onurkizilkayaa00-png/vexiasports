@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Europa League News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Europa League news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/europa-league', languages: { en: '/europa-league', tr: '/tr/europa-league' } },
+  alternates: { canonical: '/europa-league' },
 };
 
 export default async function Page() {

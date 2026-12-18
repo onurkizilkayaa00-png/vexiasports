@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Serie A News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Serie A news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/seria', languages: { en: '/seria', tr: '/tr/seria' } },
+  alternates: { canonical: '/seria' },
 };
 
 export default async function Page() {

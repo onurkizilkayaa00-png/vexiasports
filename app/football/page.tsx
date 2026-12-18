@@ -7,7 +7,7 @@ export const revalidate = 900;
 export const metadata: Metadata = {
   title: 'Football News, Scores, Standings & Shorts | The Vexia Sports',
   description: 'Global football news from the Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Süper Lig and the Champions League, with live scores and standings.',
-  alternates: { canonical: '/football', languages: { en: '/football', tr: '/tr/football' } },
+  alternates: { canonical: '/football' },
 };
 
 export default function FootballPage() {

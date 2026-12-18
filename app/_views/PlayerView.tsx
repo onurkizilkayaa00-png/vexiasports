@@ -22,7 +22,7 @@ export async function playerMeta(slug: string, lang: Lang): Promise<Metadata> {
     description: lang === 'tr'
       ? `${p.name}${d.team ? ` (${d.team.name})` : ''}${p.value ? `. Piyasa değeri ${money(p.value)}` : ''}: sezon istatistikleri, profil ve son haberler.`
       : `${p.name}${p.pos ? `, ${p.pos}` : ''}${d.team ? ` for ${d.team.name}` : ''}${p.value ? `. Market value ${money(p.value)}` : ''}: season statistics, profile and latest news.`,
-    alternates: { canonical: `${lang === 'tr' ? '/tr' : ''}/player/${p.slug}`, languages: { en: `/player/${p.slug}`, tr: `/tr/player/${p.slug}` } },
+    alternates: { canonical: `${lang === 'tr' ? '/tr' : ''}/player/${p.slug}` },
     openGraph: p.photo ? { images: [p.photo] } : undefined,
   };
 }

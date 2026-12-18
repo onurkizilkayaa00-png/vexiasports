@@ -23,12 +23,12 @@ export async function teamMeta(slug: string, lang: Lang): Promise<Metadata> {
     ? {
         title: `${name} | Vexia Sports`,
         description: `${name}: son haberler, kadro, fikstür, sonuçlar ve puan durumu.`,
-        alternates: { canonical: `/tr/team/${r.slug}`, languages: { en: `/team/${r.slug}`, tr: `/tr/team/${r.slug}` } },
+        alternates: { canonical: `/tr/team/${r.slug}` },
       }
     : {
         title: `${name} | Vexia Sports`,
         description: `${name}: latest news, squad, fixtures, results and standings.`,
-        alternates: { canonical: `/team/${r.slug}`, languages: { en: `/team/${r.slug}`, tr: `/tr/team/${r.slug}` } },
+        alternates: { canonical: `/team/${r.slug}` },
       };
 }
 

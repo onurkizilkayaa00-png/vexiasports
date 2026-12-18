@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Premier League News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Premier League news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/premier-league', languages: { en: '/premier-league', tr: '/tr/premier-league' } },
+  alternates: { canonical: '/premier-league' },
 };
 
 export default async function Page() {

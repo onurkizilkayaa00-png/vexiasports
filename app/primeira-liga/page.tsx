@@ -9,7 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Primeira Liga News, Scores, Standings, Stats & Shorts | The Vexia Sports',
   description: 'Latest Primeira Liga news, fixtures, results, standings, stats leaders, teams and short videos.',
-  alternates: { canonical: '/primeira-liga', languages: { en: '/primeira-liga', tr: '/tr/primeira-liga' } },
+  alternates: { canonical: '/primeira-liga' },
 };
 
 export default async function Page() {

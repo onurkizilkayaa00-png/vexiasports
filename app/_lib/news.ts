@@ -44,11 +44,15 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
   return rows[0] && !hideTr(rows[0]) ? rows[0] : null;
 }
 
+/* küçük branşlar: haberleri günde bir kere (08:00) yazılıyor, bu yüzden okuma sonucu 1 saat saklanır (robot/sources.mjs SMALL ile aynı liste) */
+export const SMALL_LGS = ['cricket', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'volleyball', 'table-tennis', 'badminton', 'wrestling', 'handball'];
+export const revFor = (lgs?: string[]) => (lgs && lgs.length && lgs.every((x) => SMALL_LGS.includes(x)) ? 3600 : 60);
+
 /** en yeni haberler (isteğe bağlı lig filtresi) — tam metin olmadan */
-export async function latestNews(lang: Lang, n = 30, lg?: string | string[]): Promise<SportNews[]> {
+export async function latestNews(lang: Lang, n = 30, lg?: string | string[], rev = 60): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
-  const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, 60);
+  const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, rev);
   // fantezi lig / bahis içerikleri sitede hiç gösterilmez; logo / yer tutucu görseller gösterilmez (robot gerçek fotoğrafla değiştirir)
   return dropPlayedPreviews((rows || []).filter((r) => !JUNK_NEWS.test(r.title || '')));
 }

@@ -5,7 +5,7 @@ import LiveView from '@/app/_views/LiveView';
 export const metadata: Metadata = {
   title: 'Match Results – All Sports | The Vexia Sports',
   description: 'Latest finished match results from football, basketball, American football, hockey, baseball, tennis, MMA and more.',
-  alternates: { canonical: '/live', languages: { en: '/live', tr: '/tr/live' } },
+  alternates: { canonical: '/live' },
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
