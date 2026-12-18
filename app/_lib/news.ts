@@ -2,8 +2,10 @@
 import type { Lang } from './i18n';
 import { dropPlayedPreviews } from './played';
 
-const URL_BASE = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
+// Sayfa derleme sırasında ortam değişkenleri gelmezse haber listeleri boş üretilip saklanıyordu (kategori / lig sayfalarında haber görünmüyordu).
+// Bu iki değer gizli değil (wrangler.jsonc'de açıkça yazılı, yalnızca okuma anahtarı): yedek olarak koduna da yazıldı.
+const URL_BASE = (process.env.SUPABASE_URL || 'https://fcrpgapamraxsktijooa.supabase.co').replace(/\/+$/, '');
+const KEY = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_0Qx2p3AM3tm_0dwiJX-kVg__TaBPJ7i';
 
 export type SportNews = {
   id: number; lang: Lang; slug: string; title: string; summary: string; body: string; image?: string;
