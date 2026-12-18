@@ -48,10 +48,10 @@ export async function newsBySlug(lang: Lang, slug: string): Promise<SportNews | 
 
 /* küçük branşlar: haberleri günde bir kere (08:00) yazılıyor, bu yüzden okuma sonucu 1 saat saklanır (robot/sources.mjs SMALL ile aynı liste) */
 export const SMALL_LGS = ['cricket', 'rugby', 'athletics', 'cycling', 'snooker', 'swimming', 'skiing', 'volleyball', 'table-tennis', 'badminton', 'wrestling', 'handball'];
-export const revFor = (lgs?: string[]) => (lgs && lgs.length && lgs.every((x) => SMALL_LGS.includes(x)) ? 3600 : 60);
+export const revFor = (lgs?: string[]) => (lgs && lgs.length && lgs.every((x) => SMALL_LGS.includes(x)) ? 3600 : 300);
 
 /** en yeni haberler (isteğe bağlı lig filtresi) — tam metin olmadan */
-export async function latestNews(lang: Lang, n = 30, lg?: string | string[], rev = 60): Promise<SportNews[]> {
+export async function latestNews(lang: Lang, n = 30, lg?: string | string[], rev = 300): Promise<SportNews[]> {
   // select=* : hero_ok / flash sütunları eklenmemiş olsa da çalışsın
   const f = !lg ? '' : Array.isArray(lg) ? `&lg=in.(${lg.join(',')})` : `&lg=eq.${lg}`;
   const rows = await ql(`lang=eq.${lang}${f}&order=published_at.desc&limit=${n}`, rev);
