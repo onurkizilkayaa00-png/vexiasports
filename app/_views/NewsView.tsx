@@ -100,7 +100,7 @@ export default async function NewsView({ lang, slug }: { lang: Lang; slug: strin
               {s.image && (
                 <figure className="vna-fig">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.image} alt={s.title} style={s.image.match(/#fy=(\d+)/) ? { objectPosition: `center ${Math.max(0, Number(s.image.match(/#fy=(\d+)/)![1]) - 8)}%` } : undefined} />
+                  <img src={s.image} alt={s.title} style={{ objectPosition: 'center top' }} />
                   {s.source_name && <figcaption>{s.source_name}</figcaption>}
                 </figure>
               )}

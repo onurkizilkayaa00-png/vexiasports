@@ -414,7 +414,7 @@ const CSS = String.raw`
   .sp .sp-hp{--fw:100%}
   .sp .sp-hstage{width:100%;left:0;transform:none}
   .sp .sp-hmir{display:none}
-  .sp .sp-hmain img{object-position:center 25%}
+  .sp .sp-hmain img{object-position:center top}
   .sp .sp-hshade{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 42%,rgba(0,0,0,.05) 75%),linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 25%)}
   .sp .sp-in{align-items:flex-end;justify-content:flex-start;padding:0 16px 36px}
   .sp .sp-in>div:first-child{width:100%;max-width:100%}
@@ -4587,7 +4587,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
           >
             {real && RS.map((s, i) => (
               <a key={s.url} href={s.url} target="_blank" rel="noopener" className={"nb-sl" + (i === slide ? " on" : "")}>
-                <img className="nb-rimg" src={s.img} alt="" loading={i ? "lazy" : "eager"} referrerPolicy="no-referrer" style={(s.img || "").match(/#fy=(\d+)/) ? { objectPosition: `center ${Math.max(0, Number((s.img || "").match(/#fy=(\d+)/)![1]) - 8)}%` } : undefined} />
+                <img className="nb-rimg" src={s.img} alt="" loading={i ? "lazy" : "eager"} referrerPolicy="no-referrer" style={{ objectPosition: 'center top' }} />
                 <div className="cap">
                   <div className="sp-tag">{TM.n}</div>
                   <h3>{s.title}</h3>

@@ -75,7 +75,7 @@ const CSS = String.raw`
 .sp-hp{position:absolute;inset:0;overflow:hidden;background:#000;--fw:min(100%,1150px)}
 .sp-hstage{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%)}
 .sp-hmain,.sp-hmir{position:absolute;top:0;height:100%;width:100%}
-.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.sp-hmain img,.sp-hmir img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 .sp-hmir{z-index:0}.sp-hmain{position:absolute;z-index:1}
 .sp-hmir{display:none}
 .sp-hmir img{filter:blur(3px) saturate(1.05)}
@@ -356,7 +356,7 @@ a.sp-live{text-decoration:none;cursor:pointer}
   .sp .sp-hp{--fw:100%}
   .sp .sp-hstage{width:100%;left:0;transform:none}
   .sp .sp-hmir{display:none}
-  .sp .sp-hmain img{object-position:center 25%}
+  .sp .sp-hmain img{object-position:center top}
   .sp .sp-hshade{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 42%,rgba(0,0,0,.05) 75%),linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 25%)}
   .sp .sp-in{align-items:flex-end;justify-content:flex-start;padding:0 16px 36px}
   .sp .sp-in>div:first-child{width:100%;max-width:100%}
@@ -672,7 +672,7 @@ a.sp-fs{display:block;color:inherit}
 /* masaüstü manşet: oklar başlığın solunda ve lig logosunun sağında */
 @media(min-width:901px){
   /* fotoğraf eski büyük boyutunda; kafalar üstte olduğu için üstten neredeyse hiç kesilmez, kırpma alttan yapılır */
-  .sp .sp-hmain img,.sp .sp-hmir img{object-position:center 15%}
+  .sp .sp-hmain img,.sp .sp-hmir img{object-position:center top}
   .sp .sp-harr.l{left:max(6px,calc(max(28px,(100% - 1360px)/2 + 28px) - 54px))}
   .sp .sp-harr.r{right:calc(max(28px,(100% - 1360px)/2 + 28px) + 2px)}
 }

@@ -80,15 +80,8 @@ export async function pickCleanImage(cands, log, { max = 8, needFace = false, bu
     if (!p.image) break;
     // manşete çıkmayacak haber: fotoğraf kontrol edilmez (hakkı manşet haberlerine kalsın); manşete uygun sayılmaz
     if (noCheck) return { ...p, heroOk: false };
-    if (Date.now() < VISION_FROM) return { ...p, heroOk: true }; // görme modeli kapalı dönem: "yakın çekim" işareti konmaz, fotoğraf alttan kırpılır
-    // Sözcü ve TRT Spor fotoğrafları (Türkçe haberler) kullanıcı kararıyla kontrolsüz kullanılır
-    if (TRUSTED_PHOTO.test(String(p.image))) return p;
-    if (budget) budget.left--;
-    const c = await photoCheck(p.image, log);
-    if (c.ok) return p;
-    (log.photoRejected ||= []).push(`${p.image.split('#')[0].slice(0, 100)} → ${c.why}`);
-    if (c.error) break;
-    skip.add(p.image.split('#')[0]);
+    // fotoğraf kontrolü (görme modeli) kaldırıldı: yerel kontrolü geçen fotoğraf doğrudan kullanılır
+    return { ...p, heroOk: true };
   }
   return { image: '', heroOk: false };
 }
