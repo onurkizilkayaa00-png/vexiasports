@@ -1,0 +1,32 @@
+# Her yayından (push) sonra, Cloudflare derlemesi bitince siteyi bir kere açar: sitenin verileri ısınır, ilk ziyaretçi 8-11 saniye beklemez.
+# Yayın başına 5 istek. Ziyaretçi sayısını ve sayfa kurallarını değiştirmez.
+name: Warm after deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: read
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Derlemenin bitmesini bekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="${{ github.sha }}"
+          for i in $(seq 1 36); do
+            S=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs" --jq '[.check_runs[]|select(.name|startswith("Workers"))]|if length==0 then "none" else (.[0].status+" "+(.[0].conclusion//"")) end' || echo none)
+            echo "$i: $S"
+            case "$S" in completed*) break;; esac
+            sleep 20
+          done
+          sleep 15
+      - name: Siteyi ısıt
+        run: |
+          for U in "https://www.vexiasports.com/" "https://www.vexiasports.com/?hlcc=GB" "https://www.vexiasports.com/nba" "https://www.vexiasports.com/premier-league" "https://www.vexiasports.com/football"; do
+            curl -s -L -o /dev/null -w "%{http_code} %{time_total}s $U\n" --max-time 60 -A 'Mozilla/5.0 (compatible; VexiaWarm/1.0)' "$U" || true
+          done
