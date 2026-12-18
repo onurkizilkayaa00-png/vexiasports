@@ -20,31 +20,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -s -L --max-time 40 -A 'Mozilla/5.0 (compatible; VexiaHeadlineLog/1.0)' https://www.vexiasports.com/ -o home.html || true
+          for C in US GB; do
+            curl -s -L --max-time 40 -A 'Mozilla/5.0 (compatible; VexiaHeadlineLog/1.0)' "https://www.vexiasports.com/?hlcc=$C" -o "home_$C.html" || true
+          done
           python3 - <<'PY'
           import re, os, datetime, html as H
-          t = open('home.html', encoding='utf-8', errors='ignore').read()
+          now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
+          out = [f"**{now:%d.%m.%Y %H:%M} (İstanbul)**"]
           def uniq(a):
               o = []
               for x in a:
                   if x not in o: o.append(x)
               return o
-          hero = uniq(re.findall(r'<a class="sp-hlink" href="/news/([^"]+)"', t))
-          sub, lst = [], []
-          for m in re.finditer(r'<a\s([^>]*)>', t):
-              at = m.group(1)
-              c = re.search(r'class="([^"]*)"', at); h = re.search(r'href="/news/([^"]+)"', at)
-              if not c or not h: continue
-              cl = c.group(1).split()
-              if 'sp-fs' in cl: sub.append(h.group(1))
-              elif 'sp-li' in cl: lst.append(h.group(1))
-          sub, lst = uniq(sub), uniq(lst)
-          now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
-          out = [f"**{now:%d.%m.%Y %H:%M} (İstanbul)**" + ("" if hero else "  ⚠ sayfa okunamadı veya manşet bulunamadı")]
           def block(name, a):
               out.append(f"\n{name} ({len(a)}):")
               out.extend(f"{i+1}. {x}" for i, x in enumerate(a))
-          block("Manşet", hero); block("Alt manşet", sub); block("Alttaki liste", lst)
+          for code, label in (("US", "ABD"), ("GB", "ABD dışı")):
+              t = open(f'home_{code}.html', encoding='utf-8', errors='ignore').read()
+              hero = uniq(re.findall(r'<a class="sp-hlink" href="/news/([^"]+)"', t))
+              sub, lst = [], []
+              for m in re.finditer(r'<a\s([^>]*)>', t):
+                  at = m.group(1)
+                  c = re.search(r'class="([^"]*)"', at); h = re.search(r'href="/news/([^"]+)"', at)
+                  if not c or not h: continue
+                  cl = c.group(1).split()
+                  if 'sp-fs' in cl: sub.append(h.group(1))
+                  elif 'sp-li' in cl: lst.append(h.group(1))
+              out.append(f"\n---\n### {label}" + ("" if hero else "  ⚠ sayfa okunamadı veya manşet bulunamadı"))
+              block("Manşet", hero); block("Alt manşet", uniq(sub)); block("Alttaki liste", uniq(lst))
           open('comment.md', 'w').write("\n".join(out))
           PY
           T="Manşet saatlik kayıt"

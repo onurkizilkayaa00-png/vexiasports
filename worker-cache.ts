@@ -28,6 +28,13 @@ const rewriteImages = async (res: Response): Promise<Response> => {
 export default {
   async fetch(request: Request, env: any, ctx: any): Promise<Response> {
     const url = new URL(request.url);
+    // saatlik manşet kaydı için: ana sayfada ?hlcc=US / ?hlcc=GB gibi bir ülke kodu verilirse sayfa o ülkeden girilmiş gibi hazırlanır
+    const hlcc = url.pathname === '/' ? (url.searchParams.get('hlcc') || '').toUpperCase() : '';
+    if (/^[A-Z]{2}$/.test(hlcc)) {
+      const h = new Headers(request.headers);
+      h.set('cf-ipcountry', hlcc);
+      request = new Request(request, { headers: h });
+    }
     const im = url.pathname.match(/^\/_img\/(a|s)\/(.+)$/);
     if (im && request.method === 'GET') {
       try {
