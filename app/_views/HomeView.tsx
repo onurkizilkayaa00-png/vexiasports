@@ -56,8 +56,12 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const c0 = (hd.get('cf-ipcountry') || hd.get('x-vercel-ip-country') || undefined)?.toUpperCase();
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
-  // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
-  const perBlock = await tm('blocks19', Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const)));
+  // her branşın kendi haberleri (küçük branşların eski haberleri de gelir)
+  // branş kutuları diğer işlerle AYNI ANDA çalışır (önceden sırayla bekliyordu)
+  const perBlockP = tm('blocks19', Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const)));
+  const [shorts, ext, own0, tables, scores, today, perBlock] = await Promise.all([
+    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('ownNews', ownNews(lang)), tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)), perBlockP,
+  ]);
   const rawBlocks: Record<string, Awaited<ReturnType<typeof latestNews>>> = {};
   for (const [k, rows] of perBlock) {
     // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle
@@ -69,9 +73,6 @@ export default async function HomeView({ lang }: { lang: Lang }) {
     }
     rawBlocks[k] = list;
   }
-  const [shorts, ext, own0, tables, scores, today] = await Promise.all([
-    tm('shorts', pageShorts(lang === 'tr' ? 'home_tr' : 'home')), Promise.resolve([] as unknown[]), tm('ownNews', ownNews(lang)), tm('tables', homeTables(country)), Promise.resolve([] as ScoreItem[]), tm('today', todayGames(lang)),
-  ]);
   // MANŞET (20) ve ALT MANŞET (20): editörlük kuralları app/_lib/headline.ts'te
   const own = dropOldPreviews(own0, today); // biten maçın maç önü haberleri ana sayfadan tamamen kalkar
   const { hero, sub } = buildHeadline(lang, own, today, c0);
