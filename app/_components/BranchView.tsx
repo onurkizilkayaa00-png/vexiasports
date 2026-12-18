@@ -11,7 +11,7 @@ import { THEME_BOOT } from '@/app/_lib/theme';
 import { LangProvider } from '@/app/_components/Lang';
 import HeroSlider from '@/app/_components/HeroSlider';
 import { lp, tr, type Lang } from '@/app/_lib/i18n';
-import { BRANCH_LGS, POPULAR, latestNews, newsPath, revFor, sameStory, titleTokens } from '@/app/_lib/news';
+import { BRANCH_LGS, latestNews, newsPath, revFor, sameStory, titleTokens } from '@/app/_lib/news';
 import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor, todayScoresFor,
   type Branch, type Comp, type Story, type Table,
@@ -87,17 +87,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
   const seenT = ownStories.map((x) => titleTokens(x.title));
   // yalnızca sitenin kendi haberleri (başka sitelere bağlantı yok)
   void seenT; void extNews; void sameStory;
-  // sayfa boş kalmasın: kendi haberi 12'den azsa sitenin en yeni popüler haberleriyle tamamlanır
-  let news = ownStories;
-  if (news.length < 12) {
-    const have = new Set(news.map((x) => x.url));
-    const more = (await latestNews(lang, 300))
-      .filter((r) => r.image && POPULAR[lang].includes(r.lg || ''))
-      .map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }))
-      .filter((x) => !have.has(x.url))
-      .slice(0, 12 - news.length);
-    news = [...news, ...more];
-  }
+  const news = ownStories;
   const leaders = leadRaw.filter(Boolean) as Table[];
   const tables = tablesRaw.filter(Boolean) as Table[];
   const trn = (x: string) => x;
