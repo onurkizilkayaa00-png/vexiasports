@@ -28,7 +28,7 @@ const trMinutes = () => {
 // her branş bölümünde 5 haber var (1 büyük + 4 küçük)
 const FILL_GROUPS = [['nfl'], ['mlb'], ['nhl'], ['cricket'], ['atp'], ['boxing'], ['f1'], ['volleyball'], ['rugby'], ['golf'], ['athletics'], ['swimming'], ['snooker'], ['cycling'], ['skiing'], ['mma'], ['basketball'], ['table-tennis'], ['badminton']];
 
-export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en'], fill = 0 } = {}) {
+export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, general = true, generalPer, langs = ['en'], fill = 0, small = false } = {}) {
   const log = { failed: [], written: [], skipped: 0, errors: [] };
   try {
     await initModels();
@@ -36,6 +36,28 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
     for (const r of rows) if (r.image) usedImages.add(imgKey(r.image)); // son haberlerde kullanılan fotoğraf yeni habere konmaz
     const done = new Set(rows.map((r) => r.source_url));
     let writes = 0;
+
+    // günlük küçük branş turu (her gün 08:00 İstanbul): her küçük branştan bugün 5'e tamamlanana kadar haber yazılır; başka iş yapılmaz
+    if (small) {
+      const midnight = Date.now() - trMinutes() * 60000;
+      const all = await collect(langs, log, 72);
+      for (const lang of langs) {
+        const q = candidates(all, lang, rows);
+        for (const lg of SMALL) {
+          let need = Math.max(0, 5 - rows.filter((r) => r.lang === lang && r.lg === lg && Date.parse(r.created_at) >= midnight).length);
+          for (const it of q.filter((x) => x.lg === lg)) {
+            if (need <= 0 || Date.now() > deadline - 30000) break;
+            try {
+              if (await writeGeneral(it, deadline, log)) need--;
+            } catch (e) {
+              log.errors.push(`${it.source}: ${e.message.slice(0, 140)}`);
+              if (/zaman doldu|tüm modeller/.test(e.message)) return log;
+            }
+          }
+        }
+      }
+      return log;
+    }
 
     if (fill > 0) {
       // az haber çıkan branşlar için son 7 günün haberleri de aday
@@ -82,7 +104,8 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
       const midnight2 = Date.now() - trMinutes() * 60000;
       const smallToday = {};
       rows.filter((r) => Date.parse(r.created_at) >= midnight2 && SMALL.includes(r.lg)).forEach((r) => { const k = `${r.lang}:${r.lg}`; smallToday[k] = (smallToday[k] || 0) + 1; });
-      const smallOk = (it) => !SMALL.includes(it.lg) || (smallToday[`${it.lang}:${it.lg}`] || 0) < 5;
+      // küçük branşlar saatlik turda yazılmaz; günde bir kere 08:00'de ayrı iş yazar (robot/small.mjs)
+      const smallOk = (it) => !SMALL.includes(it.lg);
       const all = await collect(langs, log);
       if (allowed > 0) {
         // Türkçe manşet 4 büyük takımın (GS, FB, BJK, TS) haberleriyle dolsun: son 30 saatte bu haberler 20'den azsa Türkçe kuyrukta önce onlar yazılır, takımlar sırayla (kaynaklarda bol, robot az yazıyordu)
@@ -119,7 +142,7 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
         }
       }
       // küçük branş tamamlama: bugün 5'i dolmamış bir branştan turda en fazla bir haber (gün boyunca her branş 5'e ulaşır)
-      if (writes < maxWrites && Date.now() < deadline - 25000) {
+      if (false) {
         const need = [];
         for (const lang of langs) for (const lg of SMALL) if ((smallToday[`${lang}:${lg}`] || 0) < 5) need.push([lang, lg]);
         for (const [lang, lg] of need.sort(() => Math.random() - 0.5)) {

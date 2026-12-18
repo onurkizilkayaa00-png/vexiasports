@@ -1,0 +1,32 @@
+# Küçük branşların (voleybol, outdoor, badminton, masa tenisi, atletizm vb.) haberleri: günde bir kere 08:00 İstanbul (05:00 UTC).
+# Saatlik robot bu branşlara artık haber yazmaz.
+name: Sports small branches (daily)
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sports-robot-small
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: robot
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Görsel kontrolü için sharp
+        run: cd robot && npm init -y >/dev/null && npm i --no-save --no-audit --no-fund sharp >/dev/null
+      - name: Küçük branş haberlerini yaz
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node robot/small.mjs --deadline=900
