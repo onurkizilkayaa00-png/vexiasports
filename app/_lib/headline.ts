@@ -23,7 +23,7 @@ export type HStory = {
 };
 
 const HERO_N = 20;
-const SUB_N = 20;
+const SUB_N = 10;
 // yalnızca ABD'den girenlere manşet adayı olan ABD sporları (diğerlerinde yalnızca çok önemli flaş haber girer)
 const US_ONLY = ['mls', 'mlb', 'nhl', 'golf'];
 const H = 3600000;
