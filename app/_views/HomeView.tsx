@@ -30,15 +30,18 @@ const LG_PATH: Record<string, string> = {
 /* sitenin kendi haberleri (robot yazar, detay sayfası sitede) — manşette önce bunlar gelir */
 async function ownNews(lang: Lang) {
   // ana sayfada yalnızca popüler ligler / branşlar; diğerleri kendi branş sayfasında
-  const rows = (await latestNews(lang, 220)).filter((r) => r.image && POPULAR[lang].includes(r.lg || ''));
+  const rows = (await tm('latest220', latestNews(lang, 220))).filter((r) => r.image && POPULAR[lang].includes(r.lg || ''));
   // son 4 saatin flaş haberleri (maç sonucu, kırmızı kart, gol) en önde
   const fresh = (r: (typeof rows)[number]) => r.flash && Date.now() - Date.parse(r.published_at) < 4 * 3600000;
   rows.sort((a, b) => Number(!!fresh(b)) - Number(!!fresh(a)) || b.published_at.localeCompare(a.published_at));
+  // lig logosu her haber için ayrı aranıyordu (220 haber = 220 ESPN verisi okuma, ~2 sn); şimdi her lig için bir kere aranır
+  const paths = [...new Set(rows.map((r) => LG_PATH[r.lg || '']).filter(Boolean))];
+  const logoMap = new Map(await tm('logos', Promise.all(paths.map(async (pa) => [pa, await leagueLogo(pa)] as const))));
   return Promise.all(
     rows.map(async (r) => ({
       heroOk: r.hero_ok !== false, flash: !!r.flash, match: /#(final|ev-)/.test(r.source_url), preview: /#preview/.test(r.source_url), src: r.source_url,
       title: r.title, desc: r.summary, img: r.image!, url: newsPath(lang, r.slug), league: tr(lang, r.league || 'Sports'), lg: r.lg || '',
-      date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? await leagueLogo(LG_PATH[r.lg!]) : undefined,
+      date: r.published_at, logo: r.lg === 'sl' ? '/logos/superlig-hero.png' : LG_PATH[r.lg || ''] ? logoMap.get(LG_PATH[r.lg!]) : undefined,
     }))
   );
 }
