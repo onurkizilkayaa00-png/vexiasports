@@ -106,7 +106,7 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
     : own;
   // alt kategori sayfasında (WNBA, NASCAR, WTA ...) yalnızca o kategoriyle ilgili haberler kalır
   const rel = c ? COMP_RE[c.slug] : undefined;
-  const relRows = rel ? ownRows.filter((r) => rel.test(`${r.title} ${r.summary} ${r.league || ''}`)) : ownRows;
+  const relRows = rel ? ownRows.filter((r) => rel.test(`${r.title} ${r.summary}`)) : ownRows;
   const ownStories = relRows.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
   const seenT = ownStories.map((x) => titleTokens(x.title));
   // yalnızca sitenin kendi haberleri (başka sitelere bağlantı yok)
