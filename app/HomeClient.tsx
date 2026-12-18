@@ -1837,7 +1837,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
   /* hero: masaustunde sadece SLIDES, mobilde SLIDES + FEATURED (tek slider) */
   const [slide, setSlide] = useState(0);
   const BASE_HERO: (typeof SLIDES[number] & { url?: string })[] = LIVE_HERO.length >= 5 ? LIVE_HERO : SLIDES;
-  // manşet masaüstünde ve telefonda aynı (15 haber); canlı haber yoksa eski örnek düzen
+  // manşet masaüstünde ve telefonda aynı (20 haber); canlı haber yoksa eski örnek düzen
   const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile && LIVE_HERO.length < 5
     ? [
         ...BASE_HERO,

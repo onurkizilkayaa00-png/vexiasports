@@ -22,8 +22,8 @@ export type HStory = {
   heroOk: boolean; flash: boolean; match: boolean; preview: boolean; src: string;
 };
 
-const HERO_N = 15;
-const SUB_N = 10;
+const HERO_N = 20;
+const SUB_N = 20;
 // yalnızca ABD'den girenlere manşet adayı olan ABD sporları (diğerlerinde yalnızca çok önemli flaş haber girer)
 const US_ONLY = ['mls', 'mlb', 'nhl', 'golf'];
 const H = 3600000;
