@@ -681,7 +681,21 @@ export async function leadersFor(c: Comp): Promise<Table | null> {
 
 /* ligin ESPN logosu (koyu zemin için beyaz sürüm) */
 // Süper Lig'in güncel logosu (Trendyol Süper Lig) ESPN'de yok: sitenin kendi dosyası
-const OWN_LOGO: Record<string, [string, string]> = { 'soccer/tur.1': ['/logos/superlig.png', '/logos/superlig-hero.png'] };
+/* lig logoları koda yazıldı: her sayfa hazırlanışında ESPN'den adres aranmaz. [açık zemin, koyu zemin]. Burada olmayan ligler eskisi gibi ESPN'den bulunur. */
+const OWN_LOGO: Record<string, [string, string]> = {
+  'soccer/tur.1': ['/logos/superlig.png', '/logos/superlig-hero.png'],
+  'soccer/eng.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/23.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/23.png'],
+  'soccer/esp.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/15.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/15.png'],
+  'soccer/ita.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/12.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/12.png'],
+  'soccer/ger.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/10.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/10.png'],
+  'soccer/fra.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/9.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/9.png'],
+  'soccer/por.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/14.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/14.png'],
+  'soccer/ned.1': ['https://a.espncdn.com/i/leaguelogos/soccer/500/11.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/11.png'],
+  'soccer/uefa.champions': ['https://a.espncdn.com/i/leaguelogos/soccer/500/2.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png'],
+  'soccer/uefa.europa': ['https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2310.png'],
+  'soccer/uefa.europa.conf': ['https://a.espncdn.com/i/leaguelogos/soccer/500/20296.png', 'https://a.espncdn.com/i/leaguelogos/soccer/500-dark/20296.png'],
+  'basketball/nba': ['https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'https://a.espncdn.com/i/teamlogos/leagues/500-dark/nba.png'],
+};
 export async function leagueLogo(path?: string): Promise<string | undefined> {
   if (!path) return undefined;
   if (OWN_LOGO[path]) return OWN_LOGO[path][1];

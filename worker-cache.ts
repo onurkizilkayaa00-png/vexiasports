@@ -1,11 +1,11 @@
-// Sayfaları Cloudflare'in kendi önbelleğinde tutar (ücretsiz). 5 dakikadan eski sayfa ziyaretçiye YİNE HEMEN gösterilir (30 dakikaya kadar), yenisi arkada hazırlanır; ziyaretçi beklemez.
+// Sayfaları Cloudflare'in kendi önbelleğinde tutar (ücretsiz). 5 dakikadan eski sayfa ziyaretçiye YİNE HEMEN gösterilir (3 saate kadar), yenisi arkada hazırlanır; ziyaretçi beklemez.
 // Sayfa önbellekteyse Worker'ın işlemci sınırına ve Supabase'e hiç dokunmaz.
 // /api, dosyalar (resim, js, css) ve yönlendirmeler önbelleğe alınmaz; yalnızca 200 durumlu HTML sayfalar alınır.
 // @ts-ignore .open-next klasörü derleme sırasında oluşur
 import openNext from './.open-next/worker.js';
 
 const TTL = 300; // bu süreden sonra sayfa 'eski' sayılır ve arkada yenilenir
-const MAX = 1800; // bu süreden eski sayfa hiç gösterilmez (ziyaretçi yeni sayfayı bekler)
+const MAX = 10800; // bu süreden (3 saat) eski sayfa hiç gösterilmez; ondan gençse eski sayfa HEMEN gösterilir, yenisi arkada hazırlanır
 
 /* ESPN görselleri (logolar, fotoğraflar) ziyaretçinin tarayıcısından ESPN'e değil, kendi adresimiz üzerinden (/_img/...) istenir:
    Worker görseli ESPN'den alır, bir gün Cloudflare'de saklar. ESPN'in doğrudan tarayıcıya vermediği durumlarda da görsel açılır. */
@@ -61,7 +61,7 @@ export default {
     // ana sayfa ABD'den girenlere farklı manşet gösterir: önbellek ABD / diğer olarak ayrı tutulur
     const bucket = url.pathname === '/' ? ((request.headers.get('cf-ipcountry') || '').toUpperCase() === 'US' ? 'us' : 'xx') : '';
     // __v: yeni sürümde eski (bozuk) sayfalar kullanılmasın diye sürüm numarası; sayfa yapısı değişince artırılır
-    const key = new Request(url.origin + url.pathname + url.search + (url.search ? '&' : '?') + '__v=3' + (bucket ? '&__c=' + bucket : ''), { method: 'GET' });
+    const key = new Request(url.origin + url.pathname + url.search + (url.search ? '&' : '?') + '__v=4' + (bucket ? '&__c=' + bucket : ''), { method: 'GET' });
     const store = async (res: Response) => {
       const type = res.headers.get('content-type') || '';
       if (res.status === 200 && type.includes('text/html') && !res.headers.has('set-cookie')) {
