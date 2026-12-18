@@ -55,12 +55,10 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   const hd = await headers();
   const c0 = (hd.get('cf-ipcountry') || hd.get('x-vercel-ip-country') || undefined)?.toUpperCase();
   const country = lang === 'tr' ? 'TR' : c0 === 'TR' ? undefined : c0;
-  const blockRows = await tm('latest300', latestNews(lang, 300));
   const blocks: Record<string, { title: string; url: string; img: string; league: string; date: string }[]> = {};
-  void blockRows;
   // her branşın kendi haberleri (yalnızca son 300 haberden değil: küçük branşların eski haberleri de gelir)
   const perBlock = await tm('blocks19', Promise.all(Object.entries(BLOCK_LGS).map(async ([k, lgs]) => [k, await latestNews(lang, 30, lgs, revFor(lgs))] as const)));
-  const rawBlocks: Record<string, typeof blockRows> = {};
+  const rawBlocks: Record<string, Awaited<ReturnType<typeof latestNews>>> = {};
   for (const [k, rows] of perBlock) {
     // manşete çıkabilen branşların kutuları yalnızca manşet kontrolünden geçmiş (hero_ok) haberlerle dolar; küçük branşlar günlük kendi haberleriyle
     let list = rows.filter((r) => r.image);
@@ -80,6 +78,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   void ext;
   const rest = sub;
   // sayfanın altındaki branş bölümleri: manşet / alt manşet / listede olmayan haberler (her bölüm tam 5 haberle)
+  const _lnPre = 0; void _lnPre;
   const listNews = all48(own).filter((x) => !hero.includes(x) && !sub.includes(x)).slice(0, 4);
   const shown = new Set([...hero, ...sub, ...listNews].map((x) => x.url));
   // bölümler: manşette olmayan haberler önce; 5'e tamamlanmazsa manşettekiler de girer (gerçek haber varken örnek haber gösterilmez)
@@ -98,6 +97,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
   }
   return (
     <LangProvider lang={lang}>
+      <script id="vx-timing" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ own0: own0.length, own: own.length, maxIdx: Math.max(...[...hero, ...sub, ...listNews].map((x) => own.findIndex((o) => o.url === x.url))), used: hero.length + sub.length + listNews.length, ...TM, total: Date.now() - T0 }) }} />
       <HomeClient liveShorts={shorts} heroNews={hero} featNews={rest} listNews={listNews} tables={tables} scores={scores} today={today} blocks={blocks} now={Date.now()} matchPrefer={lang === 'tr' ? tr(lang, 'Süper Lig') : c0 === 'US' ? 'NBA' : undefined} />
     </LangProvider>
   );
