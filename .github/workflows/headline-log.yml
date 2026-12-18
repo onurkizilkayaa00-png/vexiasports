@@ -56,3 +56,4 @@ jobs:
             N=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$T" --body "Her saat başı ana sayfadaki manşet haberleri buraya yorum olarak yazılır (haber adresinin son kısmıyla). Otomatik." | grep -o '[0-9]*$')
           fi
           gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+# test 1797608953
