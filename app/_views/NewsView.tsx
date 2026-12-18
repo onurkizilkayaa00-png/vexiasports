@@ -45,10 +45,13 @@ export async function newsMeta(lang: Lang, slug: string): Promise<Metadata> {
 }
 
 export default async function NewsView({ lang, slug }: { lang: Lang; slug: string }) {
+  // 'diğer haberler' sorgusu haberin bulunmasını beklemeden aynı anda başlar
+  const moreP = latestNews(lang, 9);
+  moreP.catch(() => {});
   const s = await newsBySlug(lang, decodeURIComponent(slug));
   if (!s) notFound();
   const T = lang === 'tr';
-  const more = (await latestNews(lang, 9)).filter((x) => x.id !== s.id).slice(0, 6);
+  const more = (await moreP).filter((x) => x.id !== s.id).slice(0, 6);
   // haberin derlendiği kaynaklar (eski kayıtlarda tek kaynak)
   const srcs = s.sources?.length ? s.sources : [{ name: s.source_name || new URL(s.source_url).hostname, url: s.source_url.split('#')[0] }];
   // robot yalnızca özet yazar: gövde işaretliyse tam metin ilk tıklamada yazılır
