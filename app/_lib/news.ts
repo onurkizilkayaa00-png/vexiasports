@@ -88,7 +88,7 @@ export const BRANCH_LGS: Record<string, string[]> = {
   football: ['pl', 'ucl', 'uel', 'uecl', 'la', 'sa', 'bl', 'l1', 'sl', 'po', 'ne', 'mls', 'football'],
   basketball: ['nba', 'el', 'basketball'], 'american-football': ['nfl'], 'motor-racing': ['f1'], tennis: ['atp'], baseball: ['mlb'], hockey: ['nhl'],
   volleyball: ['volleyball'], cricket: ['cricket'], golf: ['golf'], boxing: ['boxing'], mma: ['mma'], cycling: ['cycling'], athletics: ['athletics'],
-  rugby: ['rugby'], snooker: ['snooker'], handball: ['handball'], swimming: ['swimming'], skiing: ['skiing'], 'table-tennis': ['table-tennis'], wrestling: ['wrestling'],
+  rugby: ['rugby'], indoor: ['snooker', 'handball', 'table-tennis', 'badminton'], outdoor: ['cycling', 'skiing'], combat: ['mma', 'boxing', 'wrestling'], snooker: ['snooker'], handball: ['handball'], swimming: ['swimming'], skiing: ['skiing'], 'table-tennis': ['table-tennis'], wrestling: ['wrestling'],
 };
 /* haber grubu: manşette sırayla karıştırmak için */
 export const bucketOf = (lg = '') =>
