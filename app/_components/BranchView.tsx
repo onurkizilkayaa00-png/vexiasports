@@ -1,6 +1,7 @@
 // Branş / alt kategori sayfası şablonu (tüm branşlar aynı düzen): üst bant, skorlar, manşet + haberler,
 // sağda puan durumu / sıralama (lig seçmeli), 50 Shorts, diğer haberler, alt kategoriler, alt bilgi.
 /* eslint-disable @next/next/no-img-element */
+import { oneSentence } from '@/app/_lib/text';
 import SportsHeader, { type MenuGroup, type NavItem } from '@/app/_components/SportsHeader';
 import SportsFooter from '@/app/_components/SportsFooter';
 import ShortsRail from '@/app/_components/ShortsRail';
@@ -16,6 +17,26 @@ import {
   ALL_BRANCHES, BRANCHES, branchBySlug, branchHref, branchNews, branchScores, branchShorts, compHref, compNews, compOf, leadersFor, leagueLogo, leagueLogoLight, scoresFor, tableFor, todayScoresFor,
   type Branch, type Comp, type Story, type Table,
 } from '@/app/_lib/sports';
+
+/* Branş içinde ligi tek bir robot anahtarına bağlı olmayan alt kategoriler: haber başlığında / özetinde / lig adında bu ifade geçmelidir */
+const COMP_RE: Record<string, RegExp> = {
+  wnba: /\bwnba\b/i,
+  ncaa: /\bncaa\b|college basketball|march madness/i,
+  'college-football': /college football|\bncaa football\b|\bcfp\b|college football playoff|heisman/i,
+  wta: /\bwta\b|women'?s tennis/i,
+  nascar: /\bnascar\b/i,
+  indycar: /\bindy ?car\b|indy 500|indianapolis 500/i,
+  'six-nations': /six nations/i,
+  premiership: /premiership/i,
+  urc: /\burc\b|united rugby championship/i,
+  'super-rugby': /super rugby/i,
+  nrl: /\bnrl\b|rugby league/i,
+  'pga-tour': /\bpga\b/i,
+  lpga: /\blpga\b/i,
+  'dp-world-tour': /dp world tour|european tour|race to dubai/i,
+  'world-cup': /world cup/i,
+  mls: /\bmls\b|major league soccer/i,
+};
 
 const LEAGUE_PAGES: NavItem[] = [
   { name: 'Premier League', href: '/premier-league' }, { name: 'LaLiga', href: '/laliga' }, { name: 'Serie A', href: '/seria' }, { name: 'Bundesliga', href: '/bundesliga' },
@@ -38,7 +59,7 @@ function Card({ s, big, color, label, lang = 'en' }: { s: Story; big?: boolean; 
           <span className="ov">
             <small>{label}</small>
             <b>{s.title}</b>
-            {s.desc && <em>{s.desc}</em>}
+            {s.desc && <em>{oneSentence(s.desc)}</em>}
           </span>
         )}
       </span>
@@ -83,7 +104,10 @@ export default async function BranchView({ b, c, lang = 'en' }: { b: Branch; c?:
         return [...nba.slice(0, 4), ...el.slice(0, 2), ...w.slice(0, 1), ...nba.slice(4)];
       })()
     : own;
-  const ownStories = ownRows.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
+  // alt kategori sayfasında (WNBA, NASCAR, WTA ...) yalnızca o kategoriyle ilgili haberler kalır
+  const rel = c ? COMP_RE[c.slug] : undefined;
+  const relRows = rel ? ownRows.filter((r) => rel.test(`${r.title} ${r.summary} ${r.league || ''}`)) : ownRows;
+  const ownStories = relRows.filter((r) => r.image).map((r) => ({ title: r.title, desc: r.summary, url: newsPath(lang, r.slug), img: r.image, date: r.published_at, source: 'Vexia Sports' }));
   const seenT = ownStories.map((x) => titleTokens(x.title));
   // yalnızca sitenin kendi haberleri (başka sitelere bağlantı yok)
   void seenT; void extNews; void sameStory;

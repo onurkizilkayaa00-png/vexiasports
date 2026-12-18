@@ -16,3 +16,16 @@ export function fixCaps(t: string): string {
     })
     .join('');
 }
+
+/** Slider açıklaması: yalnızca ilk cümle (çok uzunsa kelime sınırında kısaltılır) */
+export function oneSentence(t: string, max = 170): string {
+  const s = (t || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  const m = /^(.{35,}?[.!?])(?:\s+(?=[A-ZÇĞİÖŞÜ0-9“"'‘])|$)/.exec(s);
+  let out = m ? m[1] : s;
+  if (out.length > max) {
+    out = out.slice(0, max);
+    out = out.slice(0, Math.max(out.lastIndexOf(' '), 40)).replace(/[\s,;:–-]+$/, '') + '…';
+  }
+  return out;
+}

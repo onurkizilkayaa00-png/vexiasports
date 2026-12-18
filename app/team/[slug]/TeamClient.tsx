@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-unused-vars */
+import { oneSentence } from '@/app/_lib/text';
 import TodayBox from "@/app/_components/TodayBox";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -4591,7 +4592,7 @@ export default function TeamPage({ liveData, extra: extraIn, loc: serverLoc, liv
                 <div className="cap">
                   <div className="sp-tag">{TM.n}</div>
                   <h3>{s.title}</h3>
-                  {s.desc && <p>{s.desc}</p>}
+                  {s.desc && <p>{oneSentence(s.desc)}</p>}
                 </div>
               </a>
             ))}
