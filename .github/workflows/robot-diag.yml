@@ -1,0 +1,19 @@
+# Yalnızca ölçüm (yazmaz, yapay zekâ kullanmaz): kaynaklarda kaç taze haber var, kaçı yazılmamış aday. Elle çalıştırılır.
+name: Robot diag
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: robot
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node robot/diag.mjs
