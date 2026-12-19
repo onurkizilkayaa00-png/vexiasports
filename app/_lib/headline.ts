@@ -84,7 +84,16 @@ export function dropOldPreviews<T extends { title: string; desc?: string; date?:
   });
 }
 
+// Manşet SAATLİK tazelenir: her haber manşette en fazla MAX_HERO_H saat kalır, sonra alt manşete / kendi kategorisine düşer.
+// Taze haber 20 yeri doldurmaya yetmezse pencere kademeli genişler (8 → 14 → 24 → 48 saat); boş yer kalmasın diye son kademede eski haber de girer.
+const HERO_WINDOWS = [8, 14, 24, 48];
 export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], country?: string): { hero: HStory[]; sub: HStory[] } {
+  let res = build(lang, all, games, country, HERO_WINDOWS[0], false);
+  for (let i = 1; i < HERO_WINDOWS.length && res.hero.length < HERO_N; i++) res = build(lang, all, games, country, HERO_WINDOWS[i], i === HERO_WINDOWS.length - 1);
+  return res;
+}
+
+function build(lang: Lang, all: HStory[], games: ScoreItem[], country: string | undefined, maxH: number, allowOld: boolean): { hero: HStory[]; sub: HStory[] } {
   const now = Date.now();
   const nowH = trNow().getUTCHours();
   const age = (s: HStory) => now - Date.parse(s.date || '');
@@ -96,7 +105,7 @@ export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], cou
   const startedPreview = (s: HStory) =>
     (s.preview || /#preview/.test(s.src)) && startedGames.some((g) => (s.src.includes(`gameId/${g.id}`) || mentions(s, g)) && Date.parse(s.date || '') < Date.parse(g.date));
   all = all.filter((s) => !startedPreview(s));
-  const recent0 = all.filter((s) => s.img && age(s) < 48 * H);
+  const recent0 = all.filter((s) => s.img && age(s) < maxH * H);
   const worthy = (s: HStory) => heroWorthy({ title: s.title, lg: s.lg, flash: s.flash, match: s.match, preview: s.preview }, lang);
 
   const used = new Set<string>();
@@ -416,7 +425,7 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
   }
 
   // robot durduysa / yeni haber azsa: daha eski gerçek haberlerle de 20 manşete tamamla (en yeniler önce, fotoğrafı uygun olanlar önce)
-  if (hero.length < HERO_N) {
+  if (hero.length < HERO_N && allowOld) {
     const old = all.filter((s) => s.img && !used.has(s.url) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     for (const s of [...old.filter((s) => s.heroOk), ...old.filter((s) => !s.heroOk)]) {
       if (hero.length >= HERO_N) break;
