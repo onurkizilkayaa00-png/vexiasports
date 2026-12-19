@@ -17,4 +17,4 @@ jobs:
       - env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: node robot/diag.mjs
+        run: node robot/diag.mjs && node robot/feedtest.mjs
