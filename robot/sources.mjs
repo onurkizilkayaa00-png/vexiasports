@@ -47,6 +47,14 @@ export const FEEDS = [
   ['Marca', 'https://www.marca.com/en/rss/portada.xml', 'en'],
   ['The Guardian', 'https://www.theguardian.com/football/rss', 'en'],
   ['The Guardian', 'https://www.theguardian.com/sport/rss', 'en'],
+  // futbol lig akışları (19 Aralık: manşet taze haber istiyor; lig anahtarı akıştan bellidir)
+  ['The Guardian', 'https://www.theguardian.com/football/premierleague/rss', 'en', 'pl'],
+  ['The Guardian', 'https://www.theguardian.com/football/laligafootball/rss', 'en', 'la'],
+  ['The Guardian', 'https://www.theguardian.com/football/bundesligafootball/rss', 'en', 'bl'],
+  ['The Guardian', 'https://www.theguardian.com/football/serieafootball/rss', 'en', 'sa'],
+  ['The Guardian', 'https://www.theguardian.com/football/ligue1football/rss', 'en', 'l1'],
+  ['BBC Sport', 'https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml', 'en', 'pl'],
+  ['FourFourTwo', 'https://www.fourfourtwo.com/feeds/all', 'en'],
   // BBC Sport branş akışları: [ad, adres, dil, lig anahtarı]
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/cricket/rss.xml', 'en', 'cricket'],
   ['BBC Sport', 'https://feeds.bbci.co.uk/sport/tennis/rss.xml', 'en', 'atp'],

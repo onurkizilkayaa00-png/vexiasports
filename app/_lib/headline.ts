@@ -22,7 +22,7 @@ export type HStory = {
   heroOk: boolean; flash: boolean; match: boolean; preview: boolean; src: string;
 };
 
-const HERO_N = 20;
+const HERO_COUNT = 20;
 const SUB_N = 10;
 // yalnızca ABD'den girenlere manşet adayı olan ABD sporları (diğerlerinde yalnızca çok önemli flaş haber girer)
 const US_ONLY = ['mls', 'mlb', 'nhl', 'golf'];
@@ -84,16 +84,35 @@ export function dropOldPreviews<T extends { title: string; desc?: string; date?:
   });
 }
 
-// Manşet SAATLİK tazelenir: her haber manşette en fazla MAX_HERO_H saat kalır, sonra alt manşete / kendi kategorisine düşer.
-// Taze haber 20 yeri doldurmaya yetmezse pencere kademeli genişler (8 → 14 → 24 → 48 saat); boş yer kalmasın diye son kademede eski haber de girer.
-const HERO_WINDOWS = [8, 14, 24, 48];
+// MANŞET KURALLARI (kullanıcı kararı, 19 Aralık):
+//  - Manşete yalnızca son FRESH_H (2) saatin haberleri girer. Son 1 saatin haberleri önde, 1-2 saat önceki haberler sonda.
+//  - Taze haber 20 yeri doldurmuyorsa manşet SAYISI azalır (eski haberle doldurulmaz). Tek çekince: manşet 6'nın altına düşmesin diye
+//    pencere 4, sonra 8 saate genişler (site boş görünmesin).
+//  - Alt manşet kendi haberi taşımaz: manşetten düşen haberlerle dolar (manşete uygun, 2 saatten eski, en yeniler önce).
+const FRESH_H = 2;
+const NEWEST_H = 1;
+const DROP_H = 14;
+const MIN_HERO = 6;
+const photoKeyOf = (u: string) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; };
 export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], country?: string): { hero: HStory[]; sub: HStory[] } {
-  let res = build(lang, all, games, country, HERO_WINDOWS[0], false);
-  for (let i = 1; i < HERO_WINDOWS.length && res.hero.length < HERO_N; i++) res = build(lang, all, games, country, HERO_WINDOWS[i], i === HERO_WINDOWS.length - 1);
-  return res;
+  let W = FRESH_H;
+  let res = build(lang, all, games, country, W, HERO_COUNT);
+  for (const w of [4, 8]) if (res.hero.length < MIN_HERO) { W = w; res = build(lang, all, games, country, w, HERO_COUNT); }
+  const now = Date.now();
+  const young = (s: HStory) => now - Date.parse(s.date || '') < NEWEST_H * 3600000;
+  const hero = [...res.hero.filter(young), ...res.hero.filter((s) => !young(s))];
+  // alt manşet: aynı kuralların geniş pencerede seçtiği, ama şu anki manşette olmayan (yani manşetten düşen) haberler; en yeniler önce
+  const wide = build(lang, all, games, country, Math.max(DROP_H, W), HERO_COUNT + SUB_N + 10).hero;
+  const inHero = new Set(hero.map((s) => s.url));
+  const heroImgs = new Set(hero.map((s) => photoKeyOf(s.img)));
+  const sub = wide
+    .filter((s) => !inHero.has(s.url) && !heroImgs.has(photoKeyOf(s.img)))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .slice(0, SUB_N);
+  return { hero, sub };
 }
 
-function build(lang: Lang, all: HStory[], games: ScoreItem[], country: string | undefined, maxH: number, allowOld: boolean): { hero: HStory[]; sub: HStory[] } {
+function build(lang: Lang, all: HStory[], games: ScoreItem[], country: string | undefined, maxH: number, HERO_N: number): { hero: HStory[]; sub: HStory[] } {
   const now = Date.now();
   const nowH = trNow().getUTCHours();
   const age = (s: HStory) => now - Date.parse(s.date || '');
@@ -425,7 +444,7 @@ const imgKey = (s: HStory) => photoKey(s.img || '');
   }
 
   // robot durduysa / yeni haber azsa: daha eski gerçek haberlerle de 20 manşete tamamla (en yeniler önce, fotoğrafı uygun olanlar önce)
-  if (hero.length < HERO_N && allowOld) {
+  if (false) {
     const old = all.filter((s) => s.img && !used.has(s.url) && !junk(s) && !(sportOf(s.lg) === 'nba' && !s.flash && NBA_PREVIEW.test(s.title))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     for (const s of [...old.filter((s) => s.heroOk), ...old.filter((s) => !s.heroOk)]) {
       if (hero.length >= HERO_N) break;

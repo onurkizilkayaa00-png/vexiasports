@@ -5,7 +5,7 @@ import { collect, candidates, writeGeneral, VARIANT } from './lib/general.mjs';
 import { matchJobs, writeMatch } from './lib/matches.mjs';
 import { recent } from './lib/save.mjs';
 import { usedImages, imgKey } from './lib/vision.mjs';
-import { SMALL, BIG4 } from './sources.mjs';
+import { SMALL, BIG4, HERO_LG, HERO_TITLE, BIG_CLUBS } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
@@ -113,7 +113,9 @@ export async function tick({ deadline = Date.now() + 50000, maxWrites = 3, gener
         const isB4 = (it) => it.lang === 'tr' && !it.fromEn && BIG4.test(it.title) && !VARIANT.test(it.title);
         const teamNo = (t) => (/Galatasaray/i.test(t) ? 0 : /Fenerbah[cç]e/i.test(t) ? 1 : /Be[sş]ikta[sş]/i.test(t) ? 2 : 3);
         const queues = langs.map((l) => {
-          const q = candidates(all, l, rows).filter(awake);
+          // tüm kota manşete: yalnızca manşete girebilecek lig / branş haberleri yazılır (alt manşet manşetten düşenlerle dolar, ayrı haber yazılmaz)
+          const heroable = (it) => (it.lg ? HERO_LG.includes(it.lg) || it.lg === 'basketball' : HERO_TITLE.test(it.title) || BIG_CLUBS.test(it.title));
+          const q = candidates(all, l, rows).filter(awake).filter(heroable);
           if (l !== 'tr' || b4Recent >= 20) return q;
           const per = [[], [], [], []];
           q.filter(isB4).forEach((x) => per[teamNo(x.title)].push(x));
