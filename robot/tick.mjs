@@ -1,6 +1,6 @@
 // Robotun tek turu. Siteden (/api/robot) birkaç dakikada bir çağrılır; GitHub'dan elle de çalıştırılabilir.
 // Öncelik: 1) maç içi flaş anlar  2) biten maçların sonuçları  3) genel haberler (günlük kota gün boyuna yayılır)
-import { initModels, usage } from './lib/ai.mjs';
+import { initModels, usage, hasExtraProvider } from './lib/ai.mjs';
 import { collect, candidates, writeGeneral, VARIANT } from './lib/general.mjs';
 import { matchJobs, writeMatch } from './lib/matches.mjs';
 import { recent } from './lib/save.mjs';
@@ -9,7 +9,7 @@ import { SMALL, BIG4, HERO_LG, HERO_TITLE, BIG_CLUBS } from './sources.mjs';
 
 // Groq'un bu hesaptaki günlük sınırı ~600 bin token (3 model x 200 bin); haber başına ~1.700 token.
 // Maç haberlerine pay bırakmak için genel haberler günde en fazla bu kadar:
-const GENERAL_PER_DAY = 180; // Groq günlük hakkına göre (maç haberleri ve tıklayınca yazılan tam haberler ayrıca ~35 + ~130K token)
+const GENERAL_PER_DAY = hasExtraProvider ? 600 : 180; // Groq günlük hakkına göre (maç haberleri ve tıklayınca yazılan tam haberler ayrıca ~35 + ~130K token)
 
 /* Gece 01:00-07:00 arası (yerel saat) o bölge için genel haber yazılmaz; thevexia'daki kuralla aynı.
    Türkçe haberler Türkiye saatine, İngilizce ABD ligleri (NBA, NFL, MLB, NHL, golf) ABD (New York) saatine,

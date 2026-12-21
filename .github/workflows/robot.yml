@@ -52,6 +52,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AUDIT_DAYS: ${{ github.event.inputs.days || '4' }}
           SUBJECT: ${{ github.event.inputs.subject == 'true' && '1' || '0' }}
           RETITLE: ${{ github.event.inputs.retitle == 'true' && '1' || '0' }}

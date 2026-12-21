@@ -5,6 +5,13 @@ import { sleep } from './util.mjs';
 const KEY = process.env.GROQ_API_KEY || '';
 const BASE = 'https://api.groq.com/openai/v1';
 
+// Ek (ücretsiz) sağlayıcılar: yalnızca anahtarı GitHub secret olarak tanımlıysa devreye girer; Groq'un günlük hakkı bitince sırayla bunlara geçilir.
+const EXTRA = [];
+if (process.env.CEREBRAS_API_KEY) EXTRA.push({ name: 'cerebras/gpt-oss-120b', base: 'https://api.cerebras.ai/v1', key: process.env.CEREBRAS_API_KEY, model: 'gpt-oss-120b' });
+if (process.env.GEMINI_API_KEY) EXTRA.push({ name: 'gemini/gemini-2.5-flash-lite', base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: process.env.GEMINI_API_KEY, model: 'gemini-2.5-flash-lite' });
+export const hasExtraProvider = EXTRA.length > 0;
+const cfgOf = (name) => EXTRA.find((e) => e.name === name) || { name, base: BASE, key: KEY, model: name };
+
 // Tercih sırası. Hesapta açık olmayanlar başlangıçta elenir.
 // qwen yazı için KULLANILMAZ: günlük kotası fotoğraf kontrolüyle ortak (yazıda harcanırsa fotoğraf kontrolünün hakkı biter)
 const PREFERRED = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
@@ -16,7 +23,8 @@ const noReasoningParam = new Set(); // reasoning_effort parametresini kabul etme
 export const usage = { calls: 0, tokens: 0, byModel: {}, errors: [] };
 
 export async function initModels() {
-  if (!KEY) throw new Error('GROQ_API_KEY tanımlı değil');
+  if (!KEY && !EXTRA.length) throw new Error('GROQ_API_KEY tanımlı değil');
+  if (!KEY) { models = EXTRA.map((e) => e.name); return models; }
   try {
     const res = await fetch(`${BASE}/models`, { headers: { authorization: `Bearer ${KEY}` } });
     const data = await res.json();
@@ -31,6 +39,7 @@ export async function initModels() {
     models = PREFERRED.slice(0, 2);
     usage.errors.push(`models: ${e.message}`);
   }
+  models = [...models, ...EXTRA.map((e) => e.name)];
   return models;
 }
 
@@ -57,15 +66,16 @@ export async function chatJSON({ system, user, maxTokens = 2500, deadline }) {
       await sleep(Math.max(wait, 1000));
       continue;
     }
-    const res = await fetch(`${BASE}/chat/completions`, {
+    const cfg = cfgOf(model);
+    const res = await fetch(`${cfg.base}/chat/completions`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${cfg.key}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        model,
+        model: cfg.model,
         temperature: 0.4,
         max_tokens: maxTokens,
         // Düşünme adımını kısa tut: kota yazıya harcansın
-        ...(noReasoningParam.has(model) ? {} : /gpt-oss/.test(model) ? { reasoning_effort: 'low' } : /qwen/.test(model) ? { reasoning_effort: 'none' } : {}),
+        ...(noReasoningParam.has(model) ? {} : /gpt-oss/.test(cfg.model) ? { reasoning_effort: 'low' } : /qwen/.test(model) ? { reasoning_effort: 'none' } : {}),
         ...(noJsonMode.has(model) ? {} : { response_format: { type: 'json_object' } }),
         messages: [
           { role: 'system', content: system },
