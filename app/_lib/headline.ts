@@ -86,21 +86,34 @@ export function dropOldPreviews<T extends { title: string; desc?: string; date?:
 
 // MANŞET KURALLARI (kullanıcı kararı, 19 Aralık):
 //  - Manşete yalnızca son FRESH_H (2) saatin haberleri girer. Son 1 saatin haberleri önde, 1-2 saat önceki haberler sonda.
-//  - Taze haber 20 yeri doldurmuyorsa manşet SAYISI azalır (eski haberle doldurulmaz). Tek çekince: manşet 6'nın altına düşmesin diye
-//    pencere 4, sonra 8 saate genişler (site boş görünmesin).
+//  - Taze haber 20 yeri doldurmuyorsa boş yerler 2-6 saatlik haberlerle SONDA doldurulur (22 Aralık kararı); 6 saatten eski haber girmez, 20 dolmazsa manşet kısa kalır.
 //  - Alt manşet kendi haberi taşımaz: manşetten düşen haberlerle dolar (manşete uygun, 2 saatten eski, en yeniler önce).
 const FRESH_H = 2;
 const NEWEST_H = 1;
 const DROP_H = 14;
-const MIN_HERO = 6;
+const FILL_H = 6; // manşet 20'ye tamamlanamazsa boş yerler en fazla bu kadar saat önceki haberlerle (sonda) doldurulur (kullanıcı kararı, 22 Aralık: 5-6 saatten fazla olmasın)
 const photoKeyOf = (u: string) => { const n = String(u || '').split(/[?#]/)[0].split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').replace(/_\d+x\d+.*$/, ''); return n.length >= 10 ? n : String(u || '').split(/[?#]/)[0]; };
 export function buildHeadline(lang: Lang, all: HStory[], games: ScoreItem[], country?: string): { hero: HStory[]; sub: HStory[] } {
-  let W = FRESH_H;
-  let res = build(lang, all, games, country, W, HERO_COUNT);
-  for (const w of [4, 8]) if (res.hero.length < MIN_HERO) { W = w; res = build(lang, all, games, country, w, HERO_COUNT); }
+  const W = FRESH_H;
+  const res = build(lang, all, games, country, W, HERO_COUNT);
   const now = Date.now();
   const young = (s: HStory) => now - Date.parse(s.date || '') < NEWEST_H * 3600000;
-  const hero = [...res.hero.filter(young), ...res.hero.filter((s) => !young(s))];
+  let hero = [...res.hero.filter(young), ...res.hero.filter((s) => !young(s))];
+  // taze haber 20 yeri doldurmuyorsa: aynı kurallarla seçilen 2-6 saatlik haberler SONA eklenir (en yeniler önce); 6 saatten eskisi girmez
+  if (hero.length < HERO_COUNT) {
+    const have = new Set(hero.map((s) => s.url));
+    const imgs = new Set(hero.map((s) => photoKeyOf(s.img)));
+    const toks = hero.map((s) => titleTokens(s.title));
+    const older = build(lang, all, games, country, FILL_H, HERO_COUNT).hero
+      .filter((s) => !have.has(s.url))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    for (const s of older) {
+      if (hero.length >= HERO_COUNT) break;
+      const pk = photoKeyOf(s.img), tk = titleTokens(s.title);
+      if (imgs.has(pk) || toks.some((t) => sameStory(t, tk))) continue;
+      hero.push(s); imgs.add(pk); toks.push(tk);
+    }
+  }
   // alt manşet: aynı kuralların geniş pencerede seçtiği, ama şu anki manşette olmayan (yani manşetten düşen) haberler; en yeniler önce
   const wide = build(lang, all, games, country, Math.max(DROP_H, W), HERO_COUNT + SUB_N + 10).hero;
   const inHero = new Set(hero.map((s) => s.url));
