@@ -1807,7 +1807,7 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
   const FEAT = featNews && featNews.length >= 1
     ? featNews.map((f, i) => ({ tag: f.league, title: f.title, desc: f.desc, time: "", c: "", kind: "football" as Kind, src: f.img, seed: i, url: f.url }))
     : FEATURED.map((f) => ({ ...f, url: "" }));
-  const LIST = listNews && listNews.length >= 4
+  const LIST = listNews && listNews.length >= 1
     ? listNews.map((n, i) => ({ tag: n.league, title: n.title, src: n.img, kind: "football" as Kind, seed: i, url: n.url }))
     : NEWS.map((n) => ({ ...n, url: "" }));
   /* dark mode (tercih tarayicida saklanir) */
@@ -1836,9 +1836,9 @@ export default function SportsPage({ liveShorts, heroNews, featNews, listNews, t
 
   /* hero: masaustunde sadece SLIDES, mobilde SLIDES + FEATURED (tek slider) */
   const [slide, setSlide] = useState(0);
-  const BASE_HERO: (typeof SLIDES[number] & { url?: string })[] = LIVE_HERO.length >= 5 ? LIVE_HERO : SLIDES;
+  const BASE_HERO: (typeof SLIDES[number] & { url?: string })[] = LIVE_HERO.length >= 1 ? LIVE_HERO : SLIDES; // gerçek haber az da olsa örnek (sahte) slayt gösterilmez; hiç haber yoksa örnek düzen
   // manşet masaüstünde ve telefonda aynı (20 haber); canlı haber yoksa eski örnek düzen
-  const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile && LIVE_HERO.length < 5
+  const heroItems: (typeof SLIDES[number] & { url?: string })[] = isMobile && LIVE_HERO.length < 1
     ? [
         ...BASE_HERO,
         ...FEAT.map((f) => ({
